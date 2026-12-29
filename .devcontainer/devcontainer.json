@@ -1,0 +1,42 @@
+{
+  "name": "henry-tax",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node",
+  "runArgs": ["--init", "--cap-add=NET_ADMIN"],
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+  "mounts": [
+    "source=${localWorkspaceFolder}/.devcontainer,target=/workspace/.devcontainer,type=bind,readonly",
+    "source=henry-tax-claude-${devcontainerId},target=/home/node/.claude,type=volume",
+    "source=henry-tax-target-${devcontainerId},target=/home/node/target,type=volume"
+  ],
+  "containerEnv": {
+    "CARGO_TARGET_DIR": "/home/node/target",
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+    "GH_CONFIG_DIR": "/home/node/.claude/gh",
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "remoteEnv": {
+    "HTTPS_PROXY": "http://127.0.0.1:3128",
+    "https_proxy": "http://127.0.0.1:3128",
+    "NO_PROXY": "localhost,127.0.0.1,::1",
+    "no_proxy": "localhost,127.0.0.1,::1"
+  },
+  "postStartCommand": "sudo /usr/local/sbin/start-sandbox",
+  "waitFor": "postStartCommand",
+  "forwardPorts": [5173],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" }
+      }
+    }
+  }
+}

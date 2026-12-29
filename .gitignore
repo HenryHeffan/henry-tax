@@ -1,0 +1,32 @@
+# Never commit real returns, save files or secrets.
+# Test save files are invented: when they exist, add an exception for their folder only.
+*.henrytax
+/private/
+.env*
+
+# Rust. No leading slash, because example programs build outside the workspace.
+target/
+mutants.out*/
+*.profraw
+# insta snapshots nobody has accepted yet. Accepted *.snap files are committed.
+*.snap.new
+*.pending-snap
+
+# JavaScript and WebAssembly
+node_modules/
+dist/
+*.tsbuildinfo
+/crates/wasm/pkg/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Python comparison scripts
+__pycache__/
+.venv/
+
+# Personal settings
+.DS_Store
+.claude/settings.local.json
+CLAUDE.local.md

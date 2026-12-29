@@ -1,0 +1,50 @@
+# Hosts the sandbox may reach, over HTTPS only. One per line.
+# "*.example.com" allows subdomains. Rebuild the container after editing.
+
+# Claude
+api.anthropic.com
+claude.ai
+platform.claude.com
+
+# GitHub
+github.com
+api.github.com
+codeload.github.com
+raw.githubusercontent.com
+objects.githubusercontent.com
+release-assets.githubusercontent.com
+
+# Rust
+crates.io
+index.crates.io
+static.crates.io
+static.rust-lang.org
+docs.rs
+
+# JavaScript and browser tests
+registry.npmjs.org
+cdn.playwright.dev
+playwright.download.prss.microsoft.com
+
+# Python comparison tools
+pypi.org
+files.pythonhosted.org
+
+# VS Code and its extensions
+update.code.visualstudio.com
+vscode.download.prss.microsoft.com
+marketplace.visualstudio.com
+*.gallery.vsassets.io
+*.gallerycdn.vsassets.io
+*.vscode-cdn.net
+
+# Official tax sources
+www.irs.gov
+www.govinfo.gov
+www.ecfr.gov
+uscode.house.gov
+www.mass.gov
+mass.gov
+www.tax.ny.gov
+dor.georgia.gov
+apps.dor.ga.gov
