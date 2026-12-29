@@ -1,0 +1,23 @@
+name: Engine or shared fact change
+description: Something only the integrator can change, such as the engine, shared facts, dependencies or workflows.
+title: "Engine: "
+labels: [integrator]
+body:
+  - type: textarea
+    id: example
+    attributes:
+      label: What can't be done well today
+      description: For an engine change, show a real rule that can't be written well with the current syntax.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: For a new fact, give its name, type, scope and description. For a dependency, give its license.
+    validations:
+      required: true
+  - type: input
+    id: blocks
+    attributes:
+      label: Tasks waiting for this

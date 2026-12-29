@@ -1,0 +1,18 @@
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true
+
+disallowed-types = [
+  { path = "f32", reason = "money and rates are exact" },
+  { path = "f64", reason = "money and rates are exact" },
+  { path = "std::time::SystemTime", reason = "callers pass dates in" },
+  { path = "std::time::Instant", reason = "callers pass dates in" },
+  { path = "std::fs::File", reason = "the library does no input or output" },
+  { path = "std::net::TcpStream", reason = "the library does no networking" },
+]
+disallowed-methods = [
+  { path = "std::env::var", reason = "callers pass everything in" },
+  { path = "std::fs::read", reason = "the library does no input or output" },
+  { path = "std::fs::read_to_string", reason = "the library does no input or output" },
+  { path = "std::fs::write", reason = "the library does no input or output" },
+]

@@ -1,0 +1,17 @@
+[package]
+name = "henry-tax-wasm"
+description = "WebAssembly bindings for the public library, used by the npm package and the app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+henry-tax.workspace = true
+
+[lints]
+workspace = true

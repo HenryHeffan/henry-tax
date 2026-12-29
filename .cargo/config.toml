@@ -1,0 +1,3 @@
+[alias]
+# --locked: without it, cargo would quietly update a stale Cargo.lock before the checks run.
+xtask = "run --quiet --locked --package xtask --"

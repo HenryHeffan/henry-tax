@@ -1,0 +1,22 @@
+[package]
+name = "henry-tax-cli"
+description = "Developer command line tool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "henry-tax"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+henry-tax.workspace = true
+henry-tax-lint.workspace = true
+
+# Deliberately not the workspace lints, which ban input and output.
+[lints.cargo]
+# Remove with the same line in the workspace Cargo.toml.
+unused_dependencies = "allow"

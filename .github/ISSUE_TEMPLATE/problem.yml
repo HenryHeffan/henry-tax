@@ -1,0 +1,35 @@
+name: Problem
+description: A wrong result, or something that doesn't work.
+title: "Problem: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Never post a real return, save file, name, address or Social Security number. Describe the problem with invented people and amounts.
+  - type: input
+    id: scope
+    attributes:
+      label: Jurisdiction and tax year
+      placeholder: Federal, 2025
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see the problem
+      description: Use an invented household.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+      description: If a tax result is wrong, cite the official source that shows it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: invented
+    attributes:
+      label: Privacy
+      options:
+        - label: Everything here is invented. It contains no real person's information.
+          required: true

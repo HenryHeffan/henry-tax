@@ -1,0 +1,69 @@
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+# Permissive licenses only. Never add the GPL or AGPL.
+allow = [
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+unused-allowed-license = "allow"
+
+[sources]
+unknown-git = "deny"
+unknown-registry = "deny"
+
+[bans]
+wildcards = "deny"
+allow-wildcard-paths = true
+# The architecture. Each crate may be used directly only by its wrappers.
+deny = [
+  { crate = "henry-tax-engine-macros", wrappers = ["henry-tax-engine"] },
+  { crate = "henry-tax-engine", wrappers = [
+    "henry-tax",
+    "henry-tax-facts",
+    "henry-tax-forms",
+    "henry-tax-lint",
+    "henry-tax-optimizer",
+    "henry-tax-rulebook",
+    "henry-tax-rules-ga",
+    "henry-tax-rules-ma",
+    "henry-tax-rules-ny",
+    "henry-tax-rules-us",
+  ] },
+  { crate = "henry-tax-facts", wrappers = [
+    "henry-tax",
+    "henry-tax-forms",
+    "henry-tax-lint",
+    "henry-tax-optimizer",
+    "henry-tax-rulebook",
+    "henry-tax-rules-ga",
+    "henry-tax-rules-ma",
+    "henry-tax-rules-ny",
+    "henry-tax-rules-us",
+  ] },
+  # State rules may read federal facts. Nothing reads a state's facts.
+  { crate = "henry-tax-rules-us", wrappers = [
+    "henry-tax-rulebook",
+    "henry-tax-rules-ga",
+    "henry-tax-rules-ma",
+    "henry-tax-rules-ny",
+  ] },
+  { crate = "henry-tax-rules-ga", wrappers = ["henry-tax-rulebook"] },
+  { crate = "henry-tax-rules-ma", wrappers = ["henry-tax-rulebook"] },
+  { crate = "henry-tax-rules-ny", wrappers = ["henry-tax-rulebook"] },
+  { crate = "henry-tax-rulebook", wrappers = ["henry-tax", "henry-tax-lint"] },
+  { crate = "henry-tax-optimizer", wrappers = ["henry-tax"] },
+  { crate = "henry-tax-forms", wrappers = ["henry-tax", "henry-tax-lint"] },
+  { crate = "henry-tax-lint", wrappers = ["henry-tax-cli"] },
+  # The web app and the command line tool use only the public library.
+  { crate = "henry-tax", wrappers = ["henry-tax-cli", "henry-tax-wasm"] },
+]

@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+license = "Apache-2.0"
+publish = false
+
+# Which crate may depend on which is enforced in deny.toml.
+[workspace.dependencies]
+henry-tax = { path = "crates/henry-tax" }
+henry-tax-engine = { path = "crates/engine" }
+henry-tax-engine-macros = { path = "crates/engine-macros" }
+henry-tax-facts = { path = "crates/facts" }
+henry-tax-forms = { path = "crates/forms" }
+henry-tax-lint = { path = "crates/lint" }
+henry-tax-optimizer = { path = "crates/optimizer" }
+henry-tax-rulebook = { path = "crates/rulebook" }
+henry-tax-rules-ga = { path = "crates/rules-ga" }
+henry-tax-rules-ma = { path = "crates/rules-ma" }
+henry-tax-rules-ny = { path = "crates/rules-ny" }
+henry-tax-rules-us = { path = "crates/rules-us" }
+
+# Library crates opt in to these. The cli and xtask don't, because they do input and output.
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.cargo]
+# The crates are connected before they have code. Remove this at gate 0, when they use each other.
+unused_dependencies = "allow"
+
+[workspace.lints.clippy]
+# Errors are returned, never panicked.
+expect_used = "deny"
+panic = "deny"
+unwrap_used = "deny"
+# No floating point, clock, files or network. clippy.toml lists the types and functions.
+disallowed_methods = "deny"
+disallowed_types = "deny"
+float_arithmetic = "deny"

@@ -1,0 +1,89 @@
+name: Task
+description: One piece of work for one role. Opened by a maintainer or the integrator.
+title: "<id>: <title>"
+labels: [task]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The fields match the task template in `docs/spec.md`. Add the `ready` label only when everything under **Needs** is merged.
+  - type: input
+    id: task-id
+    attributes:
+      label: ID
+      placeholder: T2-04
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role
+      description: The rule writer, case writer and reviewer must be separate sessions that share no notes.
+      options:
+        - rule-writer
+        - case-writer
+        - form-writer
+        - reviewer
+        - integrator
+    validations:
+      required: true
+  - type: checkboxes
+    id: years
+    attributes:
+      label: Tax years
+      description: Leave all of them empty if the task isn't about a tax year.
+      options:
+        - label: "2023"
+        - label: "2024"
+        - label: "2025"
+        - label: "2026 (preview)"
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Official documents only, with the section, for each year.
+      placeholder: Schedule 8812 instructions for each year
+  - type: textarea
+    id: reads
+    attributes:
+      label: Reads
+      description: Facts used, one per line.
+      placeholder: us.ctc.before_limit
+  - type: textarea
+    id: produces
+    attributes:
+      label: Produces
+      description: Facts or other deliverables, one per line.
+      placeholder: us.ctc.after_limit
+    validations:
+      required: true
+  - type: textarea
+    id: owned-files
+    attributes:
+      label: Owned files
+      description: The only files this task may change, one per line.
+      placeholder: crates/rules-us/src/child_credit/phase_out.rs
+    validations:
+      required: true
+  - type: textarea
+    id: needs
+    attributes:
+      label: Needs
+      description: Tasks that must be merged first. Write "none" if there are none.
+      placeholder: T2-01
+    validations:
+      required: true
+  - type: textarea
+    id: not-included
+    attributes:
+      label: Not included
+      placeholder: Refundable part, see T2-05
+  - type: textarea
+    id: accept
+    attributes:
+      label: Accept when
+      placeholder: |
+        - threshold tested $1 below, at and above, for each filing status
+        - rounding step matches the worksheet
+    validations:
+      required: true

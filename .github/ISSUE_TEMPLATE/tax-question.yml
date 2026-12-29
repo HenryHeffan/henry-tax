@@ -1,0 +1,34 @@
+name: Tax question
+description: An official source is unclear, or two sources disagree.
+title: "Question: "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Declare the case unsupported and continue with the rest of your task. Don't pick the likelier reading.
+  - type: input
+    id: scope
+    attributes:
+      label: Jurisdiction and tax years
+      placeholder: Federal, 2024 and 2025
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: What the sources say
+      description: Quote each official source, with its section and a link. Blogs, other tax programs and memory are not sources.
+    validations:
+      required: true
+  - type: textarea
+    id: affects
+    attributes:
+      label: What it affects
+      description: The task, facts and cases that wait for an answer.
