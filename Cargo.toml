@@ -17,6 +17,9 @@ lint = []
 [dependencies]
 henry-tax-macros.workspace = true
 
+[dev-dependencies]
+proptest = "1.12.0"
+
 [lints]
 workspace = true
 
