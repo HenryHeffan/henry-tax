@@ -1,8 +1,13 @@
 //! Repository tasks. `cargo xtask check` runs everything GitHub requires.
 
+mod boundaries;
+
+use std::path::Path;
 use std::process::{Command, ExitCode};
 
-/// Every required check, as arguments to cargo. The GitHub workflow runs this same list.
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+
+/// The required checks that are cargo commands. `main` adds the namespace check.
 const CHECKS: &[(&str, &[&str])] = &[
     ("formatting", &["fmt", "--all", "--check"]),
     (
@@ -50,10 +55,7 @@ const CHECKS: &[(&str, &[&str])] = &[
         "documentation tests",
         &["test", "--locked", "--workspace", "--all-features", "--doc"],
     ),
-    (
-        "licenses, advisories and crate boundaries",
-        &["deny", "--locked", "check"],
-    ),
+    ("licenses and advisories", &["deny", "--locked", "check"]),
 ];
 
 fn main() -> ExitCode {
@@ -63,9 +65,17 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
 
-    let failed = failures(CHECKS, run_cargo);
+    let mut failed = failures(CHECKS, run_cargo);
+    println!("\n== namespaces");
+    let problems = boundaries::check(&Path::new(ROOT).join("src"));
+    for problem in &problems {
+        eprintln!("{problem}");
+    }
+    if !problems.is_empty() {
+        failed.push("namespaces");
+    }
     if failed.is_empty() {
-        println!("\nAll {} checks passed.", CHECKS.len());
+        println!("\nAll {} checks passed.", CHECKS.len() + 1);
         ExitCode::SUCCESS
     } else {
         eprintln!("\nFailed: {}", failed.join("; "));
@@ -91,8 +101,7 @@ fn failures<'a>(
 fn run_cargo(args: &[&str]) -> bool {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     // From the workspace root, so that running this in a crate's folder still checks everything.
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
-    match Command::new(cargo).args(args).current_dir(root).status() {
+    match Command::new(cargo).args(args).current_dir(ROOT).status() {
         Ok(status) => status.success(),
         Err(error) => {
             eprintln!("could not start cargo: {error}");

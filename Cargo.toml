@@ -1,6 +1,31 @@
+[package]
+name = "henry-tax"
+description = "Prepares US federal and state income tax returns"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+include = ["/src", "/params", "/LICENSE"]
+# examples/ holds separate programs that use the published library.
+autoexamples = false
+
+[features]
+# The rule graph checks, used by the developer command line tool.
+lint = []
+
+[dependencies]
+henry-tax-macros.workspace = true
+
+[lints]
+workspace = true
+
+# The library is one crate. The others exist because they can't be part of it:
+# Rust requires macros to be separate, and the rest are never published.
 [workspace]
 resolver = "3"
 members = ["crates/*", "xtask"]
+exclude = ["examples"]
 
 [workspace.package]
 version = "0.0.0"
@@ -9,27 +34,16 @@ rust-version = "1.101"
 license = "Apache-2.0"
 publish = false
 
-# Which crate may depend on which is enforced in deny.toml.
 [workspace.dependencies]
-henry-tax = { path = "crates/henry-tax" }
-henry-tax-engine = { path = "crates/engine" }
-henry-tax-engine-macros = { path = "crates/engine-macros" }
-henry-tax-facts = { path = "crates/facts" }
-henry-tax-forms = { path = "crates/forms" }
-henry-tax-lint = { path = "crates/lint" }
-henry-tax-optimizer = { path = "crates/optimizer" }
-henry-tax-rulebook = { path = "crates/rulebook" }
-henry-tax-rules-ga = { path = "crates/rules-ga" }
-henry-tax-rules-ma = { path = "crates/rules-ma" }
-henry-tax-rules-ny = { path = "crates/rules-ny" }
-henry-tax-rules-us = { path = "crates/rules-us" }
+henry-tax = { path = "." }
+henry-tax-macros = { path = "crates/macros" }
 
 # Library crates opt in to these. The cli and xtask don't, because they do input and output.
 [workspace.lints.rust]
 unsafe_code = "deny"
 
 [workspace.lints.cargo]
-# The crates are connected before they have code. Remove this at gate 0, when they use each other.
+# The crates are connected before they have code. Remove this at gate 0.
 unused_dependencies = "allow"
 
 [workspace.lints.clippy]

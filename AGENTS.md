@@ -20,9 +20,9 @@ These arrive with task F1. Until then, creating them is part of the work.
 | Command | Does |
 | --- | --- |
 | `cargo xtask check` | Everything GitHub requires. Run it before every push |
-| `cargo nextest run -p <crate>` | Tests for one crate |
+| `cargo nextest run us::` | Tests for one namespace, here `us` |
 | `cargo run -p henry-tax-cli -- lint` | Checks the rule graph for every year |
-| `cargo mutants -p <crate>` | Shows whether tests would notice a wrong rule |
+| `cargo mutants -f 'src/us/**'` | Shows whether tests would notice a wrong rule |
 | `npm --prefix ui run dev` | Runs the web app |
 
 ## Never
@@ -39,8 +39,9 @@ These arrive with task F1. Until then, creating them is part of the work.
 ## Architecture limits
 
 - Dependencies point one way: interface, optimizer and forms use the engine. Rules know nothing about any of them.
+- The library is one crate with a namespace per layer and jurisdiction, such as `crate::us`. Which may use which is listed in `xtask/src/boundaries.rs`. Only the integrator changes that list.
 - State rules may read federal facts. Federal rules never read state facts.
-- Only the `henry-tax` crate is public. The web app uses that same public interface through WebAssembly, with no private shortcuts.
+- Only what the `henry-tax` crate exports is public. The web app uses that same public interface through WebAssembly, with no private shortcuts.
 - The library does no input or output of its own, and returns errors instead of panicking.
 - Form maps place and format values. They never calculate.
 

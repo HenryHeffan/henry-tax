@@ -1,14 +1,14 @@
 [package]
-name = "henry-tax-engine"
-description = "The rule graph, its evaluation, money and errors"
+name = "henry-tax-macros"
+description = "The macros used to declare rules, choices and unsupported cases"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[dependencies]
-henry-tax-engine-macros.workspace = true
+[lib]
+proc-macro = true
 
 [lints]
 workspace = true

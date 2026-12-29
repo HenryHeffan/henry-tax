@@ -62,7 +62,7 @@ body:
     attributes:
       label: Owned files
       description: The only files this task may change, one per line.
-      placeholder: crates/rules-us/src/child_credit/phase_out.rs
+      placeholder: src/us/child_credit/phase_out.rs
     validations:
       required: true
   - type: textarea

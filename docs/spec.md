@@ -61,7 +61,7 @@ Returns for 2023 and 2024 will usually be late. The filing sheet must use the ri
 
 ## Architecture
 
-Everything depends on the facts and rules, and the rules depend on nothing above them. The compiler enforces this through crate boundaries.
+Everything depends on the facts and rules, and the rules depend on nothing above them. The library is one crate, and each layer and jurisdiction is a namespace in it. `cargo xtask check` enforces which namespace may use which, from the list in `xtask/src/boundaries.rs`.
 
 *Diagram: Every layer depends on the rules, and the rules depend on none of them (Layers and what each one depends on)*
 
@@ -70,7 +70,7 @@ Interview · Screens people design · Collects facts and choices\
 Optimizer · Runs each allowed choice · Recommends the lowest total\
 PDF forms · Places facts on official forms · Never calculates\
 Engine and ruleset · Builds the graph for a year, evaluates it, and explains every number\
-State rules · One crate per state, can read federal facts\
+State rules · One namespace per state, can read federal facts\
 Federal rules · Can never read a state fact\
 Shared facts about the household, and yearly parameters
 
@@ -131,7 +131,8 @@ result.explain("us.taxable_income");
 - It includes its own rules and parameters. PDF templates are an optional feature, because they are large.
 - Bad input returns an error. The library never panics on it.
 - Input and output are documented, versioned JSON, the same format the app uses for save files.
-- Only the `henry-tax` crate is public. The other crates are internal and may change freely.
+- `henry-tax` is one crate. Its macros are published as `henry-tax-macros`, because Rust requires that, but nobody should use them directly. The WebAssembly, command line and `xtask` crates are never published.
+- Only what `henry-tax` exports is public. Its internal modules may change freely.
 - Automated checks build small example programs in Rust, Node and a plain web page, each outside the main workspace.
 
 ### Repository layout
@@ -140,19 +141,20 @@ result.explain("us.taxable_income");
 AGENTS.md          how any agent starts work here
 .github/           issue forms, checks, code owners
 .devcontainer/     sandbox for running agents
-crates/
-  henry-tax/       the public library
+src/               the public library, one crate with a module per namespace
   engine/          graph, evaluation, Money, errors
-  engine-macros/   #[rule], choice!, unsupported!
   facts/           world facts and choices, one file per topic
-  rules-us/        federal rules, one module per topic
-  rules-ma/  rules-ny/  rules-ga/   one crate per state
-  rulebook/        gathers all crates into a ruleset
+  us/              federal rules, one file or folder per topic
+  ma/  ny/  ga/    one namespace per state
+  rulebook/        gathers all namespaces into a ruleset
   optimizer/       compares choices
   forms/           maps facts to PDF fields
   lint/            graph checks
+crates/
+  macros/          #[rule], choice!, unsupported! (Rust requires a separate crate)
   wasm/            npm package, also used by the app
   cli/             developer tool
+xtask/             repository checks, including which namespace may use which
 params/us/2025.toml      rates and limits, one file per year
 forms-src/us/2025/       official PDFs and field maps
 cases/us/2025/           test cases with expected answers
@@ -266,7 +268,7 @@ Create one when another rule, a form line, a choice or an explanation needs the 
 
 ### Money and rounding
 
-- `Money` is a whole number of cents. Floating point is banned in rule crates.
+- `Money` is a whole number of cents. Floating point is banned in the library.
 - Rates and ratios use exact decimals. Turning one into money requires a named rounding method.
 - Round only where the instructions say to. When a line adds several amounts, add the cents first and round the total.
 - Below the income limit where the IRS requires its tax table, results must match the printed table, which differs slightly from the bracket formula. Test every row.
@@ -306,11 +308,11 @@ fn total_deductions_v2025(main, qbi, temporary) -> Eval<Money>
 
 As of 2023, 31 states and DC started from federal AGI, five from federal taxable income, and five from neither ([Tax Policy Center](https://taxpolicycenter.org/briefing-book/how-do-state-individual-income-taxes-conform-federal-income-taxes)). The five are Alabama, Arkansas, Mississippi, New Jersey and Pennsylvania.
 
-- **Same file layout in every state crate:** residency, income, deductions, tax, credits, local.
+- **Same file layout in every state namespace:** residency, income, deductions, tax, credits, local.
 - **No configurable “generic state”.** It would fill up with special cases.
 - **States tied to older federal law** re-run the federal rules with a changed ruleset. The result has its own name and never replaces `us.agi`.
 - **Tax paid to another state** is an ordinary link: the home state’s credit reads the other state’s finished tax. If two states would each wait on the other, one is declared unsupported until handled.
-- **Shared facts move up.** A fact needed by one state lives with that state. When a second state needs it, move it to the shared `facts` crate.
+- **Shared facts move up.** A fact needed by one state lives with that state. When a second state needs it, move it to the shared `facts` namespace.
 - **Different definitions stay different.** If two states define “resident” differently, collect days present and permanent home, and let each state decide.
 
 ### Unsupported situations
@@ -404,6 +406,7 @@ format = "whole_dollars"
 | --- | --- |
 | No loops, even ones that could only occur in rare cases | Rules that wait on each other |
 | Exactly one rule per derived fact per year | Gaps and overlaps in year ranges |
+| Every input is in a namespace the rule may read | A `us.*` rule reading an `ma.*` fact |
 | Every input exists in that year | A 2025 rule using a fact removed in 2024 |
 | Every derived fact is used | Dead rules, forgotten connections |
 | Every world fact is used and has a question | Needless data collection, unasked facts |
@@ -415,7 +418,7 @@ format = "whole_dollars"
 | Every rule has a test case written by someone else | Self-checked rules |
 | Every rule is signed off for a year marked for release | Old law carried forward |
 
-The Rust compiler covers the rest: wrong types, unknown facts, unhandled filing statuses, and federal code trying to use state code. Rule crates also ban floating point, `unwrap` and catch-all matches on filing status.
+The Rust compiler covers the rest: wrong types, unknown facts, and unhandled filing statuses. `cargo xtask check` stops federal code from using state code. Rule code also bans floating point, `unwrap` and catch-all matches on filing status.
 
 Exceptions go in one file, each with a reason. There are no inline overrides.
 
@@ -735,7 +738,7 @@ role: rule-writer            # case-writer, form-writer, reviewer
 sources: [Schedule 8812 instructions for each year]
 reads: [us.magi.child_tax_credit, us.ctc.before_limit]
 produces: [us.ctc.after_limit]
-owned_files: [crates/rules-us/src/child_credit/phase_out.rs]
+owned_files: [src/us/child_credit/phase_out.rs]
 needs: [T2-01]               # must be merged first
 not_included: [refundable part, see T2-05]
 accept:

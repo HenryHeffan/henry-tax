@@ -6,11 +6,7 @@ version = 4
 name = "henry-tax"
 version = "0.0.0"
 dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
- "henry-tax-forms",
- "henry-tax-optimizer",
- "henry-tax-rulebook",
+ "henry-tax-macros",
 ]
 
 [[package]]
@@ -18,99 +14,11 @@ name = "henry-tax-cli"
 version = "0.0.0"
 dependencies = [
  "henry-tax",
- "henry-tax-lint",
 ]
 
 [[package]]
-name = "henry-tax-engine"
+name = "henry-tax-macros"
 version = "0.0.0"
-dependencies = [
- "henry-tax-engine-macros",
-]
-
-[[package]]
-name = "henry-tax-engine-macros"
-version = "0.0.0"
-
-[[package]]
-name = "henry-tax-facts"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
-]
-
-[[package]]
-name = "henry-tax-forms"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
-]
-
-[[package]]
-name = "henry-tax-lint"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
- "henry-tax-forms",
- "henry-tax-rulebook",
-]
-
-[[package]]
-name = "henry-tax-optimizer"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
-]
-
-[[package]]
-name = "henry-tax-rulebook"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
- "henry-tax-rules-ga",
- "henry-tax-rules-ma",
- "henry-tax-rules-ny",
- "henry-tax-rules-us",
-]
-
-[[package]]
-name = "henry-tax-rules-ga"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
- "henry-tax-rules-us",
-]
-
-[[package]]
-name = "henry-tax-rules-ma"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
- "henry-tax-rules-us",
-]
-
-[[package]]
-name = "henry-tax-rules-ny"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
- "henry-tax-rules-us",
-]
-
-[[package]]
-name = "henry-tax-rules-us"
-version = "0.0.0"
-dependencies = [
- "henry-tax-engine",
- "henry-tax-facts",
-]
 
 [[package]]
 name = "henry-tax-wasm"
