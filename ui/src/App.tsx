@@ -8,7 +8,7 @@ import { Pdfs } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { finalOf, Reasons, Summary, Working } from "./Results";
-import { empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
+import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
 import { SCREENS, type Screen, type State, screensFor } from "./screens";
 import { type States, store } from "./store";
 import { Progress, Welcome } from "./Welcome";
@@ -122,8 +122,12 @@ export function App() {
   const all = screensFor(description);
   const listed = (name: string) =>
     ((saved.household[description.lists.find((list) => list.list === name)?.name ?? ""] as Items | undefined)?.items ?? []).length > 0;
+  const saidYes = (name: string) =>
+    description.facts.some((fact) => fact.fact === name && answerTo(description, saved, fact, "return/r1") === true);
   const screens = [
-    ...all.filter((screen) => (!screen.list || listed(screen.list.name)) && (!screen.state || states[screen.state])),
+    ...all.filter(
+      ({ list, state, onlyIf }) => (!list || listed(list.name)) && (!state || states[state]) && (!onlyIf || saidYes(onlyIf)),
+    ),
     REVIEW,
     PDFS,
   ];
