@@ -144,3 +144,70 @@ fn types_name_every_fact() {
         assert!(types.contains(part), "{part}: {types}");
     }
 }
+
+/// The household of a case, as a saved return.
+fn household(case: &str) -> Value {
+    let case: Value = serde_json::from_str(case).unwrap();
+    serde_json::json!({"format": 1, "year": case["year"], "household": case["household"]})
+}
+
+// The totals are from the notes of these cases, which were worked out by hand.
+#[test]
+fn choices_are_compared_over_every_return() {
+    let names = ["Federal".to_owned(), "Massachusetts".to_owned()];
+    for (case, standard, itemized, saves) in [
+        (
+            include_str!("../../cases/us-ma-2023-chooses-to-itemize-for-medical-costs.json"),
+            "-304",
+            "-702",
+            "398",
+        ),
+        (
+            include_str!("../../cases/us-ma-2024-chooses-to-itemize-for-medical-costs.json"),
+            "-201",
+            "-728",
+            "527",
+        ),
+        (
+            include_str!(
+                "../../cases/us-ma-2025-keeps-the-standard-deduction-with-medical-costs.json"
+            ),
+            "-253",
+            "-629",
+            "376",
+        ),
+    ] {
+        let mut saved = household(case);
+        // It doesn't matter what is chosen now, or whether anything is.
+        for chosen in [Some("standard"), Some("itemized"), None] {
+            let answers = saved["household"]["returns"][0].as_object_mut().unwrap();
+            answers.remove("federal_deduction");
+            if let Some(chosen) = chosen {
+                answers.insert("federal_deduction".into(), chosen.into());
+            }
+            let reply = parse(compare(&saved.to_string(), &names));
+            let choice = &reply["choices"][0];
+            assert_eq!(choice["fact"], "facts.federal_deduction");
+            assert_eq!(choice["best"], "itemized");
+            let dollars = |amount: &Value| amount.as_str().unwrap().replace(".00", "");
+            assert_eq!(dollars(&choice["saves"]), saves);
+            assert_eq!(dollars(&choice["options"][0]["total"]), standard);
+            assert_eq!(dollars(&choice["options"][1]["total"]), itemized);
+        }
+
+        // Nothing is best while a return can't be finished.
+        saved["household"]["w2s"]["items"][0]["federal_withheld"] = Value::Null;
+        let person = saved["household"]["people"][0].as_object_mut().unwrap();
+        person.remove("massachusetts_person.health_insurance");
+        let reply = parse(compare(&saved.to_string(), &names));
+        let choice = &reply["choices"][0];
+        assert!(choice["best"].is_null() && choice["saves"].is_null());
+        assert!(choice["options"][0]["total"].is_null());
+
+        // Without the medical costs there is nothing to choose.
+        saved["household"]["deductions"]["items"] = serde_json::json!([]);
+        let reply = parse(compare(&saved.to_string(), &names));
+        assert_eq!(reply["choices"], serde_json::json!([]));
+    }
+    assert!(compare(EMPTY, &["Texas".into()]).is_err());
+}

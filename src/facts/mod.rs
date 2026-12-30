@@ -51,7 +51,11 @@ pub const MODULE: Module = Module {
         contact::FACTS,
         designee::FACTS,
         refund::FACTS,
-        &[FilingStatus::INFO, AccountKind::INFO],
+        &[
+            FederalDeduction::INFO,
+            FilingStatus::INFO,
+            AccountKind::INFO,
+        ],
     ],
     lists: &[
         w2s::LISTS,

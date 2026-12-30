@@ -24,6 +24,16 @@ pub fn evaluate(saved: &str) -> Result<String, String> {
     api::evaluate(saved)
 }
 
+/// What each option of an open choice leads to, over all of the named returns together.
+#[wasm_bindgen]
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "bindings can't borrow a list of text"
+)]
+pub fn compare(saved: &str, returns: Vec<String>) -> Result<String, String> {
+    api::compare(saved, &returns)
+}
+
 /// Every official form for a saved return, and what stops each from being final.
 #[cfg(feature = "pdf")]
 #[wasm_bindgen]

@@ -1,6 +1,6 @@
 // Runs the engine away from the page, so that typing never waits for it.
 import { answer, report } from "./connect";
-import init, { describe, evaluate, explain, years } from "./generated/henry_tax_wasm.js";
+import init, { compare, describe, evaluate, explain, years } from "./generated/henry_tax_wasm.js";
 import { SIZE } from "./generated/size";
 import { counted } from "./progress";
 
@@ -8,6 +8,7 @@ const calls = {
   years: () => JSON.stringify(Array.from(years())),
   describe,
   evaluate,
+  compare,
   explain,
 };
 

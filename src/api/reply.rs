@@ -125,6 +125,35 @@ replies! {
         pub not_needed: Vec<About>,
     }
 
+    pub struct Compared {
+        pub choices: Vec<ComparedChoice>,
+    }
+
+    /// What each option of a choice leads to.
+    pub struct ComparedChoice {
+        #[cfg_attr(feature = "types", ts(type = "AnswerFact"))]
+        pub fact: &'static str,
+        pub of: String,
+        /// The option with the lowest total. Empty if they are equal, or if one can't be finished.
+        pub best: Option<&'static str>,
+        /// How much less it is than the next one.
+        pub saves: Option<String>,
+        pub options: Vec<ComparedOption>,
+    }
+
+    pub struct ComparedOption {
+        pub option: &'static str,
+        pub returns: Vec<ComparedReturn>,
+        /// What all of the returns owe together. A refund is below zero.
+        pub total: Option<String>,
+    }
+
+    pub struct ComparedReturn {
+        pub name: &'static str,
+        /// What it owes. A refund is below zero. Empty if it can't be finished yet.
+        pub owed: Option<String>,
+    }
+
     pub struct Explained {
         /// The fact that was asked about first, then everything behind it.
         pub steps: Vec<ExplainedStep>,

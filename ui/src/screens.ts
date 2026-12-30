@@ -95,9 +95,10 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "deductions",
     title: "Other deductions",
-    intro: "Add what you paid during the year. We’ll use these only if they come to more than the standard deduction, and we already count state tax taken from your pay.",
+    intro: "Add what you paid during the year. We’ll use these if they come to more than the standard deduction, and we already count state tax taken from your pay.",
     also: { MA: "Massachusetts takes off gifts to charity either way, so add those even if they are small." },
     list: { name: "deductions", kind: "Property tax, gifts to charity, large medical bills or other things to deduct", one: "deduction", add: "Add another deduction" },
+    facts: ["facts.federal_deduction"],
   },
   {
     id: "else",
@@ -418,7 +419,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
+  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -427,6 +428,7 @@ const CODES: Pick<
     head_of_household: "Head of household",
     surviving_spouse: "Qualifying surviving spouse",
   },
+  "facts.federal_deduction": { standard: "The standard deduction", itemized: "My itemized deductions" },
   "facts.person.home_state": HOME_NAMES,
   "facts.new_york_person.city_residence": {
     AllYear: "Yes, for the whole year",

@@ -1,8 +1,9 @@
 // The questions on one screen, for the return and for each person on it. Only what can still
 // matter is asked, as the engine sees it.
 import { Fragment, useRef, useState } from "react";
-import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
+import type { AnswerFact, Description, Evaluated, FactDescription, Return } from "./engine/generated/types";
 import { Borough, BY_BOROUGH, COUNTY, isElsewhere } from "./Borough";
+import { COMPARED, Comparison } from "./Comparison";
 import { placeOf, Question } from "./Question";
 import { belongs, GROUPS, type Group, inParts, wording } from "./screens";
 import { HOME, isState, type StateCode } from "./states";
@@ -15,6 +16,8 @@ type Props = {
   saved: Saved;
   evaluated: Evaluated;
   facts: readonly AnswerFact[];
+  /** The returns that a choice can change. */
+  returns: readonly Return[];
   tick?: true | undefined;
   /** For what only goes on the forms: the places of the questions that someone's forms show. */
   details?: ReadonlySet<string> | undefined;
@@ -67,7 +70,7 @@ function Ticked({ words }: { words: string }) {
   );
 }
 
-export function Questions({ description, saved, evaluated, facts, tick, details, also, onChange }: Props) {
+export function Questions({ description, saved, evaluated, facts, returns, tick, details, also, onChange }: Props) {
   // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
   const [editing, setEditing] = useState<string>();
   // A ZIP code isn't an answer while someone retypes it, so the state that the last one gave is kept here.
@@ -111,6 +114,7 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
   const ask = (one: Asked, label?: string) => (
     <div key={one.fact.fact} data-size={label && SIZES[one.fact.fact.split(".").at(-1) ?? ""]} onFocus={() => setEditing(placeOf(one.fact.fact, one.of))} onBlur={() => setEditing(undefined)}>
       <Question {...one} label={label} year={saved.year} filerHome={one.fact.fact === HOME ? filerHome(one.of) : undefined} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
+      {COMPARED.some((fact) => fact === one.fact.fact) && <Comparison fact={one.fact.fact} of={one.of} saved={saved} returns={returns} />}
     </div>
   );
 

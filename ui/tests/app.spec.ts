@@ -436,3 +436,36 @@ test("a borough gives the county and school district, and only others have to ty
   const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
+
+test("someone who can choose a deduction sees what each one leads to", async ({ page }) => {
+  await start(page);
+  // An invented person. The amounts are in the case's note.
+  const { format, year, household } = JSON.parse(readFileSync("../cases/us-ma-2024-chooses-to-itemize-for-medical-costs.json", "utf8"));
+  delete household.returns[0].federal_deduction;
+  const buffer = Buffer.from(JSON.stringify({ format, year, household }));
+  await page.getByText("Save or open a file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await expect(page.getByLabel("Tax year")).toHaveValue("2024");
+
+  await go(page, "Review");
+  await page.getByRole("button", { name: "Which deduction do you want" }).click();
+  const comparison = page.locator(".comparison");
+  await expect(comparison).toContainText("“My itemized deductions” leaves you $527 better off");
+  await expect(comparison.getByRole("row", { name: "The standard deduction" })).toContainText("Refund of $201");
+  await expect(comparison.getByRole("row", { name: "My itemized deductions" })).toContainText("Refund of $728");
+  const { violations } = await audit(page);
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choice.png`, fullPage: true });
+
+  // Nothing is chosen for them, and choosing the other one is allowed but mentioned.
+  const question = page.locator('[data-fact="facts.federal_deduction"]');
+  await expect(question.getByRole("radio", { checked: true })).toHaveCount(0);
+  await question.getByLabel("The standard deduction").check();
+  await go(page, "Review");
+  await expect(page.getByText("would leave you $527 better off")).toBeVisible();
+  await go(page, "Other deductions");
+  await question.getByLabel("My itemized deductions").check();
+  await expect(page.locator('[data-return="Massachusetts"]')).toContainText("$595");
+  await go(page, "Review");
+  await expect(page.getByText("better off")).toHaveCount(0);
+});

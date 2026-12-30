@@ -103,11 +103,11 @@ facts! {
         medical_deduction: Money,
         /// Everything that can be itemized.
         itemized_deductions: Money,
-        /// Whether itemizing gives a larger deduction than the standard one.
+        /// Whether the itemized deductions are used, because they are larger or were chosen.
         itemizes: bool,
-        /// The least federal tax that itemizing adds, for someone whose standard deduction is larger.
-        cost_of_itemizing: Money,
-        /// The larger of the itemized and standard deductions.
+        /// Whether someone chose to itemize although their standard deduction is larger.
+        chose_smaller_deduction: bool,
+        /// The itemized or standard deduction, whichever is used.
         deduction: Money,
         /// AGI over this lowers the senior deduction.
         senior_deduction_limit: Money,

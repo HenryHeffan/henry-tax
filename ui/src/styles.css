@@ -120,7 +120,7 @@ summary { cursor: pointer; font-weight: 600; }
 table { border-collapse: collapse; width: 100%; font-size: 0.925rem; }
 th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); font-weight: 400; }
 thead th { font-weight: 650; border: 0; }
-td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+td:nth-child(2):not(.comparison td) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 
 @media (max-width: 68rem) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.25rem; }

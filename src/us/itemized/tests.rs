@@ -47,6 +47,43 @@ fn the_larger_deduction_is_used() {
     }
 }
 
+// Only a Massachusetts resident with medical costs over the floor is asked. The 2024 floor on an AGI of
+// 60,000 is 4,500.
+#[test]
+fn a_smaller_itemized_deduction_can_be_chosen() {
+    use crate::facts::HomeState::{MA, NJ};
+    let living = |state, medical: i64, gifts: i64| {
+        let scenario = deducting(2024, &[(Medical, medical), (GiftOfMoney, gifts)]);
+        earning(scenario, 60_000).set::<facts::person::HomeState>(state)
+    };
+    let question = ["facts.federal_deduction of return/r1"];
+    // 10,000 of medical costs and 4,599, 4,600 or 4,601 of gifts, against 14,600.
+    for (gifts, asked, less) in [
+        (4_599, true, true),
+        (4_600, true, false),
+        (4_601, false, false),
+    ] {
+        let scenario = living(MA, 14_500, gifts);
+        assert_eq!(scenario.blocked::<Itemizes>() == question, asked, "{gifts}");
+        let chosen = scenario.set::<facts::FederalDeduction>(facts::FederalDeduction::Itemized);
+        assert_eq!(chosen.eval::<Itemizes>(), Ok(true));
+        assert_eq!(chosen.eval::<ChoseSmallerDeduction>(), Ok(less), "{gifts}");
+        assert_eq!(
+            dollars_of::<Deduction>(&chosen),
+            Money::dollars(10_000 + gifts)
+        );
+    }
+    let kept =
+        living(MA, 14_500, 4_599).set::<facts::FederalDeduction>(facts::FederalDeduction::Standard);
+    assert_eq!(kept.eval::<Itemizes>(), Ok(false));
+    assert_eq!(kept.eval::<ChoseSmallerDeduction>(), Ok(false));
+    assert_eq!(dollars_of::<Deduction>(&kept), Money::dollars(14_600));
+    // A dollar over the floor, and none.
+    assert_eq!(living(MA, 4_501, 0).blocked::<Itemizes>(), question);
+    assert_eq!(living(MA, 4_500, 0).eval::<Itemizes>(), Ok(false));
+    assert_eq!(living(NJ, 14_500, 0).eval::<Itemizes>(), Ok(false));
+}
+
 #[test]
 fn state_and_local_taxes_have_a_limit() {
     for (property, deducted) in [(5_999, 9_999), (6_000, 10_000), (6_001, 10_000)] {

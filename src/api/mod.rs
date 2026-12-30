@@ -11,14 +11,18 @@ mod tests;
 #[cfg(feature = "types")]
 mod types;
 
-use crate::engine::{Basis, By, Evaluation, FactRef, Kind, Ruleset, Scope, Step, Subject, Value};
+use crate::engine::{
+    AnswerProblem, Basis, By, Evaluation, FactRef, Kind, Ruleset, Scope, Step, Subject, Value,
+};
+use crate::optimizer::{self, Balance, COMPARED};
 use crate::rulebook::{self, RESULTS};
 use crate::save::{self, FORMAT, Saved, layout};
 #[cfg(feature = "pdf")]
 pub use forms::{forms, package, pdf};
 use reply::{
-    About, Blocker, Description, Evaluated, Explained, ExplainedStep, FactDescription, Failed,
-    ListDescription, Outcome, Problem, Return, Source,
+    About, Blocker, Compared, ComparedChoice, ComparedOption, ComparedReturn, Description,
+    Evaluated, Explained, ExplainedStep, FactDescription, Failed, ListDescription, Outcome,
+    Problem, Return, Source,
 };
 #[cfg(feature = "types")]
 pub use types::typescript;
@@ -75,6 +79,65 @@ pub fn evaluate(saved: &str) -> Result<String, String> {
     })
 }
 
+/// What each option of an open choice leads to, over all of the named `returns` together. A choice
+/// that can't change them isn't in the reply.
+pub fn compare(saved: &str, returns: &[String]) -> Result<String, String> {
+    let (saved, ruleset) = match read(saved) {
+        Ok(read) => read,
+        Err(failed) => return json(&failed),
+    };
+    let named = returns.iter().map(|name| {
+        let found = RESULTS.iter().find(|result| result.name == name);
+        found.ok_or_else(|| format!("there is no return called `{name}`"))
+    });
+    let results = named.collect::<Result<Vec<_>, _>>()?;
+    let mut choices = Vec::new();
+    for subject in saved.answers.subjects(Scope::Return) {
+        let fact = |key: &str| {
+            about(&ruleset, key, subject.clone()).ok_or_else(|| format!("there is no fact `{key}`"))
+        };
+        let balances = (results.iter())
+            .map(|result| {
+                Ok(Balance {
+                    refund: fact(result.refund.as_str())?,
+                    owed: fact(result.owed.as_str())?,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        for key in COMPARED {
+            let choice = fact(key.as_str())?;
+            let tried = match optimizer::compare(&ruleset, &saved.answers, &choice, &balances) {
+                Ok(tried) => tried,
+                Err(problems) => return json(&unusable(&problems)),
+            };
+            if tried.is_empty() {
+                continue;
+            }
+            let best = optimizer::best(&tried);
+            let About { fact, of } = About::new(&choice);
+            choices.push(ComparedChoice {
+                fact,
+                of,
+                best: best.map(|(option, _)| option),
+                saves: best.map(|(_, saves)| saves.to_string()),
+                options: (tried.into_iter())
+                    .map(|tried| ComparedOption {
+                        option: tried.option,
+                        total: tried.total.map(|total| total.to_string()),
+                        returns: (results.iter().zip(tried.owed))
+                            .map(|(result, owed)| ComparedReturn {
+                                name: result.name,
+                                owed: owed.ok().map(|owed| owed.to_string()),
+                            })
+                            .collect(),
+                    })
+                    .collect(),
+            });
+        }
+    }
+    json(&Compared { choices })
+}
+
 /// How a result was worked out: the rules, what they read and what they cite.
 pub fn explain(saved: &str, fact: &str, of: &str) -> Result<String, String> {
     let (saved, ruleset) = match read(saved) {
@@ -117,7 +180,11 @@ fn read(text: &str) -> Result<(Saved, Ruleset), Failed> {
 }
 
 fn evaluation<'a>(ruleset: &'a Ruleset, saved: &'a Saved) -> Result<Evaluation<'a>, Failed> {
-    Evaluation::new(ruleset, &saved.answers).map_err(|problems| Failed {
+    Evaluation::new(ruleset, &saved.answers).map_err(|problems| unusable(&problems))
+}
+
+fn unusable(problems: &[AnswerProblem]) -> Failed {
+    Failed {
         problems: problems
             .iter()
             .map(|problem| Problem {
@@ -125,7 +192,7 @@ fn evaluation<'a>(ruleset: &'a Ruleset, saved: &'a Saved) -> Result<Evaluation<'
                 what: problem.to_string(),
             })
             .collect(),
-    })
+    }
 }
 
 fn about(ruleset: &Ruleset, fact: &str, subject: Subject) -> Option<FactRef> {

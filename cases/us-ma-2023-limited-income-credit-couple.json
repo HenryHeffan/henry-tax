@@ -16,6 +16,7 @@
         ],
         "dependents": [],
         "filing_status": "married_joint",
+        "federal_deduction": "standard",
         "had_marketplace_insurance": false,
         "has_adjustments": false,
         "has_dependents": false,

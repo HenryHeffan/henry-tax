@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-ma-2025-medical-costs-just-under-standard",
+  "id": "us-ma-2025-keeps-the-standard-deduction-with-medical-costs",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040 instructions, lines 11a to 16, Standard Deduction and Tax Computation Worksheet; 2025 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2025 Massachusetts Form 1 instructions, lines 2a, 2e, 11, 22 and 29",
+  "source": "2025 Form 1040 instructions, lines 11 to 37, Standard Deduction and Tax Computation Worksheet; 2025 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2025 Massachusetts Form 1 instructions, lines 2a, 2e, 10 to 29, 37, 38 and 51 to 55",
   "worked_by": "case-writer-ma-3",
-  "note": "One job and large medical costs, in the federal 24% bracket. The itemized total is 350 less than the standard deduction, so the standard deduction is used and Massachusetts allows no medical exemption. Choosing to itemize anyway would save 460 of Massachusetts tax and add 84 of federal tax.",
+  "note": "One job and large medical costs. The federal itemized total is 350 less than the standard deduction, but Massachusetts allows its medical exemption only to someone who itemized. Itemizing: federal refund 149 + Massachusetts refund 480 = 629. Standard deduction: 233 + 20 = 253. Itemizing is worth 376 more. This person keeps the standard deduction anyway.",
   "household": {
     "returns": [
       {
@@ -32,7 +32,8 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "had_digital_assets": false
+        "had_digital_assets": false,
+        "federal_deduction": "standard"
       }
     ],
     "people": [
@@ -180,12 +181,17 @@
     {
       "fact": "us.itemizes",
       "value": false,
-      "working": "15,400 is not more than the standard deduction of 15,750. 2025 Schedule A line 18 lets a person elect to itemize anyway, but that is not the default"
+      "working": "15,400 is not more than the standard deduction of 15,750, and this person keeps the standard deduction"
+    },
+    {
+      "fact": "us.chose_smaller_deduction",
+      "value": false,
+      "working": "2025 Schedule A instructions, \"Line 18\": the box is only for electing to itemize when it is less than the standard deduction. This person does not"
     },
     {
       "fact": "us.deduction",
       "value": "15750",
-      "working": "2025 Form 1040 line 12e: the larger of 15,400 and 15,750"
+      "working": "2025 Form 1040 line 12e: the standard deduction of 15,750, larger than 15,400"
     },
     {
       "fact": "us.taxable_income",
@@ -198,37 +204,110 @@
       "working": "2025 Form 1040 line 16, 2025 Tax Computation Worksheet, Section A, row over 103,350: 114,250 x 0.24 - 7,153.00 = 20,267"
     },
     {
-      "fact": "us.cost_of_itemizing",
-      "value": "84",
-      "working": "2025 Form 1040 line 16 worked out twice, all income ordinary. Itemizing under 2025 Schedule A line 18: 130,000 - 15,400 = 114,600; 2025 Tax Computation Worksheet, Section A, row over 103,350: 114,600 x 0.24 - 7,153.00 = 20,351. Standard deduction: 114,250; 2025 Tax Computation Worksheet, Section A, row over 103,350: 114,250 x 0.24 - 7,153.00 = 20,267. 20,351 - 20,267 = 84"
+      "fact": "us.total_tax",
+      "value": "20267",
+      "working": "2025 Form 1040 line 24: 20,267 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "20500",
+      "working": "2025 Form 1040 line 33: 20,500 (line 25a, W-2 box 2) and nothing else"
+    },
+    {
+      "fact": "us.refund",
+      "value": "233",
+      "working": "2025 Form 1040 line 34: 20,500 - 20,267"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "2025 Form 1040 line 37: tax of 20,267 is not more than payments of 20,500, so 0"
+    },
+    {
+      "fact": "ma.income",
+      "value": "130000",
+      "working": "2025 Form 1 line 10: 130,000 (line 3, W-2 box 16) and nothing else"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2025 Form 1 line 11a (2025 Form 1 instructions, \"Line 11\"): Social Security and Medicare tax withheld: 8,060.00 + 1,885.00 = 9,945.00; not more than 2,000"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "2000",
+      "working": "2025 Form 1 line 16: 2,000 (line 11) + 0 (line 14, rent) + 0 (line 15)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "128000",
+      "working": "2025 Form 1 line 17: 130,000 - 2,000"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "4400",
+      "working": "2025 Form 1 line 2a: single, 4,400"
     },
     {
       "fact": "ma.medical_exemption",
       "value": "0",
-      "working": "2025 Form 1 line 2e (2025 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): allowed only if the costs were itemized on U.S. Schedule A, and the standard deduction is used, so 0"
+      "working": "2025 Form 1 line 2e (2025 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): allowed only if the costs were itemized on U.S. Schedule A, and they were not, so 0"
     },
     {
-      "fact": "ma.found.itemizing_might_help",
-      "value": true,
-      "working": "2025 Form 1 instructions, \"Line 2e\" and \"Line 22\", and 2025 Schedule A instructions, \"Line 18\". Massachusetts tax saved: the exemption would be 9,200 (U.S. Schedule A line 4), and 9,200 x 0.05 = 460. Limited Income Credit: 0, because AGI of 130,000 is over 14,000 (line 29). Not more than the whole tax: (130,000 - 2,000 (line 11) - 4,400 (line 2a)) = 123,600 x 0.05 = 6,180. Federal tax added: 84. 460 is more than 84"
+      "fact": "ma.total_exemptions",
+      "value": "4400",
+      "working": "2025 Form 1 lines 2g and 18: 4,400 (line 2a) + 0 (line 2e)"
     },
     {
-      "fact": "ma.unhandled.itemizing_might_help",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.itemizing_might_help"
-        }
-      ],
-      "working": "Electing to itemize could save 460 of Massachusetts tax for 84 of federal tax (2025 Schedule A line 18, 2025 Form 1 line 2e). The return stops"
+      "fact": "ma.income_after_exemptions",
+      "value": "123600",
+      "working": "2025 Form 1 line 19: 128,000 - 4,400"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "123600",
+      "working": "2025 Form 1 line 21: 123,600 + 0 (line 20)"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "6180",
+      "working": "2025 Form 1 line 22: 123,600 is more than 24,000, so 123,600 x 0.05 = 6,180"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "130000",
+      "working": "2025 Form 1 line 27, Massachusetts AGI worksheet: 130,000. Line 11 and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2025 Form 1 line 27 (2025 Form 1 instructions, \"No Tax Status\"): 130,000 is not 8,000 or less (single)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
+      "value": "0",
+      "working": "2025 Form 1 line 29: AGI of 130,000 is over 14,000, so there is no credit"
+    },
+    {
+      "fact": "ma.total_tax",
+      "value": "6180",
+      "working": "2025 Form 1 line 37: 6,180 (line 32) + 0 (line 34) + 0 (line 35)"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "6200",
+      "working": "2025 Form 1 line 51: 6,200 (line 38, W-2 box 17) and nothing else"
     },
     {
       "fact": "ma.refund",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.itemizing_might_help"
-        }
-      ],
-      "working": "Electing to itemize could save 460 of Massachusetts tax for 84 of federal tax (2025 Schedule A line 18, 2025 Form 1 line 2e). The return stops"
+      "value": "20",
+      "working": "2025 Form 1 lines 52 and 54: 6,200 - 6,180"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2025 Form 1 line 55: tax of 6,180 is not more than payments of 6,200, so 0"
     }
   ]
 }

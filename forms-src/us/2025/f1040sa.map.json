@@ -19,6 +19,7 @@
     {"label": "11", "fact": "us.gifts_of_money", "field": "form1[0].Page1[0].f1_23[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "12", "fact": "us.gifts_of_things", "field": "form1[0].Page1[0].f1_24[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "14", "fact": "us.charitable_gifts", "field": "form1[0].Page1[0].f1_26[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "17", "fact": "us.itemized_deductions", "field": "form1[0].Page1[0].f1_30[0]", "format": "dollars"}
+    {"label": "17", "fact": "us.itemized_deductions", "field": "form1[0].Page1[0].f1_30[0]", "format": "dollars"},
+    {"label": "18", "fact": "us.chose_smaller_deduction", "field": "form1[0].Page1[0].Line18_ReadOrder[0].c1_3[0]", "format": "check", "when": true, "box": "1"}
   ]
 }

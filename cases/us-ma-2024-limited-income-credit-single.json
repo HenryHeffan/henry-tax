@@ -15,6 +15,7 @@
         ],
         "dependents": [],
         "filing_status": "single",
+        "federal_deduction": "standard",
         "had_marketplace_insurance": false,
         "has_adjustments": false,
         "has_dependents": false,

@@ -3,25 +3,24 @@
 use super::numbers::{
     GiftsLimitRate, GiftsOfThingsLimit, LowerRateMiddleRate, LowerRateTopRate, MedicalFloorRate,
     MortgageLimit, NetInvestmentIncomeTaxRate, OlderMortgageLimit, StateTaxLimit,
-    StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart, TaxRates,
-    TaxTableLimit,
+    StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
 };
-use super::tax::tax_on;
 use super::unhandled::{LargeGifts, LimitedMortgage, OtherDeductions, OtherStatus};
 use super::{
-    Agi, AlternativeMinimumTax, CharitableGifts, CostOfItemizing, Deduction, GiftsOfMoney,
-    GiftsOfThings, ItemizedDeductions, Itemizes, LowerRateIncome, MedicalDeduction,
-    MedicalExpenses, MedicalFloor, MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid,
-    StandardDeduction, StateIncomeTaxPaid, StateTaxDeduction, StateTaxesPaid, TaxableIncome, found,
+    Agi, AlternativeMinimumTax, CharitableGifts, ChoseSmallerDeduction, Deduction, GiftsOfMoney,
+    GiftsOfThings, ItemizedDeductions, Itemizes, MedicalDeduction, MedicalExpenses, MedicalFloor,
+    MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid, StandardDeduction,
+    StateIncomeTaxPaid, StateTaxDeduction, StateTaxesPaid, found,
 };
 use crate::engine::{
-    Date, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known,
-    join, outcomes, read_all, rule,
+    Date, Eval, ExactAmount, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule,
+    any_known, join, outcomes, read_all, rule,
 };
 use crate::facts::deductions::{Amount, Kind};
 use crate::facts::mortgages::{Interest, Limited, Points, Principal, Started};
+use crate::facts::person::HomeState;
 use crate::facts::{
-    self, Box14Kind, DeductionKind, Deductions, DividendForms, FilingStatus, InterestForms,
+    self, Box14Kind, DeductionKind, Deductions, DividendForms, FederalDeduction, InterestForms,
     Mortgages, UnemploymentForms, dividend_forms, interest_forms, mortgages, retirement_forms,
     unemployment_forms, w2s,
 };
@@ -236,17 +235,46 @@ fn itemized_deductions(
     Ok(medical + taxes + interest + gifts)
 }
 
-// When the itemized ones are larger, they never give more tax. When they are a little smaller, they
-// can still give less, which `itemizing_might_help` looks for.
+// When the itemized ones are larger, they never give more tax. When they are smaller, people can still
+// choose them. That is only asked when a state we handle might give more for it: Massachusetts, which
+// takes off the medical costs of someone who itemizes here. `itemizing_might_help` looks for the rest.
 #[rule(
     fact = Itemizes,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, line 12 (line 12e in 2025), Itemized Deductions",
+    cite = "Instructions for Form 1040, line 12 (line 12e in 2025), Itemized Deductions; Schedule A \
+            (Form 1040), line 18; Massachusetts Form 1 Instructions, line 2e, Medical/Dental Expenses",
 )]
-fn itemizes(itemized: In<ItemizedDeductions>, standard: In<StandardDeduction>) -> Eval<bool> {
-    let (itemized, standard) = read_all!(itemized, standard)?;
-    Ok(itemized > standard)
+fn itemizes(
+    itemized: In<ItemizedDeductions>,
+    standard: In<StandardDeduction>,
+    medical: In<MedicalDeduction>,
+    people: List<Person, HomeState>,
+    choice: In<FederalDeduction>,
+) -> Eval<bool> {
+    let (itemized, standard, medical) = read_all!(itemized, standard, medical)?;
+    if itemized > standard {
+        return Ok(true);
+    }
+    if medical == Money::ZERO || !people.any(HomeState, |state| state == facts::HomeState::MA)? {
+        return Ok(false);
+    }
+    Ok(choice.get()? == FederalDeduction::Itemized)
+}
+
+#[rule(
+    fact = ChoseSmallerDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), line 18",
+)]
+fn chose_smaller_deduction(
+    itemizes: In<Itemizes>,
+    itemized: In<ItemizedDeductions>,
+    standard: In<StandardDeduction>,
+) -> Eval<bool> {
+    let (itemizes, itemized, standard) = read_all!(itemizes, itemized, standard)?;
+    Ok(itemizes && itemized < standard)
 }
 
 #[rule(
@@ -262,35 +290,6 @@ fn deduction(
 ) -> Eval<Money> {
     let (itemizes, itemized, standard) = read_all!(itemizes, itemized, standard)?;
     Ok(if itemizes { itemized } else { standard })
-}
-
-// A state can give more to someone who itemizes, even when that is the smaller deduction. Income at
-// ordinary rates pushes up the income at lower rates, so this can be less than the real cost.
-#[rule(
-    fact = CostOfItemizing,
-    scope = Return,
-    years = 2023..,
-    cite = "Schedule A (Form 1040), line 18; Instructions for Form 1040, line 16",
-)]
-fn cost_of_itemizing(
-    rates: Param<TaxRates>,
-    table_limit: Param<TaxTableLimit>,
-    itemized: In<ItemizedDeductions>,
-    standard: In<StandardDeduction>,
-    taxable: In<TaxableIncome>,
-    lower_rate: In<LowerRateIncome>,
-    status: In<FilingStatus>,
-) -> Eval<Money> {
-    let (rates, table_limit) = read_all!(rates, table_limit)?;
-    let (itemized, standard, taxable, lower_rate, status) =
-        read_all!(itemized, standard, taxable, lower_rate, status)?;
-    let ordinary = taxable - lower_rate;
-    // Some of the standard deduction may do nothing here, so losing it may cost nothing.
-    if itemized >= standard || ordinary <= Money::ZERO {
-        return Ok(Money::ZERO);
-    }
-    let tax = |income| tax_on(income, rates(status), table_limit);
-    Ok(tax(ordinary + (standard - itemized)) - tax(ordinary))
 }
 
 // Publication 936 is needed when any of these is true. New York's own limits are never lower.
@@ -443,7 +442,7 @@ pub const RULES: &[Rule] = &[
     ITEMIZED_DEDUCTIONS,
     ITEMIZES,
     DEDUCTION,
-    COST_OF_ITEMIZING,
+    CHOSE_SMALLER_DEDUCTION,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,
     ITEMIZING_MIGHT_HELP,

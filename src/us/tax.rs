@@ -72,7 +72,7 @@ fn income_tax(
 }
 
 /// Below the limit this is what the printed table shows: the tax on the middle of its row.
-pub(super) fn tax_on(taxable: Money, rates: Brackets, table_limit: Money) -> Money {
+fn tax_on(taxable: Money, rates: Brackets, table_limit: Money) -> Money {
     let amount = if taxable < table_limit {
         middle_of_row(taxable)
     } else {

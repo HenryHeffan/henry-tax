@@ -124,15 +124,6 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::ItemizingMightHelp,
-    years = 2023..,
-    applies_if = found::ItemizingMightHelp,
-    otherwise = false,
-    effect = MayOverpay,
-    reason = "Massachusetts takes off your medical costs only if you itemize on your federal return. Your standard deduction there is larger, but itemizing anyway could save you more Massachusetts tax than it adds in federal tax. We can't prepare the returns that way yet.",
-}
-
-unsupported! {
     fact = unhandled::Surtax,
     years = 2023..,
     applies_if = found::Surtax,
@@ -200,7 +191,6 @@ pub const RULES: &[Rule] = &[
     MIXED_INSURANCE,
     OVERPAID_FAMILY_LEAVE,
     GAVE_OTHER_THINGS,
-    ITEMIZING_MIGHT_HELP,
     SURTAX,
     SENIOR_CREDIT,
     OTHER_DEDUCTIONS,

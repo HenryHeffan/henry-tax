@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-ma-2023-medical-costs-just-under-standard",
+  "id": "us-ma-2023-chooses-to-itemize-for-medical-costs",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Form 1040 instructions, lines 11 to 16, Standard Deduction and Tax Table; 2023 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2023 Massachusetts Form 1 instructions, lines 2a, 2e, 11, 22 and 29",
+  "source": "2023 Form 1040 instructions, lines 11 to 37, Standard Deduction and Tax Table; 2023 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2023 Massachusetts Form 1 instructions, lines 2a, 2e, 10 to 29, 37, 38 and 50 to 54",
   "worked_by": "case-writer-ma-3",
-  "note": "One job and large medical costs, in the federal 22% bracket. The itemized total is 350 less than the standard deduction, so the standard deduction is used and Massachusetts allows no medical exemption. Choosing to itemize anyway would save 475 of Massachusetts tax and add 77 of federal tax.",
+  "note": "One job and large medical costs. The federal itemized total is 350 less than the standard deduction, but Massachusetts allows its medical exemption only to someone who itemized. Itemizing: federal refund 157 + Massachusetts refund 545 = 702. Standard deduction: 234 + 70 = 304. Itemizing is worth 398 more. This person chooses to itemize.",
   "household": {
     "returns": [
       {
@@ -32,7 +32,8 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "had_digital_assets": false
+        "had_digital_assets": false,
+        "federal_deduction": "itemized"
       }
     ],
     "people": [
@@ -180,56 +181,134 @@
     },
     {
       "fact": "us.itemizes",
-      "value": false,
-      "working": "13,500 is not more than the standard deduction of 13,850. 2023 Schedule A line 18 lets a person elect to itemize anyway, but that is not the default"
+      "value": true,
+      "working": "2023 Schedule A instructions, \"Line 18\": 13,500 is less than the standard deduction of 13,850, but this person elects to itemize"
+    },
+    {
+      "fact": "us.chose_smaller_deduction",
+      "value": true,
+      "working": "2023 Schedule A instructions, \"Line 18\": the box is checked, because 13,500 is less than 13,850 and this person elects to itemize"
     },
     {
       "fact": "us.deduction",
-      "value": "13850",
-      "working": "2023 Form 1040 line 12: the larger of 13,500 and 13,850"
+      "value": "13500",
+      "working": "2023 Form 1040 line 12: 13,500 from 2023 Schedule A line 17, elected on 2023 Schedule A line 18 in place of 13,850"
     },
     {
       "fact": "us.taxable_income",
-      "value": "71150",
-      "working": "2023 Form 1040 line 15: 85,000 - 13,850"
+      "value": "71500",
+      "working": "2023 Form 1040 line 15: 85,000 - 13,500"
     },
     {
       "fact": "us.income_tax",
-      "value": "10966",
-      "working": "2023 Form 1040 line 16, 2023 Tax Table row 71,150 to 71,200, single column: 10,966"
+      "value": "11043",
+      "working": "2023 Form 1040 line 16, 2023 Tax Table row 71,500 to 71,550, single column: 11,043"
     },
     {
-      "fact": "us.cost_of_itemizing",
-      "value": "77",
-      "working": "2023 Form 1040 line 16 worked out twice, all income ordinary. Itemizing under 2023 Schedule A line 18: 85,000 - 13,500 = 71,500; 2023 Tax Table row 71,500 to 71,550, single column: 11,043. Standard deduction: 71,150; 2023 Tax Table row 71,150 to 71,200, single column: 10,966. 11,043 - 10,966 = 77"
+      "fact": "us.total_tax",
+      "value": "11043",
+      "working": "2023 Form 1040 line 24: 11,043 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "11200",
+      "working": "2023 Form 1040 line 33: 11,200 (line 25a, W-2 box 2) and nothing else"
+    },
+    {
+      "fact": "us.refund",
+      "value": "157",
+      "working": "2023 Form 1040 line 34: 11,200 - 11,043"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "2023 Form 1040 line 37: tax of 11,043 is not more than payments of 11,200, so 0"
+    },
+    {
+      "fact": "ma.income",
+      "value": "85000",
+      "working": "2023 Form 1 line 10: 85,000 (line 3, W-2 box 16) and nothing else"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2023 Form 1 line 11a (2023 Form 1 instructions, \"Line 11\"): Social Security and Medicare tax withheld: 5,270.00 + 1,232.50 = 6,502.50; not more than 2,000"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "2000",
+      "working": "2023 Form 1 line 16: 2,000 (line 11) + 0 (line 14, rent) + 0 (line 15)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "83000",
+      "working": "2023 Form 1 line 17: 85,000 - 2,000"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "4400",
+      "working": "2023 Form 1 line 2a: single, 4,400"
     },
     {
       "fact": "ma.medical_exemption",
+      "value": "9500",
+      "working": "2023 Form 1 line 2e (2023 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): the costs were itemized on U.S. Schedule A, so the amount on its line 4: 9,500"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "13900",
+      "working": "2023 Form 1 lines 2g and 18: 4,400 (line 2a) + 9,500 (line 2e)"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "69100",
+      "working": "2023 Form 1 line 19: 83,000 - 13,900"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "69100",
+      "working": "2023 Form 1 line 21: 69,100 + 0 (line 20)"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "3455",
+      "working": "2023 Form 1 line 22: 69,100 is more than 24,000, so 69,100 x 0.05 = 3,455"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "85000",
+      "working": "2023 Form 1 line 27, Massachusetts AGI worksheet: 85,000. Line 11 and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2023 Form 1 line 27 (2023 Form 1 instructions, \"No Tax Status\"): 85,000 is not 8,000 or less (single)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
       "value": "0",
-      "working": "2023 Form 1 line 2e (2023 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): allowed only if the costs were itemized on U.S. Schedule A, and the standard deduction is used, so 0"
+      "working": "2023 Form 1 line 29: AGI of 85,000 is over 14,000, so there is no credit"
     },
     {
-      "fact": "ma.found.itemizing_might_help",
-      "value": true,
-      "working": "2023 Form 1 instructions, \"Line 2e\" and \"Line 22\", and 2023 Schedule A instructions, \"Line 18\". Massachusetts tax saved: the exemption would be 9,500 (U.S. Schedule A line 4), and 9,500 x 0.05 = 475. Limited Income Credit: 0, because AGI of 85,000 is over 14,000 (line 29). Not more than the whole tax: (85,000 - 2,000 (line 11) - 4,400 (line 2a)) = 78,600 x 0.05 = 3,930. Federal tax added: 77. 475 is more than 77"
+      "fact": "ma.total_tax",
+      "value": "3455",
+      "working": "2023 Form 1 line 37: 3,455 (line 32) + 0 (line 34) + 0 (line 35)"
     },
     {
-      "fact": "ma.unhandled.itemizing_might_help",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.itemizing_might_help"
-        }
-      ],
-      "working": "Electing to itemize could save 475 of Massachusetts tax for 77 of federal tax (2023 Schedule A line 18, 2023 Form 1 line 2e). The return stops"
+      "fact": "ma.total_payments",
+      "value": "4000",
+      "working": "2023 Form 1 line 50: 4,000 (line 38, W-2 box 17) and nothing else"
     },
     {
       "fact": "ma.refund",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.itemizing_might_help"
-        }
-      ],
-      "working": "Electing to itemize could save 475 of Massachusetts tax for 77 of federal tax (2023 Schedule A line 18, 2023 Form 1 line 2e). The return stops"
+      "value": "545",
+      "working": "2023 Form 1 lines 51 and 53: 4,000 - 3,455"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2023 Form 1 line 54: tax of 3,455 is not more than payments of 4,000, so 0"
     }
   ]
 }

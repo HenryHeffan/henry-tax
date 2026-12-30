@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-ma-2024-medical-costs-just-under-standard",
+  "id": "us-ma-2024-chooses-to-itemize-for-medical-costs",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040 instructions, lines 11 to 16, Standard Deduction and Tax Table; 2024 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2024 Massachusetts Form 1 instructions, lines 2a, 2e, 11, 22 and 29",
+  "source": "2024 Form 1040 instructions, lines 11 to 37, Standard Deduction and Tax Table; 2024 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2024 Massachusetts Form 1 instructions, lines 2a, 2e, 10 to 29, 37, 38 and 50 to 54",
   "worked_by": "case-writer-ma-3",
-  "note": "One job and large medical costs, in the federal 12% bracket. The itemized total is 400 less than the standard deduction, so the standard deduction is used and Massachusetts allows no medical exemption. Choosing to itemize anyway would save 575 of Massachusetts tax and add 48 of federal tax.",
+  "note": "One job and large medical costs. The federal itemized total is 400 less than the standard deduction, but Massachusetts allows its medical exemption only to someone who itemized. Itemizing: federal refund 133 + Massachusetts refund 595 = 728. Standard deduction: 181 + 20 = 201. Itemizing is worth 527 more. This person chooses to itemize.",
   "household": {
     "returns": [
       {
@@ -32,7 +32,8 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "had_digital_assets": false
+        "had_digital_assets": false,
+        "federal_deduction": "itemized"
       }
     ],
     "people": [
@@ -179,56 +180,134 @@
     },
     {
       "fact": "us.itemizes",
-      "value": false,
-      "working": "14,200 is not more than the standard deduction of 14,600. 2024 Schedule A line 18 lets a person elect to itemize anyway, but that is not the default"
+      "value": true,
+      "working": "2024 Schedule A instructions, \"Line 18\": 14,200 is less than the standard deduction of 14,600, but this person elects to itemize"
+    },
+    {
+      "fact": "us.chose_smaller_deduction",
+      "value": true,
+      "working": "2024 Schedule A instructions, \"Line 18\": the box is checked, because 14,200 is less than 14,600 and this person elects to itemize"
     },
     {
       "fact": "us.deduction",
-      "value": "14600",
-      "working": "2024 Form 1040 line 12: the larger of 14,200 and 14,600"
+      "value": "14200",
+      "working": "2024 Form 1040 line 12: 14,200 from 2024 Schedule A line 17, elected on 2024 Schedule A line 18 in place of 14,600"
     },
     {
       "fact": "us.taxable_income",
-      "value": "45400",
-      "working": "2024 Form 1040 line 15: 60,000 - 14,600"
+      "value": "45800",
+      "working": "2024 Form 1040 line 15: 60,000 - 14,200"
     },
     {
       "fact": "us.income_tax",
-      "value": "5219",
-      "working": "2024 Form 1040 line 16, 2024 Tax Table row 45,400 to 45,450, single column: 5,219"
+      "value": "5267",
+      "working": "2024 Form 1040 line 16, 2024 Tax Table row 45,800 to 45,850, single column: 5,267"
     },
     {
-      "fact": "us.cost_of_itemizing",
-      "value": "48",
-      "working": "2024 Form 1040 line 16 worked out twice, all income ordinary. Itemizing under 2024 Schedule A line 18: 60,000 - 14,200 = 45,800; 2024 Tax Table row 45,800 to 45,850, single column: 5,267. Standard deduction: 45,400; 2024 Tax Table row 45,400 to 45,450, single column: 5,219. 5,267 - 5,219 = 48"
+      "fact": "us.total_tax",
+      "value": "5267",
+      "working": "2024 Form 1040 line 24: 5,267 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "5400",
+      "working": "2024 Form 1040 line 33: 5,400 (line 25a, W-2 box 2) and nothing else"
+    },
+    {
+      "fact": "us.refund",
+      "value": "133",
+      "working": "2024 Form 1040 line 34: 5,400 - 5,267"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "2024 Form 1040 line 37: tax of 5,267 is not more than payments of 5,400, so 0"
+    },
+    {
+      "fact": "ma.income",
+      "value": "60000",
+      "working": "2024 Form 1 line 10: 60,000 (line 3, W-2 box 16) and nothing else"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2024 Form 1 line 11a (2024 Form 1 instructions, \"Line 11\"): Social Security and Medicare tax withheld: 3,720.00 + 870.00 = 4,590.00; not more than 2,000"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "2000",
+      "working": "2024 Form 1 line 16: 2,000 (line 11) + 0 (line 14, rent) + 0 (line 15)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "58000",
+      "working": "2024 Form 1 line 17: 60,000 - 2,000"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "4400",
+      "working": "2024 Form 1 line 2a: single, 4,400"
     },
     {
       "fact": "ma.medical_exemption",
+      "value": "11500",
+      "working": "2024 Form 1 line 2e (2024 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): the costs were itemized on U.S. Schedule A, so the amount on its line 4: 11,500"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "15900",
+      "working": "2024 Form 1 lines 2g and 18: 4,400 (line 2a) + 11,500 (line 2e)"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "42100",
+      "working": "2024 Form 1 line 19: 58,000 - 15,900"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "42100",
+      "working": "2024 Form 1 line 21: 42,100 + 0 (line 20)"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "2105",
+      "working": "2024 Form 1 line 22: 42,100 is more than 24,000, so 42,100 x 0.05 = 2,105"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "60000",
+      "working": "2024 Form 1 line 27, Massachusetts AGI worksheet: 60,000. Line 11 and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2024 Form 1 line 27 (2024 Form 1 instructions, \"No Tax Status\"): 60,000 is not 8,000 or less (single)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
       "value": "0",
-      "working": "2024 Form 1 line 2e (2024 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): allowed only if the costs were itemized on U.S. Schedule A, and the standard deduction is used, so 0"
+      "working": "2024 Form 1 line 29: AGI of 60,000 is over 14,000, so there is no credit"
     },
     {
-      "fact": "ma.found.itemizing_might_help",
-      "value": true,
-      "working": "2024 Form 1 instructions, \"Line 2e\" and \"Line 22\", and 2024 Schedule A instructions, \"Line 18\". Massachusetts tax saved: the exemption would be 11,500 (U.S. Schedule A line 4), and 11,500 x 0.05 = 575. Limited Income Credit: 0, because AGI of 60,000 is over 14,000 (line 29). Not more than the whole tax: (60,000 - 2,000 (line 11) - 4,400 (line 2a)) = 53,600 x 0.05 = 2,680. Federal tax added: 48. 575 is more than 48"
+      "fact": "ma.total_tax",
+      "value": "2105",
+      "working": "2024 Form 1 line 37: 2,105 (line 32) + 0 (line 34) + 0 (line 35)"
     },
     {
-      "fact": "ma.unhandled.itemizing_might_help",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.itemizing_might_help"
-        }
-      ],
-      "working": "Electing to itemize could save 575 of Massachusetts tax for 48 of federal tax (2024 Schedule A line 18, 2024 Form 1 line 2e). The return stops"
+      "fact": "ma.total_payments",
+      "value": "2700",
+      "working": "2024 Form 1 line 50: 2,700 (line 38, W-2 box 17) and nothing else"
     },
     {
       "fact": "ma.refund",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.itemizing_might_help"
-        }
-      ],
-      "working": "Electing to itemize could save 575 of Massachusetts tax for 48 of federal tax (2024 Schedule A line 18, 2024 Form 1 line 2e). The return stops"
+      "value": "595",
+      "working": "2024 Form 1 lines 51 and 53: 2,700 - 2,105"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2024 Form 1 line 54: tax of 2,105 is not more than payments of 2,700, so 0"
     }
   ]
 }

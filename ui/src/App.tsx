@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { BetterChoice, COMPARED } from "./Comparison";
 import { Copies } from "./Copies";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
@@ -247,12 +248,15 @@ export function App() {
           {now.intro && <p className="intro">{now.intro}</p>}
           {STATES.filter(residentOf).map((state) => now.also?.[state] && <p className="intro" key={state}>{now.also[state]}</p>)}
           {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
+          {/* What someone lists here can raise a question about it. */}
+          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} />}
           {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions
               description={description}
               saved={saved}
               evaluated={evaluated.reply}
               facts={now.facts}
+              returns={returns}
               tick={now.tick}
               also={now.formsNeed && forms.found && missingOn(forms.found, agencies)}
               details={now.details && forms.found && detailsOn(forms.found, agencies)}
@@ -261,7 +265,6 @@ export function App() {
           )}
           {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
-          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
             <Review description={description} residency={residencyOf(evaluated.of)} returns={returns} saved={evaluated.of} evaluated={evaluated.reply} link={linkTo} />
           )}
@@ -365,6 +368,10 @@ function Review({ description, residency, returns, saved, evaluated, link }: Rev
             )}
           </section>
         );
+      })}
+      {COMPARED.map((name) => {
+        const fact = description.facts.find(({ fact }) => fact === name);
+        return fact && <BetterChoice key={name} fact={name} of="return/r1" saved={saved} returns={returns} chosen={answerTo(description, saved, fact, "return/r1")} />;
       })}
       <NoReturnFor residency={residency} />
       {settled && <NotResidentOf states={statesOnForms(description, saved).filter((state) => !residency.states.includes(state))} />}

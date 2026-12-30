@@ -94,8 +94,7 @@
     {"fact": "us.refundable_credits", "why": "Lines 27 to 31 come from forms that have no maps yet.", "must_be_zero": true},
     {"fact": "us.income_without_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
     {"fact": "us.income_for_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
-    {"fact": "us.standard_deduction", "why": "It is for line 12, which shows the larger deduction."},
-    {"fact": "us.cost_of_itemizing", "why": "It only helps to tell whether a state return would gain from itemizing."}
+    {"fact": "us.standard_deduction", "why": "It is for line 12, which shows the larger deduction."}
   ],
   "by_hand": [
     {"label": "Sign Here", "what": "Signature and date, for each of you"}

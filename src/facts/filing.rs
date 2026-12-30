@@ -10,6 +10,13 @@ choice! {
     }
 }
 
+choice! {
+    /// The deduction on the federal return. Only matters when a state gives more to someone who itemizes
+    /// and the standard deduction is larger. Everyone else gets the larger one.
+    #[ask("Which deduction do you want on your federal return?", "Your standard deduction is larger, but Massachusetts takes off medical costs only if you itemize on your federal return.")]
+    facts.federal_deduction, scope = Return { Standard, Itemized }
+}
+
 facts! {
     facts, scope = Return {
         /// Whether anyone on the return died before the end of the year. It changes who signs, and

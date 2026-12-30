@@ -226,8 +226,6 @@ facts! {
         overpaid_family_leave: bool,
         /// Whether things given to charity may count.
         gave_other_things: bool,
-        /// Whether itemizing on the federal return could save more tax here than it costs there.
-        itemizing_might_help: bool,
         /// Whether the surtax applies.
         surtax: bool,
         /// Whether the credit for high housing costs may apply.
@@ -264,8 +262,6 @@ facts! {
         overpaid_family_leave: bool,
         /// Gifts of things that count.
         gave_other_things: bool,
-        /// Medical costs that count only for someone who itemizes on the federal return.
-        itemizing_might_help: bool,
         /// The surtax on high incomes.
         surtax: bool,
         /// The credit for older people with high housing costs.

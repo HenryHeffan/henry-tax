@@ -7,8 +7,9 @@ use std::fmt::Write;
 use ts_rs::{Config, TS};
 
 use super::reply::{
-    About, AnswerKind, Blocker, Description, Evaluated, Explained, ExplainedStep, FactDescription,
-    Failed, Gap, GapEffect, ListDescription, Outcome, Problem, ResultDescription, Return, Source,
+    About, AnswerKind, Blocker, Compared, ComparedChoice, ComparedOption, ComparedReturn,
+    Description, Evaluated, Explained, ExplainedStep, FactDescription, Failed, Gap, GapEffect,
+    ListDescription, Outcome, Problem, ResultDescription, Return, Source,
 };
 #[cfg(feature = "pdf")]
 use super::reply::{Address, ByHand, Filing, FormStatus, Forms, Link, Step};
@@ -65,6 +66,10 @@ pub fn typescript() -> Result<String, String> {
         Blocker::decl(&config),
         Outcome::decl(&config),
         Evaluated::decl(&config),
+        ComparedReturn::decl(&config),
+        ComparedOption::decl(&config),
+        ComparedChoice::decl(&config),
+        Compared::decl(&config),
         Source::decl(&config),
         ExplainedStep::decl(&config),
         Explained::decl(&config),
