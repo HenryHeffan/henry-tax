@@ -113,6 +113,28 @@ fn retirement_state_withheld(amount: In<retirement_forms::states::Withheld>) -> 
     amount.get().map(dollars)
 }
 
+#[rule(
+    fact = retirement_form::EmployeeContributions,
+    scope = RetirementForms,
+    years = 2023..,
+    cite = "Form IT-1099-R (back), \"Entering whole dollar amounts\", box 9b",
+)]
+fn retirement_contributions(amount: In<retirement_forms::EmployeeContributions>) -> Eval<Money> {
+    amount.get().map(dollars)
+}
+
+#[rule(
+    fact = retirement_form_state::Distribution,
+    scope = retirement_forms::States,
+    years = 2023..,
+    cite = "Form IT-1099-R (back), \"Entering whole dollar amounts\", box 16",
+)]
+fn retirement_state_distribution(
+    amount: In<retirement_forms::states::Distribution>,
+) -> Eval<Money> {
+    amount.get().map(dollars)
+}
+
 pub const RULES: &[Rule] = &[
     W2_WAGES,
     CODED_AMOUNT,
@@ -124,6 +146,8 @@ pub const RULES: &[Rule] = &[
     RETIREMENT_GROSS,
     RETIREMENT_TAXABLE,
     RETIREMENT_STATE_WITHHELD,
+    RETIREMENT_CONTRIBUTIONS,
+    RETIREMENT_STATE_DISTRIBUTION,
 ];
 
 #[cfg(test)]

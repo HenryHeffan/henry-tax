@@ -15,8 +15,5 @@
     {"label": "21", "fact": "us.regular_medicare_tax", "field": "topmostSubform[0].Page1[0].f1_23[0]", "format": "dollars"},
     {"label": "22", "fact": "us.additional_medicare_withheld", "field": "topmostSubform[0].Page1[0].f1_24[0]", "format": "dollars"},
     {"label": "24", "fact": "us.additional_medicare_withheld", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

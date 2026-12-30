@@ -6,12 +6,13 @@ import type { About, Address, Filing, FormStatus, Forms, Gap } from "./engine/ge
 import { pdfs } from "./engine/pdfs";
 import { formsDownload, type Loaded } from "./engine/progress";
 import { Download, Progress } from "./Progress";
+import { placeOf } from "./Question";
 import { Reasons } from "./Results";
 import type { Saved } from "./saved";
 import { STATE_NAMES, type StateCode } from "./states";
 
 type Props = {
-  saved: Saved;
+  found: Found;
   /** The agencies whose returns someone wants. */
   agencies: readonly string[];
   /** Where they live now, as far as we know. */
@@ -21,32 +22,47 @@ type Props = {
 };
 type Link = (about: About) => ReactNode;
 
-export function Pdfs({ saved, agencies, home, link }: Props) {
-  const [found, setFound] = useState<{ of: Saved; reply: Forms }>();
+export type Found = { of: Saved; reply: Forms };
+
+/** What goes on the forms, once someone wants it. An older answer stays until there is a new one. */
+export function useForms(saved: Saved | undefined, wanted: boolean): { found?: Found | undefined; problem?: string | undefined } {
+  const [found, setFound] = useState<Found>();
   const [problem, setProblem] = useState<string>();
   useEffect(() => {
+    if (!saved || !wanted) return;
     let current = true;
     pdfs.list(JSON.stringify(saved)).then(
       (reply) => {
         if (!current) return;
         if ("forms" in reply) setFound({ of: saved, reply });
-        else setProblem(reply.problems.map(({ what }) => what).join("; "));
+        setProblem("forms" in reply ? undefined : reply.problems.map(({ what }) => what).join("; "));
       },
       (error: Error) => current && setProblem(error.message),
     );
     return () => {
       current = false;
     };
-  }, [saved]);
+  }, [saved, wanted]);
+  return { found: found?.of.year === saved?.year ? found : undefined, problem };
+}
 
-  if (problem) return <p className="mistake" role="alert">{problem}</p>;
-  if (!found) {
-    return (
-      <div aria-busy="true">
-        <Download of={formsDownload} what="Downloading what fills in the forms" then="Filling in your forms" />
-      </div>
-    );
-  }
+/** The places of the details that these agencies' forms show. */
+export const detailsOn = ({ reply }: Found, agencies: readonly string[]): ReadonlySet<string> =>
+  new Set(
+    reply.forms
+      .filter(({ agency, needed }) => agencies.includes(agency) && needed !== false)
+      .flatMap(({ details }) => details.map(({ fact, of }) => placeOf(fact, of))),
+  );
+
+export function FormsDownload() {
+  return (
+    <div aria-busy="true">
+      <Download of={formsDownload} what="Downloading what fills in the forms" then="Filling in your forms" />
+    </div>
+  );
+}
+
+export function Pdfs({ found, agencies, home, link }: Props) {
   const { forms, filings } = found.reply;
   return filings
     .filter(({ agency }) => agencies.includes(agency))
@@ -62,6 +78,18 @@ export function Pdfs({ saved, agencies, home, link }: Props) {
     ));
 }
 
+const answers = (count: number) => (count === 1 ? "1 answer" : `${count} answers`);
+
+function Links({ to, link }: { to: ReadonlyMap<string, About>; link: Link }) {
+  return (
+    <ul className="needed">
+      {[...to].map(([key, about]) => (
+        <li key={key}>{link(about)}</li>
+      ))}
+    </ul>
+  );
+}
+
 type FilingProps = { saved: Saved; filing: Filing; forms: readonly FormStatus[]; home: StateCode | undefined; link: Link };
 
 function OneFiling({ saved, filing, forms, home, link }: FilingProps) {
@@ -69,10 +97,13 @@ function OneFiling({ saved, filing, forms, home, link }: FilingProps) {
   const [problem, setProblem] = useState<string>();
   const { agency, name, ready } = filing;
   const included = forms.filter(({ needed, pdf }) => needed === true && pdf !== null);
-  const missing = new Map<string, About>(forms.flatMap(({ blocked }) => blocked.missing.map((about) => [`${about.fact} ${about.of}`, about])));
+  const each = (abouts: readonly About[]) => new Map(abouts.map((about) => [placeOf(about.fact, about.of), about]));
+  const missing = each(forms.flatMap(({ blocked }) => blocked.missing));
+  // Nothing depends on these, but a form without them has blanks.
+  const blank = each(forms.flatMap(({ blank }) => blank));
   const make = async () => {
-    const answers = missing.size === 1 ? "1 answer" : `${missing.size} answers`;
-    if (missing.size > 0 && !window.confirm(`Your ${name} return still needs ${answers}. A draft leaves those lines blank, and can’t be filed. Download it anyway?`)) return;
+    if (missing.size > 0 && !window.confirm(`Your ${name} return still needs ${answers(missing.size)}. A draft leaves those lines blank, and can’t be filed. Download it anyway?`)) return;
+    if (missing.size === 0 && blank.size > 0 && !window.confirm(`${answers(blank.size)} that your ${name} forms ask for ${blank.size === 1 ? "is" : "are"} missing, so ${blank.size === 1 ? "there is a blank" : "there are blanks"} on them. Download them anyway?`)) return;
     setBusy({ loaded: 0 });
     setProblem(undefined);
     try {
@@ -91,13 +122,15 @@ function OneFiling({ saved, filing, forms, home, link }: FilingProps) {
       <h2 id={`filing-${agency}`}>{name}</h2>
       {missing.size > 0 && (
         <>
-          <p className="waiting">{missing.size === 1 ? "1 answer" : `${missing.size} answers`} still needed:</p>
-          <ul className="needed">
-            {[...missing].map(([key, about]) => (
-              <li key={key}>{link(about)}</li>
-            ))}
-          </ul>
+          <p className="waiting">{answers(missing.size)} still needed:</p>
+          <Links to={missing} link={link} />
         </>
+      )}
+      {blank.size > 0 && (
+        <details open={missing.size === 0}>
+          <summary>{answers(blank.size)} to fill in the blanks on your forms</summary>
+          <Links to={blank} link={link} />
+        </details>
       )}
       {gaps.size > 0 && <Reasons gaps={[...gaps.values()]} />}
       {problems.length > 0 && (
@@ -122,7 +155,7 @@ function OneFiling({ saved, filing, forms, home, link }: FilingProps) {
       {problem && <p className="mistake" role="alert">{problem}</p>}
       {byHand.length > 0 && (
         <details>
-          <summary>What to write in with a pen</summary>
+          <summary>What to do by hand</summary>
           {byHand.map(({ form, title, by_hand }) => (
             <section key={form}>
               <h3>{title}</h3>

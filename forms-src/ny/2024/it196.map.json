@@ -31,15 +31,16 @@
     {"label": "45", "fact": "ny.itemized_before_cuts", "field": "Line45", "format": "dollars"},
     {"label": "46", "fact": "ny.itemized_cut", "field": "Line46", "format": "dollars", "blank_if_zero": true},
     {"label": "47", "fact": "ny.itemized_deductions", "field": "Line47", "format": "dollars"},
-    {"label": "49", "fact": "ny.itemized_deductions", "field": "Line49", "format": "dollars"}
+    {"label": "49", "fact": "ny.itemized_deductions", "field": "Line49", "format": "dollars"},
+    {"label": "Separate sheet, name", "fact": "facts.identity.last_name", "field": {"page": 4, "x": 72, "y": 720}, "format": "names", "optional": true, "blank_unless": "ny.union_dues_added_back"},
+    {"label": "Separate sheet, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 4, "x": 72, "y": 704}, "format": "ssn", "optional": true, "blank_unless": "ny.union_dues_added_back"},
+    {"label": "Separate sheet, year", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 72, "y": 688}, "format": "text", "says": "Form IT-196 for 2024", "blank_unless": "ny.union_dues_added_back"},
+    {"label": "Separate sheet, heading", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 72, "y": 660}, "format": "text", "says": "Itemized deduction schedule-addition adjustments", "blank_unless": "ny.union_dues_added_back"},
+    {"label": "Separate sheet, letter", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 72, "y": 640}, "format": "text", "says": "K", "blank_unless": "ny.union_dues_added_back"},
+    {"label": "Separate sheet, amount", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 100, "y": 640}, "format": "dollars", "blank_unless": "ny.union_dues_added_back"}
   ],
   "unplaced": [
     {"fact": "ny.itemized_with_limit", "why": "It is on the worksheet for line 40, which isn't filed."},
     {"fact": "ny.itemized_over_limit", "why": "It is on the worksheet for line 40, which isn't filed."}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]},
-    {"label": "Pages 2 and 3", "what": "Your Social Security number at the top of each", "until": ["facts.identity.social_security_number"]},
-    {"label": "44", "what": "If there is an amount on this line, list it on a separate sheet headed \"Itemized deduction schedule-addition adjustments\", beside the letter K, with your name and Social Security number"}
   ]
 }

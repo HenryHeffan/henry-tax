@@ -20,8 +20,5 @@
     {"label": "12", "fact": "us.gifts_of_things", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "14", "fact": "us.charitable_gifts", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "17", "fact": "us.itemized_deductions", "field": "topmostSubform[0].Page1[0].f1_34[0]", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

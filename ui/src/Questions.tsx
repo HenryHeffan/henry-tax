@@ -13,19 +13,19 @@ type Props = {
   evaluated: Evaluated;
   facts: readonly AnswerFact[];
   tick?: true | undefined;
-  /** Shows every question, even though no result needs it. */
-  all?: true | undefined;
+  /** For what only goes on the forms: the places of the questions that someone's forms show. */
+  details?: ReadonlySet<string> | undefined;
   onChange: (change: (saved: Saved) => Saved) => void;
 };
 
-export function Questions({ description, saved, evaluated, facts, tick, all, onChange }: Props) {
+export function Questions({ description, saved, evaluated, facts, tick, details, onChange }: Props) {
   // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
   const [editing, setEditing] = useState<string>();
   const needed = new Set(evaluated.needed.map(({ fact, of }) => placeOf(fact, of))).add(editing ?? "");
   const about = (of: string, kind: string): Asked[] =>
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
-      .filter((fact) => all || fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)))
+      .filter((fact) => (details ? details.has(placeOf(fact.fact, of)) : fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of))))
       .map((fact) => ({ fact, of }));
   const people = peopleOn(saved);
   // In the order of the screen, with each person's questions together.
@@ -35,7 +35,7 @@ export function Questions({ description, saved, evaluated, facts, tick, all, onC
     { name: undefined, asked: about("household", "household") },
   ].filter(({ asked }) => asked.length > 0);
   // On a form, names come before the address.
-  if (all) groups.sort((a, b) => Number(a.asked[0]?.of === "return/r1") - Number(b.asked[0]?.of === "return/r1"));
+  if (details) groups.sort((a, b) => Number(a.asked[0]?.of === "return/r1") - Number(b.asked[0]?.of === "return/r1"));
 
   const set = ({ fact, of }: Asked, value: Value | undefined) =>
     onChange((saved) => {
@@ -83,7 +83,7 @@ export function Questions({ description, saved, evaluated, facts, tick, all, onC
       {groups.map(({ name, asked }, index) => (
         <section key={asked[0]?.of ?? index} aria-label={name}>
           {name && <h2 className="person">{name}</h2>}
-          {name === "Both of you" && <p className="intro">{all ? "Your home and phone." : "Answer for you and your spouse together."}</p>}
+          {name === "Both of you" && <p className="intro">{details ? "Your home, phone and return." : "Answer for you and your spouse together."}</p>}
           {name === "Your spouse" && <p className="intro">In these questions, “you” means your spouse.</p>}
           {asked.map((one) => (
             <div key={one.fact.fact} onFocus={() => setEditing(placeOf(one.fact.fact, one.of))} onBlur={() => setEditing(undefined)}>

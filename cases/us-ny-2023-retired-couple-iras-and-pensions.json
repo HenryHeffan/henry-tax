@@ -22,6 +22,7 @@
         "has_foreign_accounts": false,
         "has_other_credits": false,
         "has_other_income": false,
+        "had_digital_assets": false,
         "has_tips_overtime_or_car_loan": false,
         "made_other_payments": false,
         "owes_other_taxes": false,
@@ -44,7 +45,7 @@
         "nonresident_alien": false,
         "home_state": "NY",
         "new_york_person.city_residence": "No",
-        "new_york_person.lived_or_worked_in_yonkers": false,
+        "new_york_person.had_yonkers_ties": false,
         "had_church_pay": false,
         "new_york_person.has_city_living_quarters": false,
         "had_foreign_government_pay": false,
@@ -59,7 +60,7 @@
         "nonresident_alien": false,
         "home_state": "NY",
         "new_york_person.city_residence": "No",
-        "new_york_person.lived_or_worked_in_yonkers": false,
+        "new_york_person.had_yonkers_ties": false,
         "had_church_pay": false,
         "new_york_person.has_city_living_quarters": false,
         "had_foreign_government_pay": false,
@@ -135,6 +136,7 @@
           "code": "Normal7",
           "ira": true,
           "other": null,
+          "employee_contributions": null,
           "roth_rollover": null,
           "local_withheld": null,
           "moved_or_given": false,
@@ -145,7 +147,8 @@
               {
                 "id": "r1s1",
                 "withheld": "300.00",
-                "state": "NY"
+                "state": "NY",
+                "distribution": null
               }
             ]
           }
@@ -163,6 +166,7 @@
           "code": "Normal7",
           "ira": false,
           "other": null,
+          "employee_contributions": null,
           "roth_rollover": null,
           "local_withheld": null,
           "moved_or_given": false,
@@ -173,7 +177,8 @@
               {
                 "id": "r2s1",
                 "withheld": "450.00",
-                "state": "NY"
+                "state": "NY",
+                "distribution": null
               }
             ]
           }
@@ -191,6 +196,7 @@
           "code": "Normal7",
           "ira": false,
           "other": null,
+          "employee_contributions": null,
           "roth_rollover": null,
           "local_withheld": null,
           "moved_or_given": false,

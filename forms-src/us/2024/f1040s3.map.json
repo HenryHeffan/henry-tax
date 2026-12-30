@@ -11,8 +11,5 @@
   ],
   "unplaced": [
     {"fact": "us.nonrefundable_credits", "why": "It mixes lines 2 to 7. Each needs a fact of its own.", "must_be_zero": true}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

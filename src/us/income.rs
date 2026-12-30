@@ -1,8 +1,8 @@
 //! Income, up to adjusted gross income.
 
 use super::unhandled::{
-    BrieflyHeldDividends, ExcessDeferrals, ForeignAccounts, SelfEmploymentTax, SpecialDividends,
-    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    BrieflyHeldDividends, DigitalAssets, ExcessDeferrals, ForeignAccounts, SelfEmploymentTax,
+    SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::{
     Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions, LowerRateIncome,
@@ -146,8 +146,12 @@ fn income_without_benefits(
     years = 2023..,
     cite = "Form 1040, line 9",
 )]
-fn total_income(others: In<IncomeWithoutBenefits>, benefits: In<TaxableBenefits>) -> Eval<Money> {
-    let (others, benefits) = read_all!(others, benefits)?;
+fn total_income(
+    others: In<IncomeWithoutBenefits>,
+    benefits: In<TaxableBenefits>,
+    digital_assets: In<DigitalAssets>,
+) -> Eval<Money> {
+    let (others, benefits, _) = read_all!(others, benefits, digital_assets)?;
     Ok(others + benefits)
 }
 

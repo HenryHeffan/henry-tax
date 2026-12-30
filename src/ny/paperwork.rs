@@ -1,8 +1,8 @@
-//! Which other forms go with a New York return.
+//! Which other forms go with a New York return, and what only the form asks.
 
-use super::needs;
-use crate::engine::{Eval, List, Money, Return, Rule, rule};
-use crate::facts::{State, W2s, retirement_forms, w2s};
+use super::{DaysInCity, HasCityLivingQuarters, needs};
+use crate::engine::{Eval, In, List, Money, Person, Return, Rule, rule};
+use crate::facts::{CityResidence, State, W2s, new_york_person, retirement_forms, w2s};
 
 #[rule(
     fact = needs::It2,
@@ -35,7 +35,53 @@ fn needs_it1099r(
     Ok(withheld != Money::ZERO)
 }
 
-pub const RULES: &[Rule] = &[NEEDS_IT2, NEEDS_IT1099R];
+// A resident of the city all year leaves this out, and we stop for one of only part of the year.
+#[rule(
+    fact = HasCityLivingQuarters,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, Item E",
+)]
+fn has_city_living_quarters(
+    people: List<
+        Person,
+        (
+            new_york_person::CityResidence,
+            new_york_person::HasCityLivingQuarters,
+        ),
+    >,
+) -> Eval<bool> {
+    people
+        .only(new_york_person::CityResidence, |city| {
+            city == CityResidence::No
+        })
+        .any(new_york_person::HasCityLivingQuarters, |yes| yes)
+}
+
+// "If you are married filing jointly and both spouses spent days in New York City, enter the higher
+// number of days." Only one of them needs to have had living quarters.
+#[rule(
+    fact = DaysInCity,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, Item E",
+)]
+fn days_in_city(
+    quarters: In<HasCityLivingQuarters>,
+    people: List<Person, new_york_person::DaysInCity>,
+) -> Eval<u32> {
+    if !quarters.get()? {
+        return Ok(0);
+    }
+    Ok(people.largest(new_york_person::DaysInCity)?.unwrap_or(0))
+}
+
+pub const RULES: &[Rule] = &[
+    NEEDS_IT2,
+    NEEDS_IT1099R,
+    HAS_CITY_LIVING_QUARTERS,
+    DAYS_IN_CITY,
+];
 
 #[cfg(test)]
 mod tests;

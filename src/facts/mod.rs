@@ -45,6 +45,7 @@ pub const MODULE: Module = Module {
         new_york::FACTS,
         identity::FACTS,
         contact::FACTS,
+        designee::FACTS,
         refund::FACTS,
         &[FilingStatus::INFO, AccountKind::INFO],
     ],

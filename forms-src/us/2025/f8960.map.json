@@ -19,8 +19,5 @@
     {"label": "15", "fact": "us.agi_over_investment_tax_limit", "field": "topmostSubform[0].Page1[0].f1_25[0]", "format": "dollars"},
     {"label": "16", "fact": "us.taxed_investment_income", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"},
     {"label": "17", "fact": "us.net_investment_income_tax", "field": "topmostSubform[0].Page1[0].f1_27[0]", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

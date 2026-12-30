@@ -13,7 +13,7 @@ export function NoReturnFor({ residency: { states, moved } }: { residency: Resid
       )}
       {moved && (
         <p className="note">
-          We can’t prepare state returns yet for someone who was a resident of more than one state. Check what each state asks you to file.
+          We can’t prepare state returns yet for someone who moved, or who had homes in more than one state. Check what each state asks you to file.
         </p>
       )}
     </>

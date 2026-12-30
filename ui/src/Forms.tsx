@@ -17,21 +17,19 @@ import {
   setComplete,
   type Value,
 } from "./saved";
-import { type Screen, STATE_FACTS } from "./screens";
-import type { StateCode } from "./states";
+import { ON_STATE_FORM, type Screen } from "./screens";
 
 type Shared = {
   description: Description;
   saved: Saved;
   onChange: (change: (saved: Saved) => Saved) => void;
-  states: readonly StateCode[];
 };
 
-export function Forms({ description, saved, onChange, states, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
+export function Forms({ description, saved, onChange, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
   const list = description.lists.find((found) => found.list === wanted.name);
   if (!list) return null;
   const { items, complete } = listIn(description, saved, list, "household");
-  const shared = { description, saved, onChange, states };
+  const shared = { description, saved, onChange };
   // Only something printed has boxes that can be blank.
   const boxes = description.facts.some((fact) => fact.of === list.list && fact.paper);
   return (
@@ -93,7 +91,7 @@ export function Forms({ description, saved, onChange, states, list: wanted }: Sh
 }
 
 /** Asks which kinds of form there are, so that nobody sees the others. */
-export function Kinds({ description, saved, onChange, screens }: Omit<Shared, "states"> & { screens: readonly Screen[] }) {
+export function Kinds({ description, saved, onChange, screens }: Shared & { screens: readonly Screen[] }) {
   const kinds = screens.flatMap(({ list: wanted }) => {
     const list = description.lists.find((found) => found.list === wanted?.name);
     return list && wanted ? [{ list, wanted, ...listIn(description, saved, list, "household") }] : [];
@@ -145,10 +143,11 @@ function byBox(a: string | null, b: string | null): number {
 }
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
-  const { description, saved, onChange, states } = shared;
+  const { description, saved, onChange } = shared;
   const wanted = (fact: string) => {
-    const state = STATE_FACTS[fact];
-    return state === undefined || states.includes(state);
+    const inner = description.lists.find((inner) => inner.inside === list.list && inner.name === "states");
+    // The state gets a copy of this form only if it shows that state's tax.
+    return !ON_STATE_FORM.has(fact) || !inner || listIn(description, saved, inner, of).items.some((row) => row.state === "NY");
   };
   const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner && wanted(fact.fact));
   const owner = description.facts.find((fact) => fact.fact === list.owner);

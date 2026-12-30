@@ -45,8 +45,6 @@ pub struct Records {
     /// Facts about an item that a record doesn't show.
     #[serde(default)]
     pub unplaced: Vec<Unplaced>,
-    /// What the user must fill in on each record. `{whose}` stands for the person whose it is.
-    pub by_hand: Vec<Note>,
 }
 
 /// A row that an item must have: one with the right code, and with something in this amount.
@@ -80,7 +78,10 @@ pub struct Line {
     /// For dollars: leave the line blank instead of writing 0.
     #[serde(default)]
     pub blank_if_zero: bool,
-    /// Leave the line blank if this other fact about the return is zero or no.
+    /// With `blank_if_zero`: write the 0 after all if this other amount on the return isn't zero.
+    pub but_zero_beside: Option<String>,
+    /// Leave the line blank if this other fact about the return is zero, no or not known. If it isn't
+    /// optional, the form waits until that is known.
     pub blank_unless: Option<String>,
     /// For a box to mark: the answer it is for. Any other answer leaves it alone. An optional box
     /// without this is marked for every answer.
@@ -94,17 +95,28 @@ pub struct Line {
     pub longest: Option<usize>,
     /// For digits: how many there must be.
     pub exactly: Option<usize>,
-    /// For a detail that no result depends on, such as a name. Without it the field is blank, for the
-    /// user to fill in.
+    /// For a detail that no result depends on, such as a name. The form can be made without it, and
+    /// then says that the field is blank.
     #[serde(default)]
     pub optional: bool,
+    /// For an optional detail that some people don't have, such as an apartment number.
+    #[serde(default)]
+    pub may_be_blank: bool,
+    /// Write this instead of the value, which only has to be known. For a yes or no, only for a yes.
+    pub says: Option<String>,
+    /// For text in a record: another fact about the same item, which goes after it.
+    pub and: Option<String>,
+    /// For `amounts`: what each one is called on the form. The line's own fact isn't among them.
+    #[serde(default)]
+    pub parts: Vec<Part>,
     /// For a record: the fact is about the person that the item belongs to.
     #[serde(default)]
     pub whose: bool,
     /// Write it on every copy of the form, not only the first.
     #[serde(default)]
     pub each_copy: bool,
-    /// For the rows in a record: only these.
+    /// For the rows in a record: only these. For any other line: only if this other fact, about the
+    /// return or the same person, is one of these.
     pub only: Option<Pick>,
     /// For the rows in a record: all but these.
     pub except: Option<Pick>,
@@ -126,6 +138,20 @@ pub enum Place {
     Rows(Vec<String>),
     /// For a fact about the rows in an item: the fields in each of a copy's records.
     RowsInRecords(Vec<Vec<String>>),
+    /// A place on the page that has no field, in points from its bottom left corner.
+    Spot {
+        page: usize,
+        x: i64,
+        y: i64,
+    },
+}
+
+/// One of several amounts on the same line.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Part {
+    pub fact: String,
+    pub name: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -147,6 +173,10 @@ pub enum Format {
     AreaCode,
     /// The rest of a phone number.
     PhoneAfterAreaCode,
+    /// The name and amount of each of the `parts` that isn't zero.
+    Amounts,
+    /// A 0 for a no. For a line that must have one when something doesn't apply.
+    ZeroIfNo,
     /// A date, as `mmddyyyy`.
     Date,
     /// A mark in a box.
@@ -178,19 +208,6 @@ pub struct ByHand {
     pub label: String,
     /// What belongs there, for the user.
     pub what: String,
-    /// Facts that fill it in. Once all of them are known, there is nothing left to do.
-    #[serde(default)]
-    pub until: Vec<String>,
-}
-
-/// Something to fill in on a record.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Note {
-    pub what: String,
-    /// As in `ByHand`. A fact about a person is about the one that the item belongs to.
-    #[serde(default)]
-    pub until: Vec<String>,
 }
 
 impl FormMap {
@@ -219,10 +236,24 @@ impl FormMap {
                 .unzip();
             let picks = picks.flatten().chain(rows);
             let picks: Vec<_> = picks.map(|pick| pick.fact.clone()).collect();
-            let shown = records.lines.into_iter().map(|line| line.fact);
+            let shown = records.lines.into_iter().flat_map(Line::facts);
             shown.chain(picks).chain(amounts)
         });
-        let shown = self.lines.into_iter().map(|line| line.fact);
+        let shown = self.lines.into_iter().flat_map(Line::facts);
         shown.chain(in_records).chain(self.needed_if)
+    }
+}
+
+#[cfg(feature = "lint")]
+impl Line {
+    fn facts(self) -> impl Iterator<Item = String> {
+        let parts = self.parts.into_iter().map(|part| part.fact);
+        let only = self.only.map(|only| only.fact);
+        let others = only
+            .into_iter()
+            .chain(self.blank_unless)
+            .chain(self.but_zero_beside)
+            .chain(self.and);
+        parts.chain(others).chain([self.fact])
     }
 }

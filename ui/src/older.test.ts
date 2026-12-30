@@ -15,30 +15,28 @@ test("answers from now are left alone", () => {
   expect(upToDate(saved, undefined)).toBe(saved);
 });
 
-test("the old list of states becomes where each person lived", () => {
-  expect(after(["NJ"], {})).toEqual([{ home_state: "NJ" }]);
-  expect(after([], {})).toEqual([{ home_state: "NoState" }]);
-  expect(after(["NJ", "NY"], {})).toEqual([{ home_state: "MoreThanOne" }]);
-  expect(after(["NJ"], {}, {})).toEqual([{ home_state: "NJ" }, { home_state: "NJ" }]);
-  // Nobody said whose state each one was.
-  expect(after(["NJ", "NY"], {}, { [`${NY}state_resident_all_year`]: true })).toEqual([{}, { home_state: "NY" }]);
-  // Not wanting a New York return said nothing about where someone lived.
-  expect(after({ "New York": false }, {})).toEqual([{}]);
-  expect(after({ "New York": true }, {})).toEqual([{ home_state: "NY" }]);
+test("the old list of states is asked about again", () => {
+  // It was for any part of the year, and didn't say whose state each one was.
+  for (const states of [["NJ"], ["NY"], [], ["NJ", "NY"], { "New York": true }]) expect(after(states, {})).toEqual([{}]);
   // An answer that is already there stays.
   expect(after(["NJ"], { home_state: "MA" })).toEqual([{ home_state: "MA" }]);
 });
 
-test("New York's old questions become one", () => {
-  const old = (all: boolean, part: boolean, home: boolean) => ({
-    [`${NY}state_resident_all_year`]: true,
+test("New York's old questions only carry over when they mean the same", () => {
+  const old = (state: boolean, all: boolean, part: boolean, more: boolean) => ({
+    [`${NY}state_resident_all_year`]: state,
     [`${NY}city_resident_all_year`]: all,
     [`${NY}city_resident_part_of_year`]: part,
-    [`${NY}city_home_for_184_days`]: home,
+    [`${NY}city_home_for_184_days`]: more,
+    [`${NY}lived_or_worked_in_yonkers`]: more,
   });
-  const quarters = { [`${NY}has_city_living_quarters`]: true };
-  expect(after(undefined, old(true, false, true))).toEqual([{ home_state: "NY", [`${NY}city_residence`]: "AllYear", ...quarters }]);
-  expect(after(["NY"], old(false, true, false))).toEqual([{ home_state: "NY", [`${NY}city_residence`]: "PartOfYear" }]);
-  expect(after(["NY"], old(false, false, false))).toEqual([{ home_state: "NY", [`${NY}city_residence`]: "No" }]);
-  expect(after(["NY"], { [`${NY}state_resident_all_year`]: false })).toEqual([{ home_state: "MoreThanOne" }]);
+  const home_state = "NY";
+  const more = { [`${NY}has_city_living_quarters`]: true, [`${NY}had_yonkers_ties`]: true };
+  expect(after(undefined, old(true, true, false, true))).toEqual([{ home_state, [`${NY}city_residence`]: "AllYear", ...more }]);
+  expect(after(["NY"], old(true, false, true, false))).toEqual([{ home_state, [`${NY}city_residence`]: "PartOfYear" }]);
+  // The question about the city now says what a permanent home is, so a no is asked again.
+  expect(after(["NY"], old(true, false, false, false))).toEqual([{ home_state }]);
+  expect(after(["NY"], old(true, true, true, false))).toEqual([{ home_state }]);
+  expect(after(["NY", "NJ"], old(true, true, false, false))).toEqual([{ [`${NY}city_residence`]: "AllYear" }]);
+  expect(after(["NY"], old(false, false, true, false))).toEqual([{ [`${NY}city_residence`]: "PartOfYear" }]);
 });

@@ -12,10 +12,8 @@
     {"label": "12", "fact": "us.lower_rate_income", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars"},
     {"label": "13", "fact": "us.income_without_lower_rates", "field": "topmostSubform[0].Page1[0].f1_29[0]", "format": "dollars"},
     {"label": "14", "fact": "us.business_deduction_limit", "field": "topmostSubform[0].Page1[0].f1_30[0]", "format": "dollars"},
-    {"label": "15", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]},
-    {"label": "16 and 17", "what": "0, because there are no losses to carry forward"}
+    {"label": "15", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"},
+    {"label": "16", "fact": "facts.has_partnership_loss", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "zero_if_no"},
+    {"label": "17", "fact": "facts.has_partnership_loss", "field": "topmostSubform[0].Page1[0].f1_33[0]", "format": "zero_if_no"}
   ]
 }

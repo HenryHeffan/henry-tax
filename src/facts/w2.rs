@@ -40,6 +40,30 @@ list! {
         /// The employer's identification number.
         #[paper("b")]
         employer_ein: String,
+        /// The employer's name. Only New York's copy of the form needs it, and the address.
+        #[paper("c")]
+        #[ask("Box c: what is the employer's name?")]
+        employer_name: String,
+        /// The employer's street address.
+        #[paper("c")]
+        #[ask("Box c: what is the employer's street address or PO box?")]
+        employer_street: String,
+        /// The employer's city.
+        #[paper("c")]
+        #[ask("Box c: which city is that in?")]
+        employer_city: String,
+        /// The employer's state, in two letters.
+        #[paper("c")]
+        #[ask("Box c: which state is that in, in two letters?")]
+        employer_state: String,
+        /// The employer's ZIP code.
+        #[paper("c")]
+        #[ask("Box c: what is the ZIP code?")]
+        employer_zip_code: String,
+        /// Whether it is a Form W-2c.
+        #[paper("Form W-2c")]
+        #[ask("Is this from a corrected form, which says W-2c at the bottom?")]
+        corrected: bool,
         /// Wages, tips and other compensation.
         #[paper("1")]
         wages: Money,

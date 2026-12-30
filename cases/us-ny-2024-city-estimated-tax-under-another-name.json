@@ -1,0 +1,306 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-city-estimated-tax-under-another-name",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions and Tax Table; 2024 Form IT-201 and its instructions (Item E, definitions of residency, lines 29 to 80, and the New York State and City tax rate schedules); 2024 Schedule 3 and its instructions (line 10)",
+  "worked_by": "case-writer-e",
+  "note": "A full-year New York City resident who made estimated federal payments under a name they have since changed. Only the federal payments are affected.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": true,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "estimated_payments": "900.50",
+        "paid_under_another_name": true,
+        "extension_payment": "0.00",
+        "new_york.payments": "150.00"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1988-06-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "75910.40",
+          "federal_withheld": "8200.20",
+          "social_security_wages": "75910.40",
+          "social_security_withheld": "4706.44",
+          "medicare_wages": "75910.40",
+          "medicare_withheld": "1100.70",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "75910.40",
+                "withheld": "3450.60"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "75910.40",
+                "withheld": "2340.30"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "442.30",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "75910",
+      "working": "Form 1040 line 1a, W-2 box 1: 75,910.40, rounded to 75,910"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "442",
+      "working": "Form 1040 line 2b, Form 1099-INT box 1: 442.30, rounded to 442"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "76352",
+      "working": "Form 1040 line 9: 75,910 + 442"
+    },
+    {
+      "fact": "us.agi",
+      "value": "76352",
+      "working": "Form 1040 line 11: 76,352 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "14600",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: single, 14,600. Not born before January 2, 1960"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "61752",
+      "working": "Form 1040 line 15: 76,352 - 14,600"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "8644",
+      "working": "Form 1040 line 16, 2024 Tax Table (Form 1040 instructions) row 61,750 to 61,800, single column: 8,644"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "8644",
+      "working": "Form 1040 line 24: 8,644, with no credits and no other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "8200",
+      "working": "Form 1040 line 25a, W-2 box 2: 8,200.20, rounded to 8,200"
+    },
+    {
+      "fact": "us.refund",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.payments_under_another_name"
+        }
+      ],
+      "working": "Form 1040 instructions (2024), line 26, Divorced taxpayers and Name change: payments made with a former spouse or under a former name need the former spouse's number or a statement with the return, which isn't handled"
+    },
+    {
+      "fact": "us.amount_owed",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.payments_under_another_name"
+        }
+      ],
+      "working": "Form 1040 instructions (2024), line 26, Divorced taxpayers and Name change: payments made with a former spouse or under a former name need the former spouse's number or a statement with the return, which isn't handled"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "76352",
+      "working": "IT-201 line 33: 76,352 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "68352",
+      "working": "IT-201 lines 35 to 38: 76,352 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3595",
+      "working": "IT-201 line 39: New York AGI is not over 107,650 and taxable income is 65,000 or more, so the New York State tax rate schedule for 2024, single: 600 + 0.055 x (68,352 - 13,900) = 3,594.86, rounded to 3,595"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1: federal AGI of 76,352 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "2524",
+      "working": "IT-201 line 47a: taxable income is 65,000 or more, so the New York City tax rate schedule for 2024, single: 1,813 + 0.03876 x (68,352 - 50,000) = 2,524.32352, rounded to 2,524"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 76,352 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "149",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (68,352 - 12,000) = 149.48256, rounded to 149"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "6119",
+      "working": "IT-201 line 61: 3,595 state + 2,524 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "3451",
+      "working": "IT-201 line 72, Form IT-2 box 17a, each in whole dollars: 3,451"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "2340",
+      "working": "IT-201 line 73, Form IT-2 box 19: 2,340.30, rounded to 2,340"
+    },
+    {
+      "fact": "ny.estimated_payments",
+      "value": "150",
+      "working": "IT-201 line 75: 150.00, rounded to 150"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "6153",
+      "working": "IT-201 line 76: 63 (line 69) + 149 (line 69a) + 3,451 (line 72) + 2,340 (line 73) + 150 (line 75)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "34",
+      "working": "IT-201 lines 77 and 78: 6,153 - 6,119"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: 6,119 - 6,153, which is not more than 0, so 0"
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-couple-184-days-in-spouses-apartment",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions and Tax Table; 2024 Form IT-201 and its instructions (Item E, definitions of residency, lines 29 to 80, and the New York State and City tax rate schedules)",
+  "worked_by": "case-writer-e",
+  "note": "A couple whose home is upstate. One had an apartment in New York City, and the other spent exactly 184 days in the city, so the other may count as a city resident. The federal return is not affected.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1985-04-18",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.has_city_living_quarters": false,
+        "new_york_person.days_in_city": 184
+      },
+      {
+        "id": "p2",
+        "birth_date": "1987-09-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.has_city_living_quarters": true,
+        "new_york_person.days_in_city": 75
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "53510.35",
+          "federal_withheld": "4000.40",
+          "social_security_wages": "53510.35",
+          "social_security_withheld": "3317.64",
+          "medicare_wages": "53510.35",
+          "medicare_withheld": "775.90",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "53510.35",
+                "withheld": "2410.20"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "39380.25",
+          "federal_withheld": "2200.30",
+          "social_security_wages": "39380.25",
+          "social_security_withheld": "2441.58",
+          "medicare_wages": "39380.25",
+          "medicare_withheld": "571.01",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "39380.25",
+                "withheld": "1540.45"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "350.35",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "92891",
+      "working": "Form 1040 line 1a, W-2 box 1: 53,510.35 + 39,380.25 = 92,890.60, rounded to 92,891"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "350",
+      "working": "Form 1040 line 2b, Form 1099-INT box 1: 350.35, rounded to 350"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "93241",
+      "working": "Form 1040 line 9: 92,891 + 350"
+    },
+    {
+      "fact": "us.agi",
+      "value": "93241",
+      "working": "Form 1040 line 11: 93,241 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "29200",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: married filing jointly, 29,200. Neither was born before January 2, 1960"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "64041",
+      "working": "Form 1040 line 15: 93,241 - 29,200"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "7219",
+      "working": "Form 1040 line 16, 2024 Tax Table (Form 1040 instructions) row 64,000 to 64,050, married filing jointly column: 7,219"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "7219",
+      "working": "Form 1040 line 24: 7,219, with no credits and no other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "6201",
+      "working": "Form 1040 line 25a, W-2 box 2: 4,000.40 + 2,200.30 = 6,200.70, rounded to 6,201"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "6201",
+      "working": "Form 1040 line 33: 6,201 (line 25a) + 0 (line 25b) + 0 (line 26) + 0 (line 31, from Schedule 3 line 15)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: 6,201 - 7,219, which is not more than 0, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "1018",
+      "working": "Form 1040 line 37: 7,219 - 6,201"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "93241",
+      "working": "IT-201 line 33: 93,241 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "16050",
+      "working": "IT-201 instructions, New York State standard deduction table: married filing joint return, 16,050"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "77191",
+      "working": "IT-201 lines 35 to 38: 93,241 - 16,050 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3913",
+      "working": "IT-201 line 39: New York AGI is not over 107,650 and taxable income is 65,000 or more, so the New York State tax rate schedule for 2024, married filing jointly: 1,202 + 0.055 x (77,191 - 27,900) = 3,913.005, rounded to 3,913"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2: federal AGI of 93,241 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": true,
+      "working": "IT-201 instructions (2024), Item E note: with Yes on line E(1) and 184 days or more in the city, you may be considered a New York City resident, depending on facts and circumstances. A permanent place of abode usually includes a residence your spouse owns or leases (definition of Permanent place of abode)"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.possible_city_resident"
+        }
+      ],
+      "working": "IT-201 instructions (2024), Item E note: with Yes on line E(1) and 184 days or more in the city, you may be considered a New York City resident, depending on facts and circumstances. A permanent place of abode usually includes a residence your spouse owns or leases (definition of Permanent place of abode), so city tax is not known"
+    },
+    {
+      "fact": "ny.total_tax",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.possible_city_resident"
+        }
+      ],
+      "working": "IT-201 instructions (2024), Item E note: with Yes on line E(1) and 184 days or more in the city, you may be considered a New York City resident, depending on facts and circumstances. A permanent place of abode usually includes a residence your spouse owns or leases (definition of Permanent place of abode), so city tax is not known"
+    },
+    {
+      "fact": "ny.refund",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.possible_city_resident"
+        }
+      ],
+      "working": "IT-201 instructions (2024), Item E note: with Yes on line E(1) and 184 days or more in the city, you may be considered a New York City resident, depending on facts and circumstances. A permanent place of abode usually includes a residence your spouse owns or leases (definition of Permanent place of abode), so city tax is not known"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.possible_city_resident"
+        }
+      ],
+      "working": "IT-201 instructions (2024), Item E note: with Yes on line E(1) and 184 days or more in the city, you may be considered a New York City resident, depending on facts and circumstances. A permanent place of abode usually includes a residence your spouse owns or leases (definition of Permanent place of abode), so city tax is not known"
+    }
+  ]
+}

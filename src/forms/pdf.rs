@@ -13,6 +13,13 @@ pub enum Put {
     Text(String),
     /// Mark the box that has this name in the PDF. Fields with several boxes give each one a name.
     Check(String),
+    /// Text where there is no field, in points from the bottom left corner of a page.
+    Drawn {
+        page: usize,
+        x: i64,
+        y: i64,
+        text: String,
+    },
 }
 
 /// A field that the form has.
@@ -44,6 +51,11 @@ pub fn fields(pdf: &[u8]) -> Result<BTreeMap<String, Field>, String> {
         .into_iter()
         .map(|(name, raw)| (name, raw.describe(&document)))
         .collect())
+}
+
+#[cfg(test)]
+pub fn pages(pdf: &[u8]) -> Result<usize, String> {
+    Ok(load(pdf)?.page_iter().count())
 }
 
 /// What the PDF says it is called, and how many pages it has.
@@ -123,12 +135,17 @@ fn filled(pdf: &[u8], values: &[(String, Put)]) -> Result<Document, String> {
     let mut document = load(pdf)?;
     let mut raw = raw_fields(&document)?;
     for (name, put) in values {
+        if let Put::Drawn { page, x, y, text } = put {
+            write_at(&mut document, *page, (*x, *y), text)?;
+            continue;
+        }
         let field = raw
             .remove(name)
             .ok_or_else(|| format!("the PDF has no field `{name}`, or it was filled twice"))?;
         let filled = match put {
             Put::Text(text) => write_text(&mut document, &field, text),
             Put::Check(state) => check(&mut document, &field, state),
+            Put::Drawn { .. } => Ok(()),
         };
         filled.map_err(|error| format!("field `{name}`: {error}"))?;
     }
@@ -747,17 +764,63 @@ impl Style {
     }
 }
 
-/// Writes large outlined words up the page, and again along its bottom edge.
-fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
-    let hex: String = (to_latin_1(words)?.iter())
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    let font = document.add_object(Dictionary::from_iter([
+/// Writes on a page where there is no field.
+fn write_at(
+    document: &mut Document,
+    page: usize,
+    (x, y): (i64, i64),
+    words: &str,
+) -> Result<(), String> {
+    let hex = hex(words)?;
+    if page == document.page_iter().count() + 1 {
+        add_blank_page(document)?;
+    }
+    let page = document.page_iter().nth(page.saturating_sub(1));
+    let page = page.ok_or("the PDF has no such page")?;
+    let font = helvetica(document, "Helvetica");
+    let fonts = Dictionary::from_iter([("HenryTaxText", Object::Reference(font))]);
+    let after = format!("Q q BT 0 0 0.5 rg /HenryTaxText 8 Tf 1 0 0 1 {x} {y} Tm <{hex}> Tj ET Q");
+    draw_over(document, page, after, b"Font", &fonts)
+}
+
+/// Adds an empty page at the end, for a form that asks for a separate sheet.
+fn add_blank_page(document: &mut Document) -> Result<(), String> {
+    let tree = document
+        .catalog()
+        .and_then(|catalog| catalog.get(b"Pages")?.as_reference());
+    let tree = tree.map_err(text)?;
+    let size = [0, 0, 612, 792].map(Object::Integer).to_vec();
+    let page = document.add_object(Dictionary::from_iter([
+        ("Type", Object::from("Page")),
+        ("Parent", Object::Reference(tree)),
+        ("MediaBox", Object::Array(size)),
+        ("Resources", Object::Dictionary(Dictionary::new())),
+    ]));
+    append(document, tree, "Kids", &[page])?;
+    let count = i64::try_from(document.get_pages().len()).map_err(text)?;
+    dictionary_mut(document, tree)?.set("Count", count);
+    Ok(())
+}
+
+fn hex(words: &str) -> Result<String, String> {
+    let bytes = to_latin_1(words)?;
+    Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
+}
+
+/// One of the fonts that every PDF viewer has.
+fn helvetica(document: &mut Document, name: &str) -> ObjectId {
+    document.add_object(Dictionary::from_iter([
         ("Type", Object::from("Font")),
         ("Subtype", "Type1".into()),
-        ("BaseFont", "Helvetica-Bold".into()),
+        ("BaseFont", name.into()),
         ("Encoding", "WinAnsiEncoding".into()),
-    ]));
+    ]))
+}
+
+/// Writes large outlined words up the page, and again along its bottom edge.
+fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
+    let hex = hex(words)?;
+    let font = helvetica(document, "Helvetica-Bold");
     let after = format!(
         "Q q BT 1 Tr 1 w 0.8 0.3 0.3 RG /HenryTaxStamp 64 Tf 0.6 0.8 -0.8 0.6 150 170 Tm <{hex}> Tj\n\
          0 Tr 0.8 0 0 rg /HenryTaxStamp 11 Tf 1 0 0 1 250 8 Tm <{hex}> Tj ET Q"
@@ -787,7 +850,10 @@ fn draw_over(
     let known = resources.get(kind);
     let known = known.and_then(|known| resolve(document, known).as_dict());
     let mut known = known.cloned().unwrap_or_default();
-    known.extend(needs);
+    // `extend` would make a list of two that have the same name, such as our font for a second line.
+    for (name, need) in needs {
+        known.set(name.clone(), need.clone());
+    }
     resources.set(kind, known);
 
     let mut contents = vec![Object::Reference(before)];

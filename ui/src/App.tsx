@@ -3,7 +3,7 @@ import { Copies } from "./Copies";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
 import { Forms, Kinds } from "./Forms";
-import { Pdfs } from "./Pdfs";
+import { detailsOn, FormsDownload, Pdfs, useForms } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
@@ -89,6 +89,10 @@ export function App() {
     };
   }, [saved, fail]);
 
+  // The screens that only fill in forms need to know what is on them.
+  const forForms = screen === PDFS.id || SCREENS.some(({ id, details }) => details && id === screen);
+  const forms = useForms(saved, forForms);
+
   const year = saved?.year;
   useEffect(() => {
     if (year !== undefined && isNew === false) store.setPlace({ year, screen }).catch(fail);
@@ -133,6 +137,15 @@ export function App() {
     const state = STATE_OF[name];
     return state === undefined || residentOf(state);
   });
+  const agencies = ["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])];
+  // Someone isn't asked for what only another state's return shows.
+  const described = {
+    ...description,
+    facts: description.facts.filter(({ fact }) => {
+      const state = STATE_FACTS[fact];
+      return state === undefined || residentOf(state);
+    }),
+  };
   const refund = evaluated !== undefined && returns.some((about) => finalOf(evaluated.reply, about).state === "refund");
   const screens = [
     ...all.filter(
@@ -232,25 +245,26 @@ export function App() {
             {now.title}
           </h1>
           {now.intro && <p className="intro">{now.intro}</p>}
-          {now.facts && evaluated && (
+          {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
+          {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions
               description={description}
               saved={saved}
               evaluated={evaluated.reply}
-              facts={now.facts.filter((fact) => !STATE_FACTS[fact] || residentOf(STATE_FACTS[fact]))}
+              facts={now.facts}
               tick={now.tick}
-              all={now.details}
+              details={now.details && forms.found && detailsOn(forms.found, agencies)}
               onChange={change}
             />
           )}
           {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
-          {now.list && <Forms description={description} saved={saved} onChange={change} states={states} list={now.list} />}
+          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
             <Review description={description} residency={residencyOf(evaluated.of)} returns={returns} saved={evaluated.of} evaluated={evaluated.reply} link={linkTo} />
           )}
-          {now.id === PDFS.id && problems.length === 0 && (
-            <Pdfs saved={saved} link={linkTo} home={homeState(saved) ?? (states.length === 1 ? states[0] : undefined)} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
+          {now.id === PDFS.id && problems.length === 0 && !forms.problem && forms.found && (
+            <Pdfs found={forms.found} link={linkTo} home={homeState(saved) ?? (states.length === 1 ? states[0] : undefined)} agencies={agencies} />
           )}
           <div className="steps">
             {previous && (

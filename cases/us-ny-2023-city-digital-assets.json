@@ -1,0 +1,241 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-city-digital-assets",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (Item E, definitions of residency, lines 29 to 80, and the New York State and City tax rate schedules)",
+  "worked_by": "case-writer-e",
+  "note": "A full-year New York City resident who sold, received or otherwise disposed of digital assets.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": true,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1988-06-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "74810.40",
+          "federal_withheld": "8100.20",
+          "social_security_wages": "74810.40",
+          "social_security_withheld": "4638.24",
+          "medicare_wages": "74810.40",
+          "medicare_withheld": "1084.75",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "74810.40",
+                "withheld": "3400.60"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "74810.40",
+                "withheld": "2300.30"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "412.30",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "74810",
+      "working": "Form 1040 line 1a, W-2 box 1: 74,810.40, rounded to 74,810"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "412",
+      "working": "Form 1040 line 2b, Form 1099-INT box 1: 412.30, rounded to 412"
+    },
+    {
+      "fact": "us.agi",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known"
+    },
+    {
+      "fact": "us.taxable_income",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known"
+    },
+    {
+      "fact": "us.total_tax",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known"
+    },
+    {
+      "fact": "us.refund",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known"
+    },
+    {
+      "fact": "us.amount_owed",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known"
+    },
+    {
+      "fact": "ny.agi",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known (IT-201 starts from federal AGI, line 19)"
+    },
+    {
+      "fact": "ny.refund",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known (IT-201 starts from federal AGI, line 19)"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.digital_assets"
+        }
+      ],
+      "working": "Form 1040 instructions (2023), Digital Assets: a disposal goes on Form 8949 and Schedule D, and digital assets received as pay are income, so income is not known (IT-201 starts from federal AGI, line 19)"
+    }
+  ]
+}

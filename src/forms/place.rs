@@ -24,6 +24,17 @@ pub struct Placed {
     pub problems: Vec<String>,
     /// What the user must fill in.
     pub by_hand: Vec<ByHand>,
+    /// The optional details that the form shows, in the order of its lines.
+    pub details: Vec<Detail>,
+}
+
+/// Something about the filer that a form shows, and that no result depends on.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Detail {
+    pub fact: FactRef,
+    pub known: bool,
+    /// Whether some people don't have one, so that nothing is wrong when it isn't known.
+    pub may_be_blank: bool,
 }
 
 /// One return, and where its values come from.
@@ -54,13 +65,7 @@ impl FormMap {
                 return placed;
             }
         }
-        let people = &filer.tax_return.people;
-        let everyone: Vec<_> = people.iter().cloned().map(Subject::Person).collect();
-        for note in &self.by_hand {
-            if !filer.knows_all(&note.until, &everyone) {
-                placed.by_hand.push(note.clone());
-            }
-        }
+        placed.by_hand.clone_from(&self.by_hand);
         // How many copies there are depends on the records.
         for line in self.lines.iter().filter(|line| !line.each_copy) {
             placed.line(filer, line, 0);
@@ -92,20 +97,6 @@ impl Filer<'_> {
         let fact = FactRef::about(info(self.ruleset, fact)?, subject.clone())?;
         let value = self.evaluation.result(&fact).ok()?;
         (!matches!(&value, Value::Text(text) if text.trim().is_empty())).then_some(value)
-    }
-
-    /// Whether all of these are known, about the return and each of these people.
-    fn knows_all(&self, facts: &[String], people: &[Subject]) -> bool {
-        let own = Subject::Return(self.tax_return.id.clone());
-        let known = |fact: &String| match info(self.ruleset, fact).map(|info| info.scope) {
-            Some(Scope::Person) => {
-                let mut people = people.iter();
-                people.len() > 0 && people.all(|person| self.detail(fact, person).is_some())
-            }
-            Some(Scope::Return) => self.detail(fact, &own).is_some(),
-            _ => false,
-        };
-        !facts.is_empty() && facts.iter().all(known)
     }
 
     /// Someone's first name and middle initial.
@@ -191,25 +182,36 @@ impl Placed {
     fn line(&mut self, filer: &Filer, line: &Line, copy: usize) {
         let label = &line.label;
         let field = match &line.field {
-            Place::One(field) => field,
+            Place::One(field) => field.as_str(),
             Place::Rows(fields) => return self.rows(filer, line, fields),
             Place::RowsInRecords(_) => return self.problem(label, "isn't in a record"),
+            // Put where it goes below.
+            Place::Spot { .. } => "",
         };
         if (line.person).is_some_and(|person| person > filer.tax_return.people.len()) {
             return;
         }
-        if let Some(other) = &line.blank_unless {
-            // If it isn't known, neither is whether the line is blank.
-            let Some(other) = self.value(filer, label, other, None) else {
-                return;
-            };
-            if is_zero(&other) {
-                return;
-            }
+        if !self.applies(filer, line) {
+            return;
+        }
+        if line.format == Format::Amounts {
+            return self.amounts(filer, line, field, copy);
         }
         if !line.optional {
-            if let Some(value) = self.value(filer, label, &line.fact, line.person) {
-                self.put(copy, label, line, field, &value);
+            let value = self.value(filer, label, &line.fact, line.person);
+            let beside = (line.but_zero_beside.as_ref())
+                .and_then(|other| self.value(filer, label, other, None))
+                .is_some_and(|other| !is_zero(&other));
+            if let Some(value) = value {
+                if beside {
+                    let line = Line {
+                        blank_if_zero: false,
+                        ..line.clone()
+                    };
+                    self.put(copy, label, &line, field, &value);
+                } else {
+                    self.put(copy, label, line, field, &value);
+                }
             }
             return;
         }
@@ -219,25 +221,125 @@ impl Placed {
         });
         let subject = person.unwrap_or_else(|| Subject::Return(filer.tax_return.id.clone()));
         let value = match line.format {
-            Format::Names => filer.names().map(Value::Text),
-            Format::FirstAndMiddle => filer.first_and_middle(&subject).map(Value::Text),
-            _ => filer.detail(&line.fact, &subject),
+            Format::Names => {
+                for person in filer.tax_return.people.iter().cloned() {
+                    self.first_and_middle(filer, &Subject::Person(person.clone()));
+                    self.detail(filer, LAST_NAME, &Subject::Person(person), false);
+                }
+                filer.names().map(Value::Text)
+            }
+            Format::FirstAndMiddle => {
+                self.first_and_middle(filer, &subject);
+                filer.first_and_middle(&subject).map(Value::Text)
+            }
+            _ => self.detail(filer, &line.fact, &subject, line.may_be_blank),
         };
-        let Some(value) = value else {
-            return;
+        if let Some(value) = value {
+            self.put_detail(copy, label, line, field, &value);
+        }
+    }
+
+    /// Whether other answers say that the line has something on it.
+    fn applies(&mut self, filer: &Filer, line: &Line) -> bool {
+        if let Some(other) = &line.blank_unless {
+            let other = if line.optional {
+                self.condition(filer, other)
+            } else {
+                // If it isn't known, neither is whether the line is blank.
+                self.value(filer, &line.label, other, None)
+            };
+            if other.is_none_or(|other| is_zero(&other)) {
+                return false;
+            }
+        }
+        let Some(only) = &line.only else {
+            return true;
         };
-        if let (Value::Text(text), Some(longest)) = (&value, line.longest)
+        let scope = info(filer.ruleset, &only.fact).map(|info| info.scope);
+        let person = (scope == Some(Scope::Person)).then(|| line.person.unwrap_or(1));
+        let other = if line.optional && person.is_none() {
+            self.condition(filer, &only.fact)
+        } else {
+            self.value(filer, &line.label, &only.fact, person)
+        };
+        matches!(other, Some(Value::Code(code)) if only.codes.iter().any(|known| known == code))
+    }
+
+    /// What decides whether there is an optional line. An answer from the user is one of the form's
+    /// details too, because without it nobody would ask for the rest.
+    fn condition(&mut self, filer: &Filer, fact: &str) -> Option<Value> {
+        let subject = Subject::Return(filer.tax_return.id.clone());
+        let asked =
+            info(filer.ruleset, fact).is_some_and(|info| filer.ruleset.rule(info.key).is_none());
+        if asked {
+            self.detail(filer, fact, &subject, false)
+        } else {
+            filer.detail(fact, &subject)
+        }
+    }
+
+    /// The name and amount of each part.
+    fn amounts(&mut self, filer: &Filer, line: &Line, field: &str, copy: usize) {
+        let mut parts = Vec::new();
+        for part in &line.parts {
+            match self.value(filer, &line.label, &part.fact, None) {
+                Some(Value::Money(amount)) if amount != Money::ZERO => {
+                    let amount = amount.to_string();
+                    let amount = amount.strip_suffix(".00").unwrap_or(&amount);
+                    parts.push(format!("{} {amount}", part.name));
+                }
+                Some(Value::Money(_)) => {}
+                Some(_) => return self.problem(&line.label, "the fact is of another kind"),
+                None => return,
+            }
+        }
+        self.put(
+            copy,
+            &line.label,
+            line,
+            field,
+            &Value::Text(parts.join(", ")),
+        );
+    }
+
+    fn first_and_middle(&mut self, filer: &Filer, person: &Subject) {
+        self.detail(filer, FIRST_NAME, person, false);
+        self.detail(filer, MIDDLE_INITIAL, person, true);
+    }
+
+    /// Looks up a detail, and remembers that the form shows it.
+    fn detail(
+        &mut self,
+        filer: &Filer,
+        fact: &str,
+        subject: &Subject,
+        may_be_blank: bool,
+    ) -> Option<Value> {
+        let about = FactRef::about(info(filer.ruleset, fact)?, subject.clone())?;
+        // A box that is blank on the paper is known.
+        let known = filer.evaluation.result(&about).is_ok();
+        if !self.details.iter().any(|detail| detail.fact == about) {
+            self.details.push(Detail {
+                fact: about,
+                known,
+                may_be_blank,
+            });
+        }
+        filer.detail(fact, subject)
+    }
+
+    fn put_detail(&mut self, copy: usize, label: &str, line: &Line, field: &str, value: &Value) {
+        if let (Value::Text(text), Some(longest)) = (value, line.longest)
             && text.chars().count() > longest
         {
             // Such as a long name. It can't be made shorter, but there may be room beside the box.
             self.by_hand.push(ByHand {
-                label: label.clone(),
+                label: label.to_owned(),
                 what: format!("`{text}`, because it is too long for us to fit"),
-                until: Vec::new(),
             });
             return;
         }
-        self.put(copy, label, line, field, &value);
+        self.put(copy, label, line, field, value);
     }
 
     fn rows(&mut self, filer: &Filer, line: &Line, fields: &[String]) {
@@ -328,25 +430,34 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
-            let value = if line.whose {
-                let owner = filer.evaluation.above(item, Scope::Person).ok().flatten();
-                owner.and_then(|owner| filer.detail(&line.fact, &owner))
+            let owner = if line.whose {
+                filer.evaluation.above(item, Scope::Person).ok().flatten()
+            } else {
+                Some(item.clone())
+            };
+            let value = if line.optional || line.whose {
+                owner.and_then(|owner| self.detail(filer, &line.fact, &owner, line.may_be_blank))
             } else {
                 self.about(filer, &line.fact, item.clone())
             };
-            let Some(value) = value else {
+            let Some(mut value) = value else {
                 continue;
             };
+            if let Some(and) = &line.and
+                && let Some(Value::Text(and)) = self.detail(filer, and, item, false)
+                && let Value::Text(text) = &mut value
+            {
+                *text = format!("{}, {}", text.trim(), and.trim());
+            }
             for record in first..first + if line.again { taken } else { 1 } {
                 let (copy, at) = place(record);
-                if let Some(field) = fields.get(at) {
-                    self.put(
-                        copy,
-                        &format!("{}, {}", name(record), line.label),
-                        line,
-                        field,
-                        &value,
-                    );
+                let label = format!("{}, {}", name(record), line.label);
+                match fields.get(at).filter(|field| !field.is_empty()) {
+                    Some(field) if line.optional => {
+                        self.put_detail(copy, &label, line, field, &value);
+                    }
+                    Some(field) => self.put(copy, &label, line, field, &value),
+                    None => {}
                 }
             }
         }
@@ -358,29 +469,6 @@ impl Placed {
                     "isn't zero, and this form can't show it yet",
                 );
             }
-        }
-        let owner = filer.evaluation.above(item, Scope::Person);
-        let people: Vec<_> = owner.iter().flatten().cloned().collect();
-        let notes = (records.by_hand.iter()).filter(|note| !filer.knows_all(&note.until, &people));
-        let notes: Vec<_> = notes.map(|note| note.what.as_str()).collect();
-        let whose = match owner {
-            Ok(Some(Subject::Person(owner))) if filer.tax_return.people.first() == Some(&owner) => {
-                "the first person on the return"
-            }
-            Ok(Some(_)) => "the second person on the return",
-            _ => "the person it belongs to",
-        };
-        for record in first..first + taken {
-            let what = notes.join(" ").replace("{whose}", whose);
-            self.by_hand.push(ByHand {
-                label: name(record),
-                what: if record == first {
-                    what
-                } else {
-                    format!("This goes on with {}. {what}", name(first).to_lowercase())
-                },
-                until: Vec::new(),
-            });
         }
         taken
     }
@@ -416,7 +504,16 @@ impl Placed {
     }
 
     fn put(&mut self, copy: usize, label: &str, line: &Line, field: &str, value: &Value) {
-        match line.write(value) {
+        let put = line.write(value).map(|put| match (&line.field, put) {
+            (Place::Spot { page, x, y }, Some(Put::Text(text))) => Some(Put::Drawn {
+                page: *page,
+                x: *x,
+                y: *y,
+                text,
+            }),
+            (_, put) => put,
+        });
+        match put {
             Ok(Some(put)) => {
                 if self.copies.len() <= copy {
                     self.copies.resize(copy + 1, Vec::new());
@@ -434,6 +531,9 @@ impl Placed {
 impl Line {
     /// What to write for a value. `None` leaves the field alone.
     fn write(&self, value: &Value) -> Result<Option<Put>, String> {
+        if let Some(says) = &self.says {
+            return Ok((*value != Value::Bool(false)).then(|| Put::Text(says.clone())));
+        }
         let text = match (self.format, value) {
             (Format::Dollars, Value::Money(amount)) => {
                 if self.blank_if_zero && *amount == Money::ZERO {
@@ -448,8 +548,14 @@ impl Line {
                 })?;
                 dollars.to_owned()
             }
-            (Format::Text | Format::FirstAndMiddle | Format::Names, Value::Text(text)) => {
-                plain(text)
+            (
+                Format::Text | Format::FirstAndMiddle | Format::Names | Format::Amounts,
+                Value::Text(text),
+            ) => plain(text),
+            (Format::Text, Value::Count(count)) => count.to_string(),
+            (Format::ZeroIfNo, Value::Bool(false)) => "0".into(),
+            (Format::ZeroIfNo, Value::Bool(true)) => {
+                return Err("isn't zero, and this form can't show it yet".into());
             }
             (Format::Ssn, Value::Text(text)) => {
                 let digits = digits(text, Some(9))?;
@@ -476,7 +582,7 @@ impl Line {
             }
             (Format::Check, value) => {
                 let matches = match (&self.when, value) {
-                    (None, _) if self.optional => true,
+                    (None, _) if self.optional || self.blank_unless.is_some() => true,
                     (Some(Answer::YesNo(when)), Value::Bool(value)) => when == value,
                     (Some(Answer::Code(when)), Value::Code(value)) => when == value,
                     _ => return Err("the box is for another kind of answer".into()),
@@ -528,7 +634,7 @@ fn plain(text: &str) -> String {
 }
 
 fn is_zero(value: &Value) -> bool {
-    matches!(value, Value::Bool(false)) || *value == Value::Money(Money::ZERO)
+    matches!(value, Value::Bool(false) | Value::Count(0)) || *value == Value::Money(Money::ZERO)
 }
 
 pub fn info<'a>(ruleset: &'a Ruleset, fact: &str) -> Option<&'a FactInfo> {

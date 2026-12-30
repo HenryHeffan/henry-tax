@@ -106,6 +106,10 @@ facts! {
         refund: Money,
         /// The amount owed, before any penalty for paying late.
         amount_owed: Money,
+        /// Whether someone whose home wasn't in the city had living quarters there.
+        has_city_living_quarters: bool,
+        /// The most days that anyone on the return was in the city. Zero without living quarters there.
+        days_in_city: u32,
     }
 }
 
@@ -201,11 +205,15 @@ facts! {
         gross: Money,
         /// The taxable part, in whole dollars.
         taxable: Money,
+        /// What an employee paid in, in whole dollars.
+        employee_contributions: Money,
     }
 }
 
 facts! {
     ny.retirement_form_state, scope = retirement_forms::States {
+        /// One state's part of the payment, in whole dollars.
+        distribution: Money,
         /// One state's tax withheld, in whole dollars.
         withheld: Money,
     }

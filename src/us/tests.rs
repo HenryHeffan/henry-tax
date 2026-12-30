@@ -23,6 +23,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::SomeoneDied>(false)
         .set::<facts::HasDependents>(false)
         .set::<facts::HasOtherIncome>(false)
+        .set::<facts::HadDigitalAssets>(false)
         .set::<facts::HasAdjustments>(false)
         .set::<facts::HasTipsOvertimeOrCarLoan>(false)
         .set::<facts::HasOtherCredits>(false)
@@ -339,6 +340,7 @@ fn payments_made_directly() {
             worker(year)
                 .set::<facts::MadeOtherPayments>(true)
                 .set::<facts::EstimatedPayments>(Money::cents(estimated))
+                .set::<facts::PaidUnderAnotherName>(false)
                 .set::<facts::ExtensionPayment>(Money::cents(extension))
         };
         assert_eq!(dollars::<EstimatedPayments>(&worker(year)), Money::ZERO);
@@ -350,6 +352,14 @@ fn payments_made_directly() {
         assert_eq!(dollars::<TotalPayments>(&both), Money::dollars(8_301));
         assert_eq!(both.eval::<needs::Schedule3>(), Ok(true));
         assert_eq!(paid(100_000, 0).eval::<needs::Schedule3>(), Ok(false));
+        // It only matters whose they are if there are some.
+        let another = |estimated| {
+            paid(estimated, 0)
+                .set::<facts::PaidUnderAnotherName>(true)
+                .blocked::<Refund>()
+        };
+        assert_eq!(another(1), [gap("unhandled.payments_under_another_name")]);
+        assert!(another(0).is_empty());
         let asked = worker(year)
             .set::<facts::MadeOtherPayments>(true)
             .blocked::<Refund>();
@@ -378,6 +388,10 @@ fn answers_that_stop_the_return() {
         "unhandled.dependents",
     );
     stops(|s| s.set::<facts::HasOtherIncome>(true), "other_income");
+    stops(
+        |s| s.set::<facts::HadDigitalAssets>(true),
+        "unhandled.digital_assets",
+    );
     stops(|s| s.set::<facts::HasAdjustments>(true), "adjustments");
     stops(|s| s.set::<facts::OwesOtherTaxes>(true), "other_taxes");
     stops(

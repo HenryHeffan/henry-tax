@@ -16,19 +16,21 @@
       {"label": "2a", "fact": "ny.retirement_form.taxable", "field": ["Box 2a Dollar", "Box 2a Dollar2", "Box 2a Dollar3"], "format": "dollars", "blank_if_zero": true},
       {"label": "2b, Taxable amount not determined", "fact": "facts.retirement_forms.taxable_not_determined", "field": ["Box 2b", "Box 2b2", "Box 2b3"], "format": "check", "when": true, "box": "Not Determine"},
       {"label": "7", "fact": "facts.retirement_forms.code", "field": ["Dist-Code", "Dist-Code2", "Dist-Code3"], "format": "text", "words": {"Early1": "1", "EarlyWithException2": "2", "Normal7": "7", "DirectRolloverG": "G", "RothQ": "Q"}},
-      {"label": "14", "fact": "ny.retirement_form_state.withheld", "field": [["Box 12a Dollar"], ["Box 12a Dollar2"], ["Box 12a Dollar3"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}}
+      {"label": "14", "fact": "ny.retirement_form_state.withheld", "field": [["Box 12a Dollar"], ["Box 12a Dollar2"], ["Box 12a Dollar3"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}},
+      {"label": "A, address", "fact": "facts.retirement_forms.payer_address", "field": ["Payer's Name & Addr-1B", "Payer's Name & Addr-1B2", "Payer's Name & Addr-1B3"], "format": "text", "longest": 65, "optional": true},
+      {"label": "B", "fact": "facts.retirement_forms.payer_id", "field": ["Payer's FIN", "Payer's FIN2", "Payer's FIN3"], "format": "digits", "exactly": 9, "optional": true},
+      {"label": "C", "fact": "facts.retirement_forms.account_number", "field": ["Box C_account_number", "Box C_account_number2", "Box C_account_number3"], "format": "text", "longest": 60, "optional": true},
+      {"label": "2b, Total distribution", "fact": "facts.retirement_forms.total_distribution", "field": ["Box 2b -TD", "Box 2b -TD2", "Box 2b -TD3"], "format": "check", "when": true, "box": "Total Dist", "optional": true},
+      {"label": "9a", "fact": "facts.retirement_forms.percentage", "field": ["Percentage Box 1", "Percentage Box 12", "Percentage Box 13"], "format": "text", "longest": 3, "optional": true},
+      {"label": "9b", "fact": "ny.retirement_form.employee_contributions", "field": ["Box 9b Dollar", "Box 9b Dollar2", "Box 9b Dollar3"], "format": "dollars", "blank_if_zero": true},
+      {"label": "11", "fact": "facts.retirement_forms.roth_year", "field": ["Box 11a", "Box 11a2", "Box 11a3"], "format": "text", "longest": 4, "optional": true},
+      {"label": "16", "fact": "ny.retirement_form_state.distribution", "field": [["Box 14 Dollar"], ["Box 14 Dollar2"], ["Box 14 Dollar3"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}},
+      {"label": "Corrected (1099-R)", "fact": "facts.retirement_forms.corrected", "field": ["Corrected 1099-r", "Corrected 1099-r2", "Corrected 1099-r3"], "format": "check", "when": true, "box": "Taxpayer", "optional": true}
     ],
     "unplaced": [
       {"fact": "facts.retirement_forms.capital_gain", "why": "An amount in box 3 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.roth_rollover", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
-    ],
-    "by_hand": [
-      {"what": "The recipient’s number, which is the Social Security number of {whose}.", "until": ["facts.identity.social_security_number"]},
-      {"what": "The payer’s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11, 16, 18 and 19, if they aren’t blank on the 1099-R. Mark the boxes for a total distribution and a corrected form if they are marked on it"}
     ]
-  },
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
-  ]
+  }
 }

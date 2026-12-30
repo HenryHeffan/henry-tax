@@ -13,8 +13,5 @@
     {"label": "6", "fact": "us.ordinary_dividends", "field": "topmostSubform[0].Page1[0].f1_64[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "7a, No", "fact": "facts.has_foreign_accounts", "field": "topmostSubform[0].Page1[0].c1_1[1]", "format": "check", "when": false, "box": "2"},
     {"label": "8, No", "fact": "facts.has_foreign_accounts", "field": "topmostSubform[0].Page1[0].c1_3[1]", "format": "check", "when": false, "box": "2"}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

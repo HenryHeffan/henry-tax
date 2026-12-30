@@ -1,7 +1,8 @@
 //! Payments, and the refund or amount owed.
 
 use super::unhandled::{
-    EarnedIncomeCredit, ExcessSocialSecurity, SpecialDividends, SpecialInterest,
+    EarnedIncomeCredit, ExcessSocialSecurity, PaymentsUnderAnotherName, SpecialDividends,
+    SpecialInterest,
 };
 use super::{
     AdditionalMedicareWithheld, AmountOwed, EstimatedPayments, ExtensionPayment, Refund,
@@ -73,11 +74,16 @@ fn total_withheld(
 fn estimated_payments(
     any: In<facts::MadeOtherPayments>,
     paid: In<facts::EstimatedPayments>,
+    another_name: In<PaymentsUnderAnotherName>,
 ) -> Eval<Money> {
     if !any.get()? {
         return Ok(Money::ZERO);
     }
-    Ok(paid.get()?.round(RoundTo::Dollar, Rounding::HalfUp))
+    let paid = paid.get()?;
+    if paid != Money::ZERO {
+        another_name.get()?;
+    }
+    Ok(paid.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
 #[rule(

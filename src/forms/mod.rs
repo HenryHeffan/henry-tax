@@ -31,9 +31,9 @@ pub use form::{Form, bind, for_year};
 #[cfg(all(test, feature = "pdf"))]
 pub use map::FormMap;
 #[cfg(all(test, feature = "pdf"))]
-pub use pdf::{Put, fields, title};
+pub use pdf::{Put, fields, fill as fill_pdf, pages, title};
 #[cfg(feature = "pdf")]
-pub use place::{Filer, Placed};
+pub use place::{Detail, Filer, Placed};
 
 macro_rules! maps {
     ($($path:literal)+) => {

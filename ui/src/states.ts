@@ -69,8 +69,8 @@ export const HOME = "facts.person.home_state";
 
 export const HOME_NAMES: Readonly<Record<Home, string>> = {
   ...STATE_NAMES,
-  MoreThanOne: "More than one, because I moved or had a home in two states",
-  NoState: "None of them",
+  MoreThanOne: "It changed during the year, or I also had a home in another state and was there for about half of the year or more",
+  NoState: "I didn’t live in any state",
 };
 
 const isState = (code: unknown): code is StateCode => typeof code === "string" && Object.hasOwn(STATE_NAMES, code);

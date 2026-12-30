@@ -112,6 +112,7 @@ fn check(case: &str, path: &str, expected: &[(&str, &str)]) {
             let value = match field.value? {
                 Put::Text(text) => text,
                 Put::Check(mark) => format!("X {mark}"),
+                Put::Drawn { .. } => return None,
             };
             let name = name
                 .replace("topmostSubform[0].Page", "")
@@ -131,6 +132,7 @@ fn form_1040_for_2023() {
     let case = include_str!("../../../cases/us-ny-2023-city-two-jobs.json");
     let expected = [
         ("1.c1_3", "X 1"),
+        ("1.c1_4[1]", "X 2"),                     // No digital assets
         ("1.f1_31", "60143"),                     // 1a
         ("1.f1_40", "60143"),                     // 1z
         ("1.f1_42", "303"),                       // 2b
@@ -157,6 +159,7 @@ fn form_1040_for_2024() {
     let case = include_str!("../../../cases/us-ny-2024-city-two-jobs.json");
     let expected = [
         ("1.FilingStatus_ReadOrder.c1_3", "X 1"),
+        ("1.c1_5[1]", "X 2"),                     // No digital assets
         ("1.f1_32", "58955"),                     // 1a
         ("1.f1_41", "58955"),                     // 1z
         ("1.f1_43", "395"),                       // 2b
@@ -181,23 +184,24 @@ fn form_1040_for_2024() {
 fn form_1040_for_2025() {
     let expected = [
         ("1.Checkbox_ReadOrder.c1_8", "X 1"),
-        ("1.f1_47", "67125"), // 1a
-        ("1.f1_57", "67125"), // 1z
-        ("1.f1_59", "612"),   // 2b
-        ("1.f1_73", "67737"), // 9
-        ("1.f1_75", "67737"), // 11a
-        ("2.f2_01", "67737"), // 11b
-        ("2.f2_02", "15750"), // 12e
-        ("2.f2_05", "15750"), // 14
-        ("2.f2_06", "51987"), // 15
-        ("2.f2_08", "6349"),  // 16
-        ("2.f2_10", "6349"),  // 18
-        ("2.f2_14", "6349"),  // 22
-        ("2.f2_16", "6349"),  // 24
-        ("2.f2_17", "6101"),  // 25a
-        ("2.f2_20", "6101"),  // 25d
-        ("2.f2_29", "6101"),  // 33
-        ("2.f2_35", "248"),   // 37
+        ("1.c1_10[1]", "X 2"), // No digital assets
+        ("1.f1_47", "67125"),  // 1a
+        ("1.f1_57", "67125"),  // 1z
+        ("1.f1_59", "612"),    // 2b
+        ("1.f1_73", "67737"),  // 9
+        ("1.f1_75", "67737"),  // 11a
+        ("2.f2_01", "67737"),  // 11b
+        ("2.f2_02", "15750"),  // 12e
+        ("2.f2_05", "15750"),  // 14
+        ("2.f2_06", "51987"),  // 15
+        ("2.f2_08", "6349"),   // 16
+        ("2.f2_10", "6349"),   // 18
+        ("2.f2_14", "6349"),   // 22
+        ("2.f2_16", "6349"),   // 24
+        ("2.f2_17", "6101"),   // 25a
+        ("2.f2_20", "6101"),   // 25d
+        ("2.f2_29", "6101"),   // 33
+        ("2.f2_35", "248"),    // 37
     ];
     check(TWO_JOBS_2025, "us/2025/f1040", &expected);
 }
@@ -237,6 +241,10 @@ fn it_201(
         ("34Deduction", "X Standard"),
         ("Dependent", "X no"),
         ("Foreign_account", "X no"),
+        // The questions about Yonkers, and 12 months in New York City.
+        ("yonkers_freeze_credit", "X no"),
+        ("D4", "X no"),
+        ("F1_NYC", "12"),
     ]);
     expected
 }
@@ -430,6 +438,7 @@ fn shown(pdf: &[u8], prefix: &str) -> Vec<(String, String)> {
             match field.value? {
                 Put::Text(text) => Some((name, text)),
                 Put::Check(mark) => Some((name, format!("X {mark}"))),
+                Put::Drawn { .. } => None,
             }
         })
         .collect()
@@ -459,17 +468,6 @@ fn a_w2_goes_on_in_another_record_and_others_on_another_copy() {
     let with = with.to_string();
     let status = status(&with, "it2");
     assert_eq!(status["ready"], true, "{status}");
-    let by_hand: Vec<_> = (status["by_hand"].as_array().unwrap().iter())
-        .map(|line| line["label"].as_str().unwrap())
-        .collect();
-    let records = [
-        "Record 1",
-        "Record 2",
-        "Copy 2, record 1",
-        "Copy 2, record 2",
-    ];
-    assert_eq!(by_hand, records);
-
     let pdf = pdf(&with, "it2", "return/r1", false, blank("ny/2025/it2")).unwrap();
     let all = shown(&pdf, "");
     let has = |name: &str, value: &str| all.contains(&(name.to_owned(), value.to_owned()));
@@ -714,7 +712,9 @@ fn check_case(name: &str, case: &str, needed: &str) {
         let filled = fields(&making(false, blank(&path)).unwrap()).unwrap();
         let (.., map) = BLANKS.iter().find(|(known, ..)| *known == path).unwrap();
         let map: Reply = serde_json::from_str(map).unwrap();
-        for line in map["lines"].as_array().unwrap() {
+        let lines = map["lines"].as_array().unwrap().iter();
+        // What has no field of its own can't be looked up.
+        for line in lines.filter(|line| !line["field"].is_object()) {
             // Someone who isn't on the return has no expected answers.
             let of = line["person"].as_u64().map(|person| {
                 let id = &people[usize::try_from(person).unwrap() - 1];
@@ -732,7 +732,11 @@ fn check_case(name: &str, case: &str, needed: &str) {
                     (Reply::String(amount), "dollars") => {
                         let without =
                             |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
-                        let blank = amount == "0" && line["blank_if_zero"] == true
+                        let beside =
+                            |e: &Reply| e["fact"] == line["but_zero_beside"] && e["value"] != "0";
+                        let blank = amount == "0"
+                            && line["blank_if_zero"] == true
+                            && !expected.iter().any(beside)
                             || expected.iter().any(without);
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
@@ -976,11 +980,20 @@ fn texts(saved: &Reply, path: &str, names: &[&str]) -> Vec<String> {
     let pdf = pdf(&saved.to_string(), form, "return/r1", false, blank(path)).unwrap();
     let fields = fields(&pdf).unwrap();
     let shown = names.iter().map(|name| match &fields[*name].value {
-        None => String::new(),
+        None | Some(Put::Drawn { .. }) => String::new(),
         Some(Put::Text(text)) => text.clone(),
         Some(Put::Check(mark)) => format!("X {mark}"),
     });
     shown.collect()
+}
+
+/// The names of the answers that a form leaves a blank for.
+fn blanks(saved: &Reply, form: &str) -> Vec<String> {
+    let status = status(&saved.to_string(), form);
+    let blank = status["blank"].as_array().unwrap().iter();
+    blank
+        .map(|about| about["fact"].as_str().unwrap().to_owned())
+        .collect()
 }
 
 fn notes(saved: &Reply, form: &str) -> Vec<String> {
@@ -1060,13 +1073,10 @@ fn names_and_numbers_go_on_every_form() {
         "{shown:?}"
     );
 
-    // What is filled in isn't left to do by hand. A signature always is.
+    // Only the signature is left to do by hand.
     let left = notes(&saved, "f1040").join(" ");
-    assert!(
-        left.contains("Signature") && !left.contains("Names and Social"),
-        "{left}"
-    );
-    assert!(!notes(&saved, "it2").join(" ").contains("Box a"));
+    assert_eq!(left, "Sign Here: Signature and date, for each of you");
+    assert!(notes(&saved, "it2").is_empty());
 }
 
 #[test]
@@ -1109,9 +1119,140 @@ fn a_new_york_refund_shows_the_account() {
     assert_eq!(shown, ["Maria Q Example", "900000001", "900000001"]);
 }
 
+/// Every box that used to be left for a pen shows an answer.
+#[test]
+fn answers_go_where_a_pen_was_needed() {
+    let retired = include_str!("../../../cases/us-ny-2024-retired-four-withheld-1099rs.json");
+    let mut saved = with_details(retired);
+    let person = &mut saved["household"]["people"][0];
+    person["identity.protection_pin"] = "123456".into();
+    person["identity.gives_to_campaign_fund"] = true.into();
+    person["new_york_person.city_residence"] = "No".into();
+    person["new_york_person.has_city_living_quarters"] = true.into();
+    person["new_york_person.days_in_city"] = 40.into();
+    let answers = &mut saved["household"]["returns"][0];
+    answers["refund.account_kind"] = "paper_check".into();
+    answers["designee.allowed"] = false.into();
+    let blank = blanks(&saved, "it201");
+    assert_eq!(blank, ["facts.new_york.lived_elsewhere"]);
+    let page = |number: usize, name: &str| format!("topmostSubform[0].Page{number}[0].{name}");
+    let federal = [
+        page(1, "c1_1[0]"),
+        page(1, "c1_2[0]"),
+        page(2, "c2_6[1]"),
+        page(2, "f2_30[0]"),
+        page(2, "f2_34[0]"),
+        page(2, "RoutingNo[0].f2_25[0]"),
+    ];
+    let federal = federal.each_ref().map(String::as_str);
+    assert_eq!(
+        texts(&saved, "us/2024/f1040", &federal),
+        ["X 1", "", "X 2", "", "123456", ""]
+    );
+    let state = [
+        "TP_mail_country",
+        "TP_home_address",
+        "E1",
+        "E2",
+        "F1_NYC",
+        "Line78_refund",
+        "Line83b_routing",
+        "3rd_party_box",
+    ];
+    assert_eq!(
+        texts(&saved, "ny/2024/it201", &state),
+        [
+            "United States",
+            "",
+            "X yes",
+            "40",
+            "",
+            "X check",
+            "",
+            "X no"
+        ]
+    );
+
+    // What only matters after a yes is asked about after it.
+    let answers = &mut saved["household"]["returns"][0];
+    answers["designee.allowed"] = true.into();
+    answers["new_york.lived_elsewhere"] = true.into();
+    assert_eq!(
+        blanks(&saved, "it201"),
+        [
+            "facts.new_york.home_street",
+            "facts.new_york.home_city",
+            "facts.new_york.home_zip_code",
+            "facts.designee.name",
+            "facts.designee.phone",
+            "facts.designee.email",
+            "facts.designee.pin",
+        ]
+    );
+}
+
+/// "If the total distribution was rolled over, enter -0- on line 4b", and the same for line 5b.
+#[test]
+fn what_was_all_rolled_over_is_a_zero() {
+    let case = include_str!("../../../cases/us-ny-2024-city-two-jobs.json");
+    let mut saved: Reply = serde_json::from_str(&saved(case)).unwrap();
+    let rolled = include_str!("../../../cases/us-ny-2023-city-rollover-and-early-pension.json");
+    let rolled: Reply = serde_json::from_str(rolled).unwrap();
+    let forms = rolled["household"]["retirement_forms"]["items"].as_array();
+    let form = (forms.unwrap().iter()).find(|form| form["code"] == "DirectRolloverG");
+    let mut form = form.unwrap().clone();
+    form["owner"] = saved["household"]["people"][0]["id"].clone();
+    form["ira"] = false.into();
+    let name = |field: &str| format!("topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].{field}");
+    let fields = ["f1_47[0]", "f1_49[0]"].map(name);
+    let fields = fields.each_ref().map(String::as_str);
+    assert_eq!(texts(&saved, "us/2024/f1040", &fields), ["", ""]);
+    saved["household"]["retirement_forms"] =
+        serde_json::json!({ "complete": true, "items": [form] });
+    assert_eq!(texts(&saved, "us/2024/f1040", &fields), ["", "0"]);
+}
+
+/// The instructions for line 44 ask for it on a sheet of its own.
+#[test]
+fn union_dues_added_back_get_their_own_page() {
+    let pages = |dues: bool| {
+        let line = r#"{"label": "K", "fact": "us.agi", "field": {"page": 4, "x": 72, "y": 640}, "format": "text", "says": "K", "blank_unless": "us.agi"}"#;
+        let placed = place(if dues { line } else { "" }, "");
+        let form = blank("ny/2025/it196");
+        let copies = placed.copies;
+        let made = crate::forms::fill_pdf(form, &copies, None).unwrap();
+        crate::forms::pages(&made).unwrap()
+    };
+    assert_eq!((pages(false), pages(true)), (3, 4));
+}
+
+/// A second line drawn on a page mustn't take the font away from the first.
+#[test]
+fn two_lines_can_be_drawn_on_one_page() {
+    let drawn = |y, text: &str| {
+        let text = text.to_owned();
+        (
+            String::new(),
+            Put::Drawn {
+                page: 1,
+                x: 72,
+                y,
+                text,
+            },
+        )
+    };
+    let values = vec![drawn(700, "One"), drawn(680, "Two")];
+    let form = blank("us/2024/f1040");
+    let made = crate::forms::fill_pdf(form, &[values], None).unwrap();
+    let document = lopdf::Document::load_mem(&made).unwrap();
+    let page = document.page_iter().next().unwrap();
+    let fonts = document.get_page_fonts(page).unwrap();
+    assert!(fonts.contains_key(&b"HenryTaxText"[..]));
+}
+
 /// Without a detail its box is blank and the user is told. It never stops a return.
 #[test]
-fn a_missing_detail_is_left_for_the_user() {
+fn a_missing_detail_is_asked_for() {
     let case = include_str!("../../../cases/us-ny-2023-city-two-jobs.json");
     let mut saved = with_details(case);
     let person = saved["household"]["people"][0].as_object_mut().unwrap();
@@ -1122,11 +1263,7 @@ fn a_missing_detail_is_left_for_the_user() {
     ];
     assert_eq!(texts(&saved, "us/2023/f1040", &names), ["Maria Q", ""]);
     assert_eq!(texts(&saved, "ny/2023/it201", &["Name_as_page1"]), [""]);
-    assert!(
-        notes(&saved, "f1040")
-            .join(" ")
-            .contains("Names and Social Security")
-    );
+    assert!(blanks(&saved, "f1040").contains(&"facts.identity.last_name".to_owned()));
 
     // One that can't be right is reported, without repeating it.
     let person = &mut saved["household"]["people"][0];

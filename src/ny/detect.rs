@@ -6,12 +6,12 @@ use super::found::{
 };
 use super::numbers::CityResidentDays;
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
+use super::{DaysInCity, HasCityLivingQuarters};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, rule,
+    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
+    rule,
 };
-use crate::facts::new_york_person::{
-    CityResidence, DaysInCity, HasCityLivingQuarters, LivedOrWorkedInYonkers,
-};
+use crate::facts::new_york_person::{CityResidence, HadYonkersTies};
 use crate::facts::person::HomeState;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
@@ -50,15 +50,13 @@ fn part_year_city_resident(people: List<Person, CityResidence>) -> Eval<bool> {
     cite = "Instructions for Form IT-201, Item E and the definition of Resident",
 )]
 fn possible_city_resident(
-    people: List<Person, (CityResidence, HasCityLivingQuarters, DaysInCity)>,
+    quarters: In<HasCityLivingQuarters>,
+    days: In<DaysInCity>,
     enough: Param<CityResidentDays>,
 ) -> Eval<bool> {
-    let enough = enough.get()?;
-    // All of it must be true of the same person.
-    people
-        .only(CityResidence, |city| city == facts::CityResidence::No)
-        .only(HasCityLivingQuarters, |yes| yes)
-        .any(DaysInCity, |days| days >= enough)
+    // A home that their spouse has counts too, so it doesn't matter whose it was.
+    let (quarters, days, enough) = read_all!(quarters, days, enough)?;
+    Ok(quarters && days >= enough)
 }
 
 // The city resident then works out their share on another form.
@@ -85,11 +83,11 @@ fn mixed_city_residence(
     cite = "Instructions for Form IT-201, lines 55 to 57 and 74",
 )]
 fn yonkers(
-    people: List<Person, LivedOrWorkedInYonkers>,
+    people: List<Person, HadYonkersTies>,
     rows: List<w2s::Localities, localities::Place>,
 ) -> Eval<bool> {
     any_known([
-        people.any(LivedOrWorkedInYonkers, |yes| yes),
+        people.any(HadYonkersTies, |yes| yes),
         rows.any(localities::Place, |place| place == TaxPlace::Yonkers),
     ])
 }
@@ -228,7 +226,7 @@ outcomes! {
     facts::CityResidence {
         AllYear => "The city's tax and credits are worked out for them.",
         PartOfYear => PART_YEAR_CITY_RESIDENT,
-        No => POSSIBLE_CITY_RESIDENT,
+        No => "They may be one anyway. That depends on living quarters and days in the city, which are asked about next.",
     }
 }
 

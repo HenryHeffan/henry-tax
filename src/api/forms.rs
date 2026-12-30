@@ -3,7 +3,7 @@
 use super::reply::{About, Address, Blocker, ByHand, Filing, FormStatus, Forms, Gap, Link, Step};
 use super::{evaluation, json, read};
 use crate::engine::{FactKey, FactRef, Money, Ruleset, Scope, Source, Subject, Value};
-use crate::forms::{self, Filer, Form, Placed};
+use crate::forms::{self, Detail, Filer, Form, Placed};
 use crate::rulebook::{FinalResult, RESULTS};
 
 /// Every form for a saved return, and what stops each from being final.
@@ -194,6 +194,10 @@ impl Link {
 impl FormStatus {
     fn new(form: &Form, of: String, placed: &Placed) -> Self {
         let blocked = placed.blocked.as_ref();
+        let details = |test: fn(&Detail) -> bool| -> Vec<About> {
+            let details = placed.details.iter().filter(|detail| test(detail));
+            details.map(|detail| About::new(&detail.fact)).collect()
+        };
         Self {
             form: form.name(),
             title: form.title().to_owned(),
@@ -212,6 +216,8 @@ impl FormStatus {
                 }),
             },
             problems: placed.problems.clone(),
+            details: details(|_| true),
+            blank: details(|detail| !detail.known && !detail.may_be_blank),
             by_hand: (placed.by_hand.iter())
                 .map(|line| ByHand {
                     label: line.label.clone(),

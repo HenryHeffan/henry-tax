@@ -2,7 +2,7 @@
 // does the work, and nothing leaves the device.
 import type { Description } from "./engine/generated/types";
 import { upToDate } from "./older";
-import type { Holder, Saved } from "./saved";
+import type { Holder, Items, Saved } from "./saved";
 import { PRIVATE } from "./screens";
 
 /** An encrypted file. Everything needed to open it is here but the passphrase. */
@@ -48,7 +48,9 @@ export function plain(saved: Saved, description: Description): string {
   const copy = structuredClone(saved);
   for (const { fact, name, of } of description.facts) {
     if (!PRIVATE.has(fact)) continue;
-    for (const holder of copy.household[of === "return" ? "returns" : "people"] as Holder[]) delete holder[name];
+    const list = description.lists.find((list) => list.list === of);
+    const holders = list ? (copy.household[list.name] as Items | undefined)?.items : copy.household[of === "return" ? "returns" : "people"];
+    for (const holder of (holders ?? []) as Holder[]) delete holder[name];
   }
   return JSON.stringify(copy, undefined, 2);
 }

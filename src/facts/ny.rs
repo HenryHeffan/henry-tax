@@ -28,6 +28,21 @@ facts! {
         /// The number of that school district. It only goes on the form.
         #[ask("What is that school district's code number, from the list on New York's website?")]
         school_district_code: String,
+        /// Whether the address on the return isn't where they lived at the end of the year.
+        #[ask("Did you live somewhere other than your mailing address on December 31, because you have moved since or get your mail somewhere else?")]
+        lived_elsewhere: bool,
+        /// That home's street address.
+        #[ask("What was the street address of the New York home where you lived on December 31, without the apartment number?")]
+        home_street: String,
+        /// Its apartment number, if there is one.
+        #[ask("What was its apartment number, if it had one?")]
+        home_apartment: String,
+        /// Its city, village or post office.
+        #[ask("Which city, village or post office was it in?")]
+        home_city: String,
+        /// Its ZIP code.
+        #[ask("What was its ZIP code?")]
+        home_zip_code: String,
     }
 }
 
@@ -39,17 +54,18 @@ codes! {
 facts! {
     facts.new_york_person, scope = Person {
         /// How much of the year they were a New York City resident.
-        #[ask("Were you a resident of New York City, which is the Bronx, Brooklyn, Manhattan, Queens and Staten Island?")]
+        #[ask("Was New York City (the Bronx, Brooklyn, Manhattan, Queens and Staten Island) your permanent home, even if you were away from it for some of the year?")]
         city_residence: CityResidence,
-        /// Whether there was somewhere for them to live in the city. Only matters to people who
-        /// say that they weren't a resident of it all year.
-        #[ask("Did you have, or have the use of, an apartment or other living quarters in New York City at any time in the year, even if you never stayed there?")]
+        /// Whether there was somewhere for them to live in the city. Only matters to people whose
+        /// permanent home was somewhere else.
+        #[ask("At any time in the year, did you have, or have the use of, an apartment, a house or other living quarters in New York City, including a place that family or an employer kept mainly for you, even if you never stayed there?")]
         has_city_living_quarters: bool,
-        /// The days they were in the city. Only matters with living quarters there.
-        #[ask("On how many days were you in New York City, counting any part of a day, but not days when you only passed through it by plane, train or bus?")]
+        /// The days they were in the city. Only matters if anyone on the return had living quarters
+        /// there.
+        #[ask("On how many days were you in New York City, counting any part of a day, but not days when you only went through it to catch a plane, train or bus?")]
         days_in_city: u32,
         /// Whether they had anything to do with Yonkers.
         #[ask("Did you live or work in Yonkers, or have the use of living quarters there, at any time in the year?")]
-        lived_or_worked_in_yonkers: bool,
+        had_yonkers_ties: bool,
     }
 }

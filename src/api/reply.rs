@@ -188,7 +188,7 @@ mod forms {
     #[cfg(feature = "types")]
     use ts_rs::TS;
 
-    use super::Blocker;
+    use super::{About, Blocker};
 
     replies! {
         pub struct Forms {
@@ -260,7 +260,11 @@ mod forms {
             pub blocked: Blocker,
             /// Results that the form can't show.
             pub problems: Vec<String>,
-            /// What the PDF leaves blank for the user to fill in, even when it is final.
+            /// Answers that only fill in the form. No result depends on them.
+            pub details: Vec<About>,
+            /// The ones among them that nobody has given, so that the PDF leaves them blank.
+            pub blank: Vec<About>,
+            /// What the PDF leaves for the user to fill in, even when it is final.
             pub by_hand: Vec<ByHand>,
         }
 

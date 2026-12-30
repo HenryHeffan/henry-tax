@@ -39,6 +39,7 @@ impl Form {
             Err(error) => return vec![error],
         };
 
+        let pages = pdf::pages(blank).unwrap_or(0);
         let records = self.map.records.as_ref();
         if let Some(records) = records {
             problems.extend(records.problems(ruleset));
@@ -49,6 +50,23 @@ impl Form {
         let mut filled = BTreeSet::new();
         for (line, list) in on_form.chain(in_records.map(|line| (line, list))) {
             let mut problem = |what: String| problems.push(format!("line {}: {what}", line.label));
+            if let Some(other) = &line.but_zero_beside {
+                let amount = info(ruleset, other)
+                    .is_some_and(|info| (info.kind, info.scope) == (Kind::Money, Scope::Return));
+                if !amount || !line.blank_if_zero || line.optional {
+                    problem(format!("`{other}` can't bring back a zero here"));
+                }
+            }
+            if let Some(and) = &line.and {
+                let text = info(ruleset, and);
+                let same = text.zip(info(ruleset, &line.fact));
+                if list.is_none()
+                    || same
+                        .is_none_or(|(and, own)| (and.kind, and.scope) != (Kind::Text, own.scope))
+                {
+                    problem(format!("`{and}` can't go after `{}`", line.fact));
+                }
+            }
             if line.blank_unless.is_some() && matches!(line.field, Place::Rows(_)) {
                 problem("rows can't use `blank_unless`".into());
             }
@@ -65,9 +83,37 @@ impl Form {
             }
             let names: Vec<&String> = match &line.field {
                 Place::One(name) => vec![name],
-                Place::Rows(names) => names.iter().collect(),
+                Place::Rows(names) => names.iter().filter(|name| !name.is_empty()).collect(),
                 Place::RowsInRecords(names) => names.iter().flatten().collect(),
+                Place::Spot { page, .. } => {
+                    // One more page can be added at the end.
+                    if !(1..=pages + 1).contains(page) || line.format == Format::Check {
+                        problem("there is no such place on the PDF".into());
+                    }
+                    Vec::new()
+                }
             };
+            let only = line.only.iter().filter(|_| list.is_none());
+            for only in only {
+                let known = info(ruleset, &only.fact);
+                let known = known.is_some_and(|info| match info.kind {
+                    Kind::Code(codes) => only
+                        .codes
+                        .iter()
+                        .all(|code| codes.iter().any(|known| known.text == code)),
+                    _ => false,
+                });
+                if !known {
+                    problem(format!("`{}` doesn't have these codes", only.fact));
+                }
+            }
+            for part in &line.parts {
+                let amount = info(ruleset, &part.fact);
+                if amount.is_none_or(|info| info.kind != Kind::Money || info.scope != Scope::Return)
+                {
+                    problem(format!("there is no amount `{}`", part.fact));
+                }
+            }
             for name in names {
                 match fields.get(name).map(|field| &field.kind) {
                     None => problem(format!("the PDF has no field `{name}`")),
@@ -125,7 +171,7 @@ impl Records {
         for line in &self.lines {
             let mut problem = |what: &str| problems.push(format!("line {}: {what}", line.label));
             let (records, same_size) = match &line.field {
-                Place::One(_) => (0, true),
+                Place::One(_) | Place::Spot { .. } => (0, true),
                 Place::Rows(fields) => (fields.len(), true),
                 Place::RowsInRecords(fields) => {
                     let mut sizes = fields.iter().map(Vec::len);
@@ -192,9 +238,16 @@ impl Line {
     /// Whether every value of this kind can be written this way.
     fn fits(&self, kind: Kind, year: u16) -> bool {
         if (self.format == Format::Check)
-            != (self.mark.is_some() && (self.when.is_some() || self.optional))
+            != (self.mark.is_some()
+                && (self.when.is_some() || self.optional || self.blank_unless.is_some()))
         {
             return false;
+        }
+        if self.format == Format::Amounts {
+            return !self.parts.is_empty();
+        }
+        if self.says.is_some() {
+            return self.format == Format::Text;
         }
         match (self.format, kind, &self.when) {
             (Format::Dollars, Kind::Money, _)
@@ -209,6 +262,8 @@ impl Line {
                 Kind::Text,
                 _,
             )
+            | (Format::Text, Kind::Count, _)
+            | (Format::ZeroIfNo, Kind::Bool, _)
             | (Format::Date, Kind::Date, _)
             | (Format::Check, Kind::Bool, Some(Answer::YesNo(_)))
             | (Format::Check, _, None) => true,
@@ -234,6 +289,9 @@ impl Line {
             };
         }
         match (info.scope, &self.field, self.person) {
+            (Scope::Return, Place::Spot { .. }, None) => true,
+            (Scope::Person, Place::Spot { .. }, None) => self.format == Format::Names,
+            (Scope::Person, Place::Spot { .. }, Some(person)) => (1..=2).contains(&person),
             (Scope::Person, Place::One(_), Some(person)) => (1..=2).contains(&person),
             // Everyone's name, together.
             (Scope::Person, Place::One(_), None) => self.format == Format::Names,
