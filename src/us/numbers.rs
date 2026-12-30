@@ -73,5 +73,7 @@ params! {
         business_deduction_rate: Rate,
         /// The most foreign tax that can be credited without Form 1116.
         foreign_tax_credit_limit: Money by FilingStatus,
+        /// The extra tax on an early withdrawal from a retirement plan.
+        early_withdrawal_tax_rate: Rate,
     }
 }

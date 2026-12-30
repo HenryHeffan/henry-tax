@@ -142,5 +142,15 @@
     "married_separate": [[0, 0, "0.04"], [8500, 340, "0.045"], [11700, 484, "0.0525"], [13900, 600, "0.055"]],
     "head_of_household": [[0, 0, "0.04"], [12800, 512, "0.045"], [17650, 730, "0.0525"], [20900, 901, "0.055"]],
     "surviving_spouse": [[0, 0, "0.04"], [17150, 686, "0.045"], [23600, "976.25", "0.0525"], [27900, 1202, "0.055"]]
+  },
+  "pension_exclusion_limit": {
+    "source": "Instructions for Form IT-201 (2024), line 29",
+    "note": "For each person.",
+    "value": 20000
+  },
+  "pension_exclusion_birth_year": {
+    "source": "Instructions for Form IT-201 (2024), line 29",
+    "note": "Someone born by June 30 of this year was 59½ before January 1, 2024.",
+    "value": 1964
   }
 }

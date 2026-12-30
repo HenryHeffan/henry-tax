@@ -170,6 +170,8 @@ for (const id of [
   "us-ny-2025-couple-one-without-work-ssn",
   "us-ny-2024-couple-index-funds",
   "us-ny-2025-retired-couple-dividends",
+  "us-ny-2024-early-withdrawal",
+  "us-ny-2023-retired-couple-iras-and-pensions",
 ]) {
   test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
     const wanted = read(id);

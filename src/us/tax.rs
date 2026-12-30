@@ -11,8 +11,9 @@ use super::unhandled::{
     VehicleCreditRepayment,
 };
 use super::{
-    AdditionalMedicareTax, AlternativeMinimumTax, ForeignTaxCredit, IncomeTax, LowerRateIncome,
-    NetInvestmentIncomeTax, NonrefundableCredits, OtherTaxes, TaxableIncome, TotalTax,
+    AdditionalMedicareTax, AlternativeMinimumTax, EarlyWithdrawalTax, ForeignTaxCredit, IncomeTax,
+    LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits, OtherTaxes, TaxableIncome,
+    TotalTax,
 };
 use crate::engine::{
     Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join,
@@ -135,23 +136,18 @@ fn total_tax(
     minimum_tax: In<AlternativeMinimumTax>,
     medicare: In<AdditionalMedicareTax>,
     investment: In<NetInvestmentIncomeTax>,
+    early: In<EarlyWithdrawalTax>,
     marketplace: In<MarketplaceInsurance>,
     vehicle: In<VehicleCreditRepayment>,
 ) -> Eval<Money> {
     let gaps = read_all!(dependents, marketplace, vehicle);
-    let taxes = read_all!(
-        income_tax,
-        foreign,
-        credits,
-        other,
-        minimum_tax,
-        medicare,
-        investment
-    );
-    let ((income_tax, foreign, credits, other, minimum_tax, medicare, investment), _) =
-        join(taxes, gaps)?;
+    let taxes = read_all!(income_tax, minimum_tax, medicare, investment, early, other);
+    let credits = read_all!(foreign, credits);
+    let ((taxes, credits), _) = join(join(taxes, credits), gaps)?;
+    let (income_tax, minimum_tax, medicare, investment, early, other) = taxes;
+    let (foreign, credits) = credits;
     let after_credits = (income_tax + minimum_tax - (foreign + credits)).max(Money::ZERO);
-    Ok(after_credits + medicare + investment + other)
+    Ok(after_credits + medicare + investment + early + other)
 }
 
 pub const RULES: &[Rule] = &[INCOME_TAX, FOREIGN_TAX_CREDIT, TOTAL_TAX];

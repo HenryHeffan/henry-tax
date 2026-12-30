@@ -11,6 +11,11 @@ pub const EXCEPTIONS: &[Exception] = &[
     },
     Exception {
         check: Check::EverythingIsUsed,
+        about: "facts.retirement_forms.payer",
+        reason: "Copied from the form, for the forms and screens of A6 and A7",
+    },
+    Exception {
+        check: Check::EverythingIsUsed,
         about: "facts.interest_forms.payer",
         reason: "Copied from the form, for the forms and screens of A6 and A7",
     },

@@ -190,6 +190,10 @@
     "dividend_forms": {
       "complete": true,
       "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [

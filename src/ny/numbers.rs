@@ -49,5 +49,9 @@ params! {
         city_school_credit_rates: Schedule by FilingStatus,
         /// The most income for the rate reduction amount of the school tax credit.
         city_school_credit_rates_income_limit: Money,
+        /// The most retirement income that each person can leave out.
+        pension_exclusion_limit: Money,
+        /// People born by June 30 of this year were 59½ before the tax year started.
+        pension_exclusion_birth_year: u32,
     }
 }

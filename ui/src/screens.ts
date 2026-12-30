@@ -53,6 +53,12 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "dividend_forms", kind: "1099-DIV, or any dividends without a form", one: "1099-DIV", add: "Add a 1099-DIV" },
   },
   {
+    id: "retirement",
+    title: "Your 1099-Rs",
+    intro: "Add a 1099-R for each payment from a pension, an IRA or another retirement plan, such as a 401(k). Include money you moved straight to another plan.",
+    list: { name: "retirement_forms", kind: "1099-R, from a pension, IRA or other retirement plan", one: "1099-R", add: "Add a 1099-R" },
+  },
+  {
     id: "else",
     title: "What else applies",
     intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle most of them yet, and will say what each one means for your return.",
@@ -60,6 +66,8 @@ export const SCREENS: readonly Screen[] = [
     facts: [
       "facts.person.nonresident_alien",
       "facts.has_other_income",
+      "facts.person.has_taxed_ira_money",
+      "facts.may_avoid_early_withdrawal_tax",
       "facts.has_adjustments",
       "facts.itemizes",
       "facts.has_tips_overtime_or_car_loan",
@@ -96,6 +104,9 @@ export const SCREENS: readonly Screen[] = [
   },
 ];
 
+/** Questions on a form that only matter to one state's return. */
+export const STATE_FACTS: { readonly [fact: string]: State } = { "facts.retirement_forms.source": "New York" };
+
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {
   const placed = new Set<string>(SCREENS.flatMap((screen) => screen.facts ?? []));
@@ -112,7 +123,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place"
+  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -128,6 +139,20 @@ const CODES: Pick<
     FamilyLeaveInsurance: "Paid family leave insurance",
     UnionDues: "Union dues",
     SomethingElse: "Something else, or I don’t know",
+  },
+  "facts.retirement_forms.code": {
+    Early1: "1",
+    EarlyWithException2: "2",
+    Normal7: "7",
+    DirectRolloverG: "G",
+    RothQ: "Q",
+    SomethingElse: "Another code, or more than one",
+  },
+  "facts.retirement_forms.source": {
+    GovernmentPension: "A pension from New York State, a local government in it, or the federal government or military",
+    IraOrRegularPayments: "An IRA of your own, or regular payments from a private pension, 401(k), 403(b) or 457 plan",
+    SomethingElse:
+      "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a divorce order, or money you put in after retiring",
   },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",

@@ -135,6 +135,10 @@
           "state_withheld": "22.00"
         }
       ]
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [

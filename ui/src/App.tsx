@@ -205,7 +205,7 @@ export function App() {
                 </div>
               </fieldset>
             ))}
-          {now.list && <Forms description={description} saved={saved} onChange={change} list={now.list} />}
+          {now.list && <Forms description={description} saved={saved} onChange={change} states={states} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
             <Review description={description} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
           )}

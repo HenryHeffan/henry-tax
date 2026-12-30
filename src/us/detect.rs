@@ -12,8 +12,8 @@ use super::numbers::{
     SocialSecurityTaxLimit,
 };
 use super::{
-    Agi, CapitalGainDistributions, OrdinaryDividends, TaxableInterest, Wages,
-    born_before_january_2, person,
+    Agi, CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableInterest,
+    Wages, born_before_january_2, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
@@ -348,19 +348,25 @@ fn foreign_tax_needs_form(
     years = 2023..,
     cite = "Instructions for Form 1040, line 16, \"Form 8615\"",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each kind of income")]
 fn child_with_investment_income(
     year: Param<BornAfterForUnder24>,
     limit: Param<ChildInvestmentIncomeLimit>,
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
     gains: In<CapitalGainDistributions>,
+    iras: In<IraDistributions>,
+    pensions: In<Pensions>,
     status: In<FilingStatus>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (year, limit) = read_all!(year, limit)?;
     let grown = births.all(BirthDate, |born| born_before_january_2(born, year));
-    let low = read_all!(interest, dividends, gains)
-        .map(|(interest, dividends, gains)| interest + dividends + gains <= limit);
+    let low = read_all!(interest, dividends, gains, iras, pensions).map(
+        |(interest, dividends, gains, iras, pensions)| {
+            interest + dividends + gains + iras + pensions <= limit
+        },
+    );
     // A child who files jointly with a spouse is left out.
     let joint = status.get().map(|s| s == FilingStatus::MarriedJoint);
     any_known([joint, grown, low]).map(|safe| !safe)

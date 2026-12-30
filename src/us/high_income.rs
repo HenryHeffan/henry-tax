@@ -97,6 +97,8 @@ fn additional_medicare_withheld(
     Ok((withheld - dollars(round(wages) * rate)).max(Money::ZERO))
 }
 
+// Payments from IRAs and plans at work aren't investment income. An annuity someone bought is, but
+// its code D stops the return.
 #[rule(
     fact = NetInvestmentIncome,
     scope = Return,

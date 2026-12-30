@@ -16,19 +16,21 @@ import {
   setComplete,
   type Value,
 } from "./saved";
-import type { Screen } from "./screens";
+import { type Screen, STATE_FACTS } from "./screens";
+import type { States } from "./store";
 
 type Shared = {
   description: Description;
   saved: Saved;
   onChange: (change: (saved: Saved) => Saved) => void;
+  states: States;
 };
 
-export function Forms({ description, saved, onChange, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
+export function Forms({ description, saved, onChange, states, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
   const list = description.lists.find((found) => found.list === wanted.name);
   if (!list) return null;
   const { items, complete } = listIn(description, saved, list, "household");
-  const shared = { description, saved, onChange };
+  const shared = { description, saved, onChange, states };
   return (
     <>
       {items.map((item, index) => {
@@ -88,7 +90,7 @@ export function Forms({ description, saved, onChange, list: wanted }: Shared & {
 }
 
 /** Asks which kinds of form there are, so that nobody sees the others. */
-export function Kinds({ description, saved, onChange, screens }: Shared & { screens: readonly Screen[] }) {
+export function Kinds({ description, saved, onChange, screens }: Omit<Shared, "states"> & { screens: readonly Screen[] }) {
   const kinds = screens.flatMap(({ list: wanted }) => {
     const list = description.lists.find((found) => found.list === wanted?.name);
     return list && wanted ? [{ list, wanted, ...listIn(description, saved, list, "household") }] : [];
@@ -139,8 +141,12 @@ function byBox(a: string | null, b: string | null): number {
 }
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
-  const { description, saved, onChange } = shared;
-  const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner);
+  const { description, saved, onChange, states } = shared;
+  const wanted = (fact: string) => {
+    const state = STATE_FACTS[fact];
+    return state === undefined || states[state] === true;
+  };
+  const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner && wanted(fact.fact));
   const owner = description.facts.find((fact) => fact.fact === list.owner);
   const people = peopleOn(saved);
   const lists = description.lists.filter((inner) => inner.inside === list.list);

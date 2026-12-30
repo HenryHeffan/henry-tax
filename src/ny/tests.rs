@@ -44,7 +44,7 @@ fn with_place(scenario: Scenario, row: &str, place: TaxPlace, withheld: Money) -
 
 /// A city resident with wages of $60,000 and interest of $120, with $2,900 withheld for the state
 /// and $2,000 for the city.
-fn city_worker(year: u16) -> Scenario {
+pub fn city_worker(year: u16) -> Scenario {
     let scenario = new_yorker(worker(year), true);
     let scenario = with_state(scenario, "s1", State::NY, Money::dollars(2_900));
     with_place(scenario, "l1", TaxPlace::NewYorkCity, Money::dollars(2_000))
@@ -351,7 +351,7 @@ fn higher_incomes() {
 }
 
 /// A couple in the city, for a New York AGI. Their standard deduction is $16,050.
-fn city_couple(year: u16) -> Scenario {
+pub fn city_couple(year: u16) -> Scenario {
     let couple = married(city_worker(year));
     let about = "person/p2";
     couple

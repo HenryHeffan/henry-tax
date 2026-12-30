@@ -4,7 +4,8 @@ use super::*;
 use crate::engine::{EntityId, Fact, RoundTo, Rounding};
 use crate::facts::w2s::{coded, other};
 use crate::facts::{
-    self, Box14Kind, FilingStatus, W2Code, dividend_forms, interest_forms, person, w2s,
+    self, Box14Kind, FilingStatus, RetirementCode, RetirementSource, W2Code, dividend_forms,
+    interest_forms, person, retirement_forms, w2s,
 };
 use crate::scenario::Scenario;
 
@@ -14,7 +15,7 @@ fn id(text: &str) -> EntityId {
     EntityId::new(text).unwrap()
 }
 
-/// Someone born in 1990 with nothing unusual, who has listed no W-2s, interest or dividends yet.
+/// Someone born in 1990 with nothing unusual, who has listed no forms yet.
 pub fn filer(year: u16) -> Scenario {
     Scenario::new(year)
         .set::<FilingStatus>(FilingStatus::Single)
@@ -34,6 +35,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
+        .set::<retirement_forms::Complete>(true)
         .with_ordinary_person("person/p1")
 }
 
@@ -126,6 +128,29 @@ pub fn with_dividends(scenario: Scenario, name: &str) -> Scenario {
         .set_on::<dividend_forms::ExemptInterest>(about, blank)
         .set_on::<dividend_forms::PrivateActivity>(about, blank)
         .set_on::<dividend_forms::StateWithheld>(about, blank)
+}
+
+/// Adds a 1099-R of a pension with code 7 that is all taxable, and every other box blank.
+pub fn with_retirement(scenario: Scenario, name: &str, gross: Money) -> Scenario {
+    let about = &format!("retirement_forms/{name}");
+    let blank = Money::ZERO;
+    scenario
+        .add(about)
+        .set_on::<retirement_forms::Owner>(about, id("p1"))
+        .set_on::<retirement_forms::Gross>(about, gross)
+        .set_on::<retirement_forms::Taxable>(about, gross)
+        .set_on::<retirement_forms::TaxableNotDetermined>(about, false)
+        .set_on::<retirement_forms::CapitalGain>(about, blank)
+        .set_on::<retirement_forms::FederalWithheld>(about, blank)
+        .set_on::<retirement_forms::UnrealizedAppreciation>(about, blank)
+        .set_on::<retirement_forms::Code>(about, RetirementCode::Normal7)
+        .set_on::<retirement_forms::Ira>(about, false)
+        .set_on::<retirement_forms::Other>(about, blank)
+        .set_on::<retirement_forms::RothRollover>(about, blank)
+        .set_on::<retirement_forms::LocalWithheld>(about, blank)
+        .set_on::<retirement_forms::MovedOrGiven>(about, false)
+        .set_on::<retirement_forms::Source>(about, RetirementSource::IraOrRegularPayments)
+        .set_on::<retirement_forms::states::Complete>(about, true)
 }
 
 /// One job and one bank account: wages of $60,000 with $7,000 withheld, and $120 of interest.
@@ -876,6 +901,7 @@ fn nothing_is_assumed() {
         "facts.w2s.complete of household",
         "facts.interest_forms.complete of household",
         "facts.dividend_forms.complete of household",
+        "facts.retirement_forms.complete of household",
     ] {
         assert!(empty.iter().any(|line| line == fact), "{fact}: {empty:?}");
     }

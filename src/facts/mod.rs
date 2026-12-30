@@ -6,6 +6,7 @@ mod dividends;
 mod filing;
 mod interest;
 mod ny;
+mod retirement;
 mod w2;
 
 use crate::engine::{Fact, Module};
@@ -14,6 +15,7 @@ pub use dividends::*;
 pub use filing::*;
 pub use interest::*;
 pub use ny::*;
+pub use retirement::*;
 pub use w2::*;
 
 pub const MODULE: Module = Module {
@@ -23,10 +25,16 @@ pub const MODULE: Module = Module {
         w2s::FACTS,
         interest_forms::FACTS,
         dividend_forms::FACTS,
+        retirement_forms::FACTS,
         new_york_person::FACTS,
         new_york::FACTS,
         &[FilingStatus::INFO],
     ],
-    lists: &[w2s::LISTS, interest_forms::LISTS, dividend_forms::LISTS],
+    lists: &[
+        w2s::LISTS,
+        interest_forms::LISTS,
+        dividend_forms::LISTS,
+        retirement_forms::LISTS,
+    ],
     ..Module::EMPTY
 };

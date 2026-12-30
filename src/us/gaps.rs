@@ -13,7 +13,7 @@ unsupported! {
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
     effect = Unclear,
-    reason = "We only handle W-2 wages, interest and dividends so far.",
+    reason = "We only handle W-2 wages, interest, dividends and simple retirement payments so far.",
 }
 
 unsupported! {
@@ -216,6 +216,33 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::SpecialRetirement,
+    years = 2023..,
+    applies_if = found::SpecialRetirement,
+    otherwise = false,
+    effect = Unclear,
+    reason = "A 1099-R is for something we can't handle yet. We handle codes 1, 2, 7, G and Q, when the taxable amount is clear and the money wasn't moved somewhere else.",
+}
+
+unsupported! {
+    fact = unhandled::TaxedIraMoney,
+    years = 2023..,
+    applies_if = found::TaxedIraMoney,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Some of the money you took from an IRA may already have been taxed. That needs Form 8606, which we can't fill in yet.",
+}
+
+unsupported! {
+    fact = unhandled::EarlyWithdrawalException,
+    years = 2023..,
+    applies_if = found::EarlyWithdrawalException,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "You may not owe the extra tax on an early withdrawal. That needs Form 5329, which we can't fill in yet.",
+}
+
+unsupported! {
     fact = unhandled::ForeignTax,
     years = 2023..,
     applies_if = found::ForeignTaxNeedsForm,
@@ -302,6 +329,9 @@ pub const RULES: &[Rule] = &[
     SPECIAL_INTEREST,
     SPECIAL_DIVIDENDS,
     BRIEFLY_HELD_DIVIDENDS,
+    SPECIAL_RETIREMENT,
+    TAXED_IRA_MONEY,
+    EARLY_WITHDRAWAL_EXCEPTION,
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
     FOREIGN_ACCOUNTS,

@@ -1,7 +1,7 @@
 //! Federal rules, one file per topic. Can't read a state.
 //!
-//! So far this covers a single filer, or a couple filing jointly, with W-2 wages, interest and
-//! dividends who take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
+//! So far this covers a single filer, or a couple filing jointly, with W-2 wages, interest,
+//! dividends and simple retirement payments who take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
 
 mod deductions;
 mod detect;
@@ -10,6 +10,7 @@ mod high_income;
 mod income;
 mod numbers;
 mod payments;
+pub mod retirement;
 mod tax;
 
 use crate::engine::{Date, Module, Money, Person, Return, facts};
@@ -26,6 +27,10 @@ facts! {
         qualified_dividends: Money,
         /// Capital gains that funds passed on.
         capital_gain_distributions: Money,
+        /// Taxable payments from IRAs.
+        ira_distributions: Money,
+        /// Taxable payments from pensions, annuities and retirement plans at work.
+        pensions: Money,
         /// Everything that is taxed at the lower rates for dividends and capital gains.
         lower_rate_income: Money,
         /// Income from anything else.
@@ -64,6 +69,8 @@ facts! {
         net_investment_income: Money,
         /// The tax on it when AGI is high.
         net_investment_income_tax: Money,
+        /// The extra tax on early withdrawals from retirement plans.
+        early_withdrawal_tax: Money,
         /// Any other taxes.
         other_taxes: Money,
         /// Total tax.
@@ -95,6 +102,8 @@ facts! {
         gets_senior_deduction: bool,
         /// Their wages that count for Medicare tax, from every job.
         medicare_wages: Money,
+        /// Whether they took money out of an IRA of which some was already taxed.
+        took_already_taxed_ira_money: bool,
         /// Whether they put more into retirement plans at work than the limit.
         over_deferral_limit: bool,
         /// Whether more Social Security tax was withheld than anyone owes.
@@ -126,6 +135,12 @@ facts! {
         special_dividends: bool,
         /// Whether some dividends are on shares that weren't held for long enough.
         briefly_held_dividends: bool,
+        /// Whether a 1099-R has something we can't handle.
+        special_retirement: bool,
+        /// Whether anyone took money out of an IRA of which some was already taxed.
+        taxed_ira_money: bool,
+        /// Whether an exception to the tax on early withdrawals might apply.
+        early_withdrawal_exception: bool,
         /// Whether the credit for foreign tax needs another form.
         foreign_tax_needs_form: bool,
         /// Whether the tax on a child's investment income might apply.
@@ -172,6 +187,12 @@ facts! {
         special_dividends: bool,
         /// Dividends on shares that weren't held for long enough.
         briefly_held_dividends: bool,
+        /// A payment from a retirement plan with special treatment.
+        special_retirement: bool,
+        /// Money from an IRA of which some was already taxed.
+        taxed_ira_money: bool,
+        /// An exception to the tax on early withdrawals.
+        early_withdrawal_exception: bool,
         /// Foreign tax that needs another form.
         foreign_tax: bool,
         /// A loss that lowers the deduction for REIT dividends.
@@ -197,11 +218,16 @@ pub const MODULE: Module = Module {
         tax::RULES,
         high_income::RULES,
         payments::RULES,
+        retirement::RULES,
         detect::RULES,
         gaps::RULES,
     ],
     params: &[numbers::PARAMS],
-    outcomes: &[detect::W2_CODE_OUTCOMES, detect::BOX14_KIND_OUTCOMES],
+    outcomes: &[
+        detect::W2_CODE_OUTCOMES,
+        detect::BOX14_KIND_OUTCOMES,
+        retirement::RETIREMENT_CODE_OUTCOMES,
+    ],
     ..Module::EMPTY
 };
 

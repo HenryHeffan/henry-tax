@@ -105,12 +105,21 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnclearPension,
+    years = 2023..,
+    applies_if = found::UnclearPension,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York may not tax some of your retirement income, but we can't tell how much. That happens in the year you turn 59½, and for payments that aren't an IRA, a pension or regular payments from a plan at work.",
+}
+
+unsupported! {
     fact = unhandled::WithheldOn1099s,
     years = 2023..,
     applies_if = found::WithheldOn1099s,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't count state tax withheld from interest or dividends yet.",
+    reason = "We can't yet count state tax withheld from interest or dividends, or local tax withheld from retirement payments.",
 }
 
 unsupported! {
@@ -143,6 +152,7 @@ pub const RULES: &[Rule] = &[
     OTHER_STATE,
     ADDED_BACK,
     BOND_FUND_DIVIDENDS,
+    UNCLEAR_PENSION,
     WITHHELD_ON1099S,
     EARNED_INCOME_CREDIT,
     OTHER_PAYMENTS,

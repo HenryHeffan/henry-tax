@@ -200,5 +200,9 @@
     "married_separate": 300,
     "head_of_household": 300,
     "surviving_spouse": 300
+  },
+  "early_withdrawal_tax_rate": {
+    "source": "Instructions for Form 1040 (2025), Schedule 2, line 8",
+    "value": "0.10"
   }
 }

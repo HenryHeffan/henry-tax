@@ -9,14 +9,20 @@ mod gaps;
 mod local;
 mod numbers;
 mod payments;
+mod retirement;
 mod state;
 
-use crate::engine::{Module, Money, Return, facts};
+use crate::engine::{Module, Money, Person, Return, facts};
 
 facts! {
     ny, scope = Return {
         /// Interest on US government bonds, which New York doesn't tax.
         us_bond_interest: Money,
+        /// Pensions from the federal government, New York State and local governments in it, which
+        /// New York doesn't tax.
+        government_pensions: Money,
+        /// The part of other retirement income that New York doesn't tax.
+        pension_exclusion: Money,
         /// Other changes that New York makes to federal income.
         other_changes: Money,
         /// New York adjusted gross income.
@@ -48,6 +54,19 @@ facts! {
         refund: Money,
         /// The amount owed, before any penalty for paying late.
         amount_owed: Money,
+    }
+}
+
+facts! {
+    ny.person, scope = Person {
+        /// Their retirement income that can be left out up to a limit.
+        other_retirement_income: Money,
+        /// How much of it is left out.
+        pension_exclusion: Money,
+        /// Whether they have some, and turned 59½ during the year.
+        turned_59_and_a_half: bool,
+        /// Whether they have some that New York might leave out.
+        unclear_retirement_income: bool,
     }
 }
 
@@ -88,7 +107,9 @@ facts! {
         added_back: bool,
         /// Whether some dividends may come from US government bonds.
         bond_fund_dividends: bool,
-        /// Whether a state withheld tax from interest or dividends.
+        /// Whether we can't tell how much retirement income New York leaves out.
+        unclear_pension: bool,
+        /// Whether a state or city withheld tax on a 1099 in a way we can't count.
         withheld_on_1099s: bool,
     }
 }
@@ -112,7 +133,9 @@ facts! {
         added_back: bool,
         /// Dividends from US government bonds.
         bond_fund_dividends: bool,
-        /// State tax withheld from interest or dividends.
+        /// Retirement income that New York might leave out.
+        unclear_pension: bool,
+        /// State or city tax withheld on a 1099.
         withheld_on_1099s: bool,
         /// The state and city earned income credits.
         earned_income_credit: bool,
@@ -122,16 +145,27 @@ facts! {
 }
 
 pub const MODULE: Module = Module {
-    facts: &[FACTS, city::FACTS, found::FACTS, unhandled::FACTS],
+    facts: &[
+        FACTS,
+        person::FACTS,
+        city::FACTS,
+        found::FACTS,
+        unhandled::FACTS,
+    ],
     rules: &[
         state::RULES,
         local::RULES,
         payments::RULES,
+        retirement::RULES,
         detect::RULES,
         gaps::RULES,
     ],
     params: &[numbers::PARAMS],
-    outcomes: &[detect::STATE_OUTCOMES, detect::TAX_PLACE_OUTCOMES],
+    outcomes: &[
+        detect::STATE_OUTCOMES,
+        detect::TAX_PLACE_OUTCOMES,
+        retirement::RETIREMENT_SOURCE_OUTCOMES,
+    ],
     ..Module::EMPTY
 };
 

@@ -9,8 +9,8 @@ use super::numbers::{
 };
 use super::unhandled::{AddedBack, BondFundDividends, NotResidentAllYear, OtherState};
 use super::{
-    Agi, HouseholdCredit, IncomeTax, OtherChanges, RecapturedBenefit, StandardDeduction,
-    TaxAfterCredits, TaxableIncome, UsBondInterest,
+    Agi, GovernmentPensions, HouseholdCredit, IncomeTax, OtherChanges, PensionExclusion,
+    RecapturedBenefit, StandardDeduction, TaxAfterCredits, TaxableIncome, UsBondInterest,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
@@ -40,14 +40,16 @@ fn us_bond_interest(forms: List<InterestForms, interest_forms::UsBondInterest>) 
 fn agi(
     federal: In<us::Agi>,
     us_bonds: In<UsBondInterest>,
+    government: In<GovernmentPensions>,
+    excluded: In<PensionExclusion>,
     other: In<OtherChanges>,
     resident: In<NotResidentAllYear>,
     added_back: In<AddedBack>,
     bond_funds: In<BondFundDividends>,
 ) -> Eval<Money> {
-    let (federal, us_bonds, other, ..) =
-        read_all!(federal, us_bonds, other, resident, added_back, bond_funds)?;
-    Ok(federal - us_bonds + other)
+    let (federal, other, ..) = read_all!(federal, other, resident, added_back, bond_funds)?;
+    let (us_bonds, government, excluded) = read_all!(us_bonds, government, excluded)?;
+    Ok(federal - (us_bonds + government + excluded) + other)
 }
 
 #[rule(

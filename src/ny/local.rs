@@ -126,7 +126,7 @@ fn tax_after_credits(tax: In<IncomeTax>, credit: In<HouseholdCredit>) -> Eval<Mo
     Ok((tax - credit).max(Money::ZERO))
 }
 
-// Income here leaves out IRA payments, which stop the return anyway.
+// Income here is federal AGI without what came from an IRA.
 #[rule(
     fact = SchoolCredit,
     scope = Return,
@@ -138,13 +138,16 @@ fn school_credit(
     limit: Param<CitySchoolCreditIncomeLimit>,
     resident: In<Resident>,
     status: In<FilingStatus>,
-    income: In<us::Agi>,
+    agi: In<us::Agi>,
+    iras: In<us::IraDistributions>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (amount, limit, status, income, _) = read_all!(amount, limit, status, income, claimed)?;
+    let (amount, limit, status, agi, iras, _) =
+        read_all!(amount, limit, status, agi, iras, claimed)?;
+    let income = agi - iras;
     Ok(if income > limit {
         Money::ZERO
     } else {
@@ -158,20 +161,23 @@ fn school_credit(
     years = 2023..,
     cite = "Instructions for Form IT-201, line 69a",
 )]
+#[expect(clippy::too_many_arguments, reason = "two kinds of income and a table")]
 fn school_credit_rate_reduction(
     rates: Param<CitySchoolCreditRates>,
     limit: Param<CitySchoolCreditRatesIncomeLimit>,
     resident: In<Resident>,
     status: In<FilingStatus>,
-    income: In<us::Agi>,
+    agi: In<us::Agi>,
+    iras: In<us::IraDistributions>,
     taxable: In<TaxableIncome>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (rates, limit, status, income, taxable, _) =
-        read_all!(rates, limit, status, income, taxable, claimed)?;
+    let (rates, limit, status, taxable, _) = read_all!(rates, limit, status, taxable, claimed)?;
+    let (agi, iras) = read_all!(agi, iras)?;
+    let income = agi - iras;
     Ok(if income > limit {
         Money::ZERO
     } else {

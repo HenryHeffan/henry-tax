@@ -14,8 +14,8 @@ use crate::facts::new_york_person::{
 };
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
-    self, Box14Kind, DividendForms, InterestForms, State, TaxPlace, dividend_forms, interest_forms,
-    w2s,
+    self, Box14Kind, DividendForms, InterestForms, RetirementForms, State, TaxPlace,
+    dividend_forms, interest_forms, retirement_forms, w2s,
 };
 
 #[rule(
@@ -95,8 +95,15 @@ fn yonkers(
     years = 2023..,
     cite = "Instructions for Form IT-201, line 41",
 )]
-fn other_state(rows: List<w2s::States, states::State>) -> Eval<bool> {
-    rows.any(states::State, |state| state != State::NY)
+fn other_state(
+    wages: List<w2s::States, states::State>,
+    retirement: List<retirement_forms::States, retirement_forms::states::State>,
+) -> Eval<bool> {
+    let elsewhere = |state| state != State::NY;
+    any_known([
+        wages.any(states::State, elsewhere),
+        retirement.any(retirement_forms::states::State, elsewhere),
+    ])
 }
 
 #[rule(
@@ -141,11 +148,13 @@ fn bond_fund_dividends(
 fn withheld_on_1099s(
     interest: List<InterestForms, interest_forms::StateWithheld>,
     dividends: List<DividendForms, dividend_forms::StateWithheld>,
+    retirement: List<RetirementForms, retirement_forms::LocalWithheld>,
 ) -> Eval<bool> {
     let filled = |amount: Money| amount != Money::ZERO;
     any_known([
         interest.any(interest_forms::StateWithheld, filled),
         dividends.any(dividend_forms::StateWithheld, filled),
+        retirement.any(retirement_forms::LocalWithheld, filled),
     ])
 }
 
