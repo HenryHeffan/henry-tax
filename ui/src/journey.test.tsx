@@ -23,7 +23,7 @@ test("nobody is asked about what doesn't apply to them", { timeout: 60_000 }, as
   expect(screen.queryByRole("button", { name: "New York" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Your W-2s" })).toBeNull();
   // Only people who are 65 are asked what kind of Social Security number they have.
-  expect(await fillIn(user, wanted, false)).toEqual(["facts.person.ssn_valid_for_work of person/p1"]);
+  expect(await fillIn(user, wanted, null)).toEqual(["facts.person.ssn_valid_for_work of person/p1"]);
   // Without New York its questions, its screen and its result aren't there.
   expect(card("New York State and City")).toBeUndefined();
   expect(screen.queryByRole("button", { name: "New York" })).toBeNull();
@@ -179,7 +179,7 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   expect(screen.queryByRole("button", { name: "Massachusetts" })).toBeNull();
 
   await go(user, "About you");
-  await user.selectOptions(screen.getByLabelText("State"), "Massachusetts");
+  await put(user, question("facts.person.home_state", "person/p1"), "MA");
   await waitFor(() => expect(card("Massachusetts")).toBeTruthy());
   expect(card("New York State and City")).toBeUndefined();
   await go(user, "Massachusetts");

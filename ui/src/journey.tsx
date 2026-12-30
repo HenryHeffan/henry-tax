@@ -11,7 +11,7 @@ import { engine } from "./engine/direct";
 import type { Description } from "./engine/generated/types";
 import { type Item, type Items, listIn, nameOf, type Saved } from "./saved";
 import { SCREENS } from "./screens";
-import { HOME } from "./states";
+import { HOME, type State } from "./states";
 
 vi.mock("./engine/client", () => import("./engine/direct"));
 const kept = vi.hoisted(() => new Map<unknown, unknown>());
@@ -106,10 +106,13 @@ const noneOfTheRest = async (user: UserEvent) => {
   }
 };
 
-const RETURNS = ["Federal", "New York State and City"];
+const STATE_RETURNS: Readonly<Record<State, { card: string; screen: string }>> = {
+  NY: { card: "New York State and City", screen: "New York" },
+  MA: { card: "Massachusetts", screen: "Massachusetts" },
+};
 
-/** Answers what is asked, and returns the questions that never came up. */
-export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Promise<string[]> {
+/** Answers what is asked for the federal return and this state's, and returns the questions that never came up. */
+export async function fillIn(user: UserEvent, wanted: Case, resident: State | null = "NY"): Promise<string[]> {
   const description = await engine.describe(wanted.year);
   const { household } = wanted;
   const people = household.people as Item[];
@@ -119,7 +122,7 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
     if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
     const items = about ? listIn(description, wanted, about, "household").items : [];
-    if ((list && items.length === 0) || (state && !(newYork && state === "NY"))) continue;
+    if ((list && items.length === 0) || (state && state !== resident)) continue;
     const answers = (household.returns as Item[])[0]!;
     if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
     await go(user, title);
@@ -130,7 +133,7 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
           ? [["return/r1", (household.returns as Item[])[0]!]]
           : people.map((person) => [`person/${person.id}`, person]);
       for (const [of, holder] of holders) {
-        const value = name === HOME && !newYork ? "NJ" : holder[fact.name];
+        const value = name === HOME && !resident ? "NJ" : holder[fact.name];
         if (value === undefined || (tick && value === false)) continue;
         await settled();
         if (document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) await put(user, question(name, of), value);
@@ -177,15 +180,17 @@ function finalLine(wanted: Case, about: { refund: string; owed: string }) {
 }
 
 /** One test for each case. */
-export function testReturns(ids: readonly string[]) {
+export function testReturns(ids: readonly string[], state: State = "NY") {
+  // The Massachusetts cases have no federal answers, which the New York ones already check.
+  const names = state === "MA" ? [STATE_RETURNS.MA.card] : ["Federal", STATE_RETURNS[state].card];
   for (const id of ids) {
     test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
       const wanted = read(id);
       const user = await open(wanted.year);
-      await fillIn(user, wanted);
-      await go(user, "New York");
-      const returns = (await engine.describe(wanted.year)).returns.filter(({ name }) => RETURNS.includes(name));
-      expect(returns.length).toBe(RETURNS.length);
+      await fillIn(user, wanted, state);
+      await go(user, STATE_RETURNS[state].screen);
+      const returns = (await engine.describe(wanted.year)).returns.filter(({ name }) => names.includes(name));
+      expect(returns.length).toBe(names.length);
       for (const about of returns) {
         await waitFor(() => expect(card(about.name)).toBe(about.name + finalLine(wanted, about)));
       }
@@ -193,7 +198,7 @@ export function testReturns(ids: readonly string[]) {
       // Reloading the page gives back the same answers and screen.
       cleanup();
       render(<App />);
-      expect(await screen.findByRole("heading", { level: 1, name: "New York" })).toBeTruthy();
+      expect(await screen.findByRole("heading", { level: 1, name: STATE_RETURNS[state].screen })).toBeTruthy();
       for (const about of returns) {
         await waitFor(() => expect(card(about.name)).toBe(about.name + finalLine(wanted, about)));
       }

@@ -122,6 +122,7 @@
           "employee_contributions": "14560.50",
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "source": "IraOrRegularPayments",
           "states": {
@@ -152,6 +153,7 @@
           "employee_contributions": "4010.49",
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "source": "IraOrRegularPayments",
           "states": {

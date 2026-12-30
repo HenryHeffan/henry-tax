@@ -146,6 +146,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "states": {
             "complete": true,
@@ -175,6 +176,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "states": {
             "complete": true,

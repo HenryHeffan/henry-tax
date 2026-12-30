@@ -30,7 +30,8 @@
     "unplaced": [
       {"fact": "facts.retirement_forms.capital_gain", "why": "An amount in box 3 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.roth_rollover", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
-      {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
+      {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true},
+      {"fact": "facts.retirement_forms.names_locality", "why": "We don't copy boxes 18 and 19 yet.", "must_be_zero": true}
     ]
   }
 }

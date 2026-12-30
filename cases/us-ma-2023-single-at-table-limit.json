@@ -86,6 +86,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "massachusetts_source": "NeverTaxed",
           "states": {
@@ -123,6 +124,12 @@
     }
   },
   "expect": [
+    {
+      "fact": "ma.exempt_pensions",
+      "of": "return/r1",
+      "value": "0",
+      "working": "2023 Form 1 line 4 (2023 Form 1 instructions, \"Line 4\" and \"What pensions are exempt?\"): no Form 1099-R is from an exempt government pension, so 0. The private pension is taxed on line 4"
+    },
     {
       "fact": "us.wages",
       "value": "0",

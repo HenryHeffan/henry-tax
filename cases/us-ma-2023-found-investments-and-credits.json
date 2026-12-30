@@ -6,7 +6,6 @@
   "source": "2023 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2023 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2023 Form 1040",
   "worked_by": "case-writer-ma-1",
   "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, a bond fund, Massachusetts tax withheld from an investment, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits.",
-  "pending": true,
   "household": {
     "returns": [
       {
@@ -33,6 +32,7 @@
         "massachusetts.has_bond_fund_dividends": true,
         "massachusetts.has_other_deductions": true,
         "massachusetts.has_other_credits": true,
+        "massachusetts.has_high_housing_costs": true,
         "massachusetts.owes_use_tax": true,
         "massachusetts.got_digital_asset_form": false,
         "had_digital_assets": false
@@ -128,6 +128,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "massachusetts_source": "SomethingElse",
           "states": {

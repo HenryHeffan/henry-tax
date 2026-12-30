@@ -69,8 +69,8 @@ export const HOME = "facts.person.home_state";
 
 export const HOME_NAMES: Readonly<Record<Home, string>> = {
   ...STATE_NAMES,
-  MoreThanOne: "It changed during the year, or I also had a home in another state and was there for about half of the year or more",
-  NoState: "I didn’t live in any state",
+  MoreThanOne: "It changed during the year, I also had a home in another state and was there for about half of the year or more, or I was away nearly all year and kept no home in my own state",
+  NoState: "It wasn’t in any state (working or studying abroad for a time doesn’t change it)",
 };
 
 const isState = (code: unknown): code is StateCode => typeof code === "string" && Object.hasOwn(STATE_NAMES, code);
@@ -81,6 +81,8 @@ export type Residency = {
   states: readonly StateCode[];
   /** Whether someone was a resident of more than one. */
   moved: boolean;
+  /** Whether someone's home was outside every state. */
+  abroad: boolean;
   /** The people who haven't said. */
   unknown: readonly string[];
 };
@@ -91,6 +93,7 @@ export function residencyOf(saved: Saved): Residency {
   return {
     states: [...new Set(homes.map(([, home]) => home).filter(isState))],
     moved: homes.some(([, home]) => home === "MoreThanOne"),
+    abroad: homes.some(([, home]) => home === "NoState"),
     unknown: homes.filter(([, home]) => home === undefined).map(([id]) => id),
   };
 }

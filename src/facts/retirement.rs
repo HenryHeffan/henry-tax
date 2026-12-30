@@ -100,6 +100,10 @@ list! {
         /// Local tax withheld, for every locality on the form.
         #[paper("17")]
         local_withheld: Money,
+        /// Whether the boxes about a locality say anything else. New York wants to see them.
+        #[paper("18")]
+        #[ask("Boxes 18 and 19: is New York City or Yonkers named, or is there an amount in box 19?")]
+        names_locality: bool,
         /// Whether something happened to the money that can make less of it taxable.
         #[ask("Did you put any of this money back or into another retirement account yourself, turn it into Roth money, have it sent straight from an IRA to a charity or a health savings account, or do you want to leave out insurance premiums as a retired public safety officer?")]
         moved_or_given: bool,

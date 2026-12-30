@@ -10,3 +10,4 @@ testReturns([
   "us-ny-2025-benefits-penalty-and-student-loan",
   "us-ny-2025-couple-city-three-w2s",
 ]);
+testReturns(["us-ma-2025-couple-public-pension-two-insurers", "us-ma-2025-single-tax-table-deductions"], "MA");

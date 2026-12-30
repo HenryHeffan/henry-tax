@@ -163,6 +163,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "massachusetts_source": "GovernmentPension",
           "states": {
@@ -186,6 +187,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "massachusetts_source": "NeverTaxed",
           "states": {
@@ -215,6 +217,7 @@
           "other": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "massachusetts_source": "NeverTaxed",
           "states": {
@@ -252,6 +255,12 @@
     }
   },
   "expect": [
+    {
+      "fact": "ma.exempt_pensions",
+      "of": "return/r1",
+      "value": "30000",
+      "working": "2023 Form 1 line 4 (2023 Form 1 instructions, \"Line 4\" and \"What pensions are exempt?\"): the contributory government pension from Invented City Retirement System, Form 1099-R box 2a: 30,000.20, rounded to 30,000. It is exempt, so it is left out of line 4 and its source is noted beside the line. The private pension is taxed on line 4, and the IRA goes on Schedule X line 2, so neither is counted here"
+    },
     {
       "fact": "us.wages",
       "value": "0",

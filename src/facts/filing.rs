@@ -26,7 +26,7 @@ facts! {
         #[ask("Did you have any other income, such as from selling stock, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year's tax instead of getting it), or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there was anything to report about digital assets.
-        #[ask("Apart from buying digital assets such as crypto or NFTs with real money, holding them, or moving them between your own accounts, did you get any as pay, a reward, or from mining, staking or a fork, or did you sell, trade, spend, give away or otherwise dispose of any?")]
+        #[ask("Apart from buying digital assets such as crypto or NFTs with real money, holding them, or moving them between your own accounts, did you get any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or did you sell, trade, spend, give away or otherwise dispose of any, or of a financial interest in any?")]
         had_digital_assets: bool,
         /// Whether there are adjustments to income.
         #[ask("Apart from student loan interest and the penalty for taking savings out early, do you want to deduct IRA or HSA contributions, teacher expenses, unemployment from an earlier year that you paid back, or anything else that adjusts income?")]
