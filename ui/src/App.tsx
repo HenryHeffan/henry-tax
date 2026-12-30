@@ -7,10 +7,12 @@ import { Forms, Kinds } from "./Forms";
 import { Pdfs } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
+import { AskResidency, NoReturnFor, NotResidentOf, RESIDENCY, residencyQuestion } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
-import { SCREENS, type Screen, type State, screensFor } from "./screens";
-import { type States, store } from "./store";
+import { SCREENS, type Screen, screensFor } from "./screens";
+import { type Residency, type State, STATES, statesOnForms } from "./states";
+import { store } from "./store";
 import { EngineDownload, Welcome } from "./Welcome";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
@@ -21,13 +23,12 @@ const PDFS: Screen = {
 };
 
 /** Everything about the year on the screen. The three always belong together. */
-type Open = { description: Description; saved: Saved; states: States };
+type Open = { description: Description; saved: Saved; states: Residency | undefined };
 
 /** Which state each of the engine's returns is for. The federal one is for everybody. */
-const STATE_OF: { [name: string]: State } = { "New York State and City": "New York" };
-const STATES: readonly State[] = ["New York"];
+const STATE_OF: { [name: string]: State } = { "New York State and City": "NY" };
 /** What the engine calls each state's tax agency. */
-const AGENCIES: { [Name in State]: string } = { "New York": "ny" };
+const AGENCIES: { [Name in State]: string } = { NY: "ny" };
 
 export function App() {
   const [years, setYears] = useState<number[]>([]);
@@ -46,7 +47,7 @@ export function App() {
     const [description, saved, states] = await Promise.all([engine.describe(year), store.saved(year), store.states(year)]);
     setEvaluated(undefined);
     setProblems([]);
-    setOpen({ description, saved: saved ?? empty(year, description.format), states: states ?? {} });
+    setOpen({ description, saved: saved ?? empty(year, description.format), states });
   }, []);
 
   useEffect(() => {
@@ -54,16 +55,19 @@ export function App() {
       const place = await store.place();
       setIsNew(place === undefined);
       const years = await engine.years();
+      const latest = years.at(-1);
+      if (latest === undefined) throw new Error("there are no tax years");
       setYears(years);
-      const year = place && years.includes(place.year) ? place.year : years.at(-1);
-      if (year === undefined) throw new Error("there are no tax years");
-      await openYear(year);
-      if (place) setScreen(place.screen);
+      // Someone new is asked which year they want.
+      if (!place) return;
+      await openYear(years.includes(place.year) ? place.year : latest);
+      setScreen(place.screen);
     })().catch(fail);
   }, [openYear, fail]);
 
-  const start = () => {
+  const start = (year: number) => {
     setIsNew(false);
+    openYear(year).catch(fail);
     // The browser may say no, and then it can clear the answers when it runs out of room.
     navigator.storage?.persist?.().catch(() => {});
   };
@@ -108,7 +112,7 @@ export function App() {
       </main>
     );
   }
-  if (isNew) return <Welcome ready={evaluated !== undefined} onStart={start} />;
+  if (isNew) return <Welcome years={years} onStart={start} />;
   if (!open || !saved) {
     return (
       <main className="alone" aria-busy="true">
@@ -119,25 +123,25 @@ export function App() {
 
   const { description, states } = open;
   const all = screensFor(description);
+  const residentOf = (state: State) => states?.includes(state) === true;
   const listed = (name: string) =>
     ((saved.household[description.lists.find((list) => list.list === name)?.name ?? ""] as Items | undefined)?.items ?? []).length > 0;
   const saidYes = (name: string) =>
     description.facts.some((fact) => fact.fact === name && answerTo(description, saved, fact, "return/r1") === true);
   const screens = [
     ...all.filter(
-      ({ list, state, onlyIf }) => (!list || listed(list.name)) && (!state || states[state]) && (!onlyIf || saidYes(onlyIf)),
+      ({ list, state, onlyIf }) => (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)),
     ),
     REVIEW,
     PDFS,
   ];
   const returns = description.returns.filter(({ name }) => {
     const state = STATE_OF[name];
-    return state === undefined || states[state];
+    return state === undefined || residentOf(state);
   });
-  const wants = (state: State, wanted: boolean) => {
-    const next = { ...states, [state]: wanted };
-    store.setStates(saved.year, next).catch(fail);
-    setOpen((open) => open && { ...open, states: next });
+  const livedIn = (states: Residency | undefined) => {
+    store.setStates(saved.year, states).catch(fail);
+    setOpen((open) => open && { ...open, states });
   };
   const at = Math.max(0, screens.findIndex(({ id }) => id === screen));
   const now = screens[at] ?? REVIEW;
@@ -206,6 +210,9 @@ export function App() {
             {now.title}
           </h1>
           {now.intro && <p className="intro">{now.intro}</p>}
+          {now.id === "you" && (
+            <AskResidency year={saved.year} couple={peopleOn(saved).length > 1} states={states} onChange={livedIn} />
+          )}
           {now.facts && evaluated && (
             <Questions
               description={description}
@@ -217,32 +224,12 @@ export function App() {
             />
           )}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
-          {now.id === "you" &&
-            STATES.map((state) => (
-              <fieldset className="question" key={state} data-state={state}>
-                <legend>Do you want a {state} return too?</legend>
-                <div className="choices side-by-side">
-                  {[true, false].map((wanted) => (
-                    <label key={String(wanted)}>
-                      <input
-                        type="radio"
-                        name={state}
-                        value={String(wanted)}
-                        checked={states[state] === wanted}
-                        onChange={() => wants(state, wanted)}
-                      />
-                      {wanted ? "Yes" : "No"}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            ))}
-          {now.list && <Forms description={description} saved={saved} onChange={change} states={states} list={now.list} />}
+          {now.list && <Forms description={description} saved={saved} onChange={change} states={states ?? []} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
-            <Review description={description} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
+            <Review description={description} states={states} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
           )}
           {now.id === PDFS.id && problems.length === 0 && (
-            <Pdfs saved={saved} agencies={["us", ...STATES.filter((state) => states[state]).map((state) => AGENCIES[state])]} />
+            <Pdfs saved={saved} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
           )}
           <div className="steps">
             {previous && (
@@ -294,6 +281,7 @@ export function App() {
 
 type ReviewProps = {
   description: Description;
+  states: Residency | undefined;
   returns: readonly Return[];
   screens: readonly Screen[];
   saved: Saved;
@@ -301,8 +289,8 @@ type ReviewProps = {
   go: (screen: string, place?: string) => void;
 };
 
-function Review({ description, returns, screens, saved, evaluated, go }: ReviewProps) {
-  // What only an unwanted state needs isn't asked for.
+function Review({ description, states, returns, screens, saved, evaluated, go }: ReviewProps) {
+  // What only another state's return needs isn't asked for.
   const missing = returns.flatMap((about) => {
     const final = finalOf(evaluated, about);
     return final.state === "blocked" ? final.missing.map(({ fact, of }) => placeOf(fact, of)) : [];
@@ -310,10 +298,17 @@ function Review({ description, returns, screens, saved, evaluated, go }: ReviewP
   const needed = evaluated.needed.filter(({ fact, of }) => missing.includes(placeOf(fact, of)));
   return (
     <>
-      {needed.length > 0 && (
+      {(needed.length > 0 || !states) && (
         <section>
           <h2>Still needed</h2>
           <ul className="needed">
+            {!states && (
+              <li>
+                <button type="button" className="link" onClick={() => go("you", RESIDENCY)}>
+                  {residencyQuestion(saved.year)}
+                </button>
+              </li>
+            )}
             {needed.map((about) => (
               <li key={placeOf(about.fact, about.of)}>
                 <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
@@ -341,6 +336,8 @@ function Review({ description, returns, screens, saved, evaluated, go }: ReviewP
           </section>
         );
       })}
+      {states && <NoReturnFor states={states} />}
+      {states && <NotResidentOf states={statesOnForms(description, saved).filter((state) => !states.includes(state))} />}
     </>
   );
 }

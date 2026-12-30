@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // What the screens ask, and what they do with the answers.
 import { screen, waitFor, within } from "@testing-library/react";
-import { expect, test } from "vitest";
-import { card, fillIn, go, kept, open, put, question, read } from "./journey";
+import userEvent from "@testing-library/user-event";
+import { expect, test, vi } from "vitest";
+import { card, fillIn, go, kept, open, put, question, read, show } from "./journey";
 import type { Items, Saved } from "./saved";
 
 test("nothing is assumed, and the review page leads to each question", async () => {
@@ -28,6 +29,9 @@ test("nobody is asked about what doesn't apply to them", { timeout: 60_000 }, as
   expect(screen.queryByRole("button", { name: "New York" })).toBeNull();
   await go(user, "Review");
   expect(screen.queryByRole("heading", { name: "Still needed" })).toBeNull();
+  // They live in New Jersey and work in New York, and we can't do either return.
+  expect(screen.getByText(/return for New Jersey yet/)).toBeTruthy();
+  expect(screen.getByText(/also show New York, where you say you weren’t a resident/)).toBeTruthy();
   await go(user, "About you");
   await put(user, question("facts.person.birth_date", "person/p1"), "1950-02-03");
   await waitFor(() => expect(question("facts.person.ssn_valid_for_work", "person/p1")).toBeTruthy());
@@ -104,4 +108,73 @@ test("someone who paid tax directly is asked how much, and nobody else is", asyn
   expect(amount.type).not.toBe("checkbox");
   await user.type(amount, "1,000");
   await waitFor(() => expect((kept.get(2025) as Saved).household.returns).toMatchObject([{ estimated_payments: "1000" }]));
+});
+
+test("someone new chooses a year before anything else", async () => {
+  const user = userEvent.setup();
+  show();
+  const start = async () => (await screen.findByRole("button", { name: "Start" })) as HTMLButtonElement;
+  expect((await start()).disabled).toBe(true);
+  expect(screen.getAllByRole("radio").filter((year) => (year as HTMLInputElement).checked)).toEqual([]);
+  await user.click(screen.getByLabelText("2023"));
+  await user.click(await start());
+  expect(await screen.findByRole("group", { name: "Which states were you a resident of during 2023?" })).toBeTruthy();
+});
+
+test("the states someone lived in decide whose returns they get", async () => {
+  const user = await open(2025);
+  const state = (name: string) => screen.getByLabelText<HTMLSelectElement>(name);
+  await go(user, "Review");
+  await user.click(await screen.findByRole("button", { name: "Which states were you a resident of during 2025?" }));
+  expect(document.activeElement?.id).toBe("residency");
+
+  await user.selectOptions(state("State"), "New Jersey");
+  expect(screen.getByText(/return for New Jersey yet/)).toBeTruthy();
+  expect(card("New York State and City")).toBeUndefined();
+  await user.click(screen.getByRole("button", { name: "Add another state" }));
+  await user.selectOptions(state("State 2"), "New York");
+  await waitFor(() => expect(card("New York State and City")).toBeTruthy());
+  expect(kept.get("states 2025")).toEqual(["NJ", "NY"]);
+
+  await user.click(screen.getByRole("button", { name: "Remove New Jersey" }));
+  expect(screen.queryByText(/return for New Jersey yet/)).toBeNull();
+  expect(state("State").value).toBe("NY");
+
+  // Nowhere is an answer, and going back to no answer is asked about again.
+  await user.selectOptions(state("State"), "");
+  expect(kept.get("states 2025")).toBeUndefined();
+  await user.selectOptions(state("State"), "none");
+  expect(kept.get("states 2025")).toEqual([]);
+  expect(state("State").value).toBe("none");
+  expect(card("New York State and City")).toBeUndefined();
+});
+
+test("removing a form only asks first when something would be lost", async () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const user = await open(2025);
+  const w2 = () => screen.getByLabelText<HTMLInputElement>(/^W-2/);
+  await go(user, "Your forms");
+  await user.click(w2());
+  await user.click(w2());
+  expect(w2().checked).toBe(false);
+
+  await user.click(w2());
+  await go(user, "Your W-2s");
+  await user.click(screen.getByRole("button", { name: "Add a W-2" }));
+  await user.click(screen.getByRole("button", { name: "Remove W-2 2" }));
+  expect(screen.queryByRole("button", { name: "Remove W-2 2" })).toBeNull();
+  // An empty row is nothing to lose, but an amount in one is.
+  await user.click(screen.getAllByRole("button", { name: /^Add a row/ })[0]!);
+  await go(user, "Your forms");
+  await user.click(w2());
+  expect(w2().checked).toBe(false);
+  expect(confirm).not.toHaveBeenCalled();
+
+  await user.click(w2());
+  await go(user, "Your W-2s");
+  await user.type(question("facts.w2s.wages", "w2s/w1").querySelector("input")!, "5");
+  await user.click(screen.getByRole("button", { name: "Remove W-2 1" }));
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Remove W-2 1" })).toBeTruthy();
+  confirm.mockRestore();
 });

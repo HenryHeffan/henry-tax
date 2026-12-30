@@ -1,4 +1,5 @@
 // The first thing people see. It shows at once, while the tax engine is still loading.
+import { useState } from "react";
 import { engineDownload } from "./engine/progress";
 import { Download } from "./Progress";
 
@@ -6,7 +7,10 @@ export const EngineDownload = () => (
   <Download of={engineDownload} what="Downloading the tax engine" then="Starting the tax engine" />
 );
 
-export function Welcome({ ready, onStart }: { ready: boolean; onStart: () => void }) {
+/** `years` is empty until the tax engine has loaded. */
+export function Welcome({ years, onStart }: { years: readonly number[]; onStart: (year: number) => void }) {
+  const [year, setYear] = useState<number>();
+  const ready = years.length > 0;
   return (
     <main className="alone welcome">
       <p className="name">henry-tax</p>
@@ -22,7 +26,20 @@ export function Welcome({ ready, onStart }: { ready: boolean; onStart: () => voi
       </ol>
       <p>If something about your taxes is more than we can handle, we stop and say why.</p>
       <p>Everything stays in this browser. Nothing you type is ever sent anywhere.</p>
-      <button type="button" disabled={!ready} onClick={onStart}>
+      {ready && (
+        <fieldset className="question">
+          <legend>Which year’s taxes do you want to prepare?</legend>
+          <div className="choices side-by-side">
+            {years.toReversed().map((choice) => (
+              <label key={choice}>
+                <input type="radio" name="year" value={choice} checked={year === choice} onChange={() => setYear(choice)} />
+                {choice}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <button type="button" disabled={year === undefined} onClick={() => year !== undefined && onStart(year)}>
         {ready ? "Start" : "Getting ready…"}
       </button>
       {!ready && <EngineDownload />}

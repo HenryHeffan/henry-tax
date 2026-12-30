@@ -6,6 +6,7 @@ import {
   answer,
   copied,
   type Holder,
+  hasAnswers,
   isCopied,
   listIn,
   nameOf,
@@ -17,13 +18,13 @@ import {
   type Value,
 } from "./saved";
 import { type Screen, STATE_FACTS } from "./screens";
-import type { States } from "./store";
+import type { Residency } from "./states";
 
 type Shared = {
   description: Description;
   saved: Saved;
   onChange: (change: (saved: Saved) => Saved) => void;
-  states: States;
+  states: Residency;
 };
 
 export function Forms({ description, saved, onChange, states, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
@@ -47,7 +48,7 @@ export function Forms({ description, saved, onChange, states, list: wanted }: Sh
                 type="button"
                 className="quiet"
                 onClick={() => {
-                  if (window.confirm(`Remove ${title} and everything you copied from it?`))
+                  if (!hasAnswers(description, item, list.list) || window.confirm(`Remove ${title} and everything you copied from it?`))
                     onChange((saved) => removeItem(description, saved, list, "household", item.id));
                 }}
               >
@@ -108,7 +109,8 @@ export function Kinds({ description, saved, onChange, screens }: Omit<Shared, "s
             checked={items.length > 0}
             onChange={(event) => {
               const add = event.target.checked;
-              if (!add && !window.confirm(`Remove ${items.length === 1 ? "it" : `all ${items.length}`} and everything you copied?`)) return;
+              const loses = !add && items.some((item) => hasAnswers(description, item, list.list));
+              if (loses && !window.confirm(`Remove ${items.length === 1 ? "it" : `all ${items.length}`} and everything you copied?`)) return;
               onChange((saved) => {
                 const open = setComplete(description, saved, list, "household", undefined);
                 if (add) return addItem(description, open, list, "household");
@@ -146,7 +148,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const { description, saved, onChange, states } = shared;
   const wanted = (fact: string) => {
     const state = STATE_FACTS[fact];
-    return state === undefined || states[state] === true;
+    return state === undefined || states.includes(state);
   };
   const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner && wanted(fact.fact));
   const owner = description.facts.find((fact) => fact.fact === list.owner);

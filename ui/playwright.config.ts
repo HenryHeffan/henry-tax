@@ -10,7 +10,8 @@ export default defineConfig({
   reporter: "list",
   use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:4173" },
   webServer: {
-    command: "npx vite preview",
+    // Someone may be using the app on another port, which Vite would otherwise refuse.
+    command: "npx vite preview --bypass-lock",
     url: "http://localhost:4173",
     reuseExistingServer: false,
   },

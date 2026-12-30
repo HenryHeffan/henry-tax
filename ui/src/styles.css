@@ -91,6 +91,7 @@ fieldset.question > legend + * { clear: both; }
 .welcome h2 { margin-top: 1.5rem; }
 .welcome .warning { border-radius: 0.5rem; }
 .welcome li { margin-bottom: 0.4rem; }
+.welcome .question { margin: 1.5rem 0 1rem; }
 .welcome button { min-width: 10rem; margin-top: 0.5rem; }
 button:disabled { opacity: 0.6; cursor: default; }
 .progress { margin-top: 1rem; color: var(--soft); font-size: 0.925rem; }
@@ -126,3 +127,8 @@ dd { margin: 0; color: var(--soft); }
 .copies label { font-weight: 500; font-size: 0.95rem; }
 .copies input { margin-top: 0.3rem; }
 .copies .hint { font-size: 0.875rem; color: var(--soft); }
+
+.hint { color: var(--soft); margin: 0 0 0.75rem; }
+.residency .state { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.6rem; }
+.residency .state select { flex: 1; min-width: 0; }
+.note { margin: 1rem 0 0; padding: 0.6rem 0.9rem; background: var(--warn); border-radius: 0.5rem; }

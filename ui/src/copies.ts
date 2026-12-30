@@ -1,10 +1,10 @@
 // A return as one file, to keep or to move to another browser. The browser's own cryptography
 // does the work, and nothing leaves the device.
 import type { Saved } from "./saved";
-import type { States } from "./store";
+import { type Residency, residencyFrom } from "./states";
 
-/** What a file holds. `states` are the state returns that someone wants. */
-export type Copy = { saved: Saved; states: States };
+/** What a file holds. `states` are the ones that someone was a resident of, if they have said. */
+export type Copy = { saved: Saved; states: Residency | undefined };
 
 /** An encrypted file. Everything needed to open it is here but the passphrase. */
 type Locked = { henry_tax: "encrypted"; version: 1; rounds: number; salt: string; nonce: string; data: string };
@@ -62,7 +62,7 @@ export const isLocked = (text: string) => parse(text).henry_tax === "encrypted";
 /** Opens either kind of file. The engine still has to check what is in it. */
 export async function unlock(text: string, passphrase: string): Promise<Copy> {
   const file = parse(text);
-  if (file.henry_tax !== "encrypted") return { saved: savedFrom(file), states: {} };
+  if (file.henry_tax !== "encrypted") return { saved: savedFrom(file), states: undefined };
   const { version, rounds, salt, nonce, data } = file as unknown as Locked;
   if (version !== 1) throw new Error("A newer version of henry-tax made this file. Reload the page and try again.");
   if (!Number.isInteger(rounds) || rounds < 1 || rounds > MOST_ROUNDS) throw new Error(NOT_OURS);
@@ -74,8 +74,7 @@ export async function unlock(text: string, passphrase: string): Promise<Copy> {
     throw new Error("That passphrase doesn’t open this file, or the file is damaged.");
   }
   const copy = parse(new TextDecoder().decode(opened));
-  const states = Object.entries((copy.states ?? {}) as object).filter(([, wanted]) => typeof wanted === "boolean");
-  return { saved: savedFrom(copy.saved), states: Object.fromEntries(states) };
+  return { saved: savedFrom(copy.saved), states: residencyFrom(copy.states) };
 }
 
 function savedFrom(value: unknown): Saved {

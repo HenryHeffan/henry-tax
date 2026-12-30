@@ -10,10 +10,15 @@ const go = (page: Page, title: string) =>
 const choose = (page: Page, fact: string, value: string) =>
   page.locator(`[data-fact="${fact}"] input[value="${value}"]`).check();
 
+async function begin(page: Page) {
+  await page.getByRole("radio", { name: "2025" }).check();
+  await page.getByRole("button", { name: "Start" }).click();
+}
+
 /** Past the first page, where the engine has finished loading. */
 async function start(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start" }).click();
+  await begin(page);
   await expect(page.getByText(/answers still needed/).first()).toBeVisible();
 }
 
@@ -67,7 +72,7 @@ test("downloads show how far they have got", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Getting ready" })).toBeDisabled();
   await expect.poll(() => held.length).toBe(1);
   held[0]!();
-  await page.getByRole("button", { name: "Start" }).click();
+  await begin(page);
   await expect(page.getByRole("progressbar")).toHaveCount(0);
 
   await go(page, "Official forms");
@@ -105,6 +110,8 @@ async function checkAccessible(page: Page, what: string) {
 
 test("the first page is accessible", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Start" })).toBeDisabled();
+  await page.getByRole("radio", { name: "2024" }).check();
   await expect(page.getByRole("button", { name: "Start" })).toBeEnabled();
   await checkAccessible(page, "the first page");
 });
@@ -113,7 +120,9 @@ for (const [name, width] of [["wide", 1280], ["narrow", 390]] as const) {
   test(`every screen is accessible on a ${name} page`, async ({ page }) => {
     await start(page);
     await choose(page, "facts.filing_status", "married_joint");
-    await page.locator('[data-state="New York"] input[value="true"]').check();
+    await page.getByLabel("State", { exact: true }).selectOption("New York");
+    await page.getByRole("button", { name: "Add another state" }).click();
+    await page.getByLabel("State 2").selectOption("New Jersey");
     await go(page, "Your forms");
     for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
     const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
@@ -139,7 +148,7 @@ test("deleting everything deletes it", async ({ page }) => {
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete everything" }).click();
   // The page reloads itself, and starts from the beginning.
-  await page.getByRole("button", { name: "Start" }).click();
+  await begin(page);
   await expect(page.locator('[data-fact="facts.filing_status"] input:checked')).toHaveCount(0);
 });
 

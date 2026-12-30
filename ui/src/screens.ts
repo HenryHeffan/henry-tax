@@ -1,8 +1,6 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
-
-/** The states that we can prepare a return for. */
-export type State = "New York";
+import type { State } from "./states";
 
 export type Screen = {
   id: string;
@@ -14,7 +12,7 @@ export type Screen = {
   tick?: true;
   /** Asks which kinds of form there are. */
   forms?: true;
-  /** Only for people who want this state's return. */
+  /** Only for people who were residents of this state. */
   state?: State;
   /** Only when anyone has said yes to this question about the return. */
   onlyIf?: AnswerFact;
@@ -128,7 +126,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "new-york",
     title: "New York",
-    state: "New York",
+    state: "NY",
     facts: [
       "facts.new_york_person.state_resident_all_year",
       "facts.new_york_person.city_resident_all_year",
@@ -145,7 +143,7 @@ export const SCREENS: readonly Screen[] = [
 ];
 
 /** Questions on a form that only matter to one state's return. */
-export const STATE_FACTS: { readonly [fact: string]: State } = { "facts.retirement_forms.source": "New York" };
+export const STATE_FACTS: { readonly [fact: string]: State } = { "facts.retirement_forms.source": "NY" };
 
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {

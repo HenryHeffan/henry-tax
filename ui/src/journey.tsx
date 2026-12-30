@@ -81,11 +81,13 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
 /** Waits for the engine to catch up with the last answer. */
 const settled = () => waitFor(() => expect(document.querySelector('.summary[aria-busy="false"]')).toBeTruthy());
 
+export const show = () => render(<App />);
+
 export async function open(year: number) {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Start" }));
-  await user.selectOptions(await screen.findByLabelText("Tax year"), String(year));
+  await user.click(await screen.findByLabelText(String(year)));
+  await user.click(screen.getByRole("button", { name: "Start" }));
   await waitFor(() => expect(kept.get("place")).toMatchObject({ year }));
   await settled();
   return user;
@@ -133,8 +135,7 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
       }
     }
     if (title === "About you") {
-      const wants = document.querySelector<HTMLElement>('[data-state="New York"]')!;
-      await user.click(within(wants).getByLabelText(newYork ? "Yes" : "No"));
+      await user.selectOptions(screen.getByLabelText("State"), newYork ? "New York" : "New Jersey");
     }
     if (forms) {
       for (const kind of description.lists.filter((kind) => kind.inside === "household")) {

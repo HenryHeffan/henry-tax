@@ -151,6 +151,17 @@ export function setComplete(
   });
 }
 
+/** Whether removing an item loses anything. Whose it is doesn't count, and neither do blank boxes. */
+export function hasAnswers(description: Description, item: Holder, list: string): boolean {
+  const owner = description.lists.find((found) => found.list === list)?.owner;
+  const facts = description.facts.filter((fact) => fact.of === list && fact.fact !== owner);
+  const lists = description.lists.filter((inner) => inner.inside === list);
+  return (
+    facts.some((fact) => (item[fact.name] ?? null) !== null) ||
+    lists.some((inner) => ((item[inner.name] as Items | undefined)?.items ?? []).some((row) => hasAnswers(description, row, inner.list)))
+  );
+}
+
 /** Everything directly in an item that the paper could still show: its boxes and its lists. */
 export function isCopied(description: Description, item: Holder, list: string): boolean {
   const boxes = description.facts.filter((fact) => fact.of === list && fact.can_be_blank);
