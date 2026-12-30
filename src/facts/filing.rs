@@ -23,7 +23,7 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
+        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year's tax instead of getting it), or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
@@ -73,10 +73,10 @@ facts! {
         made_other_payments: bool,
         /// Estimated federal tax paid for the year. Only matters if anything was paid directly.
         // Line 26 includes a refund that was applied to the year.
-        #[ask("How much estimated federal tax did you pay for this year, counting any payment made the next January and any of last year's federal refund that you applied to this year, but only your share of payments made jointly with a former spouse?")]
+        #[ask("How much estimated federal tax did you (and your spouse, if you file jointly) pay for this year, counting any payment made the next January and any of last year's federal refund that you applied to this year, but only your share of payments made jointly with a former spouse?")]
         estimated_payments: Money,
         /// What was paid when asking for more time to file. Only matters if anything was paid directly.
-        #[ask("How much did you pay the IRS when you asked for more time to file this return, without any card fee?")]
+        #[ask("How much did you (and your spouse, if you file jointly) pay the IRS when you asked for more time to file this return, without any card fee?")]
         extension_payment: Money,
         /// Whether anyone had money or a trust abroad.
         #[ask("Did you have a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]

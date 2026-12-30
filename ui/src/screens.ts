@@ -121,7 +121,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "payments",
     title: "Tax you paid yourself",
-    intro: "Enter 0 for anything that you didn’t pay. Tax taken from your pay or on a 1099 is already counted.",
+    intro: "Enter 0 for anything that you didn’t pay. Tax taken from your pay or on a 1099 is already counted. If you itemize, also add the state tax that you paid during the year under “Other deductions”.",
     onlyIf: "facts.made_other_payments",
     facts: ["facts.estimated_payments", "facts.extension_payment"],
   },
@@ -201,7 +201,7 @@ const CODES: Pick<
     GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
     Medical: "Medical or dental costs that you paid yourself, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
-    StateTaxPaidDirectly: "State or city income tax that you paid yourself during the year: with last year’s return or an older one, as estimated tax, or with a refund that you applied. Leave out penalties and interest",
+    StateTaxPaidDirectly: "State or city income tax that you paid yourself during the year, whichever year it was for: with a return, when you asked for more time to file, as estimated tax, or with a refund that you applied. Don’t take off any state refund. Leave out penalties and interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:
       "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",

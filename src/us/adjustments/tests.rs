@@ -1,7 +1,7 @@
 //! Tests for Schedule 1.
 
 use super::*;
-use crate::engine::Scenario;
+use crate::scenario::Scenario;
 use crate::us::tests::{married, with_interest, with_student_loan, with_unemployment, worker};
 use crate::us::{Agi, Refund, StandardDeduction, WithheldOn1099s, needs};
 
@@ -34,7 +34,7 @@ fn unemployment_is_income() {
         let adjusted = paid.set_on::<unemployment_forms::Adjusted>("unemployment_forms/u1", true);
         assert_eq!(
             adjusted.blocked::<Refund>(),
-            ["us.unhandled.unusual_unemployment of return/r1"]
+            ["unsupported us.unhandled.unusual_unemployment of return/r1"]
         );
     }
 }
@@ -110,7 +110,7 @@ fn loans_that_may_not_count() {
         .set_on::<student_loans::Limited>("student_loans/s1", true);
     assert_eq!(
         loan.blocked::<Refund>(),
-        ["us.unhandled.limited_student_loan of return/r1"]
+        ["unsupported us.unhandled.limited_student_loan of return/r1"]
     );
     let missing = worker(2025).add("student_loans/s1");
     assert!(missing.eval::<StudentLoanDeduction>().is_err());
