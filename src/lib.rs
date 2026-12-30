@@ -3,6 +3,8 @@
 //! Each module below is a namespace. Which ones it may use is listed in
 //! `xtask/src/boundaries.rs` and checked by `cargo xtask check`.
 
+#[cfg(feature = "cases")]
+pub mod cases;
 #[allow(
     dead_code,
     unused_imports,
@@ -18,5 +20,14 @@ pub mod lint;
 mod ma;
 mod ny;
 mod optimizer;
+#[allow(dead_code, reason = "the public interface arrives with F11")]
 mod rulebook;
+#[allow(
+    dead_code,
+    unused_imports,
+    reason = "the public interface arrives with F11"
+)]
+mod save;
+#[cfg(test)]
+mod scenario;
 mod us;

@@ -11,15 +11,20 @@ use std::path::{Path, PathBuf};
 const ALLOWED: &[(&str, &[&str])] = &[
     ("engine", &[]),
     ("facts", &["engine"]),
+    // Rules may use `scenario`, which only exists while testing.
     // Federal rules never read a state.
-    ("us", &["engine", "facts"]),
+    ("us", &["engine", "facts", "scenario"]),
     // State rules may read federal facts, but not another state's.
-    ("ga", &["engine", "facts", "us"]),
-    ("ma", &["engine", "facts", "us"]),
-    ("ny", &["engine", "facts", "us"]),
+    ("ga", &["engine", "facts", "scenario", "us"]),
+    ("ma", &["engine", "facts", "scenario", "us"]),
+    ("ny", &["engine", "facts", "scenario", "us"]),
+    ("save", &["engine"]),
     ("rulebook", &["engine", "facts", "us", "ga", "ma", "ny"]),
     ("optimizer", &["engine", "facts"]),
     ("forms", &["engine", "facts"]),
+    // For developing this repository, and never part of a release.
+    ("cases", &["engine", "save", "rulebook"]),
+    ("scenario", &["engine", "rulebook"]),
     ("lint", &["engine", "facts", "rulebook", "forms"]),
 ];
 

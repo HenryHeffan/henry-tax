@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "id": "bake-sale",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "Invented rules for a bake sale, not tax law",
+  "worked_by": "the test author",
+  "note": "Shows every part of the format.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": ["p1", "p2"],
+        "dependents": ["d1"],
+        "sold_by_post": true,
+        "stall_size": "double_width"
+      }
+    ],
+    "people": [
+      { "id": "p1", "joined": "2019-05-01" },
+      { "id": "p2" }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        { "id": "d1", "stayed_all_day": false }
+      ]
+    },
+    "trays": {
+      "complete": true,
+      "items": [
+        {
+          "id": "t1",
+          "flavor": "lemon",
+          "given_away": null,
+          "ingredients": "60.00",
+          "owner": "p1",
+          "takings": "1500.50",
+          "extras": {
+            "complete": true,
+            "items": [
+              { "id": "e1", "amount": "20.00", "code": "N" }
+            ]
+          },
+          "other": { "items": [] },
+          "sales": {
+            "complete": true,
+            "items": [
+              { "id": "s1", "day": "Sat", "takings": "600.00", "tips": "4.25" }
+            ]
+          }
+        },
+        {
+          "id": "t2",
+          "given_away": false,
+          "owner": "p2",
+          "takings": "300.00",
+          "extras": { "items": [] },
+          "other": { "items": [] },
+          "sales": { "items": [] }
+        }
+      ]
+    }
+  },
+  "results": [
+    { "fact": "town.person.most_on_one_flavor", "of": "person/p2", "value": "150.00" }
+  ],
+  "expect": [
+    { "fact": "town.takings_from_trays", "value": "1801", "working": "1500.50 + 300, rounded" },
+    { "fact": "town.costs", "value": "1250", "working": "Double width pitch 1200, power 50" },
+    { "fact": "town.profit", "value": "551", "working": "1801 - 1250" },
+    { "fact": "town.town_share", "of": "return/r1", "value": "60", "working": "10% of 500, 20% of 51, rounded" },
+    { "fact": "town.ingredients_refund", "value": "200", "working": "60 + 150, down to the hundred" },
+    { "fact": "town.dependent.qualifies", "of": "dependent/d1", "value": false, "working": "Left early" },
+    { "fact": "town.full_helpers", "value": 0, "working": "Nobody qualifies" },
+    { "fact": "town.person.nut_charges", "of": "person/p1", "value": "20", "working": "One sticker" },
+    {
+      "fact": "town.person.nut_charges",
+      "of": "person/p2",
+      "missing": [{ "fact": "sale.trays.extras.complete", "of": "trays/t2" }],
+      "working": "Nobody said the second tray has no stickers"
+    },
+    {
+      "fact": "town.postage_refund",
+      "unsupported": [{ "fact": "town.postage_refund" }],
+      "working": "They sold by post"
+    }
+  ]
+}

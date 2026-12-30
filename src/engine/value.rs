@@ -1,5 +1,6 @@
 //! The kinds of value a fact can have.
 
+use super::date::Date;
 use super::fact::EntityId;
 use super::money::{Money, Rate};
 use super::rule::Years;
@@ -11,6 +12,7 @@ pub enum Value {
     Rate(Rate),
     Bool(bool),
     Count(u32),
+    Date(Date),
     Text(String),
     /// A person or other thing in the household, by its id.
     Id(EntityId),
@@ -25,9 +27,21 @@ pub enum Kind {
     Rate,
     Bool,
     Count,
+    Date,
     Text,
     Id,
     Code(&'static [CodeInfo]),
+}
+
+impl Kind {
+    /// What a box left blank on a paper form means. `None` if blank has no clear meaning.
+    pub fn blank(self) -> Option<Value> {
+        match self {
+            Self::Money => Money::BLANK.map(Value::Money),
+            Self::Bool => bool::BLANK.map(Value::Bool),
+            _ => None,
+        }
+    }
 }
 
 /// One member of a closed set, and the years it can be used.
@@ -40,7 +54,7 @@ pub struct CodeInfo {
 /// A Rust type that a fact can have.
 #[diagnostic::on_unimplemented(
     message = "a fact can't have the type `{Self}`",
-    note = "use Money, Rate, bool, u32, String, EntityId, or a type made by `codes!` or `choice!`"
+    note = "use Money, Rate, bool, u32, Date, String, EntityId, or a type made by `codes!` or `choice!`"
 )]
 pub trait FactValue: Sized {
     const KIND: Kind;
@@ -79,6 +93,7 @@ simple_values! {
     Rate: Rate = None;
     Bool: bool = Some(false);
     Count: u32 = None;
+    Date: Date = None;
     Text: String = None;
     Id: EntityId = None;
 }

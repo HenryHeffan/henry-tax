@@ -35,7 +35,7 @@ fn an_empty_household_leads_to_the_first_questions() {
     let mut sample = Sample::empty();
     let share = fact("town.town_share", "r");
     let first = [
-        "sale.stall_size of return r",
+        "sale.stall_size of return/r",
         "sale.trays.complete of household",
     ];
     assert_eq!(ask(&sample, &share, Ask::NeededNow), first);
@@ -49,16 +49,16 @@ fn an_empty_household_leads_to_the_first_questions() {
 #[test]
 fn what_is_needed_shrinks_as_answers_arrive() {
     let mut sample = Sample::complete();
-    let goal = fact("town.helper.qualifies", "d1");
+    let goal = fact("town.dependent.qualifies", "d1");
     let none: [&str; 0] = [];
     assert_eq!(ask(&sample, &goal, Ask::NeededNow), none);
     assert_eq!(ask(&sample, &goal, Ask::PossiblyNeeded), none);
 
-    let wore_apron = "sale.helper.wore_apron";
-    let stayed = "sale.helper.stayed_all_day of dependent d1";
+    let wore_apron = "sale.dependent.wore_apron";
+    let stayed = "sale.dependent.stayed_all_day of dependent/d1";
     sample.unset(wore_apron, "d1");
-    sample.unset("sale.helper.stayed_all_day", "d1");
-    let both = [stayed, "sale.helper.wore_apron of dependent d1"];
+    sample.unset("sale.dependent.stayed_all_day", "d1");
+    let both = [stayed, "sale.dependent.wore_apron of dependent/d1"];
     assert_eq!(ask(&sample, &goal, Ask::NeededNow), both);
     assert_eq!(ask(&sample, &goal, Ask::NotNeeded), none);
 
@@ -148,7 +148,7 @@ fn an_explanation_lists_every_step_once() {
     let reads: Vec<_> = steps[0].reads.iter().map(ToString::to_string).collect();
     assert_eq!(
         reads,
-        ["sale.stall_size of return r", "town.profit of return r"]
+        ["sale.stall_size of return/r", "town.profit of return/r"]
     );
 
     let explained: Vec<_> = steps.iter().map(|step| step.fact.clone()).collect();
@@ -158,7 +158,7 @@ fn an_explanation_lists_every_step_once() {
     assert!(once.contains(&fact("sale.trays.owner", "trays/t3")));
     assert!(once.contains(&fact("sale.trays.complete", "household")));
     // Nothing unrelated is.
-    assert!(!once.contains(&fact("sale.helper.wore_apron", "d1")));
+    assert!(!once.contains(&fact("sale.dependent.wore_apron", "d1")));
 }
 
 #[test]
@@ -226,7 +226,7 @@ fn everything_on_a_return_can_read_its_facts() {
     assert_eq!(flavor, Ok("lemon".to_owned()));
     let nuts = read(&sample, row, In::<town::person::NutCharges>::get);
     assert_eq!(nuts, Ok(Money::dollars(20)));
-    let helpers = read(&sample, row, In::<sale::helpers::Complete>::get);
+    let helpers = read(&sample, row, In::<sale::dependents::Complete>::get);
     assert_eq!(helpers, Ok(true));
 
     // Someone who isn't on a return has none to read, and nobody can answer that.
@@ -238,9 +238,59 @@ fn everything_on_a_return_can_read_its_facts() {
 }
 
 #[test]
+fn results_cover_every_rule_and_everything_it_is_about() {
+    let sample = Sample::complete();
+    let ruleset = sample.ruleset();
+    let evaluation = Evaluation::new(&ruleset, &sample.answers).unwrap();
+    let results = evaluation.results();
+    let about = |name: &str| {
+        let facts = results.keys().filter(|fact| fact.key().as_str() == name);
+        facts
+            .map(|fact| fact.subject().to_string())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(about("town.town_share"), ["return/r"]);
+    assert_eq!(about("town.person.nut_charges"), ["person/p1", "person/p2"]);
+    assert_eq!(about("town.dependent.qualifies"), ["dependent/d1"]);
+    assert_eq!(
+        about("club.tray.line"),
+        ["trays/t1", "trays/t2", "trays/t3"]
+    );
+    assert!(about("sale.stall_size").is_empty());
+    assert!(results.values().all(Result::is_ok));
+}
+
+#[test]
+fn things_are_written_and_read_the_same_way() {
+    let ruleset = Sample::empty().ruleset();
+    for text in [
+        "household",
+        "return/r",
+        "person/p1",
+        "dependent/d1",
+        "trays/t1",
+        "trays.sales/t1/s1",
+    ] {
+        assert_eq!(ruleset.subject(text).unwrap().to_string(), text);
+    }
+    for text in [
+        "",
+        "person",
+        "person/",
+        "person/a/b",
+        "trays/t1/s1",
+        "trays.sales/t1",
+        "typo/a",
+        "household/a",
+    ] {
+        assert_eq!(ruleset.subject(text), None, "{text}");
+    }
+}
+
+#[test]
 fn a_household_sees_everyone_and_a_return_only_its_own() {
     type People = List<Person, town::person::NutCharges>;
-    type Helpers = List<Dependent, sale::helper::WoreApron>;
+    type Helpers = List<Dependent, sale::dependent::WoreApron>;
     let mut sample = Sample::complete();
     sample.answers.add_person(id("p3"));
     sample.answers.add_dependent(id("d2"));
@@ -284,7 +334,7 @@ fn answers_that_cannot_be_right_are_refused() {
     assert_eq!(problems(|_| {}), none);
     assert_eq!(
         problems(|s| s.answers.add_person(id("p1"))),
-        ["person p1 is listed twice"]
+        ["person/p1 is listed twice"]
     );
     assert_eq!(
         problems(|s| s.answers.add_item(item("trays/t1"))),
@@ -304,11 +354,11 @@ fn answers_that_cannot_be_right_are_refused() {
     );
     assert_eq!(
         problems(|s| s.set("sale.sold_by_post", "p1", true)),
-        ["sale.sold_by_post of person p1 can't exist: that fact isn't about this"]
+        ["sale.sold_by_post of person/p1 can't exist: that fact isn't about this"]
     );
     assert_eq!(
         problems(|s| s.set("sale.sold_by_post", "r", 3_u32)),
-        ["sale.sold_by_post of return r has the wrong kind of value"]
+        ["sale.sold_by_post of return/r has the wrong kind of value"]
     );
     // A code from another list.
     assert_eq!(
@@ -329,7 +379,7 @@ fn answers_that_cannot_be_right_are_refused() {
     );
     assert_eq!(
         problems(|s| s.set("sale.trays.owner", "trays/t1", id("p9"))),
-        ["person p9 isn't in the household"]
+        ["person/p9 isn't in the household"]
     );
     assert_eq!(
         problems(|s| s.answers.add_return(TaxReturn {
@@ -339,7 +389,7 @@ fn answers_that_cannot_be_right_are_refused() {
         })),
         [
             "p1 is on more than one return",
-            "person p9 isn't in the household"
+            "person/p9 isn't in the household"
         ]
     );
 }

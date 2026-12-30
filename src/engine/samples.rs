@@ -12,10 +12,10 @@ use super::*;
 mod evaluation;
 mod ruleset;
 
-mod sale {
+pub mod sale {
     use crate::engine::{
-        Dependent, EntityId, Fact, Household, ListInfo, Module, Money, Return, Scope, choice,
-        codes, facts, list,
+        Date, Dependent, EntityId, Fact, Household, ListInfo, Module, Money, Person, Return, Scope,
+        choice, codes, facts, list,
     };
 
     facts! {
@@ -84,13 +84,20 @@ mod sale {
                 /// What was sold that day.
                 takings: Money,
                 /// Tips left that day.
-                spent: Money,
+                tips: Money,
             },
         }
     }
 
     facts! {
-        sale.helpers, scope = Household {
+        sale.person, scope = Person {
+            /// When they joined the bake sale.
+            joined: Date,
+        }
+    }
+
+    facts! {
+        sale.dependents, scope = Household {
             /// Whether every helper is listed.
             complete: bool,
         }
@@ -99,8 +106,9 @@ mod sale {
     pub const MODULE: Module = Module {
         facts: &[
             FACTS,
-            helper::FACTS,
-            helpers::FACTS,
+            dependent::FACTS,
+            dependents::FACTS,
+            person::FACTS,
             trays::FACTS,
             &[StallSize::INFO],
         ],
@@ -108,7 +116,7 @@ mod sale {
             trays::LISTS,
             &[ListInfo {
                 scope: Scope::Dependent,
-                complete: helpers::Complete::KEY,
+                complete: dependents::Complete::KEY,
                 belongs_to: None,
             }],
         ],
@@ -116,7 +124,7 @@ mod sale {
     };
 
     facts! {
-        sale.helper, scope = Dependent {
+        sale.dependent, scope = Dependent {
             /// Whether they wore an apron.
             wore_apron: bool,
             /// Whether they stayed all day.
@@ -125,7 +133,7 @@ mod sale {
     }
 }
 
-mod town {
+pub mod town {
     use std::num::NonZeroU32;
 
     use super::sale::trays::extras::{Amount, Code};
@@ -165,7 +173,7 @@ mod town {
     }
 
     facts! {
-        town.helper, scope = Dependent {
+        town.dependent, scope = Dependent {
             /// Whether they count as a full helper.
             qualifies: bool,
         }
@@ -259,18 +267,18 @@ mod town {
     }
 
     // An eligibility test.
-    #[rule(fact = helper::Qualifies, scope = Dependent, years = 2023.., cite = "Sample")]
+    #[rule(fact = dependent::Qualifies, scope = Dependent, years = 2023.., cite = "Sample")]
     fn qualifies(
-        wore_apron: In<sale::helper::WoreApron>,
-        stayed_all_day: In<sale::helper::StayedAllDay>,
+        wore_apron: In<sale::dependent::WoreApron>,
+        stayed_all_day: In<sale::dependent::StayedAllDay>,
     ) -> Eval<bool> {
         all_of![wore_apron, stayed_all_day]
     }
 
     // A count of the helpers who pass.
     #[rule(fact = FullHelpers, scope = Return, years = 2023.., cite = "Sample")]
-    fn full_helpers(all: List<Dependent, helper::Qualifies>) -> Eval<u32> {
-        let count = all.only(helper::Qualifies, |yes| yes).count()?;
+    fn full_helpers(all: List<Dependent, dependent::Qualifies>) -> Eval<u32> {
+        let count = all.only(dependent::Qualifies, |yes| yes).count()?;
         Ok(u32::try_from(count).unwrap_or(u32::MAX))
     }
 
@@ -298,13 +306,13 @@ mod town {
     ];
 
     pub const MODULE: Module = Module {
-        facts: &[FACTS, person::FACTS, helper::FACTS],
+        facts: &[FACTS, person::FACTS, dependent::FACTS],
         lists: &[],
         rules: RULES,
     };
 }
 
-mod club {
+pub mod club {
     use super::sale::trays::Flavor;
     use super::sale::trays::sales;
     use super::sale::trays::sales::Takings;
@@ -342,7 +350,7 @@ mod club {
     };
 }
 
-const MODULES: [Module; 3] = [sale::MODULE, town::MODULE, club::MODULE];
+pub const MODULES: [Module; 3] = [sale::MODULE, town::MODULE, club::MODULE];
 
 /// An invented household for tests: two people on one stall, `r`, with one helper.
 struct Sample {
@@ -460,9 +468,9 @@ impl Sample {
         let mut sample = Self::new();
         sample.set("sale.stall_size", "r", sale::StallSize::DoubleWidth);
         sample.set("sale.sold_by_post", "r", false);
-        sample.set("sale.helpers.complete", "household", true);
-        sample.set("sale.helper.wore_apron", "d1", true);
-        sample.set("sale.helper.stayed_all_day", "d1", true);
+        sample.set("sale.dependents.complete", "household", true);
+        sample.set("sale.dependent.wore_apron", "d1", true);
+        sample.set("sale.dependent.stayed_all_day", "d1", true);
         sample
     }
 
@@ -662,8 +670,8 @@ mod tests {
     #[test]
     fn an_eligibility_test() {
         let mut sample = Sample::new();
-        let qualifies = |sample: &Sample| sample.get::<town::helper::Qualifies>("d1");
-        let (first, second) = ("sale.helper.stayed_all_day", "sale.helper.wore_apron");
+        let qualifies = |sample: &Sample| sample.get::<town::dependent::Qualifies>("d1");
+        let (first, second) = ("sale.dependent.stayed_all_day", "sale.dependent.wore_apron");
         assert_eq!(qualifies(&sample), Err(missing(&[first, second])));
         sample.set(second, "d1", true);
         assert_eq!(qualifies(&sample), Err(missing(&[first])));
@@ -820,7 +828,7 @@ mod tests {
             .collect();
         assert_eq!(keys.len(), 16);
         assert_eq!(keys[0], "sale.trays.complete");
-        assert!(keys.contains(&"sale.trays.sales.spent"));
+        assert!(keys.contains(&"sale.trays.sales.tips"));
         assert_eq!(sale::trays::BELONGS_TO, Some(sale::trays::Owner::KEY));
         assert_eq!(sale::trays::Complete::SCOPE, Scope::Household);
         assert_eq!(sale::trays::sales::Complete::SCOPE, trays);

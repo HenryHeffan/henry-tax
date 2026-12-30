@@ -205,10 +205,11 @@ impl ScopeName for Dependent {
 pub struct EntityId(String);
 
 impl EntityId {
-    /// `None` if the text is empty.
+    /// `None` if the text is empty, or has a slash or something that can't be seen in it.
     pub fn new(id: impl Into<String>) -> Option<Self> {
         let id = id.into();
-        (!id.is_empty()).then_some(Self(id))
+        let bad = |c: char| c == '/' || c.is_control() || c.is_whitespace();
+        (!id.is_empty() && !id.contains(bad)).then_some(Self(id))
     }
 
     pub fn as_str(&self) -> &str {
@@ -268,13 +269,14 @@ impl Subject {
     }
 }
 
+/// Writes `household`, `person/p1`, or `w2s.states/w1/s1` for a row on a W-2.
 impl fmt::Display for Subject {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Household => f.write_str("household"),
-            Self::Return(id) => write!(f, "return {}", id.0),
-            Self::Person(id) => write!(f, "person {}", id.0),
-            Self::Dependent(id) => write!(f, "dependent {}", id.0),
+            Self::Return(id) => write!(f, "return/{}", id.0),
+            Self::Person(id) => write!(f, "person/{}", id.0),
+            Self::Dependent(id) => write!(f, "dependent/{}", id.0),
             Self::Item(item) => {
                 f.write_str(item.list.0)?;
                 item.ids.iter().try_for_each(|id| write!(f, "/{}", id.0))
@@ -291,6 +293,14 @@ pub struct FactRef {
 }
 
 impl FactRef {
+    /// Refers to a fact by its description. `None` if the subject isn't the right kind of thing.
+    pub fn about(info: &FactInfo, subject: Subject) -> Option<Self> {
+        (subject.scope() == info.scope).then_some(Self {
+            key: info.key,
+            subject,
+        })
+    }
+
     /// Refers to fact `F`. `None` if the subject isn't the kind of thing `F` belongs to.
     pub fn new<F: Fact>(subject: Subject) -> Option<Self> {
         (subject.scope() == F::SCOPE).then_some(Self {

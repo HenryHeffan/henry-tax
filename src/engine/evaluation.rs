@@ -61,6 +61,26 @@ impl<'a> Evaluation<'a> {
         Some(result.and_then(|value| typed::<F>(value, fact.subject())))
     }
 
+    /// One fact, by name.
+    pub fn result(&self, fact: &FactRef) -> Eval<Value> {
+        self.value(fact)
+    }
+
+    /// Everything that rules work out, for everyone and everything it could be about.
+    pub fn results(&self) -> BTreeMap<FactRef, Eval<Value>> {
+        let facts = (self.ruleset.facts()).filter(|fact| self.ruleset.rule(fact.key).is_some());
+        facts
+            .flat_map(|fact| {
+                let subjects = self.answers.subjects(fact.scope).into_iter();
+                subjects.map(|subject| FactRef::unchecked(fact.key, subject))
+            })
+            .map(|fact| {
+                let result = self.value(&fact);
+                (fact, result)
+            })
+            .collect()
+    }
+
     /// Missing facts that block these goals.
     pub fn needed_now(&self, goals: &[FactRef]) -> BTreeSet<FactRef> {
         let blocked = goals.iter().filter_map(|goal| self.value(goal).err());

@@ -20,7 +20,7 @@ error[E0277]: a fact can't have the type `f64`
    |
    | macro_rules! simple_values {
    |
-   = note: use Money, Rate, bool, u32, String, EntityId, or a type made by `codes!` or `choice!`
+   = note: use Money, Rate, bool, u32, Date, String, EntityId, or a type made by `codes!` or `choice!`
 help: the trait `FactValue` is implemented for `u32`
   --> tests/macros/../../src/engine/value.rs
    |
@@ -52,7 +52,7 @@ error[E0277]: a fact can't have the type `f64`
    |
    | macro_rules! simple_values {
    |
-   = note: use Money, Rate, bool, u32, String, EntityId, or a type made by `codes!` or `choice!`
+   = note: use Money, Rate, bool, u32, Date, String, EntityId, or a type made by `codes!` or `choice!`
 help: the trait `FactValue` is implemented for `u32`
   --> tests/macros/../../src/engine/value.rs
    |

@@ -114,6 +114,30 @@ impl Answers {
         self.items.reverse();
     }
 
+    /// Everything of this scope.
+    pub fn subjects(&self, scope: Scope) -> Vec<Subject> {
+        match scope {
+            Scope::Household => vec![Subject::Household],
+            Scope::Return => (self.returns.iter())
+                .map(|known| Subject::Return(known.id.clone()))
+                .collect(),
+            Scope::Person => self.people.iter().cloned().map(Subject::Person).collect(),
+            Scope::Dependent => (self.dependents.iter())
+                .cloned()
+                .map(Subject::Dependent)
+                .collect(),
+            Scope::Item(list) => (self.items.iter())
+                .filter(|item| item.list() == list)
+                .cloned()
+                .map(Subject::Item)
+                .collect(),
+        }
+    }
+
+    pub fn returns(&self) -> &[TaxReturn] {
+        &self.returns
+    }
+
     pub(super) fn people(&self) -> &[EntityId] {
         &self.people
     }
@@ -215,6 +239,7 @@ fn check_value(ruleset: &Ruleset, fact: &FactRef, value: &Value) -> Option<Answe
         | (Kind::Rate, Value::Rate(_))
         | (Kind::Bool, Value::Bool(_))
         | (Kind::Count, Value::Count(_))
+        | (Kind::Date, Value::Date(_))
         | (Kind::Text, Value::Text(_))
         | (Kind::Id, Value::Id(_)) => None,
         (Kind::Code(codes), Value::Code(code)) => {

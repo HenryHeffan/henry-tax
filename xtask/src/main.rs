@@ -55,6 +55,18 @@ const CHECKS: &[(&str, &[&str])] = &[
         "documentation tests",
         &["test", "--locked", "--workspace", "--all-features", "--doc"],
     ),
+    (
+        "test cases",
+        &[
+            "run",
+            "--locked",
+            "--quiet",
+            "-p",
+            "henry-tax-cli",
+            "--",
+            "cases",
+        ],
+    ),
     ("licenses and advisories", &["deny", "--locked", "check"]),
 ];
 

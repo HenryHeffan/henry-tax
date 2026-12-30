@@ -187,9 +187,12 @@ src/               the public library, one crate with a module per namespace
   us/              federal rules, one file or folder per topic
   ma/  ny/  ga/    one namespace per state
   rulebook/        gathers all namespaces into a ruleset
+  save/            the JSON for saved returns, and its schema
   optimizer/       compares choices
   forms/           maps facts to PDF fields
   lint/            graph checks
+  cases/           the test case runner
+  scenario/        tests part of the graph
 crates/
   macros/          #[rule], choice!, unsupported! (Rust requires a separate crate)
   wasm/            npm package, also used by the app
@@ -675,11 +678,13 @@ A test can set any fact, including a derived one, which cuts the graph there:
 
 ```rust
 let s = Scenario::new(2025)
-    .set::<us::Agi>(dollars(60_000))
-    .set::<us::TotalDeductions>(dollars(15_750));
+    .set::<us::Agi>(Money::dollars(60_000))
+    .set::<us::TotalDeductions>(Money::dollars(15_750));
 
-assert_eq!(s.eval::<us::TaxableIncome>(), Ok(dollars(44_250)));
+assert_eq!(s.eval::<us::TaxableIncome>(), Ok(Money::dollars(44_250)));
 ```
+
+It starts with one person, `p1`, on one return, `r1`. `add("w2s/w1")` adds more, and `set_on` and `eval_on` name which one a fact is about.
 
 ### Test case format
 
@@ -690,10 +695,14 @@ assert_eq!(s.eval::<us::TaxableIncome>(), Ok(dollars(44_250)));
   "year": 2025,
   "evidence": "blind-worked",
   "worked_by": "case-writer-2",
+  "source": "Form 1040 instructions for 2025",
   "household": {
-    "people": { "complete": true, "items": [
+    "returns": [
+      { "id": "r1", "people": ["p1"], "dependents": [], "filing_status": "single", "deduction": "standard" }
+    ],
+    "people": [
       { "id": "p1", "birth_date": "1990-04-12" }
-    ] },
+    ],
     "w2s": { "complete": true, "items": [
       {
         "id": "w1",
@@ -711,7 +720,6 @@ assert_eq!(s.eval::<us::TaxableIncome>(), Ok(dollars(44_250)));
     ] },
     "interest": { "complete": true, "items": [] }
   },
-  "choices": { "filing_status": "single", "deduction": "standard" },
   "expect": [
     { "fact": "us.agi", "value": "60000", "working": "W-2 box 1. No other income" },
     { "fact": "us.total_deductions", "value": "15750", "working": "Standard deduction, single" },
@@ -720,10 +728,16 @@ assert_eq!(s.eval::<us::TaxableIncome>(), Ok(dollars(44_250)));
 }
 ```
 
-- **`household` and `choices` are exactly what a saved return holds,** so a case can be opened in the app, and a problem report with invented data can become a case.
-- **Amounts and rates are text.** JSON numbers are floating point in a browser.
-- **`null` means blank on the form.** Leaving a field out means nobody has answered it. An empty list still says whether it is complete.
-- **An expected result can be for one item,** with `"of": "w2s/w1"`. It can also be blocked, with `"missing"` or `"unsupported"` in place of `value`.
+- **`format`, `year`, `household` and `results` are exactly what a saved return holds,** so a case can be opened in the app, and a problem report with invented data can become a case.
+- **Each answer sits with the thing it is about.** A choice such as filing status is part of its return. Every return says who is on it, so separate returns are simply two entries.
+- **`results` holds results worked out elsewhere,** each with a `fact`, an `of` and a `value`.
+- **Amounts, rates and dates are text.** JSON numbers are floating point in a browser. Only counts and the year are numbers.
+- **`null` means blank on the paper,** and is allowed only for a numbered box. Leaving a field out means nobody has answered it. An empty list still says whether it is complete.
+- **`of` names what a fact is about,** such as `return/r1`, `person/p1`, `w2s/w1` or `w2s.states/w1/s1`. It can be left out when there is only one return.
+- **An expected result can be blocked,** with lists of facts in `missing` or `unsupported` in place of `value`.
+- **`evidence` is `official`, `blind-worked` or `other-engine`.** Every case names its `source`, and a blind-worked case shows the `working` for each result.
+- **A case with `"pending": true` may fail,** or use facts that don’t exist yet, but it must be written correctly. The runner says when it starts to pass.
+- **The file is named after the `id`,** so no two cases can share one.
 - **Unknown fields, repeated fields and repeated ids are errors,** so a typing mistake can’t pass as a missing answer.
 - **JSON has no comments,** so explanations go in `working` or `note`.
 
@@ -795,7 +809,7 @@ Two agents build their lists of changes separately, then a third merges them. A 
 3. **Work from drafts.** The 2026 Form 1040 draft was posted on [December 1, 2026](https://www.irs.gov/draft-tax-forms?find=1040). The IRS warns against relying on drafts, so a year built from drafts ships only as a preview.
 4. **Compare again with the final documents,** and resolve every change.
 5. **Sign off every rule,** recording the reviewer, the source and the hash of the rule and its parameters. Editing any of them cancels the sign-off.
-6. **Review the year comparison.** Run the same households through both years. Every difference must match a recorded change.
+6. **Review the year comparison.** Run the same households through both years, with `cargo run -p henry-tax-cli -- compare 2026 <case>`. Every difference must match a recorded change.
 7. **Release federal first,** then each state when its own checks pass.
 8. **Keep watching** the official pages weekly through the filing season. If a fix affects finished returns, publish which situations are affected and let users re-check their saved return on their own device.
 

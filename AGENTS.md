@@ -22,6 +22,7 @@ These arrive with task F1. Until then, creating them is part of the work.
 | `cargo xtask check` | Everything GitHub requires. Run it before every push |
 | `cargo nextest run us::` | Tests for one namespace, here `us` |
 | `cargo run -p henry-tax-cli -- lint` | Checks the rule graph for every year |
+| `cargo run -p henry-tax-cli -- cases` | Runs the test cases in `cases/` |
 | `cargo mutants -f 'src/us/**'` | Shows whether tests would notice a wrong rule |
 | `npm --prefix ui run dev` | Runs the web app |
 

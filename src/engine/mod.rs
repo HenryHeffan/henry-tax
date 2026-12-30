@@ -2,6 +2,7 @@
 
 mod answers;
 mod blocked;
+mod date;
 mod decimal;
 mod evaluation;
 mod fact;
@@ -11,13 +12,14 @@ mod param;
 mod rule;
 mod ruleset;
 #[cfg(test)]
-mod samples;
+pub(crate) mod samples;
 mod value;
 
 pub use henry_tax_macros::{choice, codes, facts, list, params, rule, unsupported};
 
 pub use answers::{AnswerProblem, Answers, TaxReturn};
 pub use blocked::{Blocked, Effect, Eval, Gap};
+pub use date::{Date, NotADate};
 pub use decimal::{DecimalError, Rounding};
 pub use evaluation::{By, Evaluation, Step};
 pub use fact::{

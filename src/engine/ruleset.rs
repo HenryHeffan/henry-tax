@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use super::fact::{FactInfo, FactKey, FactRef, Scope};
+use super::fact::{EntityId, FactInfo, FactKey, FactRef, ItemRef, Scope, Subject};
 use super::rule::{Read, Rule};
 
 /// What one part of the library declares, such as a tax topic or a state.
@@ -227,6 +227,47 @@ impl Ruleset {
 
     pub fn fact(&self, key: FactKey) -> Option<&FactInfo> {
         self.facts.get(&key)
+    }
+
+    /// Every declared fact, in order of name.
+    pub fn facts(&self) -> impl Iterator<Item = &FactInfo> {
+        self.facts.values()
+    }
+
+    pub fn lists(&self) -> &[ListInfo] {
+        &self.lists
+    }
+
+    /// Whether a rule works this out in any year, so that nobody is asked for it.
+    pub fn is_worked_out(&self, fact: FactKey) -> bool {
+        self.ever_produced.contains(&fact)
+    }
+
+    /// Reads what `Subject` writes, such as `person/p1` or `w2s.states/w1/s1`. It may name
+    /// something that isn't in the household.
+    pub fn subject(&self, text: &str) -> Option<Subject> {
+        if text == "household" {
+            return Some(Subject::Household);
+        }
+        let (kind, ids) = text.split_once('/')?;
+        let mut ids = ids
+            .split('/')
+            .map(EntityId::new)
+            .collect::<Option<Vec<_>>>()?;
+        let simple: fn(EntityId) -> Subject = match kind {
+            "return" => Subject::Return,
+            "person" => Subject::Person,
+            "dependent" => Subject::Dependent,
+            _ => {
+                let list = self.lists.iter().find_map(|list| match list.scope {
+                    Scope::Item(key) if key.as_str() == kind => Some(key),
+                    _ => None,
+                })?;
+                return ItemRef::new(list, ids).map(Subject::Item);
+            }
+        };
+        let id = ids.pop()?;
+        ids.is_empty().then(|| simple(id))
     }
 
     pub fn rule(&self, fact: FactKey) -> Option<&Rule> {
