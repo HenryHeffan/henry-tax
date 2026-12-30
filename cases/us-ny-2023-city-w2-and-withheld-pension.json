@@ -5,7 +5,6 @@
   "evidence": "blind-worked",
   "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form W-2, Instructions for Employee (box 12); 2023 Form IT-2 and the instructions on its back; 2023 Form IT-1099-R and its instructions; 2023 Form IT-201 and its instructions (lines 26 to 80), and the 2023 New York State and City tax tables",
   "worked_by": "case-writer-2",
-  "pending": true,
   "note": "A New York City resident of 62 with a job and a private pension, with New York tax withheld from both. The W-2 is Record 1 on one sheet of Form IT-2, and Record 2 stays blank. It has one item in box 12 (12a) and two in box 14 (14a and 14b), so it needs no additional W-2 Record. The pension is Record 1 on one sheet of Form IT-1099-R, and Records 2 and 3 stay blank. New York excludes the whole pension.",
   "household": {
     "returns": [

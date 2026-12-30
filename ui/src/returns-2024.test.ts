@@ -6,4 +6,5 @@ testReturns([
   "us-ny-2024-couple-index-funds",
   "us-ny-2024-early-withdrawal",
   "us-ny-2024-city-unemployment-and-student-loan",
+  "us-ny-2024-retired-four-withheld-1099rs",
 ]);

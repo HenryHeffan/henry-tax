@@ -515,6 +515,84 @@ fn a_w2_goes_on_in_another_record_and_others_on_another_copy() {
     assert!(above.len() > 5, "{above:?}");
 }
 
+/// What these cases say each record shows, and that a 1099-R without New York tax has none.
+#[test]
+fn records_match_the_cases() {
+    let retired = include_str!("../../../cases/us-ny-2024-retired-four-withheld-1099rs.json");
+    let couple = include_str!("../../../cases/us-ny-2025-couple-city-three-w2s.json");
+    let retired = saved(retired);
+    let pdf_of = |saved: &str, form: &str, path: &str| {
+        shown(
+            &pdf(saved, form, "return/r1", false, blank(path)).unwrap(),
+            "",
+        )
+    };
+    let shows = |all: &[(String, String)], names: [&str; 3]| {
+        names.map(|name| {
+            let found = all.iter().find(|(known, _)| known == name);
+            found.map_or("", |(_, value)| value).parse().unwrap_or(0)
+        })
+    };
+    let all = pdf_of(&retired, "it1099r", "ny/2024/it1099r");
+    for (names, expected) in [
+        (
+            ["Box 1 Dollar", "Box 2a Dollar", "Box 12a Dollar"],
+            [8_201, 8_201, 206],
+        ),
+        (
+            ["Box 1 Dollar2", "Box 2a Dollar2", "Box 12a Dollar2"],
+            [14_310, 14_310, 312],
+        ),
+        (
+            ["Box 1 Dollar3", "Box 2a Dollar3", "Box 12a Dollar3"],
+            [9_641, 8_875, 199],
+        ),
+        (
+            [
+                "Copy 2.Box 1 Dollar",
+                "Copy 2.Box 2a Dollar",
+                "Copy 2.Box 12a Dollar",
+            ],
+            [6_425, 6_425, 160],
+        ),
+        (
+            [
+                "Copy 2.Box 1 Dollar2",
+                "Copy 2.Box 2a Dollar2",
+                "Copy 2.Box 12a Dollar2",
+            ],
+            [0; 3],
+        ),
+    ] {
+        assert_eq!(shows(&all, names), expected, "{names:?}");
+    }
+    let all = pdf_of(&saved(couple), "it2", "ny/2025/it2");
+    for (names, expected) in [
+        (["Box_1", "Box_17a", "Box_19a"], [48_210, 1_905, 1_403]),
+        (["Box_12a", "Box_12b", "Box_12c"], [85, 2_401, 1_250]),
+        (["Box_12d", "Box_14a", "Box_14b"], [9_316, 30, 187]),
+        (["2_Box_12a", "2_Box_12b", "2_Box_1"], [641, 215, 0]),
+        (
+            ["Copy 2.Box_1", "Copy 2.Box_17a", "Copy 2.Box_18a"],
+            [9_876, 311, 9_876],
+        ),
+        (
+            ["Copy 2.2_Box_16a", "Copy 2.2_Box_18a", "Copy 2.2_Box_19a"],
+            [39_421, 39_105, 1_121],
+        ),
+    ] {
+        assert_eq!(shows(&all, names), expected, "{names:?}");
+    }
+
+    // The same without tax withheld from the first one.
+    let mut without: Reply = serde_json::from_str(&retired).unwrap();
+    let forms = &mut without["household"]["retirement_forms"]["items"];
+    forms[0]["states"]["items"][0]["withheld"] = Reply::Null;
+    let all = pdf_of(&without.to_string(), "it1099r", "ny/2024/it1099r");
+    let first = ["Box 1 Dollar", "Box 2a Dollar", "Box 12a Dollar"];
+    assert_eq!(shows(&all, first), [14_310, 14_310, 312]);
+}
+
 #[test]
 fn a_spouse_and_a_whole_form_can_be_left_out() {
     let person = |number: u8| {
@@ -621,6 +699,7 @@ fn a_return_has_the_forms_it_needs_in_2023() {
         "2023-city-household-credit": "f1040 it201 it2"
         "2023-city-rollover-and-early-pension": "f1040 it201 it2"
         "2023-city-savings-penalties": "f1040 f1040s1 f1040sb it201 it2"
+        "2023-city-w2-and-withheld-pension": "f1040 it201 it2 it1099r"
         "2023-couple-city-dividends-over-250000": "f1040 f1040s2 f1040s3 f1040sb f8995 f8960 it201 it2"
         "2023-couple-city-student-loans-phase-out": "f1040 f1040s1 it201 it2"
         "2023-couple-homeowners": "f1040 f1040sa it201 it196 it2"
@@ -640,6 +719,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-early-withdrawal": "f1040 f1040s2 it201 it2"
         "2024-high-income-old-mortgage": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it196 it2"
         "2024-investment-tax-savings-penalty": "f1040 f1040s1 f1040s2 f1040sb f8959 f8960 it201 it2"
+        "2024-retired-four-withheld-1099rs": "f1040 it201 it1099r"
         "2024-student-loan-phased-out": "f1040 it201 it2"
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
     }
@@ -651,6 +731,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-benefits-penalty-and-student-loan": "f1040 f1040s1 it201 it2"
         "2025-city-itemizes-federal-only": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
         "2025-couple-city-tax-limit-shrinks": "f1040 f1040s2 f1040sa f1040sb f8995a f8959 f8960 it201 it196 it2"
+        "2025-couple-city-three-w2s": "f1040 it201 it2"
         "2025-couple-early-ira": "f1040 f1040s2 it201 it2"
         "2025-dividends-minimum-tax": "f1040 f1040s2 f1040s3 f1040sb f6251 f8995a f8960 it201 it2"
         "2025-ira-rollover-to-plan": "f1040 it201 it2"

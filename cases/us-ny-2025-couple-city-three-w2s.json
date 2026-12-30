@@ -5,7 +5,6 @@
   "evidence": "blind-worked",
   "source": "2025 Form 1040, its instructions and Tax Table; 2025 Form W-2, Instructions for Employee (box 12); 2025 Form IT-2 and the instructions on its back; 2025 Form IT-201 and its instructions (lines 28 to 80, New York State and City tax rate schedules)",
   "worked_by": "case-writer-2",
-  "pending": true,
   "note": "A New York City couple with three W-2s between them, one with six items in box 12. They need two sheets of Form IT-2, because each holds two W-2 Records. The instructions say that a W-2 with more than four items in box 12 gets an additional W-2 Record, with boxes a, b and c filled in again and then the additional items. So on sheet 1, Record 1 is w1 with its codes C, D, AA and DD, and Record 2 is w1 again with only boxes a, b and c and the codes J (box 12a) and L (box 12b). On sheet 2, Record 1 is w2 and Record 2 is w3. The instructions don't set an order for the records; this is the order of the W-2s, with the additional record straight after its own W-2. The third employer printed slightly different city wages in box 18, and they are copied as printed.",
   "household": {
     "returns": [

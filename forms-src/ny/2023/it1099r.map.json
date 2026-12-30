@@ -4,7 +4,7 @@
   "lines": [],
   "records": {
     "list": "retirement_forms",
-    "having": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]},
+    "having": {"row": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}, "amount": "facts.retirement_forms.states.withheld"},
     "per_copy": 3,
     "lines": [
       {"label": "A", "fact": "facts.retirement_forms.payer", "field": ["Page 1 Zone 15", "Page 1 Zone 81", "Page 2 Zone 8"], "format": "text", "longest": 65},

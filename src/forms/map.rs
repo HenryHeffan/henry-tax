@@ -37,7 +37,7 @@ pub struct Records {
     /// The list, such as `w2s`.
     pub list: String,
     /// Only an item with a row like this gets a record.
-    pub having: Option<Pick>,
+    pub having: Option<Having>,
     /// How many records one copy of the form has.
     pub per_copy: usize,
     /// Facts about an item, and about the rows in it.
@@ -47,6 +47,15 @@ pub struct Records {
     pub unplaced: Vec<Unplaced>,
     /// What the user must fill in on each record. `{whose}` stands for the person whose it is.
     pub by_hand: String,
+}
+
+/// A row that an item must have: one with the right code, and with something in this amount.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Having {
+    pub row: Pick,
+    /// The name of a fact about the same row.
+    pub amount: String,
 }
 
 /// Picks the rows whose code is one of these.
@@ -168,10 +177,14 @@ impl FormMap {
                 .lines
                 .iter()
                 .flat_map(|line| [&line.only, &line.except]);
-            let picks = picks.chain([&records.having]).flatten();
+            let having = records.having.iter();
+            let (rows, amounts): (Vec<_>, Vec<_>) = having
+                .map(|having| (&having.row, having.amount.clone()))
+                .unzip();
+            let picks = picks.flatten().chain(rows);
             let picks: Vec<_> = picks.map(|pick| pick.fact.clone()).collect();
             let shown = records.lines.into_iter().map(|line| line.fact);
-            shown.chain(picks)
+            shown.chain(picks).chain(amounts)
         });
         let shown = self.lines.into_iter().map(|line| line.fact);
         shown.chain(in_records).chain(self.needed_if)

@@ -148,7 +148,10 @@ impl Records {
             let own = info(ruleset, &line.fact).map(|info| info.scope);
             picks.map(move |pick| (pick, own))
         });
-        let having = self.having.iter().map(|pick| (pick, None));
+        let having = self.having.iter().map(|having| {
+            let own = info(ruleset, &having.amount).map(|info| info.scope);
+            (&having.row, own)
+        });
         for (pick, scope) in lines.chain(having) {
             let found = info(ruleset, &pick.fact);
             let right = found.is_some_and(|info| {
@@ -162,6 +165,12 @@ impl Records {
             });
             if !right {
                 problems.push(format!("`{}` can't pick rows with these codes", pick.fact));
+            }
+        }
+        let amount = self.having.iter().map(|having| &having.amount);
+        for amount in amount {
+            if info(ruleset, amount).is_none_or(|info| info.kind != Kind::Money) {
+                problems.push(format!("there is no amount `{amount}`"));
             }
         }
         for unplaced in &self.unplaced {

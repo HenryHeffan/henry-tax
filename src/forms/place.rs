@@ -184,12 +184,15 @@ impl Placed {
         }
         let mut next = 0;
         for item in found.items {
-            if let Some(having) = &records.having
-                && self
-                    .picked(filer, &item, &having.fact, Some(having), None)
-                    .is_empty()
-            {
-                continue;
+            if let Some(having) = &records.having {
+                let mut rows = self.picked(filer, &item, &having.amount, Some(&having.row), None);
+                rows.retain(|row| {
+                    let amount = self.about(filer, &having.amount, row.clone());
+                    amount.is_some_and(|amount| !is_zero(&amount))
+                });
+                if rows.is_empty() {
+                    continue;
+                }
             }
             next += self.record(filer, records, &item, next);
         }

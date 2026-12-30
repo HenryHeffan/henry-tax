@@ -4,7 +4,7 @@
   "lines": [],
   "records": {
     "list": "retirement_forms",
-    "having": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]},
+    "having": {"row": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}, "amount": "facts.retirement_forms.states.withheld"},
     "per_copy": 3,
     "lines": [
       {"label": "A", "fact": "facts.retirement_forms.payer", "field": ["Payer's Name & Addr-1", "Payer's Name & Addr-12", "Payer's Name & Addr-13"], "format": "text", "longest": 65},

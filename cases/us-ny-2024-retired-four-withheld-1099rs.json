@@ -5,7 +5,6 @@
   "evidence": "blind-worked",
   "source": "2024 Form 1040, its instructions (lines 4a to 5b, Standard Deduction Chart) and Tax Table; 2024 Form IT-1099-R and its instructions; 2024 Form IT-201 and its instructions (lines 26 to 80), and the 2024 New York State tax table",
   "worked_by": "case-writer-2",
-  "pending": true,
   "note": "A retired person outside New York City with five Forms 1099-R. New York tax was withheld from four of them, so they need two sheets of Form IT-1099-R, because each holds three 1099-R Records (two on the front and one on the back). On sheet 1, Record 1 is r1x, Record 2 is r2x and Record 3 is r4x. On sheet 2, Record 1 is r5x. The town pension, r3x, shows no New York, New York City or Yonkers tax withheld, so it gets no record: the instructions ask for one for each Form 1099-R that shows such withholding. The instructions don't set an order for the records; this is the order of the forms. One pension is partly the person's own money, so its boxes 1 and 2a differ.",
   "household": {
     "returns": [
