@@ -16,8 +16,8 @@ export const pdfs = {
   list: async (saved: string): Promise<Forms | Failed> =>
     JSON.parse((await ask({ make: "list", saved })) as string),
   make: async (saved: string, { form, of, pdf }: FormStatus, draft: boolean): Promise<Uint8Array> => {
-    const find = BLANKS[`../../../forms-src/${pdf}`];
-    if (!find) throw new Error(`the app doesn't have ${pdf}`);
+    const find = pdf === null ? undefined : BLANKS[`../../../forms-src/${pdf}`];
+    if (!find) throw new Error(`the app doesn't have the blank ${form}`);
     const response = await fetch(await find());
     if (!response.ok) throw new Error("the blank form couldn't be downloaded");
     const blank = new Uint8Array(await response.arrayBuffer());

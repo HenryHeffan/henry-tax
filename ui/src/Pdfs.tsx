@@ -16,7 +16,7 @@ function download(name: string, bytes: Uint8Array) {
   setTimeout(() => URL.revokeObjectURL(address), 60_000);
 }
 
-/** `agencies` are the folders in `forms-src` of the returns that someone wants. */
+/** `agencies` are the ones whose returns someone wants. */
 export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly string[] }) {
   const [found, setFound] = useState<{ of: Saved; forms: FormStatus[] }>();
   const [problem, setProblem] = useState<string>();
@@ -44,14 +44,14 @@ export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly str
       </div>
     );
   }
-  const forms = found.forms.filter(({ pdf, needed }) => needed !== false && agencies.includes(pdf.split("/")[0] ?? ""));
-  return forms.map((form) => <OneForm key={form.pdf + form.of} saved={found.of} form={form} />);
+  const forms = found.forms.filter(({ agency, needed }) => needed !== false && agencies.includes(agency));
+  return forms.map((form) => <OneForm key={`${form.agency} ${form.form} ${form.of}`} saved={found.of} form={form} />);
 }
 
 function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const { title, needed, ready, blocked, problems, by_hand } = form;
+  const { title, needed, ready, blocked, problems, by_hand, pdf } = form;
   const make = async () => {
     setBusy(true);
     setProblem(undefined);
@@ -77,9 +77,13 @@ function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
           ))}
         </ul>
       )}
-      <button type="button" className={ready ? undefined : "secondary"} disabled={busy} onClick={make}>
-        {ready ? `Download ${title}` : `Download a draft of ${title}`}
-      </button>
+      {pdf === null ? (
+        needed && <p className="stopped">You need this form, but we can’t fill it in yet.</p>
+      ) : (
+        <button type="button" className={ready ? undefined : "secondary"} disabled={busy} onClick={make}>
+          {ready ? `Download ${title}` : `Download a draft of ${title}`}
+        </button>
+      )}
       {problem && <p className="mistake" role="alert">{problem}</p>}
       {by_hand.length > 0 && (
         <details>

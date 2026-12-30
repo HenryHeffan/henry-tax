@@ -95,7 +95,9 @@ facts! {
         itemizes: bool,
         /// The larger of the itemized and standard deductions.
         deduction: Money,
-        /// How far AGI is over the limit for the senior deduction.
+        /// AGI over this lowers the senior deduction.
+        senior_deduction_limit: Money,
+        /// How far AGI is over it.
         senior_deduction_excess: Money,
         /// How much that takes off it.
         senior_deduction_reduction: Money,

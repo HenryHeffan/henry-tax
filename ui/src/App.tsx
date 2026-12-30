@@ -24,8 +24,8 @@ type Open = { description: Description; saved: Saved; states: States };
 /** Which state each of the engine's returns is for. The federal one is for everybody. */
 const STATE_OF: { [name: string]: State } = { "New York State and City": "New York" };
 const STATES: readonly State[] = ["New York"];
-/** Where `forms-src` keeps each state's forms. */
-const FOLDERS: { [Name in State]: string } = { "New York": "ny" };
+/** What the engine calls each state's tax agency. */
+const AGENCIES: { [Name in State]: string } = { "New York": "ny" };
 
 export function App() {
   const [years, setYears] = useState<number[]>([]);
@@ -219,7 +219,7 @@ export function App() {
             <Review description={description} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
           )}
           {now.id === PDFS.id && problems.length === 0 && (
-            <Pdfs saved={saved} agencies={["us", ...STATES.filter((state) => states[state]).map((state) => FOLDERS[state])]} />
+            <Pdfs saved={saved} agencies={["us", ...STATES.filter((state) => states[state]).map((state) => AGENCIES[state])]} />
           )}
           <div className="steps">
             {previous && (

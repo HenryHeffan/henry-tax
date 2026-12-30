@@ -72,7 +72,7 @@ facts! {
         #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
         made_other_payments: bool,
         /// Whether anyone had money or a trust abroad.
-        #[ask("Did you have a bank or investment account in another country, or any dealings with a foreign trust?")]
+        #[ask("Did you have a bank or investment account in another country, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]
         has_foreign_accounts: bool,
     }
 }

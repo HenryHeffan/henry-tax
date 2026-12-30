@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::Fact;
+use crate::engine::{EntityId, Fact};
 use crate::scenario::Scenario;
 use crate::us::tests::{filer, married, with_benefits, with_w2};
 use crate::us::{Refund, TotalIncome, WithheldOn1099s};
@@ -115,7 +115,12 @@ fn repaying_more_than_was_paid_stops_the_return() {
 
 #[test]
 fn a_missing_box_is_asked_for() {
-    let scenario = retired(2025, 30_000, 20_000).add("benefit_forms/s2");
+    let scenario = retired(2025, 30_000, 20_000)
+        .add("benefit_forms/s2")
+        .set_on::<benefit_forms::Owner>("benefit_forms/s2", EntityId::new("p1").unwrap());
     let blocked = scenario.blocked::<TaxableBenefits>();
-    assert!(blocked.contains(&"facts.benefit_forms.benefits of benefit_forms/s2".to_owned()));
+    assert_eq!(
+        blocked,
+        ["facts.benefit_forms.benefits of benefit_forms/s2"]
+    );
 }

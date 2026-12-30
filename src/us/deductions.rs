@@ -12,8 +12,8 @@ use super::{
     AdditionalDeductions, Agi, BusinessDeduction, BusinessDeductionLimit, Deduction,
     IncomeBeforeBusinessDeduction, IncomeWithoutLowerRates, LowerRateIncome, ReitDeduction,
     ReitDividends, SeniorDeduction, SeniorDeductionEach, SeniorDeductionExcess,
-    SeniorDeductionReduction, StandardDeduction, TaxableIncome, TemporaryDeductions,
-    TotalDeductions, born_before_january_2, person,
+    SeniorDeductionLimit, SeniorDeductionReduction, StandardDeduction, TaxableIncome,
+    TemporaryDeductions, TotalDeductions, born_before_january_2, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -66,18 +66,28 @@ fn standard_deduction(
 
 // The income here is AGI, because the return stops for income earned abroad.
 #[rule(
+    fact = SeniorDeductionLimit,
+    scope = Return,
+    years = 2025..,
+    cite = "Form 1040, Schedule 1-A (2025), line 32",
+)]
+fn senior_deduction_limit(
+    limit: Param<SeniorDeductionPhaseOutStart>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    let (limit, status) = read_all!(limit, status)?;
+    Ok(limit(status))
+}
+
+#[rule(
     fact = SeniorDeductionExcess,
     scope = Return,
     years = 2025..,
     cite = "Form 1040, Schedule 1-A (2025), lines 31 to 33",
 )]
-fn senior_deduction_excess(
-    start: Param<SeniorDeductionPhaseOutStart>,
-    status: In<FilingStatus>,
-    agi: In<Agi>,
-) -> Eval<Money> {
-    let (start, status, agi) = read_all!(start, status, agi)?;
-    Ok((agi - start(status)).max(Money::ZERO))
+fn senior_deduction_excess(agi: In<Agi>, limit: In<SeniorDeductionLimit>) -> Eval<Money> {
+    let (agi, limit) = read_all!(agi, limit)?;
+    Ok((agi - limit).max(Money::ZERO))
 }
 
 #[rule(
@@ -311,6 +321,7 @@ pub const RULES: &[Rule] = &[
     IS_65,
     STANDARD_DEDUCTION,
     GETS_SENIOR_DEDUCTION,
+    SENIOR_DEDUCTION_LIMIT,
     SENIOR_DEDUCTION_EXCESS,
     SENIOR_DEDUCTION_REDUCTION,
     SENIOR_DEDUCTION_EACH,
