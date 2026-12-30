@@ -7,8 +7,8 @@ use super::numbers::{
     TaxTableLimit,
 };
 use super::unhandled::{
-    ChildWithInvestmentIncome, Dependents, ForeignTax, MarketplaceInsurance, OtherStatus,
-    VehicleCreditRepayment,
+    ChildWithInvestmentIncome, Dependents, ForeignTax, ItemizingMightHelp, MarketplaceInsurance,
+    OtherStatus, VehicleCreditRepayment,
 };
 use super::{
     AdditionalMedicareTax, AlternativeMinimumTax, EarlyWithdrawalTax, ForeignTaxCredit, IncomeTax,
@@ -139,8 +139,9 @@ fn total_tax(
     early: In<EarlyWithdrawalTax>,
     marketplace: In<MarketplaceInsurance>,
     vehicle: In<VehicleCreditRepayment>,
+    itemizing: In<ItemizingMightHelp>,
 ) -> Eval<Money> {
-    let gaps = read_all!(dependents, marketplace, vehicle);
+    let gaps = read_all!(dependents, marketplace, vehicle, itemizing);
     let taxes = read_all!(income_tax, minimum_tax, medicare, investment, early, other);
     let credits = read_all!(foreign, credits);
     let ((taxes, credits), _) = join(join(taxes, credits), gaps)?;

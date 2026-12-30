@@ -166,6 +166,41 @@ fn the_minimum_tax_adds_back_only_state_taxes() {
     }
 }
 
+// Both ways that a smaller itemized deduction can be the better one.
+#[test]
+fn when_itemizing_less_might_help() {
+    let investor = |ordinary: i64, qualified: i64, items: &[_]| {
+        let about = "dividend_forms/d1";
+        let scenario = earning(deducting(2024, items), ordinary);
+        crate::us::tests::with_dividends(scenario, "d1")
+            .set::<facts::HasBrieflyHeldDividends>(false)
+            .set_on::<dividend_forms::Ordinary>(about, Money::dollars(qualified))
+            .set_on::<dividend_forms::Qualified>(about, Money::dollars(qualified))
+    };
+    let helps = |scenario: &Scenario| scenario.eval::<found::ItemizingMightHelp>().unwrap();
+    let property = (PropertyTax, 10_000);
+
+    // The reviewer's example: gifts count for the minimum tax, and the standard deduction doesn't.
+    let example = investor(200_000, 700_000, &[property, (GiftOfMoney, 4_500)]);
+    assert!(example.eval::<AlternativeMinimumTax>().unwrap() > Money::ZERO);
+    assert!(helps(&example));
+    stops(&example, "itemizing_might_help");
+    assert!(!helps(&investor(200_000, 700_000, &[property])));
+    assert!(!helps(&investor(
+        200_000,
+        700_000,
+        &[property, (GiftOfMoney, 4_601)]
+    )));
+
+    // Investment income tax alone. 3.8% of 10,000 is 380, and 15% of 2,533 is 379.95.
+    let near = |gifts| investor(200_000, 50_000, &[property, (GiftOfMoney, gifts)]);
+    assert_eq!(near(0).eval::<AlternativeMinimumTax>(), Ok(Money::ZERO));
+    assert!(!helps(&near(2_066)));
+    assert!(helps(&near(2_067)));
+    // Neither tax.
+    assert!(!helps(&deducting(2024, &[property, (GiftOfMoney, 4_500)])));
+}
+
 #[test]
 fn state_tax_on_investment_income() {
     let items = [

@@ -1,18 +1,19 @@
 //! Itemized deductions, as on Schedule A.
 
 use super::numbers::{
-    GiftsLimitRate, GiftsOfThingsLimit, MedicalFloorRate, MortgageLimit, OlderMortgageLimit,
-    StateTaxLimit, StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
+    GiftsLimitRate, GiftsOfThingsLimit, LowerRateMiddleRate, MedicalFloorRate, MortgageLimit,
+    NetInvestmentIncomeTaxRate, OlderMortgageLimit, StateTaxLimit, StateTaxLimitFloor,
+    StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
 };
 use super::unhandled::{LargeGifts, LimitedMortgage, OtherDeductions, OtherStatus};
 use super::{
-    Agi, CharitableGifts, Deduction, ItemizedDeductions, Itemizes, MedicalDeduction,
-    MedicalExpenses, MortgageInterest, PropertyTaxPaid, StandardDeduction, StateIncomeTaxPaid,
-    StateTaxDeduction, found,
+    Agi, AlternativeMinimumTax, CharitableGifts, Deduction, ItemizedDeductions, Itemizes,
+    MedicalDeduction, MedicalExpenses, MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid,
+    StandardDeduction, StateIncomeTaxPaid, StateTaxDeduction, found,
 };
 use crate::engine::{
-    Date, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known, join, outcomes,
-    read_all, rule,
+    Date, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known,
+    join, outcomes, read_all, rule,
 };
 use crate::facts::deductions::{Amount, Kind};
 use crate::facts::mortgages::{Interest, Limited, Points, Principal, Started};
@@ -198,8 +199,8 @@ fn itemized_deductions(
     Ok(medical + taxes + interest + gifts)
 }
 
-// The larger one never gives more tax. The minimum tax adds back the state taxes or the standard
-// deduction, so there too the itemized ones can only lower it.
+// When the itemized ones are larger, they never give more tax. When they are a little smaller, they
+// can still give less, which `itemizing_might_help` looks for.
 #[rule(
     fact = Itemizes,
     scope = Return,
@@ -260,6 +261,47 @@ fn limited_mortgage(
             .any(Principal, |owed| !filled(owed)),
         too_large,
     ])
+}
+
+// The minimum tax allows gifts and interest, but not the standard deduction. The tax on investment
+// income allows some of the state tax. Both can make up for a smaller deduction. The most that the
+// second can save is its rate on all of the state tax. Giving up the difference costs at least the
+// middle rate for dividends, because income over that tax's threshold is never taxed at less.
+#[rule(
+    fact = found::ItemizingMightHelp,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 6251, Who Must File; Instructions for Form 8960, line 9b",
+)]
+#[expect(clippy::too_many_arguments, reason = "both deductions and both taxes")]
+fn itemizing_might_help(
+    investment_rate: Param<NetInvestmentIncomeTaxRate>,
+    least_rate: Param<LowerRateMiddleRate>,
+    itemizes: In<Itemizes>,
+    itemized: In<ItemizedDeductions>,
+    standard: In<StandardDeduction>,
+    state_tax: In<StateTaxDeduction>,
+    minimum_tax: In<AlternativeMinimumTax>,
+    investment_tax: In<NetInvestmentIncomeTax>,
+) -> Eval<bool> {
+    let (rates, deductions, taxes) = {
+        let rates = read_all!(investment_rate, least_rate);
+        let deductions = read_all!(itemizes, itemized, standard, state_tax);
+        let taxes = read_all!(minimum_tax, investment_tax);
+        let ((rates, deductions), taxes) = join(join(rates, deductions), taxes)?;
+        (rates, deductions, taxes)
+    };
+    let (investment_rate, least_rate) = rates;
+    let (itemizes, itemized, standard, state_tax) = deductions;
+    let (minimum_tax, investment_tax) = taxes;
+    if itemizes {
+        return Ok(false);
+    }
+    let cents = |amount: ExactAmount| amount.round(RoundTo::Cent, Rounding::HalfUp);
+    let saves = cents(state_tax * investment_rate);
+    let costs = cents((standard - itemized) * least_rate);
+    Ok(minimum_tax > Money::ZERO && itemized > state_tax
+        || investment_tax > Money::ZERO && saves > costs)
 }
 
 // Publication 526 or Form 8283 is needed when either is true.
@@ -326,6 +368,7 @@ pub const RULES: &[Rule] = &[
     DEDUCTION,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,
+    ITEMIZING_MIGHT_HELP,
     OTHER_DEDUCTIONS,
 ];
 

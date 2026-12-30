@@ -37,7 +37,7 @@ list! {
         #[paper("6")]
         points: Money,
         /// Whether only part of the interest can be deducted, whatever the size of the mortgage.
-        #[ask("Was any of this mortgage used for something other than buying, building or improving the home, was more owed on the home than it was worth, was it for a home that isn't your main or second home, or did anyone else pay part of it (not counting a spouse on this return)?")]
+        #[ask("Was any of this mortgage used for something other than buying, building or improving the home, is it a credit line that you borrowed more on during the year, does box 1 include interest for the next year, was more owed on the home than it was worth, was it for a home that isn't your main or second home, or did anyone else pay part of it (not counting a spouse on this return)?")]
         limited: bool,
     }
 }

@@ -162,6 +162,8 @@ facts! {
         limited_mortgage: bool,
         /// Whether gifts to charity need more forms.
         large_gifts: bool,
+        /// Whether itemizing less than the standard deduction could be better.
+        itemizing_might_help: bool,
         /// Whether there is something to deduct that we can't handle.
         other_deductions: bool,
         /// Whether a 1099-R has something we can't handle.
@@ -198,6 +200,8 @@ facts! {
         limited_mortgage: bool,
         /// Gifts to charity that need more forms.
         large_gifts: bool,
+        /// A return where itemizing less than the standard deduction could be better.
+        itemizing_might_help: bool,
         /// Something to deduct that we can't handle.
         other_deductions: bool,
         /// Self-employment tax on pay from an employer.
