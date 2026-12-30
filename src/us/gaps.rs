@@ -149,7 +149,7 @@ unsupported! {
     applies_if = found::UnusualBenefits,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can only use the usual worksheet for Social Security benefits. It can tax too much when you repaid more than you got, some were for an earlier year or a terrorist attack, or you put money into a traditional IRA.",
+    reason = "We can only use the usual worksheet for Social Security benefits. It can tax too much when you repaid more than you got, some were for an earlier year or a terrorist attack, or you put money into a traditional IRA while you had a plan at work.",
 }
 
 unsupported! {

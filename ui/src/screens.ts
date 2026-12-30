@@ -61,7 +61,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "benefits",
     title: "Your SSA-1099s",
-    intro: "Add the SSA-1099 that Social Security sent to you, and one for your spouse if they got one. Leave out benefits that belong to a child. If box 5 is in parentheses, type a minus sign first. Supplemental Security Income (SSI) isn’t taxed and doesn’t go here.",
+    intro: "Add the SSA-1099 that Social Security sent to you, and one for your spouse if they got one. Leave out benefits that belong to a child. If box 5 is in parentheses, type a minus sign first. Supplemental Security Income (SSI) isn’t taxed and doesn’t go here, and neither does railroad retirement (Form RRB-1099).",
     list: { name: "benefit_forms", kind: "SSA-1099, for Social Security benefits", one: "SSA-1099", add: "Add an SSA-1099" },
   },
   {

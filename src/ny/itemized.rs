@@ -218,6 +218,8 @@ fn itemized_before_cuts(
     Ok(left + dues)
 }
 
+// The worksheets set no minimum. The limit on line 40 can already have taken more off the gifts than
+// this does, and then line 46 is less than zero.
 #[rule(
     fact = ItemizedCut,
     scope = Return,

@@ -111,6 +111,14 @@ fn whether_new_york_itemizes() {
 
 #[test]
 fn line_46_for_the_highest_incomes() {
+    // With only gifts, line 45 is less than what is allowed, so line 46 is less than zero.
+    let gifts = deducting(2023, 1_000_001, GiftOfMoney, 20_000)
+        .set_on::<w2s::states::Withheld>("w2s.states/w1/s1", Money::ZERO);
+    assert!(dollars_of::<ItemizedCut>(&gifts) < Money::ZERO);
+    assert_eq!(
+        dollars_of::<ItemizedDeductions>(&gifts),
+        Money::dollars(10_000)
+    );
     for (year, agi, deducted, on_line_46) in [
         (2023, 1_000_001, 10_000, true),
         (2024, 10_000_000, 10_000, true),

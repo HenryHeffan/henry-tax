@@ -53,7 +53,7 @@ facts! {
         may_avoid_early_withdrawal_tax: bool,
         /// Whether the usual worksheet might be wrong for someone's Social Security benefits. Only
         /// matters if some of them are taxable.
-        #[ask("Were any of your Social Security benefits for an earlier year, or paid for a disability caused by a terrorist attack, or did you or your spouse put money into a traditional IRA for this year?")]
+        #[ask("Were any of your Social Security benefits for an earlier year, or paid for a disability caused by a terrorist attack, or did you or your spouse put money into a traditional IRA for this year while either of you had a retirement plan at work?")]
         has_unusual_benefits: bool,
         /// Whether anyone had health insurance from a Marketplace.
         #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
@@ -72,7 +72,7 @@ facts! {
         #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
         made_other_payments: bool,
         /// Whether anyone had money or a trust abroad.
-        #[ask("Did you have a bank or investment account in another country, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]
+        #[ask("Did you have a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]
         has_foreign_accounts: bool,
     }
 }

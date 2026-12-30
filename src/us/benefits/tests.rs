@@ -106,7 +106,7 @@ fn the_question_only_comes_up_when_benefits_are_taxed() {
 
 #[test]
 fn repaying_more_than_was_paid_stops_the_return() {
-    for (cents, stops) in [(-1, true), (0, false), (1, false)] {
+    for (cents, stops) in [(-100, true), (0, false), (100, false)] {
         let scenario = with_w2(filer(2025), "w1", Money::dollars(9_000), Money::ZERO);
         let scenario = with_benefits(scenario, "s1", Money::cents(cents));
         assert_eq!(scenario.eval::<found::UnusualBenefits>(), Ok(stops));
@@ -122,5 +122,17 @@ fn a_missing_box_is_asked_for() {
     assert_eq!(
         blocked,
         ["facts.benefit_forms.benefits of benefit_forms/s2"]
+    );
+}
+
+#[test]
+fn one_negative_form_lowers_the_other() {
+    let couple = married(retired(2025, 30_000, 20_500));
+    let couple = with_benefits(couple, "s2", Money::dollars(-500));
+    assert_eq!(dollars_of::<Benefits>(&couple), Money::dollars(20_000));
+    assert_eq!(couple.eval::<found::UnusualBenefits>(), Ok(false));
+    assert_eq!(
+        dollars_of::<TaxableBenefits>(&couple),
+        Money::dollars(4_000)
     );
 }

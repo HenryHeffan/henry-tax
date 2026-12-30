@@ -43,6 +43,7 @@ fn income_for_benefits(
 
 // Nobody is asked unless some of their benefits are taxable, because each of these can only lower
 // what is taxed.
+// When more was repaid than paid, on every form together, none is taxed, but there can be a deduction.
 #[rule(
     fact = found::UnusualBenefits,
     scope = Return,
@@ -52,15 +53,15 @@ fn income_for_benefits(
 fn unusual_benefits(
     limit: Param<BenefitsFirstLimit>,
     status: In<FilingStatus>,
-    repaid: List<BenefitForms, benefit_forms::Benefits>,
     benefits: In<Benefits>,
     income: In<IncomeForBenefits>,
     unusual: In<facts::HasUnusualBenefits>,
 ) -> Eval<bool> {
-    if repaid.any(benefit_forms::Benefits, |amount| amount < Money::ZERO)? {
+    let benefits = benefits.get()?;
+    if benefits < Money::ZERO {
         return Ok(true);
     }
-    if benefits.get()? == Money::ZERO {
+    if benefits == Money::ZERO {
         return Ok(false);
     }
     let (limit, status, income) = read_all!(limit, status, income)?;
