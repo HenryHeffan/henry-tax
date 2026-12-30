@@ -1,0 +1,6 @@
+{
+  "remote.portsAttributes": {
+    "5173": { "label": "henry-tax web app", "onAutoForward": "notify" },
+    "4173": { "label": "henry-tax browser tests", "onAutoForward": "ignore" }
+  }
+}

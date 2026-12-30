@@ -30,3 +30,6 @@ __pycache__/
 .DS_Store
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Copies of the project that agents work in
+/.claude/worktrees/
