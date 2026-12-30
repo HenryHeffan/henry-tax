@@ -13,7 +13,7 @@ unsupported! {
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
     effect = MayUnderpay,
-    reason = "We only handle W-2 wages and interest so far.",
+    reason = "We only handle W-2 wages, interest and dividends so far.",
 }
 
 unsupported! {
@@ -198,6 +198,33 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::SpecialDividends,
+    years = 2023..,
+    applies_if = found::SpecialDividends,
+    otherwise = false,
+    effect = Unclear,
+    reason = "A 1099-DIV has something in box 2b, 2c, 2d, 3, 6, 9, 10, 12 or 13.",
+}
+
+unsupported! {
+    fact = unhandled::ForeignTax,
+    years = 2023..,
+    applies_if = found::ForeignTaxNeedsForm,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "The credit for the foreign tax on your dividends needs Form 1116, which we can't fill in yet.",
+}
+
+unsupported! {
+    fact = unhandled::PartnershipLoss,
+    years = 2023..,
+    applies_if = facts::HasPartnershipLoss,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "A loss from an earlier year lowers the deduction for REIT dividends, which we can't work out yet.",
+}
+
+unsupported! {
     fact = unhandled::ForeignAccounts,
     years = 2023..,
     applies_if = facts::HasForeignAccounts,
@@ -212,7 +239,7 @@ unsupported! {
     applies_if = found::ChildWithInvestmentIncome,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "Interest of someone under 24 may be taxed at a parent's rate.",
+    reason = "Investment income of someone under 24 may be taxed at a parent's rate.",
 }
 
 unsupported! {
@@ -264,6 +291,9 @@ pub const RULES: &[Rule] = &[
     UNEXPLAINED_W2_AMOUNT,
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
+    SPECIAL_DIVIDENDS,
+    FOREIGN_TAX,
+    PARTNERSHIP_LOSS,
     FOREIGN_ACCOUNTS,
     CHILD_WITH_INVESTMENT_INCOME,
     MARKETPLACE_INSURANCE,

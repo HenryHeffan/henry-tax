@@ -1,6 +1,6 @@
 //! Total New York tax, payments, and the refund or amount owed.
 
-use super::unhandled::{EarnedIncomeCredit, OtherPayments, WithheldFromInterest, Yonkers};
+use super::unhandled::{EarnedIncomeCredit, OtherPayments, WithheldOn1099s, Yonkers};
 use super::{
     AmountOwed, Refund, RefundableCredits, StateWithheld, TaxAfterCredits, TotalPayments, TotalTax,
     UseTax, city,
@@ -69,7 +69,7 @@ fn total_payments(
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
     other: In<OtherPayments>,
-    interest: In<WithheldFromInterest>,
+    interest: In<WithheldOn1099s>,
 ) -> Eval<Money> {
     let (state, city, school, school_rate, credits, ..) = read_all!(
         state,

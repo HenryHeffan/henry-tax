@@ -2,14 +2,18 @@
 
 use super::found::{
     ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals, ExcessSocialSecurity,
-    LowEarnedIncome, Nonresident, OtherStatus, SelfEmploymentTax, SpecialInterest, SpecialW2Box,
-    SpecialW2Code, UnexplainedW2Amount,
+    ForeignTaxNeedsForm, LowEarnedIncome, Nonresident, OtherStatus, SelfEmploymentTax,
+    SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::numbers::{
     BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65, ChildInvestmentIncomeLimit,
-    EarnedIncomeCreditLimit, ElectiveDeferralLimit, SimpleDeferralLimit, SocialSecurityTaxLimit,
+    EarnedIncomeCreditLimit, ElectiveDeferralLimit, ForeignTaxCreditLimit, SimpleDeferralLimit,
+    SocialSecurityTaxLimit,
 };
-use super::{Agi, TaxableInterest, Wages, born_before_january_2, person};
+use super::{
+    Agi, CapitalGainDistributions, OrdinaryDividends, TaxableInterest, Wages,
+    born_before_january_2, person,
+};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
     read_all, rule,
@@ -20,7 +24,8 @@ use crate::facts::person::{
 use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
 use crate::facts::{
-    self, Box14Kind, FilingStatus, InterestForms, W2Code, W2s, interest_forms, w2s,
+    self, Box14Kind, DividendForms, FilingStatus, InterestForms, W2Code, W2s, dividend_forms,
+    interest_forms, w2s,
 };
 
 #[rule(
@@ -245,6 +250,62 @@ fn special_interest(
     ])
 }
 
+// Boxes 2b to 2d need Schedule D, and boxes 9 and 10 are sales. Box 3 is taxed once it has paid back
+// what the stock cost, and boxes 12 and 13 are interest that a state may tax.
+#[rule(
+    fact = SpecialDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1099-DIV, Instructions for Recipient, boxes 2b to 3, 6 and 9 to 13; \
+            Instructions for Form 1040, line 7 (line 7a in 2025), Exception 1",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each box")]
+fn special_dividends(
+    section_1250: List<DividendForms, dividend_forms::Section1250Gain>,
+    section_1202: List<DividendForms, dividend_forms::Section1202Gain>,
+    collectibles: List<DividendForms, dividend_forms::CollectiblesGain>,
+    nondividend: List<DividendForms, dividend_forms::Nondividend>,
+    expenses: List<DividendForms, dividend_forms::InvestmentExpenses>,
+    cash: List<DividendForms, dividend_forms::CashLiquidation>,
+    noncash: List<DividendForms, dividend_forms::NoncashLiquidation>,
+    exempt: List<DividendForms, dividend_forms::ExemptInterest>,
+    private: List<DividendForms, dividend_forms::PrivateActivity>,
+) -> Eval<bool> {
+    any_known([
+        section_1250.any(dividend_forms::Section1250Gain, filled),
+        section_1202.any(dividend_forms::Section1202Gain, filled),
+        collectibles.any(dividend_forms::CollectiblesGain, filled),
+        nondividend.any(dividend_forms::Nondividend, filled),
+        expenses.any(dividend_forms::InvestmentExpenses, filled),
+        cash.any(dividend_forms::CashLiquidation, filled),
+        noncash.any(dividend_forms::NoncashLiquidation, filled),
+        exempt.any(dividend_forms::ExemptInterest, filled),
+        private.any(dividend_forms::PrivateActivity, filled),
+    ])
+}
+
+// All of it is on a 1099-DIV, because foreign tax on interest stops the return.
+#[rule(
+    fact = ForeignTaxNeedsForm,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 1, Exception",
+)]
+fn foreign_tax_needs_form(
+    limit: Param<ForeignTaxCreditLimit>,
+    status: In<FilingStatus>,
+    paid: List<DividendForms, dividend_forms::ForeignTax>,
+    may_not_count: In<facts::ForeignTaxMayNotCount>,
+) -> Eval<bool> {
+    let paid = paid.sum(dividend_forms::ForeignTax)?;
+    if paid == Money::ZERO {
+        // Nobody else is asked about it.
+        return Ok(false);
+    }
+    let (limit, status) = read_all!(limit, status)?;
+    any_known([Ok(paid > limit(status)), may_not_count.get()])
+}
+
 // The tax also depends on school, support and living parents. We stop without asking.
 #[rule(
     fact = ChildWithInvestmentIncome,
@@ -256,12 +317,15 @@ fn child_with_investment_income(
     year: Param<BornAfterForUnder24>,
     limit: Param<ChildInvestmentIncomeLimit>,
     interest: In<TaxableInterest>,
+    dividends: In<OrdinaryDividends>,
+    gains: In<CapitalGainDistributions>,
     status: In<FilingStatus>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (year, limit) = read_all!(year, limit)?;
     let grown = births.all(BirthDate, |born| born_before_january_2(born, year));
-    let low = interest.get().map(|interest| interest <= limit);
+    let low = read_all!(interest, dividends, gains)
+        .map(|(interest, dividends, gains)| interest + dividends + gains <= limit);
     // A child who files jointly with a spouse is left out.
     let joint = status.get().map(|s| s == FilingStatus::MarriedJoint);
     any_known([joint, grown, low]).map(|safe| !safe)
@@ -333,6 +397,8 @@ pub const RULES: &[Rule] = &[
     OVER_DEFERRAL_LIMIT,
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
+    SPECIAL_DIVIDENDS,
+    FOREIGN_TAX_NEEDS_FORM,
     CHILD_WITH_INVESTMENT_INCOME,
     LOW_EARNED_INCOME,
     OVER_SOCIAL_SECURITY_LIMIT,

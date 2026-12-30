@@ -1,7 +1,8 @@
 //! Taxes that start at higher incomes: Forms 6251, 8959 and 8960.
 
 use super::numbers::{
-    AdditionalMedicareTaxRate, AdditionalMedicareTaxThreshold, MedicareTaxRate,
+    AdditionalMedicareTaxRate, AdditionalMedicareTaxThreshold, LowerRateMiddleLimit,
+    LowerRateMiddleRate, LowerRateTopRate, LowerRateZeroLimit, MedicareTaxRate,
     MedicareWithholdingThreshold, MinimumTaxExemption, MinimumTaxHigherRate,
     MinimumTaxHigherRateStart, MinimumTaxHigherRateSubtraction, MinimumTaxPhaseOutRate,
     MinimumTaxPhaseOutStart, MinimumTaxRate, NetInvestmentIncomeTaxRate,
@@ -9,12 +10,13 @@ use super::numbers::{
 };
 use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
 use super::{
-    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AlternativeMinimumTax, IncomeTax,
-    NetInvestmentIncome, NetInvestmentIncomeTax, OtherIncome, TaxableInterest, TemporaryDeductions,
-    person,
+    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AlternativeMinimumTax,
+    BusinessDeduction, CapitalGainDistributions, IncomeTax, LowerRateIncome, MinimumTaxIncome,
+    NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, TaxableIncome,
+    TaxableInterest, TemporaryDeductions, person,
 };
 use crate::engine::{
-    Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
+    Eval, ExactAmount, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join,
     read_all, rule,
 };
 use crate::facts::{FilingStatus, W2s, w2s};
@@ -101,9 +103,14 @@ fn additional_medicare_withheld(
     years = 2023..,
     cite = "Form 8960, Parts I and II, and line 12",
 )]
-fn net_investment_income(interest: In<TaxableInterest>, other: In<OtherIncome>) -> Eval<Money> {
-    let (interest, _) = read_all!(interest, other)?;
-    Ok(interest.max(Money::ZERO))
+fn net_investment_income(
+    interest: In<TaxableInterest>,
+    dividends: In<OrdinaryDividends>,
+    gains: In<CapitalGainDistributions>,
+    other: In<OtherIncome>,
+) -> Eval<Money> {
+    let (interest, dividends, gains, _) = read_all!(interest, dividends, gains, other)?;
+    Ok((interest + dividends + gains).max(Money::ZERO))
 }
 
 // The income here is AGI, because the return stops for income earned abroad.
@@ -127,53 +134,50 @@ fn net_investment_income_tax(
     Ok(dollars(net.min(over) * rate))
 }
 
-// Line 1 takes the standard deduction off and line 2a adds it back. The deduction for people who
-// are 65 or older doesn't count here either, so what is left is AGI less the other deductions on
-// Schedule 1-A.
+// Line 1 takes the standard deduction off and line 2a adds it back, so what is left is AGI less the
+// deduction for business income.
 #[rule(
-    fact = AlternativeMinimumTax,
+    fact = MinimumTaxIncome,
     scope = Return,
     years = 2023..=2024,
-    cite = "Form 6251, Parts I and II",
+    cite = "Form 6251, lines 1 to 4",
 )]
-#[expect(clippy::too_many_arguments, reason = "one for each number on the form")]
-fn alternative_minimum_tax_v2023(
-    exemption: Param<MinimumTaxExemption>,
-    phase_out: Param<MinimumTaxPhaseOutStart>,
-    phase_out_rate: Param<MinimumTaxPhaseOutRate>,
-    higher_start: Param<MinimumTaxHigherRateStart>,
-    rate: Param<MinimumTaxRate>,
-    higher_rate: Param<MinimumTaxHigherRate>,
-    subtraction: Param<MinimumTaxHigherRateSubtraction>,
-    status: In<FilingStatus>,
+fn minimum_tax_income_v2023(
     agi: In<Agi>,
-    income_tax: In<IncomeTax>,
+    business: In<BusinessDeduction>,
     stock: In<IncentiveStock>,
 ) -> Eval<Money> {
-    let (agi, income_tax, status, _) = read_all!(agi, income_tax, status, stock)?;
-    let (exemption, phase_out, phase_out_rate) = read_all!(exemption, phase_out, phase_out_rate)?;
-    let (higher_start, rate, higher_rate, subtraction) =
-        read_all!(higher_start, rate, higher_rate, subtraction)?;
-    let numbers = MinimumTax {
-        exemption: exemption(status),
-        phase_out: phase_out(status),
-        phase_out_rate,
-        higher_start: higher_start(status),
-        rate,
-        higher_rate,
-        subtraction: subtraction(status),
-    };
-    Ok(numbers.more_than(agi, income_tax))
+    let (agi, business, _) = read_all!(agi, business, stock)?;
+    Ok(agi - business)
 }
 
+// In 2025 the deduction for people who are 65 or older doesn't count here either, but the others on
+// Schedule 1-A do.
+#[rule(
+    fact = MinimumTaxIncome,
+    scope = Return,
+    years = 2025..,
+    cite = "Form 6251 (2025), lines 1a to 4",
+)]
+fn minimum_tax_income_v2025(
+    agi: In<Agi>,
+    business: In<BusinessDeduction>,
+    temporary: In<TemporaryDeductions>,
+    stock: In<IncentiveStock>,
+) -> Eval<Money> {
+    let (agi, business, temporary, _) = read_all!(agi, business, temporary, stock)?;
+    Ok(agi - (business + temporary))
+}
+
+// The credit for foreign tax lowers lines 8 and 10 by the same amount, so it never changes line 11.
 #[rule(
     fact = AlternativeMinimumTax,
     scope = Return,
-    years = 2025..,
-    cite = "Form 6251, Parts I and II",
+    years = 2023..,
+    cite = "Form 6251, Parts II and III",
 )]
 #[expect(clippy::too_many_arguments, reason = "one for each number on the form")]
-fn alternative_minimum_tax_v2025(
+fn alternative_minimum_tax(
     exemption: Param<MinimumTaxExemption>,
     phase_out: Param<MinimumTaxPhaseOutStart>,
     phase_out_rate: Param<MinimumTaxPhaseOutRate>,
@@ -181,53 +185,47 @@ fn alternative_minimum_tax_v2025(
     rate: Param<MinimumTaxRate>,
     higher_rate: Param<MinimumTaxHigherRate>,
     subtraction: Param<MinimumTaxHigherRateSubtraction>,
+    zero_limit: Param<LowerRateZeroLimit>,
+    middle_limit: Param<LowerRateMiddleLimit>,
+    middle_rate: Param<LowerRateMiddleRate>,
+    top_rate: Param<LowerRateTopRate>,
     status: In<FilingStatus>,
-    agi: In<Agi>,
-    temporary: In<TemporaryDeductions>,
+    income: In<MinimumTaxIncome>,
+    taxable: In<TaxableIncome>,
+    lower_rate: In<LowerRateIncome>,
     income_tax: In<IncomeTax>,
-    stock: In<IncentiveStock>,
 ) -> Eval<Money> {
-    let (agi, temporary, income_tax, status, _) =
-        read_all!(agi, temporary, income_tax, status, stock)?;
+    let (income, taxable, lower_rate, income_tax, status) =
+        read_all!(income, taxable, lower_rate, income_tax, status)?;
     let (exemption, phase_out, phase_out_rate) = read_all!(exemption, phase_out, phase_out_rate)?;
     let (higher_start, rate, higher_rate, subtraction) =
         read_all!(higher_start, rate, higher_rate, subtraction)?;
-    let numbers = MinimumTax {
-        exemption: exemption(status),
-        phase_out: phase_out(status),
-        phase_out_rate,
-        higher_start: higher_start(status),
-        rate,
-        higher_rate,
-        subtraction: subtraction(status),
-    };
-    Ok(numbers.more_than(agi - temporary, income_tax))
-}
+    let (zero_limit, middle_limit, middle_rate, top_rate) =
+        read_all!(zero_limit, middle_limit, middle_rate, top_rate)?;
 
-/// One filing status's numbers in Part II of Form 6251.
-struct MinimumTax {
-    exemption: Money,
-    phase_out: Money,
-    phase_out_rate: Rate,
-    higher_start: Money,
-    rate: Rate,
-    higher_rate: Rate,
-    subtraction: Money,
-}
-
-impl MinimumTax {
-    /// Lines 5 to 11: how much more it is than the income tax.
-    fn more_than(self, income: Money, income_tax: Money) -> Money {
-        let shrink = dollars((income - self.phase_out).max(Money::ZERO) * self.phase_out_rate);
-        let exemption = (self.exemption - shrink).max(Money::ZERO);
-        let left = (income - exemption).max(Money::ZERO);
-        let tentative = if left <= self.higher_start {
-            dollars(left * self.rate)
+    let shrink = dollars((income - phase_out(status)).max(Money::ZERO) * phase_out_rate);
+    let exemption = (exemption(status) - shrink).max(Money::ZERO);
+    let left = (income - exemption).max(Money::ZERO);
+    let ordinary_rates = |amount: Money| {
+        if amount <= higher_start(status) {
+            dollars(amount * rate)
         } else {
-            dollars(left * self.higher_rate) - self.subtraction
-        };
-        (tentative - income_tax).max(Money::ZERO)
-    }
+            dollars(amount * higher_rate) - subtraction(status)
+        }
+    };
+
+    // Part III. With nothing at the lower rates it comes to the same as line 7.
+    let ordinary = (taxable - lower_rate).max(Money::ZERO);
+    let at_lower = left.min(lower_rate);
+    let room_at_zero = (zero_limit(status) - ordinary).max(Money::ZERO);
+    let untaxed = room_at_zero.min(at_lower);
+    let room = (middle_limit(status) - (room_at_zero + ordinary)).max(Money::ZERO);
+    let middle = (at_lower - untaxed).min(room);
+    let top = at_lower - (untaxed + middle);
+    let split =
+        ordinary_rates(left - at_lower) + dollars(middle * middle_rate) + dollars(top * top_rate);
+    let tentative = split.min(ordinary_rates(left));
+    Ok((tentative - income_tax).max(Money::ZERO))
 }
 
 pub const RULES: &[Rule] = &[
@@ -236,8 +234,9 @@ pub const RULES: &[Rule] = &[
     ADDITIONAL_MEDICARE_WITHHELD,
     NET_INVESTMENT_INCOME,
     NET_INVESTMENT_INCOME_TAX,
-    ALTERNATIVE_MINIMUM_TAX_V2023,
-    ALTERNATIVE_MINIMUM_TAX_V2025,
+    MINIMUM_TAX_INCOME_V2023,
+    MINIMUM_TAX_INCOME_V2025,
+    ALTERNATIVE_MINIMUM_TAX,
 ];
 
 #[cfg(test)]

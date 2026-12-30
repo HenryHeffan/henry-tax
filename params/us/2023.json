@@ -147,5 +147,42 @@
     "married_separate": 2207,
     "head_of_household": 4414,
     "surviving_spouse": 4414
+  },
+  "lower_rate_zero_limit": {
+    "source": "Instructions for Form 1040 (2023), Qualified Dividends and Capital Gain Tax Worksheet, line 6",
+    "single": 44625,
+    "married_joint": 89250,
+    "married_separate": 44625,
+    "head_of_household": 59750,
+    "surviving_spouse": 89250
+  },
+  "lower_rate_middle_limit": {
+    "source": "Instructions for Form 1040 (2023), Qualified Dividends and Capital Gain Tax Worksheet, line 13",
+    "single": 492300,
+    "married_joint": 553850,
+    "married_separate": 276900,
+    "head_of_household": 523050,
+    "surviving_spouse": 553850
+  },
+  "lower_rate_middle_rate": {
+    "source": "Instructions for Form 1040 (2023), Qualified Dividends and Capital Gain Tax Worksheet, line 18",
+    "value": "0.15"
+  },
+  "lower_rate_top_rate": {
+    "source": "Instructions for Form 1040 (2023), Qualified Dividends and Capital Gain Tax Worksheet, line 21",
+    "value": "0.20"
+  },
+  "business_deduction_rate": {
+    "source": "Form 8995 (2023), lines 9 and 14",
+    "value": "0.20"
+  },
+  "foreign_tax_credit_limit": {
+    "source": "Instructions for Form 1040 (2023), Schedule 3, line 1",
+    "note": "Without Form 1116.",
+    "single": 300,
+    "married_joint": 600,
+    "married_separate": 300,
+    "head_of_household": 300,
+    "surviving_spouse": 300
   }
 }

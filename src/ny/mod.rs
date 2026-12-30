@@ -87,7 +87,7 @@ facts! {
         /// Whether a W-2 has an amount that New York adds back to income.
         added_back: bool,
         /// Whether a state withheld tax from interest.
-        withheld_from_interest: bool,
+        withheld_on_1099s: bool,
     }
 }
 
@@ -109,7 +109,7 @@ facts! {
         /// Amounts that New York adds back to income.
         added_back: bool,
         /// State tax withheld from interest.
-        withheld_from_interest: bool,
+        withheld_on_1099s: bool,
         /// The state and city earned income credits.
         earned_income_credit: bool,
         /// Payments other than withholding.

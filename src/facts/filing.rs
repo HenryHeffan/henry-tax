@@ -19,10 +19,10 @@ facts! {
         /// Whether anyone might be a dependent on this return.
         #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
         has_dependents: bool,
-        /// Whether there is income other than wages on a W-2 and interest.
+        /// Whether there is income other than wages on a W-2, interest and dividends.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as dividends, sales of stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, or a state tax refund after itemizing?")]
+        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, or a state tax refund after itemizing?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
@@ -34,8 +34,15 @@ facts! {
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
         has_tips_overtime_or_car_loan: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit, such as for education, retirement savings, clean energy, a vehicle, dependent care or foreign tax?")]
+        #[ask("Do you want to claim any tax credit, such as for education, retirement savings, clean energy, a vehicle, dependent care, or foreign tax that isn't on a 1099-DIV?")]
         has_other_credits: bool,
+        /// Whether some of the foreign tax on a 1099-DIV may not count. Only matters if there is any.
+        #[ask("Is any foreign tax on your 1099-DIVs from stock or a fund you owned for less than 16 days, or tax you didn't legally owe or could get back, or tax paid to a country that the United States doesn't recognize or says supports terrorism?")]
+        foreign_tax_may_not_count: bool,
+        /// Whether a loss from an earlier year lowers the deduction for REIT dividends. Only
+        /// matters if there are some.
+        #[ask("Did last year's Form 8995 or 8995-A carry a loss forward for REIT dividends and publicly traded partnerships?")]
+        has_partnership_loss: bool,
         /// Whether anyone had health insurance from a Marketplace.
         #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
         had_marketplace_insurance: bool,

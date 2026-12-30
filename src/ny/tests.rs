@@ -283,7 +283,7 @@ fn forms_that_stop_the_return() {
     );
     stops(
         |s| s.set_on::<interest_forms::StateWithheld>("interest_forms/i1", dollar),
-        "unhandled.withheld_from_interest",
+        "unhandled.withheld_on_1099s",
     );
     let with = |scenario: Scenario, kind| {
         let about = "w2s.other/w1/o1";

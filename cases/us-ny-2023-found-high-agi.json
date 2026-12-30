@@ -133,6 +133,10 @@
           "state_withheld": null
         }
       ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [
@@ -202,7 +206,7 @@
       "working": "Form 1040 line 25a, W-2 box 2: 38,000.00"
     },
     {
-      "fact": "us.withheld_from_interest",
+      "fact": "us.withheld_on_1099s",
       "value": "0",
       "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
     },
@@ -307,7 +311,7 @@
       "working": "The W-2 has a New York City flexible benefits (IRC 125) amount in box 14: Form IT-225 addition A-101 (2025 edition of the instructions)"
     },
     {
-      "fact": "ny.found.withheld_from_interest",
+      "fact": "ny.found.withheld_on_1099s",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
     },

@@ -2,38 +2,72 @@
 
 use std::num::NonZeroU32;
 
-use super::numbers::{TaxRates, TaxTableLimit};
+use super::numbers::{
+    LowerRateMiddleLimit, LowerRateMiddleRate, LowerRateTopRate, LowerRateZeroLimit, TaxRates,
+    TaxTableLimit,
+};
 use super::unhandled::{
-    ChildWithInvestmentIncome, Dependents, MarketplaceInsurance, OtherStatus,
+    ChildWithInvestmentIncome, Dependents, ForeignTax, MarketplaceInsurance, OtherStatus,
     VehicleCreditRepayment,
 };
 use super::{
-    AdditionalMedicareTax, AlternativeMinimumTax, IncomeTax, NetInvestmentIncomeTax,
-    NonrefundableCredits, OtherTaxes, TaxableIncome, TotalTax,
+    AdditionalMedicareTax, AlternativeMinimumTax, ForeignTaxCredit, IncomeTax, LowerRateIncome,
+    NetInvestmentIncomeTax, NonrefundableCredits, OtherTaxes, TaxableIncome, TotalTax,
 };
 use crate::engine::{
-    Brackets, Eval, In, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
+    Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join,
+    read_all, rule,
 };
-use crate::facts::FilingStatus;
+use crate::facts::{DividendForms, FilingStatus, dividend_forms};
 
 #[rule(
     fact = IncomeTax,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, line 16, \
-            \"Tax Table or Tax Computation Worksheet\"",
+            \"Tax Table or Tax Computation Worksheet\" and \
+            \"Qualified Dividends and Capital Gain Tax Worksheet\"",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each number on the worksheet"
 )]
 fn income_tax(
     rates: Param<TaxRates>,
     table_limit: Param<TaxTableLimit>,
+    zero_limit: Param<LowerRateZeroLimit>,
+    middle_limit: Param<LowerRateMiddleLimit>,
+    middle_rate: Param<LowerRateMiddleRate>,
+    top_rate: Param<LowerRateTopRate>,
     taxable: In<TaxableIncome>,
+    lower_rate: In<LowerRateIncome>,
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
     child: In<ChildWithInvestmentIncome>,
 ) -> Eval<Money> {
-    let (rates, table_limit, taxable, status, ..) =
-        read_all!(rates, table_limit, taxable, status, other_status, child)?;
-    Ok(tax_on(taxable, rates(status), table_limit))
+    let (rates, table_limit, zero_limit, middle_limit, middle_rate, top_rate) = read_all!(
+        rates,
+        table_limit,
+        zero_limit,
+        middle_limit,
+        middle_rate,
+        top_rate
+    )?;
+    let (taxable, lower_rate, status, ..) =
+        read_all!(taxable, lower_rate, status, other_status, child)?;
+    let tax = |amount| tax_on(amount, rates(status), table_limit);
+    let round = |amount: ExactAmount| amount.round(RoundTo::Dollar, Rounding::HalfUp);
+
+    // The worksheet, in its order. With nothing at the lower rates it comes to the ordinary tax.
+    let ordinary = (taxable - lower_rate).max(Money::ZERO);
+    let below = taxable.min(zero_limit(status));
+    let untaxed = below - ordinary.min(below);
+    let lower_rate = lower_rate.min(taxable);
+    let room = (taxable.min(middle_limit(status)) - (ordinary + untaxed)).max(Money::ZERO);
+    let middle = (lower_rate - untaxed).min(room);
+    let top = lower_rate - (untaxed + middle);
+    let total = round(middle * middle_rate) + round(top * top_rate) + tax(ordinary);
+    Ok(total.min(tax(taxable)))
 }
 
 /// Below the limit this is what the printed table shows: the tax on the middle of its row.
@@ -65,6 +99,24 @@ fn middle_of_row(taxable: Money) -> Money {
 }
 
 #[rule(
+    fact = ForeignTaxCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 1",
+)]
+fn foreign_tax_credit(
+    paid: List<DividendForms, dividend_forms::ForeignTax>,
+    needs_form: In<ForeignTax>,
+    income_tax: In<IncomeTax>,
+) -> Eval<Money> {
+    let paid = paid.sum(dividend_forms::ForeignTax)?;
+    let (_, income_tax) = read_all!(needs_form, income_tax)?;
+    Ok(paid
+        .round(RoundTo::Dollar, Rounding::HalfUp)
+        .min(income_tax))
+}
+
+#[rule(
     fact = TotalTax,
     scope = Return,
     years = 2023..,
@@ -76,6 +128,7 @@ fn middle_of_row(taxable: Money) -> Money {
 )]
 fn total_tax(
     income_tax: In<IncomeTax>,
+    foreign: In<ForeignTaxCredit>,
     credits: In<NonrefundableCredits>,
     other: In<OtherTaxes>,
     dependents: In<Dependents>,
@@ -88,18 +141,20 @@ fn total_tax(
     let gaps = read_all!(dependents, marketplace, vehicle);
     let taxes = read_all!(
         income_tax,
+        foreign,
         credits,
         other,
         minimum_tax,
         medicare,
         investment
     );
-    let ((income_tax, credits, other, minimum_tax, medicare, investment), _) = join(taxes, gaps)?;
-    let after_credits = (income_tax + minimum_tax - credits).max(Money::ZERO);
+    let ((income_tax, foreign, credits, other, minimum_tax, medicare, investment), _) =
+        join(taxes, gaps)?;
+    let after_credits = (income_tax + minimum_tax - (foreign + credits)).max(Money::ZERO);
     Ok(after_credits + medicare + investment + other)
 }
 
-pub const RULES: &[Rule] = &[INCOME_TAX, TOTAL_TAX];
+pub const RULES: &[Rule] = &[INCOME_TAX, FOREIGN_TAX_CREDIT, TOTAL_TAX];
 
 #[cfg(test)]
 mod tests;

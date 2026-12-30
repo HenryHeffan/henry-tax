@@ -1,7 +1,7 @@
 //! Federal rules, one file per topic. Can't read a state.
 //!
-//! So far this covers a single filer, or a couple filing jointly, with W-2 wages and interest who
-//! take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
+//! So far this covers a single filer, or a couple filing jointly, with W-2 wages, interest and
+//! dividends who take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
 
 mod deductions;
 mod detect;
@@ -20,6 +20,14 @@ facts! {
         wages: Money,
         /// Taxable interest.
         taxable_interest: Money,
+        /// Ordinary dividends, including the qualified ones.
+        ordinary_dividends: Money,
+        /// The part of the dividends that is taxed at lower rates.
+        qualified_dividends: Money,
+        /// Capital gains that funds passed on.
+        capital_gain_distributions: Money,
+        /// Everything that is taxed at the lower rates for dividends and capital gains.
+        lower_rate_income: Money,
         /// Income from anything else.
         other_income: Money,
         /// Total income.
@@ -34,12 +42,20 @@ facts! {
         senior_deduction: Money,
         /// The deductions for tips, overtime and car loan interest.
         temporary_deductions: Money,
+        /// Taxable income before the deduction for business income.
+        income_before_business_deduction: Money,
+        /// The deduction for business income, so far only from REIT dividends.
+        business_deduction: Money,
         /// Taxable income.
         taxable_income: Money,
         /// Income tax, before credits.
         income_tax: Money,
         /// Credits that can only reduce the tax to zero.
         nonrefundable_credits: Money,
+        /// The credit for foreign tax on dividends.
+        foreign_tax_credit: Money,
+        /// Income that counts for alternative minimum tax.
+        minimum_tax_income: Money,
         /// Alternative minimum tax.
         alternative_minimum_tax: Money,
         /// The extra Medicare tax on high wages.
@@ -55,7 +71,7 @@ facts! {
         /// Federal tax withheld on every W-2.
         withheld_from_wages: Money,
         /// Federal tax withheld on every 1099.
-        withheld_from_interest: Money,
+        withheld_on_1099s: Money,
         /// The extra Medicare tax that employers withheld.
         additional_medicare_withheld: Money,
         /// Estimated tax and other payments made directly.
@@ -106,6 +122,10 @@ facts! {
         excess_deferrals: bool,
         /// Whether interest has an amount we can't handle.
         special_interest: bool,
+        /// Whether a 1099-DIV has an amount we can't handle.
+        special_dividends: bool,
+        /// Whether the credit for foreign tax needs another form.
+        foreign_tax_needs_form: bool,
         /// Whether the tax on a child's investment income might apply.
         child_with_investment_income: bool,
         /// Whether the earned income credit might apply.
@@ -146,6 +166,12 @@ facts! {
         excess_deferrals: bool,
         /// Interest with special treatment.
         special_interest: bool,
+        /// Dividends with special treatment.
+        special_dividends: bool,
+        /// Foreign tax that needs another form.
+        foreign_tax: bool,
+        /// A loss that lowers the deduction for REIT dividends.
+        partnership_loss: bool,
         /// A foreign account or trust.
         foreign_accounts: bool,
         /// The tax on a child's investment income.

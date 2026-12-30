@@ -186,6 +186,10 @@
     "interest_forms": {
       "complete": true,
       "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [
@@ -283,7 +287,7 @@
       "working": "First W-2 has a public pension 414(h) amount in box 14 (IT-201 line 21)"
     },
     {
-      "fact": "ny.found.withheld_from_interest",
+      "fact": "ny.found.withheld_on_1099s",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
     },

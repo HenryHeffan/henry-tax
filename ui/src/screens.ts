@@ -47,6 +47,12 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "interest_forms", kind: "1099-INT, or any interest without a form", one: "1099-INT", add: "Add a 1099-INT" },
   },
   {
+    id: "dividends",
+    title: "Your 1099-DIVs",
+    intro: "Add a 1099-DIV for each fund company, broker or other payer that paid you dividends. A broker’s yearly statement has the same boxes, often on a page called 1099-DIV.",
+    list: { name: "dividend_forms", kind: "1099-DIV, or any dividends without a form", one: "1099-DIV", add: "Add a 1099-DIV" },
+  },
+  {
     id: "else",
     title: "What else applies",
     intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle most of them yet, and will say what each one means for your return.",
@@ -58,6 +64,8 @@ export const SCREENS: readonly Screen[] = [
       "facts.itemizes",
       "facts.has_tips_overtime_or_car_loan",
       "facts.has_other_credits",
+      "facts.foreign_tax_may_not_count",
+      "facts.has_partnership_loss",
       "facts.had_marketplace_insurance",
       "facts.transferred_vehicle_credit",
       "facts.kept_incentive_stock",

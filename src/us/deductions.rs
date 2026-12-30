@@ -1,19 +1,22 @@
 //! Deductions and taxable income.
 
 use super::numbers::{
-    BasicStandardDeduction, BornBeforeFor65, ExtraStandardDeduction, SeniorDeductionAmount,
-    SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
+    BasicStandardDeduction, BornBeforeFor65, BusinessDeductionRate, ExtraStandardDeduction,
+    SeniorDeductionAmount, SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
 };
-use super::unhandled::{ClaimedBySomeone, Itemizing, Nonresident, OtherStatus, SomeoneDied};
+use super::unhandled::{
+    ClaimedBySomeone, Itemizing, Nonresident, OtherStatus, PartnershipLoss, SomeoneDied,
+    SpecialDividends,
+};
 use super::{
-    Agi, SeniorDeduction, StandardDeduction, TaxableIncome, TemporaryDeductions,
-    born_before_january_2, person,
+    Agi, BusinessDeduction, IncomeBeforeBusinessDeduction, LowerRateIncome, SeniorDeduction,
+    StandardDeduction, TaxableIncome, TemporaryDeductions, born_before_january_2, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
-use crate::facts::FilingStatus;
 use crate::facts::person::{BirthDate, Blind, SsnValidForWork};
+use crate::facts::{DividendForms, FilingStatus, dividend_forms};
 
 // Someone who died may not have reached 65. The standard deduction stops the return for that.
 #[rule(
@@ -101,20 +104,28 @@ fn gets_senior_deduction(older: In<person::Is65>, ssn: In<SsnValidForWork>) -> E
     ssn.get()
 }
 
-#[rule(fact = TaxableIncome, scope = Return, years = 2023..=2024, cite = "Form 1040, line 15")]
-fn taxable_income_v2023(agi: In<Agi>, standard: In<StandardDeduction>) -> Eval<Money> {
+#[rule(
+    fact = IncomeBeforeBusinessDeduction,
+    scope = Return,
+    years = 2023..=2024,
+    cite = "Instructions for Form 8995, line 11",
+)]
+fn income_before_business_deduction_v2023(
+    agi: In<Agi>,
+    standard: In<StandardDeduction>,
+) -> Eval<Money> {
     let (agi, standard) = read_all!(agi, standard)?;
     Ok((agi - standard).max(Money::ZERO))
 }
 
 // 2025 adds the deductions on Schedule 1-A.
 #[rule(
-    fact = TaxableIncome,
+    fact = IncomeBeforeBusinessDeduction,
     scope = Return,
     years = 2025..,
-    cite = "Form 1040 (2025), lines 13b to 15",
+    cite = "Instructions for Form 8995 (2025), line 11",
 )]
-fn taxable_income_v2025(
+fn income_before_business_deduction_v2025(
     agi: In<Agi>,
     standard: In<StandardDeduction>,
     senior: In<SeniorDeduction>,
@@ -124,11 +135,57 @@ fn taxable_income_v2025(
     Ok((agi - (standard + senior + temporary)).max(Money::ZERO))
 }
 
+// Above an income limit this goes on Form 8995-A, whose Part IV works REIT dividends out the same
+// way. The limits on wages and property there are only about a business. Dividends on stock held
+// for 45 days or less don't count, but that takes a sale, which stops the return.
+#[rule(
+    fact = BusinessDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8995, lines 6 to 15; Form 8995-A, lines 28 to 39",
+)]
+fn business_deduction(
+    rate: Param<BusinessDeductionRate>,
+    reit: List<DividendForms, dividend_forms::Section199a>,
+    special: In<SpecialDividends>,
+    income: In<IncomeBeforeBusinessDeduction>,
+    lower_rate: In<LowerRateIncome>,
+    loss: In<PartnershipLoss>,
+) -> Eval<Money> {
+    let round = |amount: Money| amount.round(RoundTo::Dollar, Rounding::HalfUp);
+    let reit = round(reit.sum(dividend_forms::Section199a)?);
+    if reit == Money::ZERO {
+        // Nobody else is asked about an old loss.
+        return Ok(Money::ZERO);
+    }
+    let (rate, income, lower_rate, ..) = read_all!(rate, income, lower_rate, special, loss)?;
+    let part = (reit * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+    let ordinary = (income - lower_rate).max(Money::ZERO);
+    let limit = (ordinary * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok(part.min(limit))
+}
+
+#[rule(
+    fact = TaxableIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, lines 13 to 15 (lines 13a to 15 in 2025)",
+)]
+fn taxable_income(
+    before: In<IncomeBeforeBusinessDeduction>,
+    business: In<BusinessDeduction>,
+) -> Eval<Money> {
+    let (before, business) = read_all!(before, business)?;
+    Ok((before - business).max(Money::ZERO))
+}
+
 pub const RULES: &[Rule] = &[
     IS_65,
     STANDARD_DEDUCTION,
     GETS_SENIOR_DEDUCTION,
     SENIOR_DEDUCTION,
-    TAXABLE_INCOME_V2023,
-    TAXABLE_INCOME_V2025,
+    INCOME_BEFORE_BUSINESS_DEDUCTION_V2023,
+    INCOME_BEFORE_BUSINESS_DEDUCTION_V2025,
+    BUSINESS_DEDUCTION,
+    TAXABLE_INCOME,
 ];

@@ -163,5 +163,42 @@
   "senior_deduction_phase_out_rate": {
     "source": "Schedule 1-A (Form 1040) (2025), Part V, line 34",
     "value": "0.06"
+  },
+  "lower_rate_zero_limit": {
+    "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet, line 6",
+    "single": 48350,
+    "married_joint": 96700,
+    "married_separate": 48350,
+    "head_of_household": 64750,
+    "surviving_spouse": 96700
+  },
+  "lower_rate_middle_limit": {
+    "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet, line 13",
+    "single": 533400,
+    "married_joint": 600050,
+    "married_separate": 300000,
+    "head_of_household": 566700,
+    "surviving_spouse": 600050
+  },
+  "lower_rate_middle_rate": {
+    "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet, line 18",
+    "value": "0.15"
+  },
+  "lower_rate_top_rate": {
+    "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet, line 21",
+    "value": "0.20"
+  },
+  "business_deduction_rate": {
+    "source": "Form 8995 (2025), lines 9 and 14",
+    "value": "0.20"
+  },
+  "foreign_tax_credit_limit": {
+    "source": "Instructions for Form 1040 (2025), Schedule 3, line 1",
+    "note": "Without Form 1116.",
+    "single": 300,
+    "married_joint": 600,
+    "married_separate": 300,
+    "head_of_household": 300,
+    "surviving_spouse": 300
   }
 }

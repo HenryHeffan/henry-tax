@@ -136,6 +136,10 @@
           "state_withheld": null
         }
       ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [
@@ -185,7 +189,7 @@
       "working": "Form 1040 line 25a, W-2 box 2: 7,480.00 = 7,480"
     },
     {
-      "fact": "us.withheld_from_interest",
+      "fact": "us.withheld_on_1099s",
       "value": "13",
       "working": "Form 1040 line 25b, Form 1099-INT box 4: 12.50, rounded to 13"
     },
@@ -390,7 +394,7 @@
       "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
     },
     {
-      "fact": "ny.found.withheld_from_interest",
+      "fact": "ny.found.withheld_on_1099s",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
     },

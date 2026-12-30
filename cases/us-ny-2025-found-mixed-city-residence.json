@@ -183,6 +183,10 @@
           "state_withheld": null
         }
       ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [
@@ -272,7 +276,7 @@
       "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
     },
     {
-      "fact": "ny.found.withheld_from_interest",
+      "fact": "ny.found.withheld_on_1099s",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
     },

@@ -1,12 +1,15 @@
 //! Income, up to adjusted gross income.
 
 use super::unhandled::{
-    ExcessDeferrals, ForeignAccounts, SelfEmploymentTax, SpecialInterest, SpecialW2Box,
-    SpecialW2Code, UnexplainedW2Amount,
+    ExcessDeferrals, ForeignAccounts, SelfEmploymentTax, SpecialDividends, SpecialInterest,
+    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
-use super::{Adjustments, Agi, OtherIncome, TaxableInterest, TotalIncome, Wages};
+use super::{
+    Adjustments, Agi, CapitalGainDistributions, LowerRateIncome, OrdinaryDividends, OtherIncome,
+    QualifiedDividends, TaxableInterest, TotalIncome, Wages,
+};
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
-use crate::facts::{InterestForms, W2s, interest_forms, w2s};
+use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
 
 // Cents are added first, and only the total is rounded.
 #[rule(
@@ -46,14 +49,83 @@ fn taxable_interest(
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
+#[rule(
+    fact = OrdinaryDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 3b; Instructions for Schedule B, Parts II and III",
+)]
+fn ordinary_dividends(
+    forms: List<DividendForms, dividend_forms::Ordinary>,
+    special: In<SpecialDividends>,
+    foreign: In<ForeignAccounts>,
+) -> Eval<Money> {
+    read_all!(special, foreign)?;
+    let total = forms.sum(dividend_forms::Ordinary)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+// Dividends on stock held for under 61 days don't qualify, whatever box 1b says. That takes a
+// sale, which stops the return as other income.
+#[rule(
+    fact = QualifiedDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 3a",
+)]
+fn qualified_dividends(
+    forms: List<DividendForms, dividend_forms::Qualified>,
+    special: In<SpecialDividends>,
+    other: In<OtherIncome>,
+) -> Eval<Money> {
+    read_all!(special, other)?;
+    let total = forms.sum(dividend_forms::Qualified)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+// Schedule D isn't needed, because sales and boxes 2b to 2d stop the return.
+#[rule(
+    fact = CapitalGainDistributions,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 7 (line 7a in 2025), Exception 1",
+)]
+fn capital_gain_distributions(
+    forms: List<DividendForms, dividend_forms::CapitalGain>,
+    special: In<SpecialDividends>,
+    other: In<OtherIncome>,
+) -> Eval<Money> {
+    read_all!(special, other)?;
+    let total = forms.sum(dividend_forms::CapitalGain)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = LowerRateIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 16, \
+            \"Qualified Dividends and Capital Gain Tax Worksheet\", line 4",
+)]
+fn lower_rate_income(
+    qualified: In<QualifiedDividends>,
+    gains: In<CapitalGainDistributions>,
+) -> Eval<Money> {
+    let (qualified, gains) = read_all!(qualified, gains)?;
+    Ok(qualified + gains)
+}
+
 #[rule(fact = TotalIncome, scope = Return, years = 2023.., cite = "Form 1040, line 9")]
 fn total_income(
     wages: In<Wages>,
     interest: In<TaxableInterest>,
+    dividends: In<OrdinaryDividends>,
+    gains: In<CapitalGainDistributions>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
-    let (wages, interest, other) = read_all!(wages, interest, other)?;
-    Ok(wages + interest + other)
+    let (wages, interest, dividends, gains, other) =
+        read_all!(wages, interest, dividends, gains, other)?;
+    Ok(wages + interest + dividends + gains + other)
 }
 
 #[rule(
@@ -72,4 +144,13 @@ fn agi(
     Ok(income - adjustments)
 }
 
-pub const RULES: &[Rule] = &[WAGES, TAXABLE_INTEREST, TOTAL_INCOME, AGI];
+pub const RULES: &[Rule] = &[
+    WAGES,
+    TAXABLE_INTEREST,
+    ORDINARY_DIVIDENDS,
+    QUALIFIED_DIVIDENDS,
+    CAPITAL_GAIN_DISTRIBUTIONS,
+    LOWER_RATE_INCOME,
+    TOTAL_INCOME,
+    AGI,
+];

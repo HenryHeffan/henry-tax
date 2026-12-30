@@ -2,7 +2,7 @@
 
 use super::found::{
     AddedBack, MixedCityResidence, NotResidentAllYear, OtherState, PartYearCityResident,
-    PossibleCityResident, WithheldFromInterest, Yonkers,
+    PossibleCityResident, WithheldOn1099s, Yonkers,
 };
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use crate::engine::{
@@ -13,7 +13,10 @@ use crate::facts::new_york_person::{
     StateResidentAllYear,
 };
 use crate::facts::w2s::{localities, other, states};
-use crate::facts::{self, Box14Kind, InterestForms, State, TaxPlace, interest_forms, w2s};
+use crate::facts::{
+    self, Box14Kind, DividendForms, InterestForms, State, TaxPlace, dividend_forms, interest_forms,
+    w2s,
+};
 
 #[rule(
     fact = NotResidentAllYear,
@@ -113,15 +116,20 @@ fn added_back(rows: List<w2s::Other, other::Kind>) -> Eval<bool> {
 }
 
 #[rule(
-    fact = WithheldFromInterest,
+    fact = WithheldOn1099s,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form IT-201, lines 72 to 74",
 )]
-fn withheld_from_interest(forms: List<InterestForms, interest_forms::StateWithheld>) -> Eval<bool> {
-    forms.any(interest_forms::StateWithheld, |amount| {
-        amount != Money::ZERO
-    })
+fn withheld_on_1099s(
+    interest: List<InterestForms, interest_forms::StateWithheld>,
+    dividends: List<DividendForms, dividend_forms::StateWithheld>,
+) -> Eval<bool> {
+    let filled = |amount: Money| amount != Money::ZERO;
+    any_known([
+        interest.any(interest_forms::StateWithheld, filled),
+        dividends.any(dividend_forms::StateWithheld, filled),
+    ])
 }
 
 outcomes! {
@@ -196,5 +204,5 @@ pub const RULES: &[Rule] = &[
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,
-    WITHHELD_FROM_INTEREST,
+    WITHHELD_ON_1099S,
 ];

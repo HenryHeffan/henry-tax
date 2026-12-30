@@ -129,6 +129,10 @@
           "state_withheld": null
         }
       ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [
@@ -178,7 +182,7 @@
       "working": "Form 1040 line 25a, W-2 box 2: 32,100.00 = 32,100"
     },
     {
-      "fact": "us.withheld_from_interest",
+      "fact": "us.withheld_on_1099s",
       "value": "0",
       "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
     },

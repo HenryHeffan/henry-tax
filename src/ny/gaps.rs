@@ -96,12 +96,12 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::WithheldFromInterest,
+    fact = unhandled::WithheldOn1099s,
     years = 2023..,
-    applies_if = found::WithheldFromInterest,
+    applies_if = found::WithheldOn1099s,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't count state tax withheld from interest yet.",
+    reason = "We can't count state tax withheld from interest or dividends yet.",
 }
 
 unsupported! {
@@ -133,7 +133,7 @@ pub const RULES: &[Rule] = &[
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,
-    WITHHELD_FROM_INTEREST,
+    WITHHELD_ON1099S,
     EARNED_INCOME_CREDIT,
     OTHER_PAYMENTS,
 ];

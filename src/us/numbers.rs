@@ -61,5 +61,17 @@ params! {
         senior_deduction_phase_out_start: Money by FilingStatus in 2025..,
         /// How fast it shrinks.
         senior_deduction_phase_out_rate: Rate in 2025..,
+        /// Up to this taxable income, qualified dividends and capital gains aren't taxed.
+        lower_rate_zero_limit: Money by FilingStatus,
+        /// Up to this taxable income, they are taxed at the middle rate.
+        lower_rate_middle_limit: Money by FilingStatus,
+        /// The middle rate.
+        lower_rate_middle_rate: Rate,
+        /// The rate above the middle limit.
+        lower_rate_top_rate: Rate,
+        /// The part of REIT dividends that can be deducted.
+        business_deduction_rate: Rate,
+        /// The most foreign tax that can be credited without Form 1116.
+        foreign_tax_credit_limit: Money by FilingStatus,
     }
 }
