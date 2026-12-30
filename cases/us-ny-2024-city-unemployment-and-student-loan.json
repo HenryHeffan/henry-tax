@@ -1,0 +1,556 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-city-unemployment-and-student-loan",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions (line 25b; Schedule 1, lines 7, 18 and 21, with the Student Loan Interest Deduction Worksheet) and Tax Table or Tax Computation Worksheet; 2024 Schedule 1; 2024 Form 6251, Form 8959 and Form 8960 and the Form 8960 instructions (line 10); 2024 Form IT-201 and its instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2024 New York State and City tax tables",
+  "worked_by": "case-writer-1",
+  "note": "A New York City resident who lost a job. Federal and New York State tax were withheld from the unemployment. The student loan interest is under the limit and income is below the phase-out.",
+  "pending": true,
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1994-09-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": true,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": true,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "31400.35",
+          "federal_withheld": "2610.00",
+          "social_security_wages": "31400.35",
+          "social_security_withheld": "1946.82",
+          "medicare_wages": "31400.35",
+          "medicare_withheld": "455.31",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "31400.35",
+                "withheld": "1290.10"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "31400.35",
+                "withheld": "880.40"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "u1",
+          "owner": "p1",
+          "compensation": "9872.40",
+          "federal_withheld": "987.24",
+          "state": "NY",
+          "state_withheld": "246.50",
+          "adjusted": false
+        }
+      ]
+    },
+    "student_loans": {
+      "complete": true,
+      "items": [
+        {
+          "id": "l1",
+          "owner": "p1",
+          "lender": "Invented Loan Servicer",
+          "interest": "684.50",
+          "limited": false
+        }
+      ]
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "31400",
+      "working": "Form 1040 line 1a, W-2 box 1: 31,400.35, rounded to 31,400"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.unemployment",
+      "value": "9872",
+      "working": "Schedule 1 line 7, Form 1099-G box 1: 9,872.40, rounded to 9,872"
+    },
+    {
+      "fact": "us.income_without_benefits",
+      "value": "41272",
+      "working": "Form 1040 line 9 without line 6b: 31,400 (line 1z) + 0 (line 2b) + 9,872 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.early_withdrawal_penalty",
+      "value": "0",
+      "working": "Schedule 1 line 18, Form 1099-INT box 2: no amount on any form: 0"
+    },
+    {
+      "fact": "us.benefits",
+      "value": "0",
+      "working": "Form 1040 line 6a, Form SSA-1099 box 5: no amount on any form: 0"
+    },
+    {
+      "fact": "us.taxable_benefits",
+      "value": "0",
+      "working": "Form 1040 line 6b: no benefits"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "41272",
+      "working": "Form 1040 line 9: 41,272 + 0 (line 6b)"
+    },
+    {
+      "fact": "us.student_loan_interest",
+      "value": "685",
+      "working": "Student Loan Interest Deduction Worksheet line 1, Form 1098-E box 1: 684.50, rounded to 685"
+    },
+    {
+      "fact": "us.student_loan_deduction",
+      "value": "685",
+      "working": "Student Loan Interest Deduction Worksheet line 4: 41,272 - 0 (Schedule 1 line 18) = 41,272; line 6: not more than 80,000, so line 8 is 0; line 9: 685 - 0"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "685",
+      "working": "Schedule 1 line 26: 0 (line 18) + 685 (line 21)"
+    },
+    {
+      "fact": "us.agi",
+      "value": "40587",
+      "working": "Form 1040 line 11: 41,272 - 685 (line 10)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 9,872 of additional income and 685 of adjustments come from Schedule 1"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "14600",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: single, 14,600"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "25987",
+      "working": "Form 1040 line 15: 40,587 - 14,600"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "2885",
+      "working": "Form 1040 line 16: 2024 Tax Table, row 25,950 to 26,000, single column: 2,885"
+    },
+    {
+      "fact": "us.minimum_tax_income",
+      "value": "40587",
+      "working": "Form 6251 (2024): 25,987 (taxable income) + 14,600 (line 2a, standard deduction)"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 85,700; line 6: 0, so line 7 is 0"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 11: 0 is not more than the regular tax of 2,885, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 31,400.35, rounded to 31,400. Not over 200,000 for single, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over the limit"
+    },
+    {
+      "fact": "us.investment_deductions",
+      "value": "0",
+      "working": "Form 8960 line 11: 0 (line 9d, because the standard deduction is taken) + 0 (line 10, the early withdrawal penalty on Schedule 1 line 18; instructions, line 10)"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 lines 1 and 8, taxable interest: 0; line 12: 0 - 0 (line 11)"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 40,587 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 40,587 is not over 200,000"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: Medicare wages (W-2 box 5) of 31,400, with no form over 200,000 and the total not over 200,000"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": false,
+      "working": "Schedule B instructions: taxable interest of 0 is not over 1,500"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": false,
+      "working": "Schedule 2 instructions: taxes for Form 1040 lines 17 and 23 are 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "2885",
+      "working": "Form 1040 line 24: 2,885 + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12), with no credits"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "2610",
+      "working": "Form 1040 line 25a, W-2 box 2: 2,610.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "987",
+      "working": "Form 1040 line 25b, box 4 of Forms 1099-G and 1099-INT: 987.24, rounded to 987"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "3597",
+      "working": "Form 1040 line 33: 2,610 (line 25a) + 987 (line 25b) + 0 (line 25c, from Form 8959 line 24)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "712",
+      "working": "Form 1040 line 34: 3,597 - 2,885"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 2,885 is not more than payments of 3,597, so 0"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "40587",
+      "working": "IT-201 line 33: 40,587 (line 19, federal AGI, which includes unemployment of 9,872 on line 14 and is after adjustments of 685 on line 18) + 0 additions - 0 (line 27, taxable Social Security benefits). New York has no addition or subtraction for unemployment, student loan interest or the early withdrawal penalty"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "32587",
+      "working": "IT-201 lines 35 to 38: 40,587 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "1627",
+      "working": "IT-201 line 39: 2024 New York State Tax Table, row 32,550 to 32,600, single column: 1,627"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 40,587 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 40,587 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "1627",
+      "working": "IT-201 lines 44 and 46: 1,627 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "2774",
+      "working": "IT-201 line 61: 1,627 state + 1,147 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "1537",
+      "working": "IT-201 line 72, W-2 box 17 and Form 1099-G box 11: 1,290.10 + 246.50 = 1,536.60, rounded to 1,537"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "2548",
+      "working": "IT-201 line 76: 63 (line 69) + 68 (line 69a) + 1,537 (line 72) + 880 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "0",
+      "working": "IT-201 lines 77 and 78: payments of 2,548 are not more than tax of 2,774, so 0"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "226",
+      "working": "IT-201 line 80: 2,774 - 2,548"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "1147",
+      "working": "IT-201 line 47a: 2024 New York City Tax Table, row 32,550 to 32,600, single column: 1,147"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 4: federal AGI of 40,587 is over 12,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "1147",
+      "working": "IT-201 lines 49 and 54: 1,147 - 0"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 40,587 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "68",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (32,587 - 12,000) = 67.93836, rounded to 68"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "880",
+      "working": "IT-201 line 73, W-2 box 19: 880.40, rounded to 880"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), standard deduction: born 1994-09-17, which is not before January 2, 1960"
+    },
+    {
+      "fact": "us.found.unusual_unemployment",
+      "value": false,
+      "working": "Schedule 1 instructions, line 7: nothing was repaid, box 1 is right, and nothing was paid into the program"
+    },
+    {
+      "fact": "us.found.limited_student_loan",
+      "value": false,
+      "working": "Schedule 1 instructions, line 21: every loan was a qualified student loan for the person's own education, and no interest was paid from a 529 plan"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Nothing in W-2 box 14"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 40,587 is not less than 18,591 with no children"
+    },
+    {
+      "fact": "us.found.itemizing_might_help",
+      "value": false,
+      "working": "No minimum tax; no investment income tax"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    }
+  ]
+}

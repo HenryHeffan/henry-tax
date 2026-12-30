@@ -1,0 +1,10 @@
+// @vitest-environment jsdom
+import { testReturns } from "./journey";
+
+testReturns([
+  "us-ny-2023-city-two-jobs",
+  "us-ny-2023-upstate-us-bonds-owes",
+  "us-ny-2023-couple-city-both-65-one-blind",
+  "us-ny-2023-retired-couple-iras-and-pensions",
+  "us-ny-2023-couple-homeowners",
+]);

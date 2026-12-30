@@ -1,0 +1,194 @@
+// Fills in whole returns through the real screens and the real engine, then compares the result
+// with cases that someone worked out by hand. Each year is in a file of its own, because only files
+// can run at the same time.
+import { readFileSync } from "node:fs";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { showAmount } from "./amounts";
+import { App } from "./App";
+import { engine } from "./engine/direct";
+import type { Description } from "./engine/generated/types";
+import { type Item, type Items, listIn, nameOf, type Saved } from "./saved";
+import { SCREENS } from "./screens";
+
+vi.mock("./engine/client", () => import("./engine/direct"));
+const kept = vi.hoisted(() => new Map<unknown, unknown>());
+vi.mock("./store", () => ({
+  store: {
+    saved: async (year: number) => kept.get(year),
+    save: async (saved: { year: number }) => void kept.set(saved.year, structuredClone(saved)),
+    place: async () => kept.get("place"),
+    setPlace: async (place: unknown) => void kept.set("place", place),
+    states: async (year: number) => kept.get(`states ${year}`),
+    setStates: async (year: number, states: unknown) => void kept.set(`states ${year}`, states),
+    deleteEverything: async () => kept.clear(),
+  },
+}));
+
+export { kept };
+
+beforeEach(() => {
+  kept.clear();
+  window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
+});
+afterEach(cleanup);
+
+type Case = Saved & { expect: { fact: string; value?: string | boolean }[] };
+export const read = (id: string): Case =>
+  JSON.parse(readFileSync(`../cases/${id}.json`, "utf8"));
+
+export const question = (fact: string, of: string) => {
+  const found = document.querySelector<HTMLElement>(`[data-fact="${fact}"][data-of="${of}"]`);
+  if (!found) throw new Error(`nothing asks for ${fact} of ${of}`);
+  return found;
+};
+
+export async function put(user: UserEvent, at: HTMLElement, value: unknown) {
+  const box = at.querySelector<HTMLInputElement | HTMLSelectElement>("input, select")!;
+  if (box instanceof HTMLSelectElement) await user.selectOptions(box, String(value));
+  else if (box.type === "radio") await user.click(at.querySelector(`[value="${value}"]`)!);
+  else if (box.type === "checkbox") {
+    if (Boolean(value) !== box.checked) await user.click(box);
+  } else if (box.type === "date") {
+    // Pasting into a date box that already has a date does nothing here.
+    fireEvent.change(box, { target: { value } });
+  } else {
+    await user.clear(box);
+    await user.click(box);
+    await user.paste(String(value));
+  }
+}
+
+/** Copies one form of the case into the page. `from` and `to` are its names in each. */
+async function copyForm(user: UserEvent, description: Description, item: Item, list: string, to: string) {
+  for (const fact of description.facts) {
+    const value = item[fact.name];
+    const owner = description.lists.some((list) => list.owner === fact.fact);
+    if (fact.of === list && !owner && value !== undefined && value !== null) await put(user, question(fact.fact, to), value);
+  }
+  for (const inner of description.lists.filter((inner) => inner.inside === list)) {
+    const rows = (item[inner.name] as Items | undefined)?.items ?? [];
+    for (const [index, row] of rows.entries()) {
+      const box = document.querySelector<HTMLElement>(`[data-item="${to}"] [data-list="${inner.list}"]`)!;
+      await user.click(within(box).getByRole("button", { name: /^Add a row/ }));
+      await copyForm(user, description, row, inner.list, nameOf(inner, to, `${inner.name[0]}${index + 1}`));
+    }
+  }
+}
+
+/** Waits for the engine to catch up with the last answer. */
+const settled = () => waitFor(() => expect(document.querySelector('.summary[aria-busy="false"]')).toBeTruthy());
+
+export async function open(year: number) {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(await screen.findByRole("button", { name: "Start" }));
+  await user.selectOptions(await screen.findByLabelText("Tax year"), String(year));
+  await waitFor(() => expect(kept.get("place")).toMatchObject({ year }));
+  await settled();
+  return user;
+}
+
+export const go = (user: UserEvent, title: string) =>
+  user.click(within(screen.getByRole("navigation")).getByRole("button", { name: title }));
+
+const noneOfTheRest = async (user: UserEvent) => {
+  await settled();
+  const rest = screen.queryByRole("button", { name: /^None of the/ });
+  if (rest) await user.click(rest);
+  await settled();
+};
+
+/** Answers what is asked, and returns the questions that never came up. */
+export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Promise<string[]> {
+  const description = await engine.describe(wanted.year);
+  const { household } = wanted;
+  const people = household.people as Item[];
+  const notAsked: string[] = [];
+  for (const { title, facts = [], list, tick, forms, state, onlyIf } of SCREENS) {
+    const about = description.lists.find((found) => found.list === list?.name);
+    const items = about ? listIn(description, wanted, about, "household").items : [];
+    if ((list && items.length === 0) || (state && !newYork)) continue;
+    const answers = (household.returns as Item[])[0]!;
+    if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
+    await go(user, title);
+    for (const name of facts) {
+      const fact = description.facts.find((fact) => fact.fact === name)!;
+      const holders: [string, Item][] =
+        fact.of === "return"
+          ? [["return/r1", (household.returns as Item[])[0]!]]
+          : people.map((person) => [`person/${person.id}`, person]);
+      for (const [of, holder] of holders) {
+        const value = holder[fact.name];
+        if (value === undefined || (tick && value === false)) continue;
+        await settled();
+        if (document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) await put(user, question(name, of), value);
+        else notAsked.push(`${name} of ${of}`);
+      }
+    }
+    if (title === "About you") {
+      const wants = document.querySelector<HTMLElement>('[data-state="New York"]')!;
+      await user.click(within(wants).getByLabelText(newYork ? "Yes" : "No"));
+    }
+    if (forms) {
+      for (const kind of description.lists.filter((kind) => kind.inside === "household")) {
+        const some = listIn(description, wanted, kind, "household").items.length > 0;
+        if (some) await user.click(document.querySelector(`label[data-list="${kind.list}"] input`)!);
+      }
+    }
+    if (tick || forms) await noneOfTheRest(user);
+    if (!list || !about) continue;
+    for (const [index, item] of items.entries()) {
+      // Saying that there is one already added the first.
+      if (index > 0) await user.click(screen.getByRole("button", { name: list.add }));
+      const to = `${list.name}/${about.name[0]}${index + 1}`;
+      const owner = description.facts.find((fact) => fact.fact === about.owner)!;
+      if (people.length > 1) await user.click(question(owner.fact, to).querySelector(`[value="${item[owner.name]}"]`)!);
+      await copyForm(user, description, item, list.name, to);
+      const boxes = description.facts.some((fact) => fact.of === list.name && fact.paper);
+      if (boxes) await user.click(screen.getByRole("button", { name: `That’s everything on ${list.one} ${index + 1}` }));
+    }
+    await put(user, question(about.complete, "household"), true);
+  }
+  await settled();
+  return notAsked;
+}
+
+export const card = (name: string) => document.querySelector(`[data-return="${name}"]`)?.textContent;
+
+function finalLine(wanted: Case, about: { refund: string; owed: string }) {
+  const value = (fact: string) => String(wanted.expect.find((expected) => expected.fact === fact)?.value);
+  const [refund, owed] = [value(about.refund), value(about.owed)];
+  if (refund === "0" && owed === "0") return "Nothing owed or refunded ";
+  return refund === "0" ? `You owe ${showAmount(owed)}` : `Refund ${showAmount(refund)}`;
+}
+
+/** One test for each case. */
+export function testReturns(ids: readonly string[]) {
+  for (const id of ids) {
+    test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
+      const wanted = read(id);
+      const user = await open(wanted.year);
+      await fillIn(user, wanted);
+      await go(user, "New York");
+      const { returns } = await engine.describe(wanted.year);
+      for (const about of returns) {
+        await waitFor(() => expect(card(about.name)).toBe(about.name + finalLine(wanted, about)));
+      }
+
+      // Reloading the page gives back the same answers and screen.
+      cleanup();
+      render(<App />);
+      expect(await screen.findByRole("heading", { level: 1, name: "New York" })).toBeTruthy();
+      for (const about of returns) {
+        await waitFor(() => expect(card(about.name)).toBe(about.name + finalLine(wanted, about)));
+      }
+
+      await go(user, "Review");
+      await user.click(await screen.findByText("Federal: how we worked it out"));
+      expect(await screen.findByText("Form 1040, line 24")).toBeTruthy();
+    });
+  }
+}
