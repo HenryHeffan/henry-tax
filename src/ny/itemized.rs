@@ -107,7 +107,9 @@ fn itemized_before_cuts(
 
     let income_tax_lost = dollars(income_tax * share(less, can_be_limited));
     let dues_under = dollars(dues * (Rate::ONE - share(dues_over, dues)));
-    Ok(total - (income_tax - income_tax_lost) + dues_under)
+    // Rounding the share can take off a dollar or two more than there is.
+    let left = (total - (income_tax - income_tax_lost)).max(Money::ZERO);
+    Ok(left + dues_under)
 }
 
 #[rule(

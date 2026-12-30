@@ -3,9 +3,9 @@
   "id": "us-ny-2025-city-agi-over-500000",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2025 Form 8959 and Form 8960 and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2025 New York State and City tax tables",
+  "source": "2025 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2025 Form 8959 and Form 8960 and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2025 Schedule A and Form IT-196 and their instructions; 2025 New York State and City tax tables",
   "worked_by": "case-writer-1",
-  "note": "Federal AGI is one dollar over 500,000, so neither part of the school tax credit is allowed. Both extra federal taxes are due.",
+  "note": "Federal AGI is one dollar over 500,000, so neither part of the school tax credit is allowed. Both extra federal taxes are due. The state and city tax on their W-2 is more than the federal standard deduction, so they itemize there but not for New York.",
   "household": {
     "returns": [
       {
@@ -170,19 +170,69 @@
       "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
     },
     {
+      "fact": "us.state_income_tax_paid",
+      "value": "52900",
+      "working": "Schedule A line 5a, state and local income tax withheld (W-2 boxes 17 and 19, box 14 disability and family leave insurance, Forms 1099) and paid this year for earlier years: 33,900.00 + 19,000.00 = 52,900.00"
+    },
+    {
+      "fact": "us.property_tax_paid",
+      "value": "0",
+      "working": "Schedule A line 5b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.state_tax_deduction",
+      "value": "40000",
+      "working": "Schedule A line 5d: 52,900 + 0 = 52,900; State and Local Tax Deduction Worksheet line 6: 500,001 - 500,000 = 1; line 7: 1 x 0.3 = 0.3, rounded to 0; line 8: 40,000 - 0 = 40,000; line 9, the larger of that and 10,000: 40,000; line 10, the smaller of 40,000 and 52,900"
+    },
+    {
+      "fact": "us.mortgage_interest",
+      "value": "0",
+      "working": "Schedule A line 8a, Form 1098 boxes 1 and 6: no amount on any form: 0"
+    },
+    {
+      "fact": "us.charitable_gifts",
+      "value": "0",
+      "working": "Schedule A line 11: no amount on any form: 0; line 12: no amount on any form: 0; line 14: 0 + 0"
+    },
+    {
+      "fact": "us.medical_expenses",
+      "value": "0",
+      "working": "Schedule A line 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.medical_deduction",
+      "value": "0",
+      "working": "Schedule A line 3: 500,001 x 0.075 = 37,500.075, rounded to 37,500; line 4: 0 is not more than 37,500, so 0"
+    },
+    {
+      "fact": "us.itemized_deductions",
+      "value": "40000",
+      "working": "Schedule A line 17: 0 (line 4) + 40,000 (line 7) + 0 (line 10) + 0 (line 14)"
+    },
+    {
+      "fact": "us.itemizes",
+      "value": true,
+      "working": "40,000 is more than the standard deduction of 15,750"
+    },
+    {
+      "fact": "us.deduction",
+      "value": "40000",
+      "working": "Form 1040 line 12e: the larger of 40,000 and 15,750"
+    },
+    {
       "fact": "us.senior_deduction",
       "value": "0",
       "working": "Schedule 1-A Part V: nobody was born before January 2, 1961"
     },
     {
       "fact": "us.taxable_income",
-      "value": "484251",
-      "working": "Form 1040 line 15: 500,001 - 15,750"
+      "value": "460001",
+      "working": "Form 1040 line 15: 500,001 - 40,000"
     },
     {
       "fact": "us.income_tax",
-      "value": "139035",
-      "working": "2025 Tax Computation Worksheet, Section A (single), row \"Over 250,525 but not over 626,350\": 484,251 x 0.35 = 169,487.85; - 30,452.75 = 139,035.10, rounded to 139,035"
+      "value": "130548",
+      "working": "Form 1040 line 16, 2025 Tax Computation Worksheet, Section A, row over 250,525: 460,001 x 0.35 - 30,452.75 = 130,547.60, rounded to 130,548"
     },
     {
       "fact": "us.additional_medicare_tax",
@@ -195,19 +245,24 @@
       "working": "Form 8959 is required (one W-2 has box 5 over 200,000). Line 19, W-2 box 6: 9,715.01, rounded to 9,715; line 21: 490,000 x 0.0145 = 7,105; lines 22 and 24: 9,715 - 7,105"
     },
     {
+      "fact": "us.investment_tax_deduction",
+      "value": "800",
+      "working": "Form 8960 line 9b, by this method: income tax's part of the deducted tax, 52,900 / 52,900 = 1.0000, 40,000 x 1.0000 = 40,000; investment income's part of AGI, 10,001 / 500,001 = 0.0200, 40,000 x 0.0200 = 800.0000, rounded to 800"
+    },
+    {
       "fact": "us.net_investment_income",
-      "value": "10001",
-      "working": "Form 8960 lines 1, 8 and 12: taxable interest of 10,001, with no other investment income and no expenses. No state tax on line 9b, because the standard deduction is taken"
+      "value": "9201",
+      "working": "Form 8960 line 1, taxable interest: 10,001; line 2, ordinary dividends: 0; line 5a, capital gain distributions: 0; line 8: 10,001; lines 9b and 11: 800; line 12: 10,001 - 800"
     },
     {
       "fact": "us.net_investment_income_tax",
-      "value": "380",
-      "working": "Form 8960 line 15: 500,001 - 200,000 = 300,001; line 16, the smaller of 10,001 and 300,001: 10,001; line 17: 10,001 x 0.038 = 380.038, rounded to 380"
+      "value": "350",
+      "working": "Form 8960 line 15: 500,001 - 200,000 = 300,001; line 16, the smaller of 9,201 and 300,001: 9,201; line 17: 9,201 x 0.038 = 349.638, rounded to 350"
     },
     {
       "fact": "us.total_tax",
-      "value": "142025",
-      "working": "Form 1040 line 24: 139,035 - 0 credits + 2,610 (Schedule 2 line 11) + 380 (Schedule 2 line 12)"
+      "value": "133508",
+      "working": "Form 1040 line 24: 130,548 + 0 (line 17, minimum tax) - 0 (line 20, foreign tax credit) + 0 (Schedule 2 line 8) + 2,610 (Schedule 2 line 11) + 350 (Schedule 2 line 12)"
     },
     {
       "fact": "us.withheld_from_wages",
@@ -226,8 +281,8 @@
     },
     {
       "fact": "us.refund",
-      "value": "585",
-      "working": "Form 1040 line 34: 142,610 - 142,025"
+      "value": "9102",
+      "working": "Form 1040 line 34: 142,610 - 133,508"
     },
     {
       "fact": "us.amount_owed",
@@ -248,6 +303,21 @@
       "fact": "ny.standard_deduction",
       "value": "8000",
       "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.medical_deduction",
+      "value": "0",
+      "working": "IT-196 line 3: 500,001 x 0.1 = 50,000.1, rounded to 50,000; line 4: 0 is not more than 50,000, so 0"
+    },
+    {
+      "fact": "ny.union_dues",
+      "value": "0",
+      "working": "IT-196 line 21, union dues from W-2 box 14 and paid directly: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.deduction",
+      "value": "8000",
+      "working": "IT-201 line 34: the larger of the standard deduction of 8,000 and itemized deductions of 0"
     },
     {
       "fact": "ny.taxable_income",
@@ -322,7 +392,7 @@
     {
       "fact": "ny.city.school_credit",
       "value": "0",
-      "working": "IT-201 line 69 instructions: federal AGI of 500,001 is more than 250,000, so there is no credit"
+      "working": "IT-201 line 69 instructions: income of 500,001 is more than 250,000, so there is no credit"
     },
     {
       "fact": "ny.city.school_credit_rate_reduction",
@@ -337,7 +407,7 @@
     {
       "fact": "us.alternative_minimum_tax",
       "value": "0",
-      "working": "Form 6251 (2025) line 1a: 15,750 (Form 1040 line 14) - 0 (Schedule 1-A line 37) = 15,750; line 1b: 500,001 - 15,750 = 484,251; line 2a: 15,750; line 4: 500,001; line 5: line 4 is not over 626,350 (single), so 88,100; line 6: 500,001 - 88,100 = 411,901; line 7: over 239,100, 411,901 x 0.28 - 4,782 = 110,550.28, rounded to 110,550; line 9: 110,550; line 10: 139,035 (Form 1040 line 16); line 11: 110,550 is not more than 139,035, so 0"
+      "working": "Form 6251 line 5: 500,001 is not over 626,350, so 88,100; line 6: 500,001 - 88,100 = 411,901; line 7: 411,901 x 0.28 - 4,782 = 110,550.28, rounded to 110,550; line 10: 130,548 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 130,548; line 11: 110,550 is not more than 130,548, so 0"
     },
     {
       "fact": "us.person.is_65",
