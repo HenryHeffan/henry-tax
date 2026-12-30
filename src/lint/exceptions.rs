@@ -11,6 +11,11 @@ pub const EXCEPTIONS: &[Exception] = &[
     },
     Exception {
         check: Check::EverythingIsUsed,
+        about: "facts.student_loans.lender",
+        reason: "Helps people tell their entries apart",
+    },
+    Exception {
+        check: Check::EverythingIsUsed,
         about: "facts.deductions.paid_to",
         reason: "Helps people tell their entries apart, and may go on a form",
     },

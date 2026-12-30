@@ -40,6 +40,7 @@ macro_rules! maps {
 /// The federal forms and then the state's, each in the order they are filed.
 const MAPS: &[(&str, &str)] = maps! {
     "us/2023/f1040"
+    "us/2023/f1040s1"
     "us/2023/f1040s2"
     "us/2023/f1040s3"
     "us/2023/f1040sa"
@@ -50,6 +51,7 @@ const MAPS: &[(&str, &str)] = maps! {
     "us/2023/f8959"
     "us/2023/f8960"
     "us/2024/f1040"
+    "us/2024/f1040s1"
     "us/2024/f1040s2"
     "us/2024/f1040s3"
     "us/2024/f1040sa"
@@ -60,6 +62,7 @@ const MAPS: &[(&str, &str)] = maps! {
     "us/2024/f8959"
     "us/2024/f8960"
     "us/2025/f1040"
+    "us/2025/f1040s1"
     "us/2025/f1040s1a"
     "us/2025/f1040s2"
     "us/2025/f1040s3"
