@@ -65,6 +65,7 @@
     {"fact": "us.standard_deduction", "why": "It is for line 12e, which shows the larger deduction."}
   ],
   "by_hand": [
+    {"label": "26", "what": "Only if you made estimated payments. If you divorced during the year and made them jointly with your former spouse, their Social Security number, in the space on line 26. If you made them under a former name, attach a statement that explains it."},
     {"label": "Top of page 1", "what": "Names, Social Security numbers and address, and the box for a main home in the United States"},
     {"label": "Digital Assets", "what": "Yes or No. Everyone must answer it."},
     {"label": "Presidential Election Campaign", "what": "Optional"},
