@@ -215,5 +215,17 @@
     "source": "Instructions for Schedule A (Form 1040) (2024), line 12, Deduction more than $500",
     "note": "Over this, Form 8283 is needed.",
     "value": 500
+  },
+  "schedule_b_limit": {
+    "source": "Schedule B (Form 1040) (2024), lines 4 and 6, Note",
+    "value": 1500
+  },
+  "form_8995_limit": {
+    "source": "Instructions for Form 8995 (2024), Who Can Take the Deduction",
+    "single": 191950,
+    "married_joint": 383900,
+    "married_separate": 191950,
+    "head_of_household": 191950,
+    "surviving_spouse": 191950
   }
 }

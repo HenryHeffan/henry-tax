@@ -2,7 +2,6 @@
 
 use std::num::NonZeroU32;
 
-use super::TaxableIncome;
 use super::city::{
     HouseholdCredit, IncomeTax, Resident, SchoolCredit, SchoolCreditRateReduction, TaxAfterCredits,
 };
@@ -12,6 +11,7 @@ use super::numbers::{
     CityTaxRates, TaxTableLimit,
 };
 use super::unhandled::{MixedCityResidence, PartYearCityResident, PossibleCityResident};
+use super::{TaxableIncome, city};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
     read_all, rule,
@@ -38,18 +38,31 @@ fn resident(
     join(all_year, gaps).map(|(all_year, _)| all_year)
 }
 
-// Line 47 is New York taxable income, except for some people who itemize.
+// It is New York taxable income, except for some people who itemize.
+#[rule(
+    fact = city::TaxableIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 47",
+)]
+fn city_taxable_income(resident: In<Resident>, taxable: In<TaxableIncome>) -> Eval<Money> {
+    if !resident.get()? {
+        return Ok(Money::ZERO);
+    }
+    taxable.get()
+}
+
 #[rule(
     fact = IncomeTax,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form IT-201, lines 47 and 47a",
+    cite = "Instructions for Form IT-201, line 47a",
 )]
 fn income_tax(
     rates: Param<CityTaxRates>,
     table_limit: Param<TaxTableLimit>,
     resident: In<Resident>,
-    taxable: In<TaxableIncome>,
+    taxable: In<city::TaxableIncome>,
     status: In<FilingStatus>,
 ) -> Eval<Money> {
     if !resident.get()? {
@@ -116,14 +129,25 @@ fn household_credit(
 }
 
 #[rule(
+    fact = city::TaxAfterHouseholdCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, lines 49 to 52",
+)]
+fn tax_after_household_credit(tax: In<IncomeTax>, credit: In<HouseholdCredit>) -> Eval<Money> {
+    let (tax, credit) = read_all!(tax, credit)?;
+    Ok((tax - credit).max(Money::ZERO))
+}
+
+// We don't handle the other city taxes and credits on lines 50, 51 and 53.
+#[rule(
     fact = TaxAfterCredits,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-201, lines 49 to 54",
+    cite = "Form IT-201, lines 53 and 54",
 )]
-fn tax_after_credits(tax: In<IncomeTax>, credit: In<HouseholdCredit>) -> Eval<Money> {
-    let (tax, credit) = read_all!(tax, credit)?;
-    Ok((tax - credit).max(Money::ZERO))
+fn tax_after_credits(tax: In<city::TaxAfterHouseholdCredit>) -> Eval<Money> {
+    tax.get()
 }
 
 // Income here is federal AGI without what came from an IRA.
@@ -191,8 +215,10 @@ fn school_credit_rate_reduction(
 
 pub const RULES: &[Rule] = &[
     RESIDENT,
+    CITY_TAXABLE_INCOME,
     INCOME_TAX,
     HOUSEHOLD_CREDIT,
+    TAX_AFTER_HOUSEHOLD_CREDIT,
     TAX_AFTER_CREDITS,
     SCHOOL_CREDIT,
     SCHOOL_CREDIT_RATE_REDUCTION,

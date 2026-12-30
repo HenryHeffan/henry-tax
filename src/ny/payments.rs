@@ -2,27 +2,48 @@
 
 use super::unhandled::{EarnedIncomeCredit, OtherPayments, WithheldOn1099s, Yonkers};
 use super::{
-    AmountOwed, Refund, RefundableCredits, StateWithheld, TaxAfterCredits, TotalPayments, TotalTax,
-    UseTax, city,
+    AmountOwed, Refund, RefundableCredits, StateWithheld, TaxAfterCredits, TotalLocalTax,
+    TotalPayments, TotalStateTax, TotalTax, UseTax, city,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::w2s::{localities, states};
 use crate::facts::{State, TaxPlace, retirement_forms, w2s};
 
+// The other state taxes on line 45 stop the return.
+#[rule(
+    fact = TotalStateTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, lines 45 and 46",
+)]
+fn total_state_tax(tax: In<TaxAfterCredits>) -> Eval<Money> {
+    tax.get()
+}
+
+#[rule(
+    fact = TotalLocalTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, line 58",
+)]
+fn total_local_tax(city: In<city::TaxAfterCredits>, yonkers: In<Yonkers>) -> Eval<Money> {
+    let (city, _) = read_all!(city, yonkers)?;
+    Ok(city)
+}
+
 #[rule(
     fact = TotalTax,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-201, lines 46 and 58 to 62",
+    cite = "Form IT-201, lines 59 to 62",
 )]
 fn total_tax(
-    state: In<TaxAfterCredits>,
-    city: In<city::TaxAfterCredits>,
+    state: In<TotalStateTax>,
+    local: In<TotalLocalTax>,
     use_tax: In<UseTax>,
-    yonkers: In<Yonkers>,
 ) -> Eval<Money> {
-    let (state, city, use_tax, _) = read_all!(state, city, use_tax, yonkers)?;
-    Ok(state + city + use_tax)
+    let (state, local, use_tax) = read_all!(state, local, use_tax)?;
+    Ok(state + local + use_tax)
 }
 
 #[rule(
@@ -109,6 +130,8 @@ fn amount_owed(payments: In<TotalPayments>, tax: In<TotalTax>) -> Eval<Money> {
 }
 
 pub const RULES: &[Rule] = &[
+    TOTAL_STATE_TAX,
+    TOTAL_LOCAL_TAX,
     TOTAL_TAX,
     STATE_WITHHELD,
     CITY_WITHHELD,

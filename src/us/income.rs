@@ -7,7 +7,7 @@ use super::unhandled::{
 use super::{
     Adjustments, Agi, CapitalGainDistributions, IraDistributions, LowerRateIncome,
     OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableInterest, TotalIncome,
-    Wages,
+    TotalWages, Wages,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
@@ -117,7 +117,7 @@ fn lower_rate_income(
 
 #[rule(fact = TotalIncome, scope = Return, years = 2023.., cite = "Form 1040, line 9")]
 fn total_income(
-    wages: In<Wages>,
+    wages: In<TotalWages>,
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
     iras: In<IraDistributions>,

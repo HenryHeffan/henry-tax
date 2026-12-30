@@ -7,9 +7,10 @@ use super::numbers::{
 };
 use super::unhandled::{LargeGifts, LimitedMortgage, OtherDeductions, OtherStatus};
 use super::{
-    Agi, AlternativeMinimumTax, CharitableGifts, Deduction, ItemizedDeductions, Itemizes,
-    MedicalDeduction, MedicalExpenses, MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid,
-    StandardDeduction, StateIncomeTaxPaid, StateTaxDeduction, found,
+    Agi, AlternativeMinimumTax, CharitableGifts, Deduction, GiftsOfMoney, GiftsOfThings,
+    ItemizedDeductions, Itemizes, MedicalDeduction, MedicalExpenses, MedicalFloor,
+    MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid, StandardDeduction,
+    StateIncomeTaxPaid, StateTaxDeduction, StateTaxesPaid, found,
 };
 use crate::engine::{
     Date, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known,
@@ -77,20 +78,32 @@ fn property_tax_paid(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
 }
 
 #[rule(
+    fact = StateTaxesPaid,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), line 5d",
+)]
+fn state_taxes_paid(
+    income_tax: In<StateIncomeTaxPaid>,
+    property_tax: In<PropertyTaxPaid>,
+) -> Eval<Money> {
+    let (income_tax, property_tax) = read_all!(income_tax, property_tax)?;
+    Ok(income_tax + property_tax)
+}
+
+#[rule(
     fact = StateTaxDeduction,
     scope = Return,
     years = 2023..=2024,
-    cite = "Schedule A (Form 1040), lines 5d and 5e",
+    cite = "Schedule A (Form 1040), line 5e",
 )]
 fn state_tax_deduction_v2023(
     limit: Param<StateTaxLimit>,
-    income_tax: In<StateIncomeTaxPaid>,
-    property_tax: In<PropertyTaxPaid>,
+    paid: In<StateTaxesPaid>,
     other_status: In<OtherStatus>,
 ) -> Eval<Money> {
-    let (limit, income_tax, property_tax, _) =
-        read_all!(limit, income_tax, property_tax, other_status)?;
-    Ok((income_tax + property_tax).min(limit))
+    let (limit, paid, _) = read_all!(limit, paid, other_status)?;
+    Ok(paid.min(limit))
 }
 
 #[rule(
@@ -100,28 +113,23 @@ fn state_tax_deduction_v2023(
     cite = "Instructions for Schedule A (Form 1040) (2025), line 5e, \
             State and Local Tax Deduction Worksheet",
 )]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one for each number on the worksheet"
-)]
 fn state_tax_deduction_v2025(
     limit: Param<StateTaxLimit>,
     start: Param<StateTaxLimitPhaseOutStart>,
     rate: Param<StateTaxLimitPhaseOutRate>,
     floor: Param<StateTaxLimitFloor>,
     agi: In<Agi>,
-    income_tax: In<StateIncomeTaxPaid>,
-    property_tax: In<PropertyTaxPaid>,
+    paid: In<StateTaxesPaid>,
     other_status: In<OtherStatus>,
 ) -> Eval<Money> {
     let (numbers, facts) = join(
         read_all!(limit, start, rate, floor),
-        read_all!(agi, income_tax, property_tax, other_status),
+        read_all!(agi, paid, other_status),
     )?;
-    let ((limit, start, rate, floor), (agi, income_tax, property_tax, _)) = (numbers, facts);
+    let ((limit, start, rate, floor), (agi, paid, _)) = (numbers, facts);
     let over = (agi - start).max(Money::ZERO);
     let less = (over * rate).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok((income_tax + property_tax).min((limit - less).max(floor)))
+    Ok(paid.min((limit - less).max(floor)))
 }
 
 #[rule(
@@ -140,20 +148,38 @@ fn mortgage_interest(
 }
 
 #[rule(
+    fact = GiftsOfMoney,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 11",
+)]
+fn gifts_of_money(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
+    total(items, DeductionKind::GiftOfMoney).map(dollars)
+}
+
+#[rule(
+    fact = GiftsOfThings,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 12",
+)]
+fn gifts_of_things(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
+    total(items, DeductionKind::GiftOfThings).map(dollars)
+}
+
+#[rule(
     fact = CharitableGifts,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Schedule A (Form 1040), lines 11 and 12",
+    cite = "Schedule A (Form 1040), line 14",
 )]
 fn charitable_gifts(
-    money: List<Deductions, (Kind, Amount)>,
-    things: List<Deductions, (Kind, Amount)>,
+    money: In<GiftsOfMoney>,
+    things: In<GiftsOfThings>,
     large: In<LargeGifts>,
 ) -> Eval<Money> {
-    large.get()?;
-    let money = total(money, DeductionKind::GiftOfMoney)?;
-    let things = total(things, DeductionKind::GiftOfThings)?;
-    Ok(dollars(money) + dollars(things))
+    let (money, things, _) = read_all!(money, things, large)?;
+    Ok(money + things)
 }
 
 #[rule(
@@ -167,18 +193,24 @@ fn medical_expenses(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
 }
 
 #[rule(
+    fact = MedicalFloor,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), line 3",
+)]
+fn medical_floor(rate: Param<MedicalFloorRate>, agi: In<Agi>) -> Eval<Money> {
+    let (rate, agi) = read_all!(rate, agi)?;
+    Ok((agi * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
     fact = MedicalDeduction,
     scope = Return,
     years = 2023..,
-    cite = "Schedule A (Form 1040), lines 1 to 4",
+    cite = "Schedule A (Form 1040), line 4",
 )]
-fn medical_deduction(
-    rate: Param<MedicalFloorRate>,
-    paid: In<MedicalExpenses>,
-    agi: In<Agi>,
-) -> Eval<Money> {
-    let (rate, paid, agi) = read_all!(rate, paid, agi)?;
-    let floor = (agi * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+fn medical_deduction(paid: In<MedicalExpenses>, floor: In<MedicalFloor>) -> Eval<Money> {
+    let (paid, floor) = read_all!(paid, floor)?;
     Ok((paid - floor).max(Money::ZERO))
 }
 
@@ -352,8 +384,8 @@ fn other_deductions(items: List<Deductions, Kind>) -> Eval<bool> {
 outcomes! {
     DeductionKind {
         PropertyTax => PROPERTY_TAX_PAID,
-        GiftOfMoney => CHARITABLE_GIFTS,
-        GiftOfThings => CHARITABLE_GIFTS,
+        GiftOfMoney => GIFTS_OF_MONEY,
+        GiftOfThings => GIFTS_OF_THINGS,
         Medical => MEDICAL_EXPENSES,
         EarlierStateTax => STATE_INCOME_TAX_PAID,
         UnionDues => "Only New York lets people deduct them.",
@@ -364,11 +396,15 @@ outcomes! {
 pub const RULES: &[Rule] = &[
     STATE_INCOME_TAX_PAID,
     PROPERTY_TAX_PAID,
+    STATE_TAXES_PAID,
     STATE_TAX_DEDUCTION_V2023,
     STATE_TAX_DEDUCTION_V2025,
     MORTGAGE_INTEREST,
+    GIFTS_OF_MONEY,
+    GIFTS_OF_THINGS,
     CHARITABLE_GIFTS,
     MEDICAL_EXPENSES,
+    MEDICAL_FLOOR,
     MEDICAL_DEDUCTION,
     ITEMIZED_DEDUCTIONS,
     ITEMIZES,
