@@ -1,0 +1,51 @@
+{
+  "title": "Form 1040",
+  "lines": [
+    {"label": "Filing Status, Single", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[0]", "format": "check", "when": "single", "box": "1"},
+    {"label": "Filing Status, Married filing jointly", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[1]", "format": "check", "when": "married_joint", "box": "3"},
+    {"label": "Filing Status, Married filing separately", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[2]", "format": "check", "when": "married_separate", "box": "4"},
+    {"label": "Filing Status, Head of household", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].c1_3[0]", "format": "check", "when": "head_of_household", "box": "2"},
+    {"label": "Filing Status, Qualifying surviving spouse", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].c1_3[1]", "format": "check", "when": "surviving_spouse", "box": "5"},
+    {"label": "Someone can claim, You as a dependent", "fact": "facts.person.can_be_claimed", "person": 1, "field": "topmostSubform[0].Page1[0].c1_6[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "Someone can claim, Your spouse as a dependent", "fact": "facts.person.can_be_claimed", "person": 2, "field": "topmostSubform[0].Page1[0].c1_7[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "Age/Blindness, You are blind", "fact": "facts.person.blind", "person": 1, "field": "topmostSubform[0].Page1[0].c1_10[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "Age/Blindness, Spouse is blind", "fact": "facts.person.blind", "person": 2, "field": "topmostSubform[0].Page1[0].c1_12[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "1a", "fact": "us.wages", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "dollars"},
+    {"label": "2b", "fact": "us.taxable_interest", "field": "topmostSubform[0].Page1[0].f1_43[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "9", "fact": "us.total_income", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_54[0]", "format": "dollars"},
+    {"label": "11", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_56[0]", "format": "dollars"},
+    {"label": "12", "fact": "us.standard_deduction", "field": "topmostSubform[0].Page1[0].f1_57[0]", "format": "dollars"},
+    {"label": "15", "fact": "us.taxable_income", "field": "topmostSubform[0].Page1[0].f1_60[0]", "format": "dollars"},
+    {"label": "16", "fact": "us.income_tax", "field": "topmostSubform[0].Page2[0].f2_02[0]", "format": "dollars"},
+    {"label": "24", "fact": "us.total_tax", "field": "topmostSubform[0].Page2[0].f2_10[0]", "format": "dollars"},
+    {"label": "25a", "fact": "us.withheld_from_wages", "field": "topmostSubform[0].Page2[0].f2_11[0]", "format": "dollars"},
+    {"label": "25b", "fact": "us.withheld_from_interest", "field": "topmostSubform[0].Page2[0].f2_12[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "33", "fact": "us.total_payments", "field": "topmostSubform[0].Page2[0].f2_22[0]", "format": "dollars"},
+    {"label": "34", "fact": "us.refund", "field": "topmostSubform[0].Page2[0].f2_23[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "35a", "fact": "us.refund", "field": "topmostSubform[0].Page2[0].f2_24[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "37", "fact": "us.amount_owed", "field": "topmostSubform[0].Page2[0].f2_28[0]", "format": "dollars", "blank_if_zero": true}
+  ],
+  "unplaced": [
+    {"fact": "us.other_income", "why": "It mixes lines 3b to 8. Each needs a fact of its own.", "must_be_zero": true},
+    {"fact": "us.adjustments", "why": "Line 10 comes from Schedule 1, which has no map yet.", "must_be_zero": true},
+    {"fact": "us.nonrefundable_credits", "why": "Lines 19 and 20 come from schedules that have no maps yet.", "must_be_zero": true},
+    {"fact": "us.other_taxes", "why": "Line 23 comes from Schedule 2, which has no map yet.", "must_be_zero": true},
+    {"fact": "us.other_payments", "why": "It mixes line 26 with Schedule 3, line 10. Each needs a fact of its own.", "must_be_zero": true},
+    {"fact": "us.refundable_credits", "why": "Lines 27 to 31 come from forms that have no maps yet.", "must_be_zero": true}
+  ],
+  "by_hand": [
+    {"label": "Top of page 1", "what": "Names, Social Security numbers and address"},
+    {"label": "Digital Assets", "what": "Yes or No. Everyone must answer it."},
+    {"label": "Presidential Election Campaign", "what": "Optional"},
+    {"label": "Age/Blindness", "what": "Mark the box for anyone born before January 2, 1960"},
+    {"label": "1z", "what": "Lines 1a to 1h added together"},
+    {"label": "14", "what": "Lines 12 and 13 added together"},
+    {"label": "18", "what": "Lines 16 and 17 added together"},
+    {"label": "22", "what": "Line 18 less line 21, or 0 if that is less than zero"},
+    {"label": "25d", "what": "Lines 25a to 25c added together"},
+    {"label": "35b to 35d", "what": "For a refund by direct deposit, the bank's routing number, the kind of account and its number"},
+    {"label": "Third Party Designee", "what": "Yes or No"},
+    {"label": "Sign Here", "what": "Signature, date, occupation, phone number and email address"},
+    {"label": "Schedule B", "what": "Needed if taxable interest is over $1,500. We can't fill it in yet."}
+  ]
+}
