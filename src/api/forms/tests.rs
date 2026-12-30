@@ -378,6 +378,8 @@ fn check_case(name: &str, case: &str, needed: &str) {
     let case: Reply = serde_json::from_str(case).unwrap();
     let year = case["year"].as_u64().unwrap();
     let expected = case["expect"].as_array().unwrap();
+    let people = &case["household"]["returns"][0]["people"];
+    let mut checked = 0;
     let reply: Reply = serde_json::from_str(&forms(&saved).unwrap()).unwrap();
     let mut found = Vec::new();
     for status in reply["forms"].as_array().unwrap() {
@@ -403,23 +405,36 @@ fn check_case(name: &str, case: &str, needed: &str) {
         let (.., map) = BLANKS.iter().find(|(known, ..)| *known == path).unwrap();
         let map: Reply = serde_json::from_str(map).unwrap();
         for line in map["lines"].as_array().unwrap() {
-            let mut same = expected.iter().filter(|e| e["fact"] == line["fact"]);
-            let Some(expected) = same.next().filter(|_| line["format"] == "dollars") else {
-                continue;
+            // Someone who isn't on the return has no expected answers.
+            let of = line["person"].as_u64().map(|person| {
+                let id = &people[usize::try_from(person).unwrap() - 1];
+                format!("person/{}", id.as_str().unwrap_or_default())
+            });
+            let answers = (expected.iter())
+                .filter(|e| e["fact"] == line["fact"])
+                .filter(|e| of.as_ref().is_none_or(|of| e["of"] == **of));
+            let lines = match &line["field"] {
+                Reply::Array(rows) => rows.clone(),
+                field => vec![field.clone()],
             };
-            let (Some(amount), Some(field)) = (expected["value"].as_str(), line["field"].as_str())
-            else {
-                continue;
-            };
-            let blank = amount == "0" && line["blank_if_zero"] == true;
-            let expected = (!blank).then(|| Put::Text(amount.into()));
-            assert_eq!(
-                filled[field].value, expected,
-                "{name} {form} {}",
-                line["label"]
-            );
+            for (answer, field) in answers.zip(lines) {
+                let put = match (&answer["value"], line["format"].as_str().unwrap()) {
+                    (Reply::String(amount), "dollars") => {
+                        let blank = amount == "0" && line["blank_if_zero"] == true;
+                        (!blank).then(|| Put::Text(amount.clone()))
+                    }
+                    (answer, "check") if *answer == line["when"] => {
+                        Some(Put::Check(line["box"].as_str().unwrap().into()))
+                    }
+                    _ => continue,
+                };
+                let on_form = &filled[field.as_str().unwrap()].value;
+                assert_eq!(*on_form, put, "{name} {form} {}", line["label"]);
+                checked += 1;
+            }
         }
     }
+    assert!(checked > 30, "{name} only had {checked}");
     assert_eq!(found.join(" "), needed, "{name}");
 }
 
@@ -434,12 +449,15 @@ macro_rules! check_cases {
 fn a_return_has_the_forms_it_needs() {
     check_cases! {
         "2023-city-two-jobs": "f1040 it201 it2"
+        "2023-city-household-credit": "f1040 it201 it2"
+        "2023-city-rollover-and-early-pension": "f1040 it201 it2"
         "2023-couple-city-dividends-over-250000": "f1040 f1040s2 f1040s3 f1040sb f8995 f8960 it201 it2"
         "2023-couple-homeowners": "f1040 f1040sa it201 it196 it2"
         "2023-dividends-form-8995-a": "f1040 f1040s2 f1040sb f8995a f8959 f8960 it201 it2"
         "2023-minimum-tax-while-itemizing": "f1040 f1040s2 f1040s3 f1040sa f1040sb f6251 f8995a f8960 it201 it196 it2"
         "2023-retired-couple-iras-and-pensions": "f1040 f1040sb it201 it1099r"
         "2023-retired-medical-costs": "f1040 f1040sa f1040sb it201 it196 it1099r"
+        "2024-city-government-pension": "f1040 it201 it2"
         "2024-couple-index-funds": "f1040 f1040s3 f1040sb f8995 it201 it2"
         "2024-early-withdrawal": "f1040 f1040s2 it201 it2"
         "2024-high-income-old-mortgage": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it196 it2"
@@ -448,8 +466,28 @@ fn a_return_has_the_forms_it_needs() {
         "2025-couple-city-tax-limit-shrinks": "f1040 f1040s2 f1040sa f1040sb f8995a f8959 f8960 it201 it196 it2"
         "2025-couple-early-ira": "f1040 f1040s2 it201 it2"
         "2025-dividends-minimum-tax": "f1040 f1040s2 f1040s3 f1040sb f6251 f8995a f8960 it201 it2"
+        "2025-ira-rollover-to-plan": "f1040 it201 it2"
         "2025-older-couple-itemizes": "f1040 f1040s1a f1040sa f1040sb f8995 it201 it196 it1099r"
         "2025-retired-couple-dividends": "f1040 f1040s1a f1040s3 f1040sb f8995 it201"
+        "2025-roth-and-ira": "f1040 f1040s1a f1040sb it201 it1099r"
         "2025-single-senior-deduction-phase-out": "f1040 f1040s1a f1040sb it201 it2"
     }
+}
+
+/// The parts of a schedule that a case's expected amounts don't name.
+#[test]
+fn schedule_b_lists_each_payer() {
+    let case = include_str!("../../../cases/us-ny-2025-older-couple-itemizes.json");
+    let expected = [
+        ("1.Line1_ReadOrder.f1_03", "Invented Savings Bank"), // 1
+        ("1.f1_04", "6110"),
+        ("1.f1_31", "6110"),                                 // 2
+        ("1.f1_33", "6110"),                                 // 4
+        ("1.ReadOrderControl.f1_34", "Invented Index Fund"), // 5
+        ("1.f1_35", "18241"),
+        ("1.f1_64", "18241"),                      // 6
+        ("1.TagcorrectingSubform.c1_1[1]", "X 2"), // 7a, No
+        ("1.c1_3[1]", "X 2"),                      // 8, No
+    ];
+    check(case, "us/2025/f1040sb", &expected);
 }

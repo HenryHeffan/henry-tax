@@ -11,7 +11,8 @@ use std::ops::RangeInclusive;
 
 use crate::cases;
 use crate::engine::{Basis, FactKey, Kind, Module, Outcome, Rule, Ruleset, Scope};
-use crate::{forms, rulebook};
+use crate::forms;
+use crate::rulebook;
 
 /// Where the facts live that people and documents tell us.
 const WORLD: &str = "facts";
