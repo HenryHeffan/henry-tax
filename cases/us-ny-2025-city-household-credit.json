@@ -1,0 +1,386 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-city-household-credit",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions and Tax Table; 2025 Form IT-201 and its instructions (lines 28 to 80), and the 2025 New York State and City tax tables",
+  "worked_by": "case-writer-1",
+  "note": "A city resident with federal AGI of exactly 28,000, the most that gets a New York household credit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "itemizes": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "2001-01-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": true,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "27910.55",
+          "federal_withheld": "1230.00",
+          "social_security_wages": "27910.55",
+          "social_security_withheld": "1730.45",
+          "medicare_wages": "27910.55",
+          "medicare_withheld": "404.70",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "27910.55",
+                "withheld": "988.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "27910.55",
+                "withheld": "672.40"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "89.45",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "27911",
+      "working": "Form 1040 line 1a, W-2 box 1: 27,910.55, rounded to 27,911"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "89",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 89.45, rounded to 89"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "28000",
+      "working": "Form 1040 line 9: 27,911 + 89"
+    },
+    {
+      "fact": "us.agi",
+      "value": "28000",
+      "working": "Form 1040 line 11a: 28,000 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "12250",
+      "working": "Form 1040 line 15: 28,000 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "1235",
+      "working": "2025 Tax Table (Form 1040 instructions, pages 68-79). Table row 12,250 to 12,300, single column: 1,235"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "1235",
+      "working": "Form 1040 line 24: 1,235 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "1230",
+      "working": "Form 1040 line 25a, W-2 box 2: 1,230.00 = 1,230"
+    },
+    {
+      "fact": "us.withheld_from_interest",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "1230",
+      "working": "Form 1040 line 33: 1,230 + 0 + 0 other payments + 0 refundable credits"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 1,230 are not more than tax of 1,235, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "5",
+      "working": "Form 1040 line 37: 1,235 - 1,230"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "28000",
+      "working": "IT-201 line 33: 28,000 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "20000",
+      "working": "IT-201 lines 35 to 38: 28,000 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "937",
+      "working": "IT-201 line 39: 2025 New York State Tax Table. Table row 20,000 to 20,050, single column: 937"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "20",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 28,000 is over 25,000 but not over 28,000"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "917",
+      "working": "IT-201 lines 44 and 46: 937 - 20"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "1588",
+      "working": "IT-201 line 61: 917 state + 671 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "988",
+      "working": "IT-201 line 72, W-2 box 17: 988.00 = 988"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "1762",
+      "working": "IT-201 line 76: 63 (line 69) + 39 (line 69a) + 988 (line 72) + 672 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "174",
+      "working": "IT-201 lines 77 and 78: 1,762 - 1,588"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 1,588 is not more than payments of 1,762, so 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "671",
+      "working": "IT-201 line 47a: 2025 New York City Tax Table. Table row 20,000 to 20,050, single column: 671"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 4 (single): federal AGI of 28,000 is over 12,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "671",
+      "working": "IT-201 lines 49 and 54: 671 - 0"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 28,000 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "39",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (20,000 - 12,000) = 39.240, rounded to 39"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "672",
+      "working": "IT-201 line 73, W-2 box 19: 672.40, rounded to 672"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.older_or_blind",
+      "value": false,
+      "working": "Not born before January 2, 1961, and not blind"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "No W-2 box 12 code needs another form or line"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.high_income",
+      "value": false,
+      "working": "Schedule 2 instructions, lines 11 and 12 (Forms 8959 and 8960): Medicare wages and AGI are not over 200,000 for a single filer"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Total of W-2 box 4 is not over the yearly maximum in the Schedule 3 line 11 instructions"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_from_interest",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.high_income",
+      "value": false,
+      "working": "IT-201 line 39 instructions: New York AGI is not more than 107,650"
+    }
+  ]
+}

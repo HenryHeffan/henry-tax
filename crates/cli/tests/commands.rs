@@ -1,5 +1,4 @@
-//! Runs the program itself. The rules for real cases don't exist yet, so these use cases that
-//! need none.
+//! Runs the program itself, from the top of the repository as people do.
 
 use std::fs;
 use std::path::PathBuf;
@@ -8,6 +7,7 @@ use std::process::Command;
 fn run(args: &[&str]) -> (Option<i32>, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_henry-tax-cli"))
         .args(args)
+        .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
         .output()
         .unwrap();
     let text = [output.stdout, output.stderr].concat();

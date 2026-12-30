@@ -1,0 +1,203 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-found-young-investor",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040 instructions (EIC), 2024 Form W-2, Form 1099-INT, 2024 Form IT-201 instructions",
+  "worked_by": "case-writer-1",
+  "note": "A 23-year-old who can be claimed, moved during the year and has interest with foreign tax paid.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "itemizes": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "2001-01-02",
+        "blind": false,
+        "can_be_claimed": true,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": false,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": true,
+        "new_york_person.lived_or_worked_in_yonkers": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "9000.00",
+          "federal_withheld": "100.00",
+          "social_security_wages": "9000.00",
+          "social_security_withheld": "558.00",
+          "medicare_wages": "9000.00",
+          "medicare_withheld": "130.50",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": true,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "9000.00",
+                "withheld": "90.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Brokerage",
+          "interest": "2000.60",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": "600.40",
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": "4.12",
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": "15.00"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": true,
+      "working": "Someone else can claim them"
+    },
+    {
+      "fact": "us.found.older_or_blind",
+      "value": false,
+      "working": "Not born before January 2, 1960, and not blind"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": true,
+      "working": "The statutory employee box is checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "No W-2 box 12 code needs another form or line"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": true,
+      "working": "Form 1099-INT box 6 has 4.12"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 4 (no child): not born before January 2, 2000"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Total of W-2 box 4 is not over the yearly maximum in the Schedule 3 line 11 instructions"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": true,
+      "working": "Lived outside New York State for part of the year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": true,
+      "working": "A New York City resident for part of the year"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_from_interest",
+      "value": true,
+      "working": "Form 1099-INT box 17 has 15.00"
+    }
+  ]
+}

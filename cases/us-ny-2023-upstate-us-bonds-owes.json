@@ -1,0 +1,403 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-upstate-us-bonds-owes",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (lines 28 to 80), and the 2023 New York State and City tax tables",
+  "worked_by": "case-writer-1",
+  "note": "Lives outside the city, has interest on US bonds and owes both governments. New York taxable income is in the second-last row of the state tax table.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "itemizes": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1979-11-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "72500.00",
+          "federal_withheld": "7100.00",
+          "social_security_wages": "72500.00",
+          "social_security_withheld": "4495.00",
+          "medicare_wages": "72500.00",
+          "medicare_withheld": "1051.25",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1o1",
+                "label": "UNION",
+                "kind": "UnionDues",
+                "amount": "612.00"
+              }
+            ]
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "72500.00",
+                "withheld": "3200.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Treasury Account",
+          "interest": null,
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": "1850.50",
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        },
+        {
+          "id": "i2",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "412.75",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "72500",
+      "working": "Form 1040 line 1a, W-2 box 1: 72,500.00 = 72,500"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "2263",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 412.75 + 1,850.50 = 2,263.25, rounded to 2,263"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "74763",
+      "working": "Form 1040 line 9: 72,500 + 2,263"
+    },
+    {
+      "fact": "us.agi",
+      "value": "74763",
+      "working": "Form 1040 line 11: 74,763 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "13850",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: single, 13,850"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "60913",
+      "working": "Form 1040 line 15: 74,763 - 13,850"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "8711",
+      "working": "2023 Tax Table (Form 1040 instructions, pages 65-76). Table row 60,900 to 60,950, single column: 8,711"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "8711",
+      "working": "Form 1040 line 24: 8,711 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "7100",
+      "working": "Form 1040 line 25a, W-2 box 2: 7,100.00 = 7,100"
+    },
+    {
+      "fact": "us.withheld_from_interest",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "7100",
+      "working": "Form 1040 line 33: 7,100 + 0 + 0 other payments + 0 refundable credits"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 7,100 are not more than tax of 8,711, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "1611",
+      "working": "Form 1040 line 37: 8,711 - 7,100"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "1851",
+      "working": "IT-201 line 28, Form 1099-INT box 3: 1,850.50, rounded to 1,851"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "72912",
+      "working": "IT-201 line 33: 74,763 + 0 additions - 1,851"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "64912",
+      "working": "IT-201 lines 35 to 38: 72,912 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3406",
+      "working": "IT-201 line 39: 2023 New York State Tax Table. Table row 64,900 to 64,950, single column: 3,406"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 74,763 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "3406",
+      "working": "IT-201 lines 44 and 46: 3,406 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "3406",
+      "working": "IT-201 line 61: 3,406 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "3200",
+      "working": "IT-201 line 72, W-2 box 17: 3,200.00 = 3,200"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "3200",
+      "working": "IT-201 line 76: 0 (line 69) + 0 (line 69a) + 3,200 (line 72) + 0 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "0",
+      "working": "IT-201 lines 77 and 78: payments of 3,200 are not more than tax of 3,406, so 0"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "206",
+      "working": "IT-201 line 80: 3,406 - 3,200"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Never lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 48 is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.older_or_blind",
+      "value": false,
+      "working": "Not born before January 2, 1959, and not blind"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "No W-2 box 12 code needs another form or line"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.high_income",
+      "value": false,
+      "working": "Schedule 2 instructions, lines 11 and 12 (Forms 8959 and 8960): Medicare wages and AGI are not over 200,000 for a single filer"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI is not less than 17,640 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Total of W-2 box 4 is not over the yearly maximum in the Schedule 3 line 11 instructions"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_from_interest",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.high_income",
+      "value": false,
+      "working": "IT-201 line 39 instructions: New York AGI is not more than 107,650"
+    }
+  ]
+}

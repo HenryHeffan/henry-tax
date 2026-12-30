@@ -1,0 +1,276 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-found-two-employers",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040 instructions (Schedules 2 and 3), 2025 Form W-2 box 12 instructions, 2025 Form IT-201 instructions",
+  "worked_by": "case-writer-1",
+  "note": "Two W-2s with many things the rules do not cover. Three amounts are one cent or one dollar over their limits.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "itemizes": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1987-10-10",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": true,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "99500.50",
+          "federal_withheld": "17000.00",
+          "social_security_wages": "119500.50",
+          "social_security_withheld": "7408.79",
+          "medicare_wages": "119500.50",
+          "medicare_withheld": "1732.76",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": "500.00",
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "D",
+                "amount": "20000.00"
+              },
+              {
+                "id": "w1c2",
+                "code": "W",
+                "amount": "1200.00"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1o1",
+                "label": "414H",
+                "kind": "PublicPension414h",
+                "amount": "2400.00"
+              },
+              {
+                "id": "w1o2",
+                "label": "MISC",
+                "kind": "SomethingElse",
+                "amount": "75.00"
+              }
+            ]
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "99500.50",
+                "withheld": "4900.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "99500.50",
+                "withheld": "3300.00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p1",
+          "employer_ein": "00-0000002",
+          "wages": "80500.50",
+          "federal_withheld": "14000.00",
+          "social_security_wages": "58000.00",
+          "social_security_withheld": "3509.42",
+          "medicare_wages": "80500.50",
+          "medicare_withheld": "1167.26",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2c1",
+                "code": "AA",
+                "amount": "3500.01"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NJ",
+                "wages": "80500.50",
+                "withheld": "3100.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2l1",
+                "name": "YONKERS",
+                "place": "Yonkers",
+                "wages": "80500.50",
+                "withheld": "402.50"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.older_or_blind",
+      "value": false,
+      "working": "Not born before January 2, 1961, and not blind"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": true,
+      "working": "First W-2 has 500.00 in box 10"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": true,
+      "working": "First W-2 has code W, reported on Form 8889 (W-2 box 12 instructions)"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": true,
+      "working": "First W-2 has a box 14 amount that nobody could explain"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": true,
+      "working": "W-2 (2025) box 12 instructions: codes D and AA together, 20,000.00 + 3,500.01 = 23,500.01, over 23,500"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.high_income",
+      "value": true,
+      "working": "Form 8959 limit for a single filer: Medicare wages of 119,500.50 + 80,500.50 = 200,001.00, over 200,000"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": true,
+      "working": "Schedule 3 instructions, line 11 (2025): 7,408.79 + 3,509.42 = 10,918.21, over 10,918.20"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": true,
+      "working": "Worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": true,
+      "working": "The second W-2 is for New Jersey"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": true,
+      "working": "First W-2 has a public pension 414(h) amount in box 14 (IT-201 line 21)"
+    },
+    {
+      "fact": "ny.found.withheld_from_interest",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    }
+  ]
+}

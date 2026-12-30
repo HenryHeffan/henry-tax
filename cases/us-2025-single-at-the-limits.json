@@ -1,0 +1,259 @@
+{
+  "format": 1,
+  "id": "us-2025-single-at-the-limits",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions and Tax Computation Worksheet",
+  "worked_by": "case-writer-1",
+  "note": "Federal only. AGI, Medicare wages, Social Security tax and retirement deferrals are each exactly at the limit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "itemizes": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1974-04-04",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "176500.00",
+          "federal_withheld": "32100.00",
+          "social_security_wages": "176100.00",
+          "social_security_withheld": "10918.20",
+          "medicare_wages": "200000.00",
+          "medicare_withheld": "2900.00",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "D",
+                "amount": "23500.00"
+              },
+              {
+                "id": "w1c2",
+                "code": "DD",
+                "amount": "9100.00"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "176500.00",
+                "withheld": "10400.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "23500.00",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "176500",
+      "working": "Form 1040 line 1a, W-2 box 1: 176,500.00 = 176,500"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "23500",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 23,500.00 = 23,500"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "200000",
+      "working": "Form 1040 line 9: 176,500 + 23,500"
+    },
+    {
+      "fact": "us.agi",
+      "value": "200000",
+      "working": "Form 1040 line 11a: 200,000 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "184250",
+      "working": "Form 1040 line 15: 200,000 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "37067",
+      "working": "2025 Tax Computation Worksheet, Section A (single), row \"Over 103,350 but not over 197,300\": 184,250 x 0.24 = 44,220.00; - 7,153.00 = 37,067.00"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "37067",
+      "working": "Form 1040 line 24: 37,067 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "32100",
+      "working": "Form 1040 line 25a, W-2 box 2: 32,100.00 = 32,100"
+    },
+    {
+      "fact": "us.withheld_from_interest",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "32100",
+      "working": "Form 1040 line 33: 32,100 + 0 + 0 other payments + 0 refundable credits"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 32,100 are not more than tax of 37,067, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "4967",
+      "working": "Form 1040 line 37: 37,067 - 32,100"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.older_or_blind",
+      "value": false,
+      "working": "Not born before January 2, 1961, and not blind"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Codes D and DD need no other form or line"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "W-2 (2025) box 12 instructions: code D is limited to 23,500, and it is exactly 23,500"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.high_income",
+      "value": false,
+      "working": "Schedule 2 instructions, lines 11 and 12: Medicare wages of 176,500 + 23,500 = 200,000, and AGI of 176,500 + 23,500 = 200,000, are not more than 200,000"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): 10,918.20 withheld is exactly the maximum, not over it"
+    }
+  ]
+}
