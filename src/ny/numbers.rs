@@ -13,6 +13,22 @@ params! {
         tax_table_limit: Money,
         /// When New York AGI is over this, the tax computation worksheets apply.
         recapture_threshold: Money,
+        /// How much income the benefit of the lower rates is taken back over.
+        recapture_phase_in: Money,
+        /// The most taxable income for the first worksheet, for a single filer.
+        recapture_first_limit_single: Money,
+        /// The rate that the first worksheet works up to.
+        recapture_first_rate_single: Rate,
+        /// The New York AGI where each worksheet starts, by taxable income.
+        recapture_start_single: Schedule,
+        /// The printed Recapture Base amount, by taxable income.
+        recapture_base_single: Schedule,
+        /// The printed Incremental Benefit amount, by taxable income.
+        recapture_benefit_single: Schedule,
+        /// When New York AGI is over this, the top rate applies to all taxable income.
+        top_rate_threshold: Money,
+        /// The top rate.
+        top_rate: Rate,
         /// The household credit for a single filer, by federal AGI.
         household_credit_single: Schedule,
         /// The city's printed rate schedule.

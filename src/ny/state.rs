@@ -2,14 +2,19 @@
 
 use std::num::NonZeroU32;
 
-use super::numbers::{BasicStandardDeduction, HouseholdCreditSingle, TaxRates, TaxTableLimit};
-use super::unhandled::{AddedBack, HighIncome, NotResidentAllYear, OtherState};
+use super::numbers::{
+    BasicStandardDeduction, HouseholdCreditSingle, RecaptureBaseSingle, RecaptureBenefitSingle,
+    RecaptureFirstLimitSingle, RecaptureFirstRateSingle, RecapturePhaseIn, RecaptureStartSingle,
+    RecaptureThreshold, TaxRates, TaxTableLimit, TopRate, TopRateThreshold,
+};
+use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
 use super::{
-    Agi, HouseholdCredit, IncomeTax, OtherChanges, StandardDeduction, TaxAfterCredits,
-    TaxableIncome, UsBondInterest,
+    Agi, HouseholdCredit, IncomeTax, OtherChanges, RecapturedBenefit, StandardDeduction,
+    TaxAfterCredits, TaxableIncome, UsBondInterest,
 };
 use crate::engine::{
-    Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, Schedule, read_all, rule,
+    Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
+    read_all, rule,
 };
 use crate::facts::{FilingStatus, InterestForms, interest_forms};
 use crate::us;
@@ -95,11 +100,73 @@ fn income_tax(
     table_limit: Param<TaxTableLimit>,
     taxable: In<TaxableIncome>,
     status: In<FilingStatus>,
-    high_income: In<HighIncome>,
+    threshold: Param<RecaptureThreshold>,
+    agi: In<Agi>,
+    recaptured: In<RecapturedBenefit>,
 ) -> Eval<Money> {
-    let (rates, table_limit, taxable, status, _) =
-        read_all!(rates, table_limit, taxable, status, high_income)?;
-    Ok(tax_on(taxable, rates(status), table_limit))
+    let (rates, table_limit, taxable, status) = read_all!(rates, table_limit, taxable, status)?;
+    let (threshold, agi, recaptured) = read_all!(threshold, agi, recaptured)?;
+    let rates = rates(status);
+    // The tax computation worksheets use the rate schedule for any amount.
+    let tax = if agi > threshold {
+        rates.at(taxable).round(RoundTo::Dollar, Rounding::HalfUp)
+    } else {
+        tax_on(taxable, rates, table_limit)
+    };
+    Ok(tax + recaptured)
+}
+
+// Worksheets 7 to 11, for a single filer. The rules around this one stop every other status.
+#[rule(
+    fact = RecapturedBenefit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, Tax computation, \
+            New York adjusted gross income of more than $107,650",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each number in the worksheets"
+)]
+fn recaptured_benefit(
+    rates: Param<TaxRates>,
+    threshold: Param<RecaptureThreshold>,
+    phase_in: Param<RecapturePhaseIn>,
+    first_limit: Param<RecaptureFirstLimitSingle>,
+    first_rate: Param<RecaptureFirstRateSingle>,
+    start: Param<RecaptureStartSingle>,
+    base: Param<RecaptureBaseSingle>,
+    benefit: Param<RecaptureBenefitSingle>,
+    top_threshold: Param<TopRateThreshold>,
+    top_rate: Param<TopRate>,
+    agi: In<Agi>,
+    taxable: In<TaxableIncome>,
+    status: In<FilingStatus>,
+    other_status: In<OtherStatus>,
+) -> Eval<Money> {
+    let (agi, threshold) = read_all!(agi, threshold)?;
+    if agi <= threshold {
+        return Ok(Money::ZERO);
+    }
+    let (rates, taxable, status, _) = read_all!(rates, taxable, status, other_status)?;
+    let (top_threshold, top_rate) = read_all!(top_threshold, top_rate)?;
+    let (first_limit, first_rate) = read_all!(first_limit, first_rate)?;
+    let (phase_in, start, base, benefit) = read_all!(phase_in, start, base, benefit)?;
+
+    let dollars = |amount: ExactAmount| amount.round(RoundTo::Dollar, Rounding::HalfUp);
+    let from_schedule = dollars(rates(status).at(taxable));
+    if agi > top_threshold {
+        return Ok(dollars(taxable * top_rate) - from_schedule);
+    }
+    let benefit = if taxable <= first_limit {
+        dollars(taxable * first_rate) - from_schedule
+    } else {
+        dollars(benefit.at(taxable))
+    };
+    let excess = (agi - dollars(start.at(taxable))).max(Money::ZERO);
+    let share = Rate::ratio(excess.min(phase_in), phase_in, 4, Rounding::HalfUp);
+    let share = share.unwrap_or(Rate::ONE);
+    Ok(dollars(base.at(taxable)) + dollars(benefit * share))
 }
 
 /// Below the limit this is what the printed table shows: the tax on the middle of its row. It
@@ -167,6 +234,7 @@ pub const RULES: &[Rule] = &[
     STANDARD_DEDUCTION,
     TAXABLE_INCOME,
     INCOME_TAX,
+    RECAPTURED_BENEFIT,
     HOUSEHOLD_CREDIT,
     TAX_AFTER_CREDITS,
 ];

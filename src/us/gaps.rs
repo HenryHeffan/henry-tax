@@ -122,7 +122,7 @@ unsupported! {
     applies_if = found::SelfEmploymentTax,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "We can't work out self-employment tax on pay from a church yet.",
+    reason = "We can't work out self-employment tax yet. It can be due on pay from a church, a foreign government or an international organization.",
 }
 
 unsupported! {

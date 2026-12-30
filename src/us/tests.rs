@@ -33,6 +33,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<person::CanBeClaimed>(false)
         .set::<person::NonresidentAlien>(false)
         .set::<person::HadChurchPay>(false)
+        .set::<person::HadForeignGovernmentPay>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
 }
@@ -254,6 +255,14 @@ fn answers_that_stop_the_return() {
         [gap("temporary_deductions")]
     );
     assert!(tips(2024).blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn pay_from_a_foreign_government() {
+    stops(
+        |s| s.set::<person::HadForeignGovernmentPay>(true),
+        "unhandled.self_employment_tax",
+    );
 }
 
 #[test]

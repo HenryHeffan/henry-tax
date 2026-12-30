@@ -68,7 +68,7 @@ facts! {
         older_or_blind: bool,
         /// Whether the filer was a nonresident alien at any time.
         nonresident: bool,
-        /// Whether the filer may owe self-employment tax on pay from a church.
+        /// Whether the filer may owe self-employment tax on pay from an employer.
         self_employment_tax: bool,
         /// Whether a W-2 has a box we can't handle.
         special_w2_box: bool,
@@ -106,7 +106,7 @@ facts! {
         nonresident: bool,
         /// Itemized deductions.
         itemizing: bool,
-        /// Self-employment tax on pay from a church.
+        /// Self-employment tax on pay from an employer.
         self_employment_tax: bool,
         /// Alternative minimum tax on incentive stock options.
         alternative_minimum_tax: bool,

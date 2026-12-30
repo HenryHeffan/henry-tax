@@ -1,15 +1,12 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
-use super::Agi;
 use super::found::{
-    AddedBack, HighIncome, NotResidentAllYear, OtherState, PartYearCityResident,
-    PossibleCityResident, WithheldFromInterest, Yonkers,
+    AddedBack, NotResidentAllYear, OtherState, PartYearCityResident, PossibleCityResident,
+    WithheldFromInterest, Yonkers,
 };
-use super::numbers::RecaptureThreshold;
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
-    rule,
+    Eval, List, Money, Person, Return, Rule, all_known, any_known, outcomes, rule,
 };
 use crate::facts::new_york_person::{
     CityHomeFor184Days, CityResidentAllYear, CityResidentPartOfYear, LivedOrWorkedInYonkers,
@@ -111,17 +108,6 @@ fn withheld_from_interest(forms: List<InterestForms, interest_forms::StateWithhe
     })
 }
 
-#[rule(
-    fact = HighIncome,
-    scope = Return,
-    years = 2023..,
-    cite = "Instructions for Form IT-201, line 39",
-)]
-fn high_income(limit: Param<RecaptureThreshold>, agi: In<Agi>) -> Eval<bool> {
-    let (limit, agi) = read_all!(limit, agi)?;
-    Ok(agi > limit)
-}
-
 outcomes! {
     facts::State {
         NY => STATE_WITHHELD,
@@ -194,5 +180,4 @@ pub const RULES: &[Rule] = &[
     OTHER_STATE,
     ADDED_BACK,
     WITHHELD_FROM_INTEREST,
-    HIGH_INCOME,
 ];

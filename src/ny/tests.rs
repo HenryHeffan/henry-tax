@@ -296,18 +296,55 @@ fn forms_that_stop_the_return() {
     assert!(dues.blocked::<Refund>().is_empty());
 }
 
+/// The tax for a New York AGI, with the standard deduction of $8,000.
+fn tax_at(year: u16, agi: i64) -> (Money, Money) {
+    let scenario = city_worker(year).set::<Agi>(Money::dollars(agi));
+    assert!(scenario.blocked::<Refund>().is_empty());
+    (
+        dollars::<RecapturedBenefit>(&scenario),
+        dollars::<IncomeTax>(&scenario),
+    )
+}
+
+// Each is worked line by line from tax computation worksheets 7 to 11.
 #[test]
-fn the_recapture_threshold() {
+fn higher_incomes() {
     for year in YEARS {
-        for (agi, over) in [(107_649, false), (107_650, false), (107_651, true)] {
-            let scenario = city_worker(year).set::<Agi>(Money::dollars(agi));
-            assert_eq!(scenario.eval::<found::HighIncome>(), Ok(over));
-            let expected: &[String] = if over {
-                &[gap("unhandled.high_income")]
-            } else {
-                &[]
-            };
-            assert_eq!(scenario.blocked::<Refund>(), expected);
+        for (agi, recaptured, tax) in [
+            // At the threshold only the schedule applies: 4,271 + 6% of 19,000 = 5,411.
+            (107_650, 0, 5_411),
+            // Worksheet 7. Line 3 is 6% of 99,651 = 5,979, line 4 is 5,411 and line 5 is 568.
+            // Line 7 rounds 0.00002 to 0, and 1/10,000 needs an excess of at least $2.50.
+            (107_651, 0, 5_411),
+            // 568 x 0.5 = 284. Line 4: 4,271 + 6% of 44,000 = 6,911. 6% of 124,650 = 7,479.
+            (132_650, 284, 7_195),
+            // 0.99998 rounds to 1. 6% of 149,649 = 8,979.
+            (157_649, 568, 8_979),
+            // 6% of 149,650 = 8,979.
+            (157_650, 568, 8_979),
+            // The last dollar of worksheet 7: 6% of 215,400 = 12,924.
+            (223_400, 568, 12_924),
+            // Worksheet 8. 8,001 / 50,000 = 0.1600, and 1,831 x 0.16 = 292.96.
+            (223_401, 861, 13_217),
+            // From $265,400 all of it: 12,356 + 6.85% of 42,000 = 15,233, plus 568 + 1,831.
+            (265_400, 2_399, 17_632),
+            // The last dollar of worksheet 8: 71,413 + 2,399, where 71,413 is
+            // 12,356 + 6.85% of 862,150 = 71,413.28.
+            (1_085_550, 2_399, 73_812),
+            // Worksheet 9. 8,001 / 50,000 = 0.1600, and 30,172 x 0.16 = 4,827.52.
+            (1_085_551, 7_227, 78_640),
+            // 9.65% of 3,922,450 = 378,516.43, and 71,413 more is 449,929.
+            (5_008_000, 32_571, 482_500),
+            // Worksheet 10. 32,500 x 0.16 = 5,200.
+            (5_008_001, 37_771, 487_700),
+            // 10.3% of 19,992,000 = 2,059,176, and 449,929 more is 2,509,105.
+            (25_000_000, 65_071, 2_574_176),
+            // Worksheet 11: 10.9% of 24,992,001 = 2,724,128.11.
+            (25_000_001, 215_023, 2_724_128),
+        ] {
+            let found = tax_at(year, agi);
+            let expected = (Money::dollars(recaptured), Money::dollars(tax));
+            assert_eq!(found, expected, "{year} {agi}");
         }
     }
 }

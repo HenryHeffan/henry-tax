@@ -72,5 +72,9 @@ facts! {
         /// and Medicare tax. They may owe self-employment tax on it.
         #[ask("Were you paid as a member of the clergy, or by a church or religious organization that didn't withhold Social Security and Medicare tax?")]
         had_church_pay: bool,
+        /// Whether they were a US citizen working in the United States for a foreign government or
+        /// an international organization. They may owe self-employment tax on the pay.
+        #[ask("Are you a US citizen who worked in the United States for a foreign government, the United Nations or another international organization?")]
+        had_foreign_government_pay: bool,
     }
 }

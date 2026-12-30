@@ -15,7 +15,9 @@ use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
     rule,
 };
-use crate::facts::person::{BirthDate, Blind, CanBeClaimed, HadChurchPay, NonresidentAlien};
+use crate::facts::person::{
+    BirthDate, Blind, CanBeClaimed, HadChurchPay, HadForeignGovernmentPay, NonresidentAlien,
+};
 use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
 use crate::facts::{
@@ -76,10 +78,16 @@ fn nonresident(people: List<Person, NonresidentAlien>) -> Eval<bool> {
     scope = Return,
     years = 2023..,
     cite = "Publication 517, Social Security Coverage; \
-            Instructions for Form 1040, Schedule 2, line 4",
+            Instructions for Schedule SE, U.S. Citizens Employed by Foreign Governments",
 )]
-fn self_employment_tax(people: List<Person, HadChurchPay>) -> Eval<bool> {
-    people.any(HadChurchPay, |yes| yes)
+fn self_employment_tax(
+    church: List<Person, HadChurchPay>,
+    foreign: List<Person, HadForeignGovernmentPay>,
+) -> Eval<bool> {
+    any_known([
+        church.any(HadChurchPay, |yes| yes),
+        foreign.any(HadForeignGovernmentPay, |yes| yes),
+    ])
 }
 
 // Box 8 needs Form 4137, box 10 Form 2441 and a statutory employee Schedule C. Box 11 can mean

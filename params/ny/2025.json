@@ -26,6 +26,44 @@
     "note": "Above this, the tax computation worksheets apply.",
     "value": 107650
   },
+  "recapture_phase_in": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheets 7 to 10",
+    "note": "The benefit of the lower rates is taken back over this much income.",
+    "value": 50000
+  },
+  "recapture_first_limit_single": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheet 7",
+    "note": "Up to this taxable income, worksheet 7 applies.",
+    "value": 215400
+  },
+  "recapture_first_rate_single": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheet 7, line 3",
+    "value": "0.06"
+  },
+  "recapture_start_single": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheets 7 (line 6) and 8 to 10 (line 6)",
+    "note": "The New York adjusted gross income where each worksheet starts, by taxable income.",
+    "value": [[0, 107650, 0], [215400, 215400, 0], [1077550, 1077550, 0], [5000000, 5000000, 0]]
+  },
+  "recapture_base_single": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheets 8 to 10, line 4",
+    "note": "The Recapture Base amount, by taxable income. Worksheet 7 has none.",
+    "value": [[0, 0, 0], [215400, 568, 0], [1077550, 2399, 0], [5000000, 32571, 0]]
+  },
+  "recapture_benefit_single": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheets 8 to 10, line 5",
+    "note": "The Incremental Benefit amount, by taxable income. Worksheet 7 works out its own.",
+    "value": [[0, 0, 0], [215400, 1831, 0], [1077550, 30172, 0], [5000000, 32500, 0]]
+  },
+  "top_rate_threshold": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheet 11",
+    "note": "When New York AGI is over this, one rate applies to everything.",
+    "value": 25000000
+  },
+  "top_rate": {
+    "source": "Instructions for Form IT-201 (2025), Tax computation, New York adjusted gross income of more than $107,650, worksheet 11, line 2",
+    "value": "0.109"
+  },
   "household_credit_single": {
     "source": "Instructions for Form IT-201 (2025), line 40, household credit table 1",
     "value": [[0, 75, 0], [5000, 60, 0], [6000, 50, 0], [7000, 45, 0], [20000, 40, 0], [25000, 20, 0], [28000, 0, 0]]

@@ -27,6 +27,9 @@ facts! {
         taxable_income: Money,
         /// New York State income tax, before credits.
         income_tax: Money,
+        /// The benefit of the lower tax rates that is taken back when New York AGI is over
+        /// $107,650. It is part of the income tax.
+        recaptured_benefit: Money,
         /// The household credit.
         household_credit: Money,
         /// New York State income tax, after credits.
@@ -83,8 +86,6 @@ facts! {
         added_back: bool,
         /// Whether a state withheld tax from interest.
         withheld_from_interest: bool,
-        /// Whether income is high enough for the tax computation worksheets.
-        high_income: bool,
     }
 }
 
@@ -105,8 +106,6 @@ facts! {
         added_back: bool,
         /// State tax withheld from interest.
         withheld_from_interest: bool,
-        /// The tax computation worksheets.
-        high_income: bool,
         /// The state and city earned income credits.
         earned_income_credit: bool,
         /// Payments other than withholding.

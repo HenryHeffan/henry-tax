@@ -96,15 +96,6 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::HighIncome,
-    years = 2023..,
-    applies_if = found::HighIncome,
-    otherwise = false,
-    effect = MayUnderpay,
-    reason = "We can't yet work out New York tax for higher New York incomes.",
-}
-
-unsupported! {
     fact = unhandled::EarnedIncomeCredit,
     years = 2023..,
     applies_if = us::found::LowEarnedIncome,
@@ -133,7 +124,6 @@ pub const RULES: &[Rule] = &[
     OTHER_STATE,
     ADDED_BACK,
     WITHHELD_FROM_INTEREST,
-    HIGH_INCOME,
     EARNED_INCOME_CREDIT,
     OTHER_PAYMENTS,
 ];
