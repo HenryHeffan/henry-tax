@@ -522,7 +522,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "2011",
-      "working": "IT-201 line 72, W-2 box 17 and Form 1099-R box 14: 1,780.50 + 230.49 = 2,010.99, rounded to 2,011. Adding the rounded amounts on Forms IT-2 and IT-1099-R gives the same: 1,781 + 230 = 2,011"
+      "working": "IT-201 line 72, Form IT-2 box 17a and Form IT-1099-R box 14, each in whole dollars: 1,780.50 is 1,781 and 230.49 is 230; 1,781 + 230 = 2,011"
     },
     {
       "fact": "ny.city.withheld",

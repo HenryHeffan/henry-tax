@@ -347,7 +347,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "2753",
-      "working": "IT-201 line 72, W-2 box 17: 2,350.31 + 402.95 = 2,753.26, rounded to 2,753"
+      "working": "IT-201 line 72, Form IT-2 box 17a, each W-2 in whole dollars: 2,350.31 is 2,350 and 402.95 is 403; 2,350 + 403 = 2,753"
     },
     {
       "fact": "ny.total_payments",

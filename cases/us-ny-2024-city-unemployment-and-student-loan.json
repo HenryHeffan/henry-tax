@@ -375,7 +375,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "1537",
-      "working": "IT-201 line 72, W-2 box 17 and Form 1099-G box 11: 1,290.10 + 246.50 = 1,536.60, rounded to 1,537"
+      "working": "IT-201 line 72, Form IT-2 box 17a and Form 1099-G box 11, each in whole dollars: 1,290.10 is 1,290 and 246.50 is 247; 1,290 + 247 = 1,537"
     },
     {
       "fact": "ny.total_payments",

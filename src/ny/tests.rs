@@ -215,12 +215,29 @@ fn school_tax_credits() {
 }
 
 #[test]
-fn cents_are_added_before_rounding() {
-    let scenario = with_state(city_worker(2025), "s2", State::NY, Money::cents(30));
-    let scenario = with_state(scenario, "s3", State::NY, Money::cents(20));
-    let scenario = with_place(scenario, "l2", TaxPlace::NewYorkCity, Money::cents(49));
-    assert_eq!(dollars::<StateWithheld>(&scenario), Money::dollars(2_901));
-    assert_eq!(dollars::<city::Withheld>(&scenario), Money::dollars(2_000));
+fn withheld_tax_is_the_sum_of_the_whole_dollars_on_the_attached_forms() {
+    for year in YEARS {
+        for (cents, each) in [(49, 0), (50, 1), (51, 1)] {
+            let cents = Money::cents(cents);
+            let scenario = with_state(city_worker(year), "s2", State::NY, cents);
+            let scenario = with_state(scenario, "s3", State::NY, cents);
+            let scenario = with_place(scenario, "l2", TaxPlace::NewYorkCity, cents);
+            let scenario = with_place(scenario, "l3", TaxPlace::NewYorkCity, cents);
+            let withheld = dollars::<StateWithheld>(&scenario);
+            assert_eq!(withheld, Money::dollars(2_900 + 2 * each), "{year}");
+            let withheld = dollars::<city::Withheld>(&scenario);
+            assert_eq!(withheld, Money::dollars(2_000 + 2 * each), "{year}");
+        }
+        // Forms 1099-G aren't copied onto another form, so their cents are added first.
+        let mut scenario = city_worker(year);
+        for id in ["u1", "u2"] {
+            let about = &format!("unemployment_forms/{id}");
+            scenario = with_unemployment(scenario, id, Money::dollars(1))
+                .set_on::<unemployment_forms::StateWithheld>(about, Money::cents(25));
+        }
+        let withheld = dollars::<StateWithheld>(&scenario);
+        assert_eq!(withheld, Money::dollars(2_901), "{year}");
+    }
 }
 
 /// Checks that a change to an ordinary return stops the New York refund, for one reason only, and

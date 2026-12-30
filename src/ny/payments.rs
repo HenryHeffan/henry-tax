@@ -3,7 +3,8 @@
 use super::unhandled::{EarnedIncomeCredit, WithheldOn1099s, Yonkers};
 use super::{
     AmountOwed, EstimatedPayments, Refund, RefundableCredits, StateWithheld, TaxAfterCredits,
-    TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax, city,
+    TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax, city, retirement_form_state,
+    w2_locality, w2_state,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::w2s::{localities, states};
@@ -48,19 +49,21 @@ fn total_tax(
     Ok(state + local + use_tax)
 }
 
+// The amounts on Forms IT-2 and IT-1099-R are already in whole dollars, and New York says to add up
+// those. A 1099-G is attached as it is, so its cents are added first.
 #[rule(
     fact = StateWithheld,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form IT-201, line 72",
+    cite = "Instructions for Form IT-201, line 72; Form IT-2 (back), \"Transfer the tax withheld amounts\"; Form IT-1099-R (back), \"Transfer the information\"",
 )]
 pub fn state_withheld(
-    wages: List<w2s::States, (states::State, states::Withheld)>,
+    wages: List<w2s::States, (states::State, w2_state::Withheld)>,
     retirement: List<
         retirement_forms::States,
         (
             retirement_forms::states::State,
-            retirement_forms::states::Withheld,
+            retirement_form_state::Withheld,
         ),
     >,
     unemployment: List<
@@ -69,15 +72,17 @@ pub fn state_withheld(
     >,
 ) -> Eval<Money> {
     let new_york = |state| state == State::NY;
-    let wages = wages.only(states::State, new_york).sum(states::Withheld)?;
+    let wages = wages
+        .only(states::State, new_york)
+        .sum(w2_state::Withheld)?;
     let retirement = retirement
         .only(retirement_forms::states::State, new_york)
-        .sum(retirement_forms::states::Withheld)?;
+        .sum(retirement_form_state::Withheld)?;
     let unemployment = unemployment
         .only(unemployment_forms::State, new_york)
-        .sum(unemployment_forms::StateWithheld)?;
-    let total = wages + retirement + unemployment;
-    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+        .sum(unemployment_forms::StateWithheld)?
+        .round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok(wages + retirement + unemployment)
 }
 
 // Someone who isn't a city resident still gets back tax withheld by mistake.
@@ -85,15 +90,13 @@ pub fn state_withheld(
     fact = city::Withheld,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form IT-201, line 73",
+    cite = "Instructions for Form IT-201, line 73; Form IT-2 (back), \"Transfer the tax withheld amounts\"",
 )]
 pub fn city_withheld(
-    rows: List<w2s::Localities, (localities::Place, localities::Withheld)>,
+    rows: List<w2s::Localities, (localities::Place, w2_locality::Withheld)>,
 ) -> Eval<Money> {
-    let total = rows
-        .only(localities::Place, |place| place == TaxPlace::NewYorkCity)
-        .sum(localities::Withheld)?;
-    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+    rows.only(localities::Place, |place| place == TaxPlace::NewYorkCity)
+        .sum(w2_locality::Withheld)
 }
 
 // The amount is only asked for once someone says that they paid something directly.

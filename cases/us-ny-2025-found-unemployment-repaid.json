@@ -168,7 +168,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "2008",
-      "working": "IT-201 line 72, W-2 box 17 and Form 1099-G box 11: 1,850.00 + 157.50 = 2,007.50, rounded to 2,008"
+      "working": "IT-201 line 72, Form IT-2 box 17a and Form 1099-G box 11, each in whole dollars: 1,850.00 is 1,850 and 157.50 is 158; 1,850 + 158 = 2,008"
     },
     {
       "fact": "us.found.unusual_unemployment",

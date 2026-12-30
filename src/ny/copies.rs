@@ -1,6 +1,7 @@
 //! The amounts on New York's copies of Forms W-2 and 1099-R, which are in whole dollars.
 //!
-//! Only those forms use these. The lines of a return add the cents first.
+//! New York says to add up these amounts for the tax withheld. Every other line of a return adds the
+//! cents first.
 
 use super::{
     retirement_form, retirement_form_state, w2, w2_coded, w2_locality, w2_other, w2_state,

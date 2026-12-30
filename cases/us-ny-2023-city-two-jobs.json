@@ -3,9 +3,9 @@
   "id": "us-ny-2023-city-two-jobs",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (lines 28 to 80), and the 2023 New York State and City tax tables",
+  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-2 and the instructions on its back; 2023 Form IT-201 and its instructions (lines 28 to 80), and the 2023 New York State and City tax tables",
   "worked_by": "case-writer-1",
-  "note": "A New York City resident with two jobs and two bank accounts. Rounding each paper before adding would give a different answer.",
+  "note": "A New York City resident with two jobs and two bank accounts. Federal lines add the cents and round the total. New York tax withheld is rounded for each W-2 on Form IT-2, and the whole dollars are added. The other way round would give a different answer in both places.",
   "household": {
     "returns": [
       {
@@ -348,23 +348,23 @@
     },
     {
       "fact": "ny.state_withheld",
-      "value": "2514",
-      "working": "IT-201 line 72, W-2 box 17: 1,702.18 + 811.36 = 2,513.54, rounded to 2,514"
+      "value": "2513",
+      "working": "IT-201 line 72, Form IT-2 box 17a, each W-2 in whole dollars: 1,702.18 is 1,702 and 811.36 is 811; 1,702 + 811 = 2,513"
     },
     {
       "fact": "ny.total_payments",
-      "value": "4388",
-      "working": "IT-201 line 76: 63 (line 69) + 113 (line 69a) + 2,514 (line 72) + 1,698 (line 73)"
+      "value": "4386",
+      "working": "IT-201 line 76: 63 (line 69) + 113 (line 69a) + 2,513 (line 72) + 1,697 (line 73)"
     },
     {
       "fact": "ny.refund",
       "value": "0",
-      "working": "IT-201 lines 77 and 78: payments of 4,388 are not more than tax of 4,626, so 0"
+      "working": "IT-201 lines 77 and 78: payments of 4,386 are not more than tax of 4,626, so 0"
     },
     {
       "fact": "ny.amount_owed",
-      "value": "238",
-      "working": "IT-201 line 80: 4,626 - 4,388"
+      "value": "240",
+      "working": "IT-201 line 80: 4,626 - 4,386"
     },
     {
       "fact": "ny.city.resident",
@@ -398,8 +398,8 @@
     },
     {
       "fact": "ny.city.withheld",
-      "value": "1698",
-      "working": "IT-201 line 73, W-2 box 19: 1,144.29 + 553.27 = 1,697.56, rounded to 1,698"
+      "value": "1697",
+      "working": "IT-201 line 73, Form IT-2 box 19, each W-2 in whole dollars: 1,144.29 is 1,144 and 553.27 is 553; 1,144 + 553 = 1,697"
     },
     {
       "fact": "us.found.other_status",

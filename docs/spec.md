@@ -488,10 +488,10 @@ Create one when another rule, a form line, a choice or an explanation needs the 
 - `Money` is a whole number of cents. Floating point is banned in the library.
 - Rates and ratios use exact decimals. Turning one into money requires a named rounding method.
 - **Returns use whole dollars.** The project owner decided this, for now. Cents are allowed on Form 1040, but rounding is all or nothing ([Form 1040 instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf), “Rounding Off to Whole Dollars”, the same for 2023 to 2025). New York requires whole dollars ([IT-201 instructions](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf)).
-- **Round when an amount goes on a line.** Under 50 cents is dropped, and 50 to 99 cents goes up. When a line adds amounts from documents, add the cents first and round only the total. [26 CFR 301.6102-1](https://www.ecfr.gov/current/title-26/section-301.6102-1) says the same.
+- **Round when an amount goes on a line.** Under 50 cents is dropped, and 50 to 99 cents goes up. When a line adds amounts from documents, add the cents first and round only the total. [26 CFR 301.6102-1](https://www.ecfr.gov/current/title-26/section-301.6102-1) says the same. But when a form's instructions say to add up amounts from another form that are already rounded, do that. New York says so for tax withheld on IT-2 and IT-1099-R, lines 72 and 73 of IT-201.
 - **The rule rounds, not the form map.** A fact that appears on a line is already in whole dollars, so later rules use the number that was printed. A form map refuses an amount with cents.
 - **Losses round by size,** so -10.50 becomes -11. No source we found says this directly: the regulation’s examples are all positive. It only matters for a loss ending in exactly 50 cents. See *Decisions for the project owner*.
-- **Follow the worksheet when it says something else.** Schedule 8812 rounds up to the next $1,000. The student loan worksheet wants a decimal with “at least three places”, so the rule must say how many it keeps.
+- **Follow the official instructions when they say something else.** The project owner decided that they win over this document. Schedule 8812 rounds up to the next $1,000. The student loan worksheet wants a decimal with “at least three places”, so the rule must say how many it keeps.
 - Below the income limit where the IRS requires its tax table, results must match the printed table, which differs slightly from the bracket formula. Test every row.
 - **New York’s printed tables follow its printed schedule,** whose starting amounts are rounded. Working from exact brackets gives a different answer in 510 of the 1,302 rows for a single filer’s state tax, and in 353 for city tax. In the joint column, 22 rows of the state table are $1 away from the printed schedule, because the table starts one bracket at $976.25 where the schedule prints $976. The table’s amounts have their own parameter, `tax_table_rates`.
 
@@ -1067,7 +1067,6 @@ The default applies until someone decides otherwise.
 | Who can merge | The project owner, plus one or two maintainers | Before outside contributors join |
 | Hosting | GitHub Pages | F9 |
 | Losses ending in exactly 50 cents | Round by size, so -10.50 becomes -11 | The first rule that puts a loss on a line |
-| New York tax withheld on several forms | Lines 72 and 73 of IT-201 add the cents first and round the total, like every other line. The instructions of IT-2 and IT-1099-R say to add up the amounts on those forms, which are already rounded, so the lines can differ from them by a dollar or so. We found no New York instruction to add the cents first | Before the first public release |
 | Name | henry-tax, for the crate, npm package and app | Before the first public release |
 
 ### Sources

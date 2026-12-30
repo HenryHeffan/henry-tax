@@ -557,7 +557,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "877",
-      "working": "IT-201 line 72, Form 1099-R box 14: 205.50 + 312.49 + 198.50 + 160.49 = 876.98, rounded to 877. Adding the rounded amounts on Form IT-1099-R gives the same: 206 + 312 + 199 + 160 = 877"
+      "working": "IT-201 line 72, Form IT-1099-R box 14, each Form 1099-R in whole dollars: 205.50 is 206, 312.49 is 312, 198.50 is 199 and 160.49 is 160; 206 + 312 + 199 + 160 = 877"
     },
     {
       "fact": "ny.city.withheld",

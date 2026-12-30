@@ -377,7 +377,7 @@
     {
       "fact": "us.refund",
       "value": "0",
-      "working": "Form 1040 line 34: payments of 61,131 are not more than tax of 63,876, so 0"
+      "working": "Form 1040 line 34: payments of 61,131 are not more than tax of 62,716, so 0"
     },
     {
       "fact": "us.amount_owed",
