@@ -47,7 +47,13 @@ export const question = (fact: string, of: string) => {
 export async function put(user: UserEvent, at: HTMLElement, value: unknown) {
   const box = at.querySelector<HTMLInputElement | HTMLSelectElement>("input, select")!;
   if (box instanceof HTMLSelectElement) await user.selectOptions(box, String(value));
-  else if (box.type === "radio") await user.click(at.querySelector(`[value="${value}"]`)!);
+  else if (box.type === "radio") {
+    const choice = at.querySelector(`input[value="${value}"]`);
+    if (choice) return user.click(choice);
+    // The spouse lived somewhere else than the filer, so there is a list after a "No".
+    await user.click(at.querySelector('[value="no"]')!);
+    await user.selectOptions(at.querySelector("select")!, String(value));
+  }
   else if (box.type === "checkbox") {
     if (Boolean(value) !== box.checked) await user.click(box);
   } else if (box.type === "date") {
@@ -117,7 +123,7 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
   const { household } = wanted;
   const people = household.people as Item[];
   const notAsked: string[] = [];
-  for (const { title, facts = [], list, tick, forms, state, onlyIf, details } of SCREENS) {
+  for (const [index, { title, facts = [], list, tick, forms, state, onlyIf, details }] of SCREENS.entries()) {
     // No case has these, because they only go on the forms and change no result.
     if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
@@ -137,7 +143,8 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
         if (value === undefined || (tick && value === false)) continue;
         await settled();
         if (document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) await put(user, question(name, of), value);
-        else notAsked.push(`${name} of ${of}`);
+        // A later screen can ask it instead, depending on their age.
+        else if (!SCREENS.slice(index + 1).some((later) => later.facts?.some((fact) => fact === name))) notAsked.push(`${name} of ${of}`);
       }
     }
     if (forms) {

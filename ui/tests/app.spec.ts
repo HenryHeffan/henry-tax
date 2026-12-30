@@ -95,11 +95,11 @@ test("downloads show how far they have got", async ({ page }) => {
 
 test("refreshing straight after an answer keeps it", async ({ page }) => {
   await start(page);
-  await choose(page, "facts.person.blind", "true");
+  await choose(page, "facts.has_dependents", "true");
   for (const value of ["false", "true", "false", "true", "false"]) {
-    await choose(page, "facts.person.blind", value);
+    await choose(page, "facts.has_dependents", value);
     await page.reload();
-    await expect(page.locator(`[data-fact="facts.person.blind"] input[value="${value}"]`)).toBeChecked();
+    await expect(page.locator(`[data-fact="facts.has_dependents"] input[value="${value}"]`)).toBeChecked();
   }
 });
 
@@ -132,8 +132,9 @@ for (const [name, width] of [["wide", 1280], ["narrow", 390]] as const) {
     await choose(page, "facts.filing_status", "married_joint");
     const homes = page.locator('[data-fact="facts.person.home_state"] select');
     await homes.nth(0).selectOption("NY");
+    await page.locator('[data-fact="facts.person.home_state"] input[value="no"]').check();
     await homes.nth(1).selectOption("other");
-    await page.getByRole("radio", { name: /^I moved/ }).check();
+    await page.getByRole("radio", { name: /^They moved/ }).check();
     await go(page, "Your forms");
     for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
     const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
@@ -338,7 +339,7 @@ test("a year that isn't ready is listed, but can't be chosen", async ({ page }) 
 test("a return can be saved to an encrypted file and opened again", async ({ page }) => {
   await start(page);
   await choose(page, "facts.filing_status", "single");
-  await choose(page, "facts.person.blind", "true");
+  await choose(page, "facts.has_dependents", "true");
   await page.getByText("Save or open a file").click();
   const save = page.getByRole("button", { name: "Save an encrypted file" });
   await page.getByLabel("Passphrase", { exact: true }).fill("three invented words");
@@ -354,16 +355,16 @@ test("a return can be saved to an encrypted file and opened again", async ({ pag
   expect(text).not.toContain("filing_status");
 
   // Someone changes an answer, then goes back to the copy.
-  await choose(page, "facts.person.blind", "false");
+  await choose(page, "facts.has_dependents", "false");
   await page.getByLabel("File", { exact: true }).setInputFiles(path);
   await page.getByLabel("Its passphrase").fill("not the passphrase");
   await page.getByRole("button", { name: "Open it" }).click();
   await expect(page.getByRole("alert")).toContainText("doesn’t open this file");
-  await expect(page.locator('[data-fact="facts.person.blind"] input[value="false"]')).toBeChecked();
+  await expect(page.locator('[data-fact="facts.has_dependents"] input[value="false"]')).toBeChecked();
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByLabel("Its passphrase").fill("three invented words");
   await page.getByRole("button", { name: "Open it" }).click();
-  await expect(page.locator('[data-fact="facts.person.blind"] input[value="true"]')).toBeChecked();
+  await expect(page.locator('[data-fact="facts.has_dependents"] input[value="true"]')).toBeChecked();
 
   const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
@@ -371,13 +372,13 @@ test("a return can be saved to an encrypted file and opened again", async ({ pag
 
 test("a file that isn't a return changes nothing", async ({ page }) => {
   await start(page);
-  await choose(page, "facts.person.blind", "true");
+  await choose(page, "facts.has_dependents", "true");
   await page.getByText("Save or open a file").click();
   const wrong = { format: 1, year: 2025, household: { returns: [], surprise: true } };
   for (const content of ["hello", "[]", "{}", JSON.stringify(wrong)]) {
     await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from(content) });
     await expect(page.getByRole("alert")).toBeVisible();
-    await expect(page.locator('[data-fact="facts.person.blind"] input[value="true"]')).toBeChecked();
+    await expect(page.locator('[data-fact="facts.has_dependents"] input[value="true"]')).toBeChecked();
   }
 });
 

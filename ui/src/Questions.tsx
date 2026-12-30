@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
 import { placeOf, Question } from "./Question";
-import { HOME, type StateCode } from "./states";
+import { belongs, questionFor } from "./screens";
+import { HOME, isState, type StateCode } from "./states";
 import { stateOfZip } from "./zip";
-import { answer, answerTo, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
+import { answer, answerTo, isSpouse, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
 
 type Asked = { fact: FactDescription; of: string };
 type Props = {
@@ -42,6 +43,7 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
       .filter((fact) => (details ? details.has(placeOf(fact.fact, of)) : fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)) || also?.has(placeOf(fact.fact, of))))
+      .filter(({ fact }) => belongs(description, saved, { fact, of }, tick === true))
       .map((fact) => ({ fact, of }));
   const people = peopleOn(saved);
   // In the order of the screen, with each person's questions together.
@@ -52,6 +54,12 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
   ].filter(({ asked }) => asked.length > 0);
   // On a form, names come before the address.
   if (details) groups.sort((a, b) => Number(a.asked[0]?.of === "return/r1") - Number(b.asked[0]?.of === "return/r1"));
+
+  // The spouse is asked about the filer's state before any other.
+  const filer = people[0];
+  const homeFact = description.facts.find(({ fact }) => fact === HOME);
+  const home = homeFact && filer && answerTo(description, saved, homeFact, `person/${filer}`);
+  const filerHome = (of: string) => (isSpouse(of) && isState(home) ? home : undefined);
 
   const set = ({ fact, of }: Asked, value: Value | undefined) => {
     const isZip = fact.fact === "facts.contact.zip_code";
@@ -73,7 +81,6 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
         {groups.map(({ name, asked }, index) => (
           <fieldset className="question ticks" key={asked[0]?.of ?? index}>
             <legend>{name ?? "You"}</legend>
-            {name === "Your spouse" && <p className="intro">Here “you” means your spouse.</p>}
             {asked.map((one) => (
               <label key={one.fact.fact} id={placeOf(one.fact.fact, one.of)} tabIndex={-1} data-fact={one.fact.fact} data-of={one.of}>
                 <input
@@ -81,7 +88,7 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
                   checked={answerTo(description, saved, one.fact, one.of) === true}
                   onChange={(event) => set(one, event.target.checked ? true : undefined)}
                 />
-                {one.fact.question ?? one.fact.about}
+                {questionFor(one.fact, one.of) ?? one.fact.about}
               </label>
             ))}
           </fieldset>
@@ -106,10 +113,9 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
         <section key={asked[0]?.of ?? index} aria-label={name}>
           {name && <h2 className="person">{name}</h2>}
           {name === "Both of you" && <p className="intro">{details ? "Your home, phone and return." : "Answer for you and your spouse together."}</p>}
-          {name === "Your spouse" && <p className="intro">In these questions, “you” means your spouse.</p>}
           {asked.map((one) => (
             <div key={one.fact.fact} onFocus={() => setEditing(placeOf(one.fact.fact, one.of))} onBlur={() => setEditing(undefined)}>
-              <Question {...one} year={saved.year} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
+              <Question {...one} year={saved.year} filerHome={one.fact.fact === HOME ? filerHome(one.of) : undefined} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
             </div>
           ))}
         </section>

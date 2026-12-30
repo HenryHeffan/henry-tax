@@ -88,11 +88,11 @@ test("an amount that can't be read is an unanswered question, not the last good 
 
 test("each year keeps its own answers", async () => {
   const user = await open(2025);
-  await put(user, question("facts.person.blind", "person/p1"), false);
+  await put(user, question("facts.has_dependents", "return/r1"), false);
   await user.selectOptions(screen.getByLabelText("Tax year"), "2024");
-  await waitFor(() => expect(question("facts.person.blind", "person/p1").querySelector(":checked")).toBeNull());
+  await waitFor(() => expect(question("facts.has_dependents", "return/r1").querySelector(":checked")).toBeNull());
   await user.selectOptions(screen.getByLabelText("Tax year"), "2025");
-  await waitFor(() => expect(question("facts.person.blind", "person/p1").querySelector(":checked")).toBeTruthy());
+  await waitFor(() => expect(question("facts.has_dependents", "return/r1").querySelector(":checked")).toBeTruthy());
 });
 
 test("someone who paid tax directly is asked how much, and nobody else is", async () => {
@@ -140,7 +140,7 @@ test("the state someone lived in decides whose returns they get", async () => {
   // Nothing is answered until they say what else it was.
   await put(user, state("p2"), "other");
   await waitFor(() => expect((kept.get(2025) as Saved).household.people).not.toMatchObject([{}, { home_state: "NY" }]));
-  await user.click(within(state("p2")).getByLabelText(/^I moved/));
+  await user.click(within(state("p2")).getByLabelText(/^They moved/));
   expect(screen.getByText(/homes in more than one state/)).toBeTruthy();
   expect(card("New York State and City")).toBeUndefined();
   await put(user, state("p2"), "NJ");
@@ -225,4 +225,44 @@ test("removing a form only asks first when something would be lost", async () =>
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "Remove W-2 1" })).toBeTruthy();
   confirm.mockRestore();
+});
+
+test("a spouse is asked about as someone else, and about the filer's state first", async () => {
+  const user = await open(2025);
+  await put(user, question("facts.filing_status", "return/r1"), "married_joint");
+  const state = (person: string) => question("facts.person.home_state", `person/${person}`);
+  await waitFor(() => expect(within(state("p2")).getByLabelText("Which state was your spouse’s permanent home all year?")).toBeTruthy());
+  await put(user, state("p1"), "NY");
+  const same = "Was New York also your spouse’s permanent home all year?";
+  await user.click(within(within(state("p2")).getByRole("group", { name: same })).getByLabelText("Yes"));
+  await waitFor(() => expect((kept.get(2025) as Saved).household.people).toMatchObject([{ home_state: "NY" }, { home_state: "NY" }]));
+  expect(state("p2").querySelector("select")).toBeNull();
+  // Saying no isn't an answer until they say where.
+  await user.click(within(state("p2")).getByLabelText("No"));
+  expect((kept.get(2025) as Saved).household.people).not.toMatchObject([{}, { home_state: "NY" }]);
+  await user.selectOptions(state("p2").querySelector("select")!, "NJ");
+  await waitFor(() => expect((kept.get(2025) as Saved).household.people).toMatchObject([{ home_state: "NY" }, { home_state: "NJ" }]));
+  expect(screen.getByLabelText("When was your spouse born?")).toBeTruthy();
+});
+
+test("only someone young is asked early whether they could be a dependent", async () => {
+  const user = await open(2025);
+  const asked = () => document.querySelector('[data-fact="facts.person.can_be_claimed"]');
+  const born = (date: string) => put(user, question("facts.person.birth_date", "person/p1"), date);
+  // 24 at the end of the year, and then 23.
+  await born("2001-12-31");
+  expect(asked()).toBeNull();
+  await born("2002-01-01");
+  await waitFor(() => expect(asked()).toBeTruthy());
+  await go(user, "What else applies");
+  expect(asked()).toBeNull();
+  expect(document.querySelector('[data-fact="facts.person.blind"]')).toBeTruthy();
+  await go(user, "About you");
+  await born("1980-01-01");
+  await go(user, "What else applies");
+  await waitFor(() => expect(asked()).toBeTruthy());
+  // A link from the review goes to the screen that asks it.
+  await go(user, "Review");
+  await user.click(await screen.findByRole("button", { name: /claim you as a dependent/ }));
+  expect(document.activeElement?.id).toBe("facts.person.can_be_claimed:person/p1");
 });

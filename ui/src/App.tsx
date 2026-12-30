@@ -8,8 +8,8 @@ import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
-import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
-import { SCREENS, type Screen, screensFor, STATE_FACTS } from "./screens";
+import { answerTo, empty, isSpouse, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
+import { belongs, questionFor, SCREENS, type Screen, screensFor, STATE_FACTS } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
 import { comingYears, EngineDownload, Welcome } from "./Welcome";
@@ -186,7 +186,7 @@ export function App() {
   const next = screens[at + 1];
   // Each kind of paper form sits under the screen where it was chosen.
   const linkTo = (about: About) => (
-    <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
+    <button type="button" className="link" onClick={() => go(screenOf(description, saved, screens, about), placeOf(about.fact, about.of))}>
       {wordsFor(description, saved, about)}
     </button>
   );
@@ -372,10 +372,10 @@ function Review({ description, residency, returns, saved, evaluated, link }: Rev
   );
 }
 
-function screenOf(description: Description, screens: readonly Screen[], { fact, of }: About): string {
+function screenOf(description: Description, saved: Saved, screens: readonly Screen[], { fact, of }: About): string {
   const list = of === "household" ? description.lists.find((list) => list.complete === fact)?.list : of.split("/")[0];
   const outermost = list?.split(".")[0];
-  const found = screens.find((screen) => screen.facts?.some((name) => name === fact) || screen.list?.name === outermost);
+  const found = screens.find((screen) => (screen.facts?.some((name) => name === fact) && belongs(description, saved, { fact, of }, screen.tick === true)) || screen.list?.name === outermost);
   // A kind of form that nobody has said they got.
   return found?.id ?? "forms";
 }
@@ -383,10 +383,11 @@ function screenOf(description: Description, screens: readonly Screen[], { fact, 
 function wordsFor(description: Description, saved: Saved, { fact, of }: About): string {
   const known = description.facts.find((found) => found.fact === fact);
   const list = description.lists.find((found) => found.complete === fact);
-  const words = known?.question ?? list?.question ?? known?.about ?? fact;
+  const words = (known && questionFor(known, of)) ?? list?.question ?? known?.about ?? fact;
   const [kind = "", id] = of.split("/");
   const outer = description.lists.find((found) => found.list === kind.split(".")[0]);
-  if (kind === "person" && peopleOn(saved).length > 1 && id) return `${nameOfPerson(id)}: ${words}`;
+  // The spouse’s questions already say whose they are.
+  if (kind === "person" && peopleOn(saved).length > 1 && id && !isSpouse(of)) return `${nameOfPerson(id)}: ${words}`;
   if (!outer) return words;
   const items = (saved.household[outer.name] as { items: { id: string }[] } | undefined)?.items ?? [];
   const form = items.findIndex((item) => item.id === id) + 1;

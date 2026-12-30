@@ -28,6 +28,9 @@ export function peopleOn(saved: Saved): string[] {
   return (saved.household.returns as { people: string[] }[])[0]?.people ?? [];
 }
 
+/** Whether a question is about the spouse, so that it can't call them “you”. */
+export const isSpouse = (of: string) => of === `person/${SPOUSE}`;
+
 export const nameOfPerson = (id: string) => (id === SPOUSE ? "Your spouse" : "You");
 
 /**

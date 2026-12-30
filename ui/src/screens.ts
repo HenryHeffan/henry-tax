@@ -1,5 +1,7 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
+import { answerTo, isSpouse, type Saved } from "./saved";
+import { SPOUSE_CODES, SPOUSE_QUESTIONS } from "./spouse";
 import { HOME_NAMES, type State, STATE_NAMES } from "./states";
 
 export type Screen = {
@@ -36,7 +38,6 @@ export const SCREENS: readonly Screen[] = [
       "facts.filing_status",
       "facts.person.home_state",
       "facts.person.birth_date",
-      "facts.person.blind",
       "facts.person.can_be_claimed",
       "facts.person.ssn_valid_for_work",
       "facts.has_dependents",
@@ -101,7 +102,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "else",
     title: "What else applies",
-    intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle most of them yet, and will say what each one means for your return.",
+    intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle many of them yet, and will say what each one means for your return.",
     tick: true,
     facts: [
       "facts.person.nonresident_alien",
@@ -122,6 +123,8 @@ export const SCREENS: readonly Screen[] = [
       "facts.has_foreign_accounts",
       "facts.person.had_church_pay",
       "facts.person.had_foreign_government_pay",
+      "facts.person.can_be_claimed",
+      "facts.person.blind",
       "facts.owes_other_taxes",
       "facts.made_other_payments",
       "facts.someone_died",
@@ -376,7 +379,28 @@ const CODES: Pick<
   },
 };
 
-export function codeName(fact: string, code: string): string {
+export function codeName(fact: string, code: string, of = ""): string {
   const names: Record<string, Record<string, string>> = CODES;
-  return names[fact]?.[code] ?? code;
+  return (isSpouse(of) ? SPOUSE_CODES[fact]?.[code] : undefined) ?? names[fact]?.[code] ?? code;
+}
+
+/** The question as it is put to the person who is typing, who isn't always who it is about. */
+export function questionFor(fact: FactDescription, of: string): string | undefined {
+  const spouse: { readonly [fact: string]: string } = SPOUSE_QUESTIONS;
+  return (isSpouse(of) ? spouse[fact.fact] : undefined) ?? fact.question ?? undefined;
+}
+
+const CLAIMED = "facts.person.can_be_claimed";
+
+/**
+ * Whether a question belongs on this screen for this person. Being claimed as a dependent is common only
+ * before 24, the latest age for a student (section 152(c)(3) of the Internal Revenue Code). It can happen
+ * at any age, so everyone else is still asked, among the things that few people tick.
+ */
+export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, tick: boolean): boolean {
+  if (fact !== CLAIMED) return true;
+  const birth = description.facts.find((found) => found.fact === "facts.person.birth_date");
+  const born = birth && answerTo(description, saved, birth, of);
+  const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
+  return tick !== young;
 }
