@@ -133,32 +133,32 @@ fn unexplained_w2_amount(other: List<w2s::Other, Kind>) -> Eval<bool> {
     other.any(Kind, |kind| kind == Box14Kind::SomethingElse)
 }
 
-// Codes G and EE are both for section 457 plans, which have a limit of their own. The W-2 also
-// lists EE with the shared limit, so it counts towards both.
+// The sources disagree about section 457 plans, codes G and EE. Publication 525 counts them
+// towards the overall limit, but the W-2 gives code G a limit of its own. Until that is settled we
+// add everything together, which stops anyone who might be over.
 // People over 50 may have a higher limit, which we don't work out. It stops them too.
 #[rule(
     fact = ExcessDeferrals,
     scope = Return,
     years = 2023..,
     cite = "Form W-2, Instructions for Employee, box 12; \
-            Publication 525, Limit for deferrals under section 457 plans",
+            Publication 525, Overall limit on deferrals",
 )]
 fn excess_deferrals(
     limit: Param<ElectiveDeferralLimit>,
     simple_limit: Param<SimpleDeferralLimit>,
-    most: List<w2s::Coded, (Code, Amount)>,
+    all: List<w2s::Coded, (Code, Amount)>,
     simple: List<w2s::Coded, (Code, Amount)>,
-    governmental: List<w2s::Coded, (Code, Amount)>,
 ) -> Eval<bool> {
     use W2Code::{AA, BB, D, E, EE, F, G, S};
     let (limit, simple_limit) = read_all!(limit, simple_limit)?;
-    let most = most.only(Code, |code| matches!(code, D | E | F | S | AA | BB | EE));
+    let all = all.only(Code, |code| {
+        matches!(code, D | E | F | G | S | AA | BB | EE)
+    });
     let simple = simple.only(Code, |code| code == S);
-    let governmental = governmental.only(Code, |code| matches!(code, G | EE));
     any_known([
-        most.sum(Amount).map(|total| total > limit),
+        all.sum(Amount).map(|total| total > limit),
         simple.sum(Amount).map(|total| total > simple_limit),
-        governmental.sum(Amount).map(|total| total > limit),
     ])
 }
 

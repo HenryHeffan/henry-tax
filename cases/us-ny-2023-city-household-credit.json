@@ -27,7 +27,9 @@
         "owes_other_taxes": false,
         "new_york.has_other_changes": false,
         "new_york.has_other_credits": false,
-        "new_york.owes_use_tax": false
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false
       }
     ],
     "people": [
@@ -40,7 +42,9 @@
         "new_york_person.state_resident_all_year": true,
         "new_york_person.city_resident_all_year": true,
         "new_york_person.city_resident_part_of_year": false,
-        "new_york_person.lived_or_worked_in_yonkers": false
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": true
       }
     ],
     "w2s": {
@@ -348,6 +352,11 @@
       "working": "Total of W-2 box 4 is not over the yearly maximum in the Schedule 3 line 11 instructions"
     },
     {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, and none from a church that doesn't withhold Social Security and Medicare tax"
+    },
+    {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
       "working": "A New York State resident all year"
@@ -381,6 +390,11 @@
       "fact": "ny.found.high_income",
       "value": false,
       "working": "IT-201 line 39 instructions: New York AGI is not more than 107,650"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
     }
   ]
 }

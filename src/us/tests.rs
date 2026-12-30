@@ -384,17 +384,15 @@ fn deferrals_are_added_together() {
         roth.blocked::<Refund>(),
         [gap("unhandled.excess_deferrals")]
     );
-    // A governmental 457(b) plan has a limit of its own.
-    let separate = with_code(worker(2025), "c1", W2Code::D, half);
-    let separate = with_code(separate, "c2", W2Code::G, half);
-    assert!(separate.blocked::<Refund>().is_empty());
-    // Its Roth part, code EE, shares that limit.
-    let governmental = with_code(worker(2025), "c1", W2Code::G, half);
-    let governmental = with_code(governmental, "c2", W2Code::EE, half);
-    assert_eq!(
-        governmental.blocked::<Refund>(),
-        [gap("unhandled.excess_deferrals")]
-    );
+    // Section 457 plans count too, because the sources disagree about their limit.
+    for (first, second) in [(W2Code::D, W2Code::G), (W2Code::G, W2Code::EE)] {
+        let both = with_code(worker(2025), "c1", first, half);
+        let both = with_code(both, "c2", second, half);
+        assert_eq!(
+            both.blocked::<Refund>(),
+            [gap("unhandled.excess_deferrals")]
+        );
+    }
 }
 
 #[test]
