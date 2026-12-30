@@ -22,7 +22,6 @@
         "has_other_credits": false,
         "has_other_income": false,
         "has_tips_overtime_or_car_loan": false,
-        "itemizes": false,
         "made_other_payments": false,
         "owes_other_taxes": false,
         "new_york.has_other_changes": false,
@@ -138,6 +137,14 @@
       "items": []
     },
     "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
       "complete": true,
       "items": []
     }

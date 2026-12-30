@@ -144,12 +144,30 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::Itemizing,
+    fact = unhandled::LimitedMortgage,
     years = 2023..,
-    applies_if = facts::Itemizes,
+    applies_if = found::LimitedMortgage,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Some of your mortgage interest may not be deductible. That happens with large mortgages, mortgages used for something else or shared with someone, refunds of interest, and a 1098 without an amount in box 2.",
+}
+
+unsupported! {
+    fact = unhandled::LargeGifts,
+    years = 2023..,
+    applies_if = found::LargeGifts,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Your gifts to charity need more forms, because the things you gave were worth more than $500 or the gifts are more than 30% of your income.",
+}
+
+unsupported! {
+    fact = unhandled::OtherDeductions,
+    years = 2023..,
+    applies_if = found::OtherDeductions,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't work out itemized deductions yet.",
+    reason = "You listed a deduction that we can't handle yet.",
 }
 
 unsupported! {
@@ -321,7 +339,9 @@ pub const RULES: &[Rule] = &[
     SELF_EMPLOYMENT_TAX,
     INCENTIVE_STOCK,
     VEHICLE_CREDIT_REPAYMENT,
-    ITEMIZING,
+    LIMITED_MORTGAGE,
+    LARGE_GIFTS,
+    OTHER_DEDUCTIONS,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,
     UNEXPLAINED_W2_AMOUNT,

@@ -75,5 +75,23 @@ params! {
         foreign_tax_credit_limit: Money by FilingStatus,
         /// The extra tax on an early withdrawal from a retirement plan.
         early_withdrawal_tax_rate: Rate,
+        /// Medical costs count over this part of AGI.
+        medical_floor_rate: Rate,
+        /// The most state and local tax that can be deducted.
+        state_tax_limit: Money,
+        /// The income where that limit starts to shrink.
+        state_tax_limit_phase_out_start: Money in 2025..,
+        /// How fast it shrinks.
+        state_tax_limit_phase_out_rate: Rate in 2025..,
+        /// What it never shrinks below.
+        state_tax_limit_floor: Money in 2025..,
+        /// Interest on mortgages up to this can be deducted in full.
+        mortgage_limit: Money,
+        /// The same, when every mortgage started before December 16, 2017.
+        older_mortgage_limit: Money,
+        /// Gifts up to this part of AGI can be deducted in full.
+        gifts_limit_rate: Rate,
+        /// The most that gifts of things can be worth without another form.
+        gifts_of_things_limit: Money,
     }
 }

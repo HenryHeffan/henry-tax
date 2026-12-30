@@ -9,7 +9,7 @@ use super::numbers::{
 };
 use super::unhandled::{AddedBack, BondFundDividends, NotResidentAllYear, OtherState};
 use super::{
-    Agi, GovernmentPensions, HouseholdCredit, IncomeTax, OtherChanges, PensionExclusion,
+    Agi, Deduction, GovernmentPensions, HouseholdCredit, IncomeTax, OtherChanges, PensionExclusion,
     RecapturedBenefit, StandardDeduction, TaxAfterCredits, TaxableIncome, UsBondInterest,
 };
 use crate::engine::{
@@ -18,7 +18,7 @@ use crate::engine::{
 };
 use crate::facts::{FilingStatus, InterestForms, interest_forms};
 use crate::us;
-use crate::us::unhandled::{ClaimedBySomeone, Dependents, Itemizing, Nonresident, OtherStatus};
+use crate::us::unhandled::{ClaimedBySomeone, Dependents, Nonresident, OtherStatus};
 
 #[rule(
     fact = UsBondInterest,
@@ -70,16 +70,8 @@ fn standard_deduction(
     other_status: In<OtherStatus>,
     claimed: In<ClaimedBySomeone>,
     nonresident: In<Nonresident>,
-    itemizing: In<Itemizing>,
 ) -> Eval<Money> {
-    let (amount, status, ..) = read_all!(
-        amount,
-        status,
-        other_status,
-        claimed,
-        nonresident,
-        itemizing
-    )?;
+    let (amount, status, ..) = read_all!(amount, status, other_status, claimed, nonresident)?;
     Ok(amount(status))
 }
 
@@ -92,7 +84,7 @@ fn standard_deduction(
 )]
 fn taxable_income(
     agi: In<Agi>,
-    deduction: In<StandardDeduction>,
+    deduction: In<Deduction>,
     dependents: In<Dependents>,
 ) -> Eval<Money> {
     let (agi, deduction, _) = read_all!(agi, deduction, dependents)?;

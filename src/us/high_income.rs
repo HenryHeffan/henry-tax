@@ -11,12 +11,13 @@ use super::numbers::{
 use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
 use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AlternativeMinimumTax,
-    BusinessDeduction, CapitalGainDistributions, IncomeTax, LowerRateIncome, MinimumTaxIncome,
-    NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, TaxableIncome,
-    TaxableInterest, TemporaryDeductions, person,
+    BusinessDeduction, CapitalGainDistributions, IncomeTax, InvestmentTaxDeduction,
+    ItemizedDeductions, Itemizes, LowerRateIncome, MinimumTaxIncome, NetInvestmentIncome,
+    NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, PropertyTaxPaid, StateIncomeTaxPaid,
+    StateTaxDeduction, TaxableIncome, TaxableInterest, TemporaryDeductions, person,
 };
 use crate::engine::{
-    Eval, ExactAmount, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join,
+    Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
     read_all, rule,
 };
 use crate::facts::{FilingStatus, W2s, w2s};
@@ -99,6 +100,46 @@ fn additional_medicare_withheld(
 
 // Payments from IRAs and plans at work aren't investment income. An annuity someone bought is, but
 // its code D stops the return.
+// Any reasonable method may be used to find the part of the state tax that is for investment income.
+// We use its share of AGI, and the income tax's share of the state and local taxes if those are
+// limited.
+#[rule(
+    fact = InvestmentTaxDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8960, line 9b, and Reasonable method allocations",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "three kinds of income and three of tax"
+)]
+fn investment_tax_deduction(
+    interest: In<TaxableInterest>,
+    dividends: In<OrdinaryDividends>,
+    gains: In<CapitalGainDistributions>,
+    agi: In<Agi>,
+    itemizes: In<Itemizes>,
+    deducted: In<StateTaxDeduction>,
+    income_tax: In<StateIncomeTaxPaid>,
+    property_tax: In<PropertyTaxPaid>,
+) -> Eval<Money> {
+    let (income, taxes) = join(
+        read_all!(interest, dividends, gains, agi),
+        read_all!(itemizes, deducted, income_tax, property_tax),
+    )?;
+    let ((interest, dividends, gains, agi), (itemizes, deducted, income_tax, property_tax)) =
+        (income, taxes);
+    let share = |part: Money, whole| Rate::ratio(part, whole, 4, Rounding::HalfUp);
+    let investment = share((interest + dividends + gains).min(agi), agi);
+    let income_tax_share = share(income_tax, income_tax + property_tax);
+    Ok(match (itemizes, investment, income_tax_share) {
+        (true, Some(investment), Some(income_tax_share)) => {
+            dollars(dollars(deducted * income_tax_share) * investment)
+        }
+        _ => Money::ZERO,
+    })
+}
+
 #[rule(
     fact = NetInvestmentIncome,
     scope = Return,
@@ -109,10 +150,12 @@ fn net_investment_income(
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
     gains: In<CapitalGainDistributions>,
+    state_tax: In<InvestmentTaxDeduction>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
-    let (interest, dividends, gains, _) = read_all!(interest, dividends, gains, other)?;
-    Ok((interest + dividends + gains).max(Money::ZERO))
+    let (interest, dividends, gains, state_tax, _) =
+        read_all!(interest, dividends, gains, state_tax, other)?;
+    Ok((interest + dividends + gains - state_tax).max(Money::ZERO))
 }
 
 // The income here is AGI, because the return stops for income earned abroad.
@@ -136,8 +179,22 @@ fn net_investment_income_tax(
     Ok(dollars(net.min(over) * rate))
 }
 
-// Line 1 takes the standard deduction off and line 2a adds it back, so what is left is AGI less the
-// deduction for business income.
+/// The part of the deduction that the minimum tax allows too.
+fn still_itemized(
+    itemizes: In<Itemizes>,
+    itemized: In<ItemizedDeductions>,
+    state_tax: In<StateTaxDeduction>,
+) -> Eval<Money> {
+    let (itemizes, itemized, state_tax) = read_all!(itemizes, itemized, state_tax)?;
+    Ok(if itemizes {
+        itemized - state_tax
+    } else {
+        Money::ZERO
+    })
+}
+
+// Line 1 takes the deduction off, and line 2a adds back the state taxes in it, or all of it if it is
+// the standard one.
 #[rule(
     fact = MinimumTaxIncome,
     scope = Return,
@@ -146,11 +203,17 @@ fn net_investment_income_tax(
 )]
 fn minimum_tax_income_v2023(
     agi: In<Agi>,
+    itemizes: In<Itemizes>,
+    itemized: In<ItemizedDeductions>,
+    state_tax: In<StateTaxDeduction>,
     business: In<BusinessDeduction>,
     stock: In<IncentiveStock>,
 ) -> Eval<Money> {
-    let (agi, business, _) = read_all!(agi, business, stock)?;
-    Ok(agi - business)
+    let ((agi, business, _), itemized) = join(
+        read_all!(agi, business, stock),
+        still_itemized(itemizes, itemized, state_tax),
+    )?;
+    Ok(agi - (itemized + business))
 }
 
 // In 2025 the deduction for people who are 65 or older doesn't count here either, but the others on
@@ -163,12 +226,18 @@ fn minimum_tax_income_v2023(
 )]
 fn minimum_tax_income_v2025(
     agi: In<Agi>,
+    itemizes: In<Itemizes>,
+    itemized: In<ItemizedDeductions>,
+    state_tax: In<StateTaxDeduction>,
     business: In<BusinessDeduction>,
     temporary: In<TemporaryDeductions>,
     stock: In<IncentiveStock>,
 ) -> Eval<Money> {
-    let (agi, business, temporary, _) = read_all!(agi, business, temporary, stock)?;
-    Ok(agi - (business + temporary))
+    let ((agi, business, temporary, _), itemized) = join(
+        read_all!(agi, business, temporary, stock),
+        still_itemized(itemizes, itemized, state_tax),
+    )?;
+    Ok(agi - (itemized + business + temporary))
 }
 
 // The credit for foreign tax lowers lines 8 and 10 by the same amount, so it never changes line 11.
@@ -234,6 +303,7 @@ pub const RULES: &[Rule] = &[
     MEDICARE_WAGES,
     ADDITIONAL_MEDICARE_TAX,
     ADDITIONAL_MEDICARE_WITHHELD,
+    INVESTMENT_TAX_DEDUCTION,
     NET_INVESTMENT_INCOME,
     NET_INVESTMENT_INCOME_TAX,
     MINIMUM_TAX_INCOME_V2023,

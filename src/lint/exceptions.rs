@@ -11,6 +11,16 @@ pub const EXCEPTIONS: &[Exception] = &[
     },
     Exception {
         check: Check::EverythingIsUsed,
+        about: "facts.mortgages.lender",
+        reason: "Helps people tell their entries apart, and may go on a form",
+    },
+    Exception {
+        check: Check::EverythingIsUsed,
+        about: "facts.deductions.paid_to",
+        reason: "Helps people tell their entries apart, and may go on a form",
+    },
+    Exception {
+        check: Check::EverythingIsUsed,
         about: "facts.retirement_forms.payer",
         reason: "Copied from the form, for the forms and screens of A6 and A7",
     },
@@ -32,11 +42,6 @@ pub const EXCEPTIONS: &[Exception] = &[
     Exception {
         check: Check::EverythingIsUsed,
         about: "facts.w2s.localities.wages",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.other.amount",
         reason: "Copied from the form, for the forms and screens of A6 and A7",
     },
     Exception {

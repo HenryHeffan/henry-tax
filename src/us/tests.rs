@@ -1,11 +1,11 @@
 //! Tests of the federal rules together. Every person and form here is invented.
 
 use super::*;
-use crate::engine::{EntityId, Fact, RoundTo, Rounding};
+use crate::engine::{Date, EntityId, Fact, RoundTo, Rounding};
 use crate::facts::w2s::{coded, other};
 use crate::facts::{
-    self, Box14Kind, FilingStatus, RetirementCode, RetirementSource, W2Code, dividend_forms,
-    interest_forms, person, retirement_forms, w2s,
+    self, Box14Kind, DeductionKind, FilingStatus, RetirementCode, RetirementSource, W2Code,
+    deductions, dividend_forms, interest_forms, mortgages, person, retirement_forms, w2s,
 };
 use crate::scenario::Scenario;
 
@@ -23,7 +23,6 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::HasDependents>(false)
         .set::<facts::HasOtherIncome>(false)
         .set::<facts::HasAdjustments>(false)
-        .set::<facts::Itemizes>(false)
         .set::<facts::HasTipsOvertimeOrCarLoan>(false)
         .set::<facts::HasOtherCredits>(false)
         .set::<facts::HadMarketplaceInsurance>(false)
@@ -36,6 +35,8 @@ pub fn filer(year: u16) -> Scenario {
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
         .set::<retirement_forms::Complete>(true)
+        .set::<mortgages::Complete>(true)
+        .set::<deductions::Complete>(true)
         .with_ordinary_person("person/p1")
 }
 
@@ -151,6 +152,35 @@ pub fn with_retirement(scenario: Scenario, name: &str, gross: Money) -> Scenario
         .set_on::<retirement_forms::MovedOrGiven>(about, false)
         .set_on::<retirement_forms::Source>(about, RetirementSource::IraOrRegularPayments)
         .set_on::<retirement_forms::states::Complete>(about, true)
+}
+
+/// Adds a 1098 for a mortgage of $300,000 from 2020, and every other box blank.
+pub fn with_mortgage(scenario: Scenario, name: &str, interest: Money) -> Scenario {
+    let about = &format!("mortgages/{name}");
+    scenario
+        .add(about)
+        .set_on::<mortgages::Owner>(about, id("p1"))
+        .set_on::<mortgages::Interest>(about, interest)
+        .set_on::<mortgages::Principal>(about, Money::dollars(300_000))
+        .set_on::<mortgages::Started>(about, Date::new(2020, 5, 1).unwrap())
+        .set_on::<mortgages::Refund>(about, Money::ZERO)
+        .set_on::<mortgages::Points>(about, Money::ZERO)
+        .set_on::<mortgages::Limited>(about, false)
+}
+
+/// Adds something to deduct.
+pub fn with_deduction(
+    scenario: Scenario,
+    name: &str,
+    kind: DeductionKind,
+    amount: Money,
+) -> Scenario {
+    let about = &format!("deductions/{name}");
+    scenario
+        .add(about)
+        .set_on::<deductions::Owner>(about, id("p1"))
+        .set_on::<deductions::Kind>(about, kind)
+        .set_on::<deductions::Amount>(about, amount)
 }
 
 /// One job and one bank account: wages of $60,000 with $7,000 withheld, and $120 of interest.
@@ -277,7 +307,6 @@ fn answers_that_stop_the_return() {
     );
     stops(|s| s.set::<facts::HasOtherIncome>(true), "other_income");
     stops(|s| s.set::<facts::HasAdjustments>(true), "adjustments");
-    stops(|s| s.set::<facts::Itemizes>(true), "unhandled.itemizing");
     stops(|s| s.set::<facts::OwesOtherTaxes>(true), "other_taxes");
     stops(
         |s| s.set::<facts::MadeOtherPayments>(true),
@@ -692,7 +721,10 @@ fn w2_boxes_that_stop_the_return() {
 fn box_14() {
     let with = |scenario: Scenario, kind| {
         let about = "w2s.other/w1/o1";
-        scenario.add(about).set_on::<other::Kind>(about, kind)
+        scenario
+            .add(about)
+            .set_on::<other::Kind>(about, kind)
+            .set_on::<other::Amount>(about, Money::dollars(1))
     };
     let name = "unhandled.unexplained_w2_amount";
     stops(|s| with(s, Box14Kind::SomethingElse), name);
@@ -902,6 +934,8 @@ fn nothing_is_assumed() {
         "facts.interest_forms.complete of household",
         "facts.dividend_forms.complete of household",
         "facts.retirement_forms.complete of household",
+        "facts.mortgages.complete of household",
+        "facts.deductions.complete of household",
     ] {
         assert!(empty.iter().any(|line| line == fact), "{fact}: {empty:?}");
     }

@@ -53,5 +53,33 @@ params! {
         pension_exclusion_limit: Money,
         /// People born by June 30 of this year were 59½ before the tax year started.
         pension_exclusion_birth_year: u32,
+        /// Medical costs count over this part of federal AGI.
+        itemized_medical_floor_rate: Rate,
+        /// Union dues and similar costs are in two parts, below and above this part of federal AGI.
+        union_dues_floor_rate: Rate,
+        /// Itemized deductions are limited when federal AGI is over this.
+        itemized_limit_start: Money by FilingStatus,
+        /// How fast they shrink.
+        itemized_limit_rate: Rate,
+        /// The most of them that this limit can take away.
+        itemized_limit_most: Rate,
+        /// Itemized deductions are cut again when New York AGI is over this.
+        itemized_cut_start: Money by FilingStatus,
+        /// The size of that cut, and of the second one.
+        itemized_cut_rate: Rate,
+        /// How much more income it takes for each cut to apply in full.
+        itemized_cut_phase_in: Money,
+        /// The second cut starts over this income.
+        itemized_second_cut_start: Money,
+        /// Both cuts together.
+        itemized_full_cut_rate: Rate,
+        /// Over this income, only gifts to charity count.
+        gifts_only_start: Money,
+        /// How much of them counts.
+        gifts_only_rate: Rate,
+        /// Over this income, less of them counts.
+        gifts_only_lower_start: Money,
+        /// How much that is.
+        gifts_only_lower_rate: Rate,
     }
 }

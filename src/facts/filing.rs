@@ -27,9 +27,6 @@ facts! {
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
         has_adjustments: bool,
-        /// Whether to itemize deductions on any return.
-        #[ask("Do you want to itemize deductions, on your federal or state return, instead of taking the standard deduction?")]
-        itemizes: bool,
         /// Whether any of the deductions that started in 2025 might apply.
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
         has_tips_overtime_or_car_loan: bool,

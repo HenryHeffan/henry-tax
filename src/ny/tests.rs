@@ -9,7 +9,9 @@ use crate::facts::{
 };
 use crate::scenario::Scenario;
 use crate::us;
-use crate::us::tests::{filer, married, with_dividends, with_interest, with_w2, worker};
+use crate::us::tests::{
+    filer, married, with_deduction, with_dividends, with_interest, with_w2, worker,
+};
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
 
@@ -288,7 +290,10 @@ fn forms_that_stop_the_return() {
     );
     let with = |scenario: Scenario, kind| {
         let about = "w2s.other/w1/o1";
-        scenario.add(about).set_on::<other::Kind>(about, kind)
+        scenario
+            .add(about)
+            .set_on::<other::Kind>(about, kind)
+            .set_on::<other::Amount>(about, Money::dollars(1))
     };
     for kind in [Box14Kind::PublicPension414h, Box14Kind::FlexibleBenefits125] {
         stops(|s| with(s, kind), "unhandled.added_back");
@@ -503,7 +508,12 @@ fn dividends_from_us_bonds() {
 fn what_stops_the_federal_return_stops_this_one() {
     for change in [
         city_worker(2025).set::<facts::HasOtherIncome>(true),
-        city_worker(2025).set::<facts::Itemizes>(true),
+        with_deduction(
+            city_worker(2025),
+            "d1",
+            facts::DeductionKind::SomethingElse,
+            Money::dollars(1),
+        ),
         city_worker(2025).set::<facts::HasDependents>(true),
         city_worker(2025).set::<FilingStatus>(FilingStatus::HeadOfHousehold),
         city_worker(2025).set::<facts::person::CanBeClaimed>(true),

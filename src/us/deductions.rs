@@ -5,12 +5,13 @@ use super::numbers::{
     SeniorDeductionAmount, SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
 };
 use super::unhandled::{
-    BrieflyHeldDividends, ClaimedBySomeone, Itemizing, Nonresident, OtherStatus, PartnershipLoss,
-    SomeoneDied, SpecialDividends,
+    BrieflyHeldDividends, ClaimedBySomeone, Nonresident, OtherStatus, PartnershipLoss, SomeoneDied,
+    SpecialDividends,
 };
 use super::{
-    Agi, BusinessDeduction, IncomeBeforeBusinessDeduction, LowerRateIncome, SeniorDeduction,
-    StandardDeduction, TaxableIncome, TemporaryDeductions, born_before_january_2, person,
+    Agi, BusinessDeduction, Deduction, IncomeBeforeBusinessDeduction, LowerRateIncome,
+    SeniorDeduction, StandardDeduction, TaxableIncome, TemporaryDeductions, born_before_january_2,
+    person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -47,14 +48,13 @@ fn standard_deduction(
     claimed: In<ClaimedBySomeone>,
     died: In<SomeoneDied>,
     nonresident: In<Nonresident>,
-    itemizing: In<Itemizing>,
 ) -> Eval<Money> {
     let older = older.only(person::Is65, |yes| yes).count();
     let blind = blind.only(Blind, |yes| yes).count();
     let boxes = join(older, blind).map(|(older, blind)| older + blind);
     let gaps = join(
         join(other_status.get(), join(claimed.get(), died.get())),
-        join(nonresident.get(), itemizing.get()),
+        nonresident.get(),
     );
     let ((boxes, _), (amount, extra, status)) =
         join(join(boxes, gaps), read_all!(amount, extra, status))?;
@@ -110,12 +110,9 @@ fn gets_senior_deduction(older: In<person::Is65>, ssn: In<SsnValidForWork>) -> E
     years = 2023..=2024,
     cite = "Instructions for Form 8995, line 11",
 )]
-fn income_before_business_deduction_v2023(
-    agi: In<Agi>,
-    standard: In<StandardDeduction>,
-) -> Eval<Money> {
-    let (agi, standard) = read_all!(agi, standard)?;
-    Ok((agi - standard).max(Money::ZERO))
+fn income_before_business_deduction_v2023(agi: In<Agi>, deduction: In<Deduction>) -> Eval<Money> {
+    let (agi, deduction) = read_all!(agi, deduction)?;
+    Ok((agi - deduction).max(Money::ZERO))
 }
 
 // 2025 adds the deductions on Schedule 1-A.
@@ -127,12 +124,12 @@ fn income_before_business_deduction_v2023(
 )]
 fn income_before_business_deduction_v2025(
     agi: In<Agi>,
-    standard: In<StandardDeduction>,
+    deduction: In<Deduction>,
     senior: In<SeniorDeduction>,
     temporary: In<TemporaryDeductions>,
 ) -> Eval<Money> {
-    let (agi, standard, senior, temporary) = read_all!(agi, standard, senior, temporary)?;
-    Ok((agi - (standard + senior + temporary)).max(Money::ZERO))
+    let (agi, deduction, senior, temporary) = read_all!(agi, deduction, senior, temporary)?;
+    Ok((agi - (deduction + senior + temporary)).max(Money::ZERO))
 }
 
 // Above an income limit this goes on Form 8995-A, whose Part IV works REIT dividends out the same

@@ -8,6 +8,7 @@ mod detect;
 mod gaps;
 mod high_income;
 mod income;
+mod itemized;
 mod numbers;
 mod payments;
 pub mod retirement;
@@ -43,6 +44,26 @@ facts! {
         agi: Money,
         /// The standard deduction.
         standard_deduction: Money,
+        /// State and local income tax paid during the year, whichever year it was for.
+        state_income_tax_paid: Money,
+        /// Property tax paid on homes.
+        property_tax_paid: Money,
+        /// How much of the state and local taxes can be itemized.
+        state_tax_deduction: Money,
+        /// Mortgage interest that can be itemized.
+        mortgage_interest: Money,
+        /// Gifts to charity that can be itemized.
+        charitable_gifts: Money,
+        /// Medical costs paid.
+        medical_expenses: Money,
+        /// How much of them can be itemized.
+        medical_deduction: Money,
+        /// Everything that can be itemized.
+        itemized_deductions: Money,
+        /// Whether itemizing gives a larger deduction than the standard one.
+        itemizes: bool,
+        /// The larger of the itemized and standard deductions.
+        deduction: Money,
         /// The deduction for each person who is 65 or older, which started in 2025.
         senior_deduction: Money,
         /// The deductions for tips, overtime and car loan interest.
@@ -65,6 +86,8 @@ facts! {
         alternative_minimum_tax: Money,
         /// The extra Medicare tax on high wages.
         additional_medicare_tax: Money,
+        /// The part of the itemized state income tax that is for investment income.
+        investment_tax_deduction: Money,
         /// Net investment income.
         net_investment_income: Money,
         /// The tax on it when AGI is high.
@@ -135,6 +158,12 @@ facts! {
         special_dividends: bool,
         /// Whether some dividends are on shares that weren't held for long enough.
         briefly_held_dividends: bool,
+        /// Whether some mortgage interest may not count.
+        limited_mortgage: bool,
+        /// Whether gifts to charity need more forms.
+        large_gifts: bool,
+        /// Whether there is something to deduct that we can't handle.
+        other_deductions: bool,
         /// Whether a 1099-R has something we can't handle.
         special_retirement: bool,
         /// Whether anyone took money out of an IRA of which some was already taxed.
@@ -165,8 +194,12 @@ facts! {
         someone_died: bool,
         /// Someone who was a nonresident alien.
         nonresident: bool,
-        /// Itemized deductions.
-        itemizing: bool,
+        /// A mortgage whose interest can't all be deducted.
+        limited_mortgage: bool,
+        /// Gifts to charity that need more forms.
+        large_gifts: bool,
+        /// Something to deduct that we can't handle.
+        other_deductions: bool,
         /// Self-employment tax on pay from an employer.
         self_employment_tax: bool,
         /// Alternative minimum tax on incentive stock options.
@@ -214,6 +247,7 @@ pub const MODULE: Module = Module {
     facts: &[FACTS, person::FACTS, found::FACTS, unhandled::FACTS],
     rules: &[
         income::RULES,
+        itemized::RULES,
         deductions::RULES,
         tax::RULES,
         high_income::RULES,
@@ -227,6 +261,7 @@ pub const MODULE: Module = Module {
         detect::W2_CODE_OUTCOMES,
         detect::BOX14_KIND_OUTCOMES,
         retirement::RETIREMENT_CODE_OUTCOMES,
+        itemized::DEDUCTION_KIND_OUTCOMES,
     ],
     ..Module::EMPTY
 };

@@ -6,6 +6,7 @@
 
 mod detect;
 mod gaps;
+mod itemized;
 mod local;
 mod numbers;
 mod payments;
@@ -29,6 +30,16 @@ facts! {
         agi: Money,
         /// The New York standard deduction.
         standard_deduction: Money,
+        /// Medical costs that can be itemized.
+        medical_deduction: Money,
+        /// Union dues.
+        union_dues: Money,
+        /// Itemized deductions, before the cuts for higher New York incomes.
+        itemized_before_cuts: Money,
+        /// Everything that can be itemized.
+        itemized_deductions: Money,
+        /// The larger of the itemized and standard deductions.
+        deduction: Money,
         /// New York taxable income.
         taxable_income: Money,
         /// New York State income tax, before credits.
@@ -154,6 +165,7 @@ pub const MODULE: Module = Module {
     ],
     rules: &[
         state::RULES,
+        itemized::RULES,
         local::RULES,
         payments::RULES,
         retirement::RULES,

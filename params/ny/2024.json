@@ -152,5 +152,73 @@
     "source": "Instructions for Form IT-201 (2024), line 29",
     "note": "Someone born by June 30 of this year was 59½ before January 1, 2024.",
     "value": 1964
+  },
+  "itemized_medical_floor_rate": {
+    "source": "Form IT-196 (2024), line 3",
+    "value": "0.10"
+  },
+  "union_dues_floor_rate": {
+    "source": "Form IT-196 (2024), line 27",
+    "value": "0.02"
+  },
+  "itemized_limit_start": {
+    "source": "Instructions for Form IT-196 (2024), line 40",
+    "note": "By federal AGI.",
+    "single": 330200,
+    "married_joint": 396250,
+    "married_separate": 198100,
+    "head_of_household": 363250,
+    "surviving_spouse": 396250
+  },
+  "itemized_limit_rate": {
+    "source": "Instructions for Form IT-196 (2024), line 40 worksheet, line 8",
+    "value": "0.03"
+  },
+  "itemized_limit_most": {
+    "source": "Instructions for Form IT-196 (2024), line 40 worksheet, line 4",
+    "value": "0.80"
+  },
+  "itemized_cut_start": {
+    "source": "Instructions for Form IT-196 (2024), line 46, Worksheet 3, line 2",
+    "note": "By New York AGI.",
+    "single": 100000,
+    "married_joint": 200000,
+    "married_separate": 100000,
+    "head_of_household": 150000,
+    "surviving_spouse": 200000
+  },
+  "itemized_cut_rate": {
+    "source": "Instructions for Form IT-196 (2024), line 46, Worksheets 3 and 4",
+    "value": "0.25"
+  },
+  "itemized_cut_phase_in": {
+    "source": "Instructions for Form IT-196 (2024), line 46, Worksheets 3 and 4",
+    "value": 50000
+  },
+  "itemized_second_cut_start": {
+    "source": "Instructions for Form IT-196 (2024), line 46, Worksheet 4",
+    "value": 475000
+  },
+  "itemized_full_cut_rate": {
+    "source": "Instructions for Form IT-196 (2024), line 46",
+    "note": "From the end of the second cut to the start of gifts_only_start.",
+    "value": "0.50"
+  },
+  "gifts_only_start": {
+    "source": "Instructions for Form IT-196 (2024), lines 46 and 47",
+    "note": "Over this, only part of gifts to charity counts.",
+    "value": 1000000
+  },
+  "gifts_only_rate": {
+    "source": "Instructions for Form IT-196 (2024), lines 46 and 47",
+    "value": "0.50"
+  },
+  "gifts_only_lower_start": {
+    "source": "Instructions for Form IT-196 (2024), lines 46 and 47",
+    "value": 10000000
+  },
+  "gifts_only_lower_rate": {
+    "source": "Instructions for Form IT-196 (2024), lines 46 and 47",
+    "value": "0.25"
   }
 }

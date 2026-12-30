@@ -59,6 +59,18 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "retirement_forms", kind: "1099-R, from a pension, IRA or other retirement plan", one: "1099-R", add: "Add a 1099-R" },
   },
   {
+    id: "mortgages",
+    title: "Your 1098s",
+    intro: "Add a 1098 for each mortgage on your main home or a second home. If it shows property tax in box 10, add that on the next screen.",
+    list: { name: "mortgages", kind: "1098, for interest on a mortgage", one: "1098", add: "Add a 1098" },
+  },
+  {
+    id: "deductions",
+    title: "Other deductions",
+    intro: "Add what you paid during the year. We’ll use these only if they come to more than the standard deduction, and we already count state tax taken from your pay.",
+    list: { name: "deductions", kind: "Property tax, gifts to charity, large medical bills or other things to deduct", one: "deduction", add: "Add another deduction" },
+  },
+  {
     id: "else",
     title: "What else applies",
     intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle most of them yet, and will say what each one means for your return.",
@@ -69,7 +81,6 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_adjustments",
-      "facts.itemizes",
       "facts.has_tips_overtime_or_car_loan",
       "facts.has_other_credits",
       "facts.has_briefly_held_dividends",
@@ -123,7 +134,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source"
+  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -155,6 +166,16 @@ const CODES: Pick<
       "An IRA of your own, or regular payments from any other pension, 401(k), 403(b) or 457 plan, even if you worked for a government",
     SomethingElse:
       "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a former spouse’s private plan, the Thrift Savings Plan, or money you put in after retiring",
+  },
+  "facts.deductions.kind": {
+    PropertyTax: "Property tax on a home. Take off any refund, rebate or STAR credit, and charges for services such as trash or water",
+    GiftOfMoney: "Money given to a charity. Take off the value of anything you got for it",
+    GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
+    Medical: "Medical or dental costs that you paid yourself. Leave out insurance taken from your pay before tax, and long-term care insurance",
+    EarlierStateTax: "State or city income tax paid with last year’s return or an older one, without penalties or interest",
+    UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
+    SomethingElse:
+      "Something else, such as tax based on a car’s value, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts carried over, for a tax credit, to a private foundation or that grew in value",
   },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",

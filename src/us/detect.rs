@@ -213,9 +213,9 @@ outcomes! {
     facts::Box14Kind {
         PublicPension414h => "It is left out of box 1. New York adds it back.",
         FlexibleBenefits125 => "It is left out of box 1. New York adds it back.",
-        DisabilityInsurance => "It could only matter when itemizing, which stops the return.",
-        FamilyLeaveInsurance => "It could only matter when itemizing, which stops the return.",
-        UnionDues => "It could only matter when itemizing, which stops the return.",
+        DisabilityInsurance => "It is part of the state tax that can be itemized.",
+        FamilyLeaveInsurance => "It is part of the state tax that can be itemized.",
+        UnionDues => "Only New York lets people deduct them.",
         SomethingElse => UNEXPLAINED_W2_AMOUNT,
     }
 }

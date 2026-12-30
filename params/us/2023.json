@@ -188,5 +188,32 @@
   "early_withdrawal_tax_rate": {
     "source": "Instructions for Form 1040 (2023), Schedule 2, line 8",
     "value": "0.10"
+  },
+  "medical_floor_rate": {
+    "source": "Schedule A (Form 1040) (2023), line 3",
+    "value": "0.075"
+  },
+  "state_tax_limit": {
+    "source": "Schedule A (Form 1040) (2023), line 5e",
+    "note": "Half for married people filing separately, which we don't handle.",
+    "value": 10000
+  },
+  "mortgage_limit": {
+    "source": "Instructions for Schedule A (Form 1040) (2023), line 8, Limit on loans taken out after December 15, 2017",
+    "value": 750000
+  },
+  "older_mortgage_limit": {
+    "source": "Instructions for Schedule A (Form 1040) (2023), line 8, Limit on loans taken out on or before December 15, 2017",
+    "value": 1000000
+  },
+  "gifts_limit_rate": {
+    "source": "Instructions for Schedule A (Form 1040) (2023), Limit on the amount you can deduct, item 1",
+    "note": "Over this, Publication 526 is needed.",
+    "value": "0.30"
+  },
+  "gifts_of_things_limit": {
+    "source": "Instructions for Schedule A (Form 1040) (2023), line 12, Deduction more than $500",
+    "note": "Over this, Form 8283 is needed.",
+    "value": 500
   }
 }
