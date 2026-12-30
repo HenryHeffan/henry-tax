@@ -122,7 +122,8 @@ for (const [name, width] of [["wide", 1280], ["narrow", 390]] as const) {
     await choose(page, "facts.filing_status", "married_joint");
     const homes = page.locator('[data-fact="facts.person.home_state"] select');
     await homes.nth(0).selectOption("NY");
-    await homes.nth(1).selectOption("NJ");
+    await homes.nth(1).selectOption("other");
+    await page.getByRole("radio", { name: /^I moved/ }).check();
     await go(page, "Your forms");
     for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
     const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
@@ -253,10 +254,25 @@ test("every blank on a form is a question, and only the forms that someone has a
   await expect(box("facts.new_york.school_district")).toHaveCount(0);
   // Only the form for 2025 asks this.
   await expect(box("facts.contact.main_home_in_us")).toHaveCount(0);
-  await page.locator('[data-fact="facts.contact.state"] select').selectOption("CT");
   await box("facts.contact.street").fill("1 Invented Street");
   await box("facts.contact.city").fill("Hartford");
-  await box("facts.contact.zip_code").fill("06103");
+  // The ZIP code chooses the state, until someone chooses another.
+  const zip = box("facts.contact.zip_code");
+  const state = page.locator('[data-fact="facts.contact.state"] select');
+  await zip.pressSequentially("11201");
+  await expect(state).toHaveValue("NY");
+  // Puerto Rico isn't a state, so New York doesn't stay chosen.
+  await zip.clear();
+  await zip.pressSequentially("00901");
+  await expect(state).toHaveValue("");
+  await zip.clear();
+  await zip.pressSequentially("06103");
+  await expect(state).toHaveValue("CT");
+  await state.selectOption("MA");
+  await zip.clear();
+  await zip.pressSequentially("06103");
+  await expect(state).toHaveValue("MA");
+  await state.selectOption("CT");
   // What only matters after a yes is asked after it.
   await expect(box("facts.designee.name")).toHaveCount(0);
   await choose(page, "facts.designee.allowed", "true");

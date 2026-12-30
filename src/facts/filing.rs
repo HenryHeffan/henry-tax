@@ -95,7 +95,7 @@ facts! {
     facts.person, scope = Person {
         /// The state that was home for the whole year. It decides which states' returns they need, and
         /// no state asks again.
-        #[ask("Which state was your permanent home for the whole year, even if you were away for some of it?")]
+        #[ask("Which state was your permanent home all year?")]
         home_state: HomeState,
         /// The date of birth.
         #[ask("When were you born?")]

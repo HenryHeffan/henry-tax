@@ -69,11 +69,11 @@ export const HOME = "facts.person.home_state";
 
 export const HOME_NAMES: Readonly<Record<Home, string>> = {
   ...STATE_NAMES,
-  MoreThanOne: "It changed during the year, I also had a home in another state and was there for about half of the year or more, or I was away nearly all year and kept no home in my own state",
-  NoState: "It wasn’t in any state (working or studying abroad for a time doesn’t change it)",
+  MoreThanOne: "I moved, or I had a home in another state too and was there for about half of the year or more, or I was away nearly all year and kept no home in my own state",
+  NoState: "My permanent home wasn’t in any state. Working or studying abroad for a time doesn’t change it.",
 };
 
-const isState = (code: unknown): code is StateCode => typeof code === "string" && Object.hasOwn(STATE_NAMES, code);
+export const isState = (code: unknown): code is StateCode => typeof code === "string" && Object.hasOwn(STATE_NAMES, code);
 
 /** Where the people on the return were residents. Everything about residency comes from here. */
 export type Residency = {

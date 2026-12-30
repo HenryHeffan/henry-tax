@@ -118,12 +118,12 @@ test("someone new chooses a year before anything else", async () => {
   expect(screen.getAllByRole("radio").filter((year) => (year as HTMLInputElement).checked)).toEqual([]);
   await user.click(screen.getByLabelText("2023"));
   await user.click(await start());
-  expect(await screen.findByLabelText("Which state was your permanent home for the whole year, even if you were away for some of it?")).toBeTruthy();
+  expect(await screen.findByLabelText("Which state was your permanent home all year?")).toBeTruthy();
 });
 
 test("the state someone lived in decides whose returns they get", async () => {
   const user = await open(2025);
-  const words = "Which state was your permanent home for the whole year, even if you were away for some of it?";
+  const words = "Which state was your permanent home all year?";
   const state = (person = "p1") => question("facts.person.home_state", `person/${person}`);
   await go(user, "Review");
   await user.click(await screen.findByRole("button", { name: words }));
@@ -137,11 +137,16 @@ test("the state someone lived in decides whose returns they get", async () => {
   await put(user, state("p2"), "NY");
   await waitFor(() => expect(card("New York State and City")).toBeTruthy());
 
-  await put(user, state("p2"), "MoreThanOne");
+  // Nothing is answered until they say what else it was.
+  await put(user, state("p2"), "other");
+  await waitFor(() => expect((kept.get(2025) as Saved).household.people).not.toMatchObject([{}, { home_state: "NY" }]));
+  await user.click(within(state("p2")).getByLabelText(/^I moved/));
   expect(screen.getByText(/homes in more than one state/)).toBeTruthy();
   expect(card("New York State and City")).toBeUndefined();
   await put(user, state("p2"), "NJ");
-  await put(user, state(), "NoState");
+  expect(within(state("p2")).queryByText("What fits you best?")).toBeNull();
+  await put(user, state(), "other");
+  await user.click(within(state()).getByLabelText(/wasn’t in any state/));
   expect(screen.queryByText(/homes in more than one state/)).toBeNull();
 
   // Going back to no answer is asked about again.

@@ -4,6 +4,7 @@ import { readAmount } from "./amounts";
 import type { FactDescription } from "./engine/generated/types";
 import type { Value } from "./saved";
 import { codeName, PATTERNS } from "./screens";
+import { HOME, isState } from "./states";
 
 type Props = {
   fact: FactDescription;
@@ -35,6 +36,13 @@ export function Question(props: Props) {
           />
           {wording(fact)}
         </label>
+      </div>
+    );
+  }
+  if (fact.fact === HOME) {
+    return (
+      <div className="question" {...place}>
+        <HomeState {...props} />
       </div>
     );
   }
@@ -75,6 +83,48 @@ function Choices({ fact, of, value, onAnswer }: Props) {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** A list of states, and a second question for someone whom no single state fits. Both give one answer. */
+function HomeState({ fact, of, value, onAnswer }: Props) {
+  const id = useId();
+  // Until the second question is answered, there is no answer at all.
+  const [chose, setChose] = useState(false);
+  const other = chose || (value !== undefined && !isState(value));
+  const choose = (chosen: string) => {
+    setChose(chosen === "other");
+    onAnswer(isState(chosen) ? chosen : undefined);
+  };
+  return (
+    <>
+      <label htmlFor={id}>{wording(fact)}</label>
+      <p className="intro" id={`${id}-hint`}>
+        Time away, such as for work or school, doesn’t change it. Choose “Something else” if you moved or also had a home in another state.
+      </p>
+      <select id={id} aria-describedby={`${id}-hint`} value={other ? "other" : String(value ?? "")} onChange={(event) => choose(event.target.value)}>
+        <option value="">Choose…</option>
+        {fact.codes.filter(isState).map((code) => (
+          <option key={code} value={code}>
+            {codeName(fact.fact, code)}
+          </option>
+        ))}
+        <option value="other">Something else</option>
+      </select>
+      {other && (
+        <fieldset className="more">
+          <legend>What fits you best?</legend>
+          <div className="choices">
+            {fact.codes.filter((code) => !isState(code)).map((code) => (
+              <label key={code}>
+                <input type="radio" name={placeOf(fact.fact, of)} value={code} checked={value === code} onChange={() => onAnswer(code)} />
+                {codeName(fact.fact, code)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+    </>
   );
 }
 

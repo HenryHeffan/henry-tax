@@ -1,9 +1,10 @@
 // The questions on one screen, for the return and for each person on it. Only what can still
 // matter is asked, as the engine sees it.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
 import { placeOf, Question } from "./Question";
-import { HOME } from "./states";
+import { HOME, type StateCode } from "./states";
+import { stateOfZip } from "./zip";
 import { answer, answerTo, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
 
 type Asked = { fact: FactDescription; of: string };
@@ -18,9 +19,22 @@ type Props = {
   onChange: (change: (saved: Saved) => Saved) => void;
 };
 
+/**
+ * Chooses the state that a new ZIP code is in, unless someone chose one other than the last ZIP code gave.
+ * A ZIP code whose state we don't know takes back what the last one gave.
+ */
+function withState(description: Description, saved: Saved, last: StateCode | undefined, zip: Value | undefined, of: string): Saved {
+  const state = description.facts.find(({ fact }) => fact === "facts.contact.state");
+  if (!state || zip === undefined) return saved;
+  const chosen = answerTo(description, saved, state, of);
+  return chosen === undefined || chosen === last ? answer(description, saved, state, of, stateOfZip(zip)) : saved;
+}
+
 export function Questions({ description, saved, evaluated, facts, tick, details, onChange }: Props) {
   // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
   const [editing, setEditing] = useState<string>();
+  // A ZIP code isn't an answer while someone retypes it, so the state that the last one gave is kept here.
+  const stateFromZip = useRef<StateCode>(undefined);
   const needed = new Set(evaluated.needed.map(({ fact, of }) => placeOf(fact, of))).add(editing ?? "");
   const about = (of: string, kind: string): Asked[] =>
     facts
@@ -37,11 +51,17 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
   // On a form, names come before the address.
   if (details) groups.sort((a, b) => Number(a.asked[0]?.of === "return/r1") - Number(b.asked[0]?.of === "return/r1"));
 
-  const set = ({ fact, of }: Asked, value: Value | undefined) =>
+  const set = ({ fact, of }: Asked, value: Value | undefined) => {
+    const isZip = fact.fact === "facts.contact.zip_code";
+    const lastZip = isZip ? answerTo(description, saved, fact, of) : undefined;
+    if (lastZip !== undefined) stateFromZip.current = stateOfZip(lastZip);
+    const last = stateFromZip.current;
     onChange((saved) => {
       const next = answer(description, saved, fact, of, value);
+      if (isZip) return withState(description, next, last, value, of);
       return fact.fact === "facts.filing_status" ? withSpouse(description, next, value === "married_joint") : next;
     });
+  };
 
   if (tick) {
     const open = groups.flatMap(({ asked }) => asked).filter(({ fact, of }) => answerTo(description, saved, fact, of) === undefined);
