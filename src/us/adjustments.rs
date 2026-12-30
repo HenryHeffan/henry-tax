@@ -1,0 +1,148 @@
+//! Schedule 1: unemployment compensation, and the adjustments to income that we can handle.
+
+use super::numbers::{StudentLoanLimit, StudentLoanStart, StudentLoanStep};
+use super::unhandled::{
+    LimitedStudentLoan, OtherStatus, SpecialInterest, UnusualUnemployment,
+};
+use super::{
+    Adjustments, EarlyWithdrawalPenalty, StudentLoanDeduction, StudentLoanInterest,
+    TotalAdjustments, TotalIncome, Unemployment, found,
+};
+use crate::engine::{
+    Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, read_all, rule,
+};
+use crate::facts::{
+    FilingStatus, InterestForms, StudentLoans, UnemploymentForms, interest_forms, student_loans,
+    unemployment_forms,
+};
+
+#[rule(
+    fact = found::UnusualUnemployment,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1, line 7",
+)]
+fn unusual_unemployment(
+    forms: List<UnemploymentForms, unemployment_forms::Adjusted>,
+) -> Eval<bool> {
+    forms.any(unemployment_forms::Adjusted, |adjusted| adjusted)
+}
+
+#[rule(
+    fact = Unemployment,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1, line 7",
+)]
+fn unemployment(
+    forms: List<UnemploymentForms, unemployment_forms::Compensation>,
+    unusual: In<UnusualUnemployment>,
+) -> Eval<Money> {
+    unusual.get()?;
+    let total = forms.sum(unemployment_forms::Compensation)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = EarlyWithdrawalPenalty,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1, line 18",
+)]
+fn early_withdrawal_penalty(
+    forms: List<InterestForms, interest_forms::EarlyWithdrawalPenalty>,
+    special: In<SpecialInterest>,
+) -> Eval<Money> {
+    special.get()?;
+    let total = forms.sum(interest_forms::EarlyWithdrawalPenalty)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = found::LimitedStudentLoan,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1, line 21, \"Qualified student loan\"",
+)]
+fn limited_student_loan(loans: List<StudentLoans, student_loans::Limited>) -> Eval<bool> {
+    loans.any(student_loans::Limited, |limited| limited)
+}
+
+#[rule(
+    fact = StudentLoanInterest,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, \"Student Loan Interest Deduction Worksheet\", line 1",
+)]
+fn student_loan_interest(
+    limit: Param<StudentLoanLimit>,
+    loans: List<StudentLoans, student_loans::Interest>,
+    limited: In<LimitedStudentLoan>,
+) -> Eval<Money> {
+    let (limit, _) = read_all!(limit, limited)?;
+    let total = loans.sum(student_loans::Interest)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp).min(limit))
+}
+
+// Nobody who is claimed as a dependent, or files separately, can take it. Both stop the return.
+#[rule(
+    fact = StudentLoanDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, \"Student Loan Interest Deduction Worksheet\", lines 2 to 9",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each number on the worksheet")]
+fn student_loan_deduction(
+    start: Param<StudentLoanStart>,
+    step: Param<StudentLoanStep>,
+    status: In<FilingStatus>,
+    other_status: In<OtherStatus>,
+    interest: In<StudentLoanInterest>,
+    income: In<TotalIncome>,
+    adjustments: In<Adjustments>,
+    penalty: In<EarlyWithdrawalPenalty>,
+) -> Eval<Money> {
+    let interest = interest.get()?;
+    if interest == Money::ZERO {
+        return Ok(Money::ZERO);
+    }
+    let (start, step, status, _, income, adjustments, penalty) =
+        read_all!(start, step, status, other_status, income, adjustments, penalty)?;
+    let over = (income - adjustments - penalty - start(status)).max(Money::ZERO);
+    let step = step(status);
+    if over >= step {
+        return Ok(Money::ZERO);
+    }
+    let lost = Rate::ratio(over, step, 3, Rounding::HalfUp).map_or(interest, |share| {
+        (interest * share).round(RoundTo::Dollar, Rounding::HalfUp)
+    });
+    Ok(interest - lost)
+}
+
+#[rule(
+    fact = TotalAdjustments,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 1 (Form 1040), line 26",
+)]
+fn total_adjustments(
+    others: In<Adjustments>,
+    penalty: In<EarlyWithdrawalPenalty>,
+    student_loans: In<StudentLoanDeduction>,
+) -> Eval<Money> {
+    let (others, penalty, student_loans) = read_all!(others, penalty, student_loans)?;
+    Ok(others + penalty + student_loans)
+}
+
+pub const RULES: &[Rule] = &[
+    UNUSUAL_UNEMPLOYMENT,
+    UNEMPLOYMENT,
+    EARLY_WITHDRAWAL_PENALTY,
+    LIMITED_STUDENT_LOAN,
+    STUDENT_LOAN_INTEREST,
+    STUDENT_LOAN_DEDUCTION,
+    TOTAL_ADJUSTMENTS,
+];
+
+#[cfg(test)]
+mod tests;

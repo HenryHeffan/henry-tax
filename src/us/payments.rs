@@ -9,8 +9,8 @@ use super::{
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::{
-    self, BenefitForms, DividendForms, InterestForms, RetirementForms, W2s, benefit_forms,
-    dividend_forms, interest_forms, retirement_forms, w2s,
+    self, BenefitForms, DividendForms, InterestForms, RetirementForms, UnemploymentForms, W2s, benefit_forms,
+    dividend_forms, interest_forms, retirement_forms, unemployment_forms, w2s,
 };
 
 #[rule(
@@ -35,6 +35,7 @@ fn withheld_on_1099s(
     dividends: List<DividendForms, dividend_forms::FederalWithheld>,
     retirement: List<RetirementForms, retirement_forms::FederalWithheld>,
     benefits: List<BenefitForms, benefit_forms::FederalWithheld>,
+    unemployment: List<UnemploymentForms, unemployment_forms::FederalWithheld>,
     special_interest: In<SpecialInterest>,
     special_dividends: In<SpecialDividends>,
 ) -> Eval<Money> {
@@ -42,7 +43,8 @@ fn withheld_on_1099s(
     let total = interest.sum(interest_forms::FederalWithheld)?
         + dividends.sum(dividend_forms::FederalWithheld)?
         + retirement.sum(retirement_forms::FederalWithheld)?
-        + benefits.sum(benefit_forms::FederalWithheld)?;
+        + benefits.sum(benefit_forms::FederalWithheld)?
+        + unemployment.sum(unemployment_forms::FederalWithheld)?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 

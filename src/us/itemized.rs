@@ -49,6 +49,7 @@ fn state_income_tax_paid(
     dividends: List<DividendForms, dividend_forms::StateWithheld>,
     retirement: List<retirement_forms::States, retirement_forms::states::Withheld>,
     retirement_local: List<facts::RetirementForms, retirement_forms::LocalWithheld>,
+    unemployment: List<UnemploymentForms, unemployment_forms::StateWithheld>,
     earlier: List<Deductions, (Kind, Amount)>,
 ) -> Eval<Money> {
     use Box14Kind::{DisabilityInsurance, FamilyLeaveInsurance};
@@ -62,6 +63,7 @@ fn state_income_tax_paid(
         dividends.sum(dividend_forms::StateWithheld)?,
         retirement.sum(retirement_forms::states::Withheld)?,
         retirement_local.sum(retirement_forms::LocalWithheld)?,
+        unemployment.sum(unemployment_forms::StateWithheld)?,
         total(earlier, DeductionKind::StateTaxPaidDirectly)?,
     ];
     Ok(dollars(parts.into_iter().sum()))

@@ -135,6 +135,24 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualUnemployment,
+    years = 2023..,
+    applies_if = found::UnusualUnemployment,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can only tax all of box 1 of a 1099-G. Less may be taxable when you paid some back, the amount is wrong, or you paid into the program.",
+}
+
+unsupported! {
+    fact = unhandled::LimitedStudentLoan,
+    years = 2023..,
+    applies_if = found::LimitedStudentLoan,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can only deduct interest on ordinary student loans. Yours may not count, or only part of it may.",
+}
+
+unsupported! {
     fact = unhandled::UnusualBenefits,
     years = 2023..,
     applies_if = found::UnusualBenefits,
@@ -347,6 +365,8 @@ pub const RULES: &[Rule] = &[
     SELF_EMPLOYMENT_TAX,
     INCENTIVE_STOCK,
     VEHICLE_CREDIT_REPAYMENT,
+    UNUSUAL_UNEMPLOYMENT,
+    LIMITED_STUDENT_LOAN,
     UNUSUAL_BENEFITS,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,

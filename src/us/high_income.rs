@@ -196,17 +196,31 @@ fn investment_tax_deduction(
 }
 
 #[rule(
+    fact = InvestmentDeductions,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8960, line 11; Instructions for Form 8960, line 10, \"Early withdrawal penalty\"",
+)]
+fn investment_deductions(
+    state_tax: In<InvestmentTaxDeduction>,
+    penalty: In<EarlyWithdrawalPenalty>,
+) -> Eval<Money> {
+    let (state_tax, penalty) = read_all!(state_tax, penalty)?;
+    Ok(state_tax + penalty)
+}
+
+#[rule(
     fact = NetInvestmentIncome,
     scope = Return,
     years = 2023..,
-    cite = "Form 8960, lines 9 to 12",
+    cite = "Form 8960, line 12",
 )]
 fn net_investment_income(
     income: In<InvestmentIncome>,
-    state_tax: In<InvestmentTaxDeduction>,
+    deductions: In<InvestmentDeductions>,
 ) -> Eval<Money> {
-    let (income, state_tax) = read_all!(income, state_tax)?;
-    Ok((income - state_tax).max(Money::ZERO))
+    let (income, deductions) = read_all!(income, deductions)?;
+    Ok((income - deductions).max(Money::ZERO))
 }
 
 #[rule(
@@ -406,6 +420,7 @@ pub const RULES: &[Rule] = &[
     ADDITIONAL_MEDICARE_WITHHELD,
     INVESTMENT_INCOME,
     INVESTMENT_TAX_DEDUCTION,
+    INVESTMENT_DEDUCTIONS,
     NET_INVESTMENT_INCOME,
     INVESTMENT_TAX_AGI_LIMIT,
     AGI_OVER_INVESTMENT_TAX_LIMIT,
