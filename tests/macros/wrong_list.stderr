@@ -1,0 +1,11 @@
+error: lists can only be nested two deep
+  --> tests/macros/wrong_list.rs:18:17
+   |
+18 |                 innermost: {},
+   |                 ^^^^^^^^^
+
+error: there is no field called `owner`
+  --> tests/macros/wrong_list.rs:27:36
+   |
+27 |         facts.things, belongs_to = owner {
+   |                                    ^^^^^

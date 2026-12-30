@@ -6,7 +6,8 @@
 #[allow(
     dead_code,
     unused_imports,
-    reason = "nothing uses the core types until F3 and F4"
+    unused_macros,
+    reason = "nothing uses the core types until F4"
 )]
 mod engine;
 mod facts;

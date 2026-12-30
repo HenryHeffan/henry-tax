@@ -1,0 +1,13 @@
+error: `applies_if` is missing. Name the yes-or-no fact that detects this, so that users are always told
+  --> tests/macros/wrong_unsupported.rs:11:1
+   |
+11 | / unsupported! {
+12 | |     fact = Income,
+13 | |     years = 2023..,
+14 | |     otherwise = Money::ZERO,
+15 | |     effect = MayOverpay,
+16 | |     reason = "Not built yet.",
+17 | | }
+   | |_^
+   |
+   = note: this error originates in the macro `unsupported` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,28 @@
+error[E0277]: this rule doesn't declare that it reads `Tips`
+  --> tests/macros/wrong_undeclared_field.rs:13:13
+   |
+13 |     w2s.sum(Tips)
+   |         --- ^^^^ add it to the fields in the rule's `List`
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: the trait `Has<Tips, _>` is not implemented for `(Owner, Wages)`
+   = help: the following other types implement trait `Has<F, At>`:
+             `(A,)` implements `Has<A, At<0>>`
+             `(A, B)` implements `Has<A, At<0>>`
+             `(A, B)` implements `Has<B, At<1>>`
+             `(A, B, C)` implements `Has<A, At<0>>`
+             `(A, B, C)` implements `Has<B, At<1>>`
+             `(A, B, C)` implements `Has<C, At<2>>`
+             `(A, B, C, D)` implements `Has<A, At<0>>`
+             `(A, B, C, D)` implements `Has<B, At<1>>`
+           and $N others
+note: required by a bound in `list::List::<L, Fields>::sum`
+  --> tests/macros/../../src/engine/list.rs
+   |
+   | impl<L, Fields> List<L, Fields> {
+...
+   |     pub fn sum<F: Fact, At>(self, _: F) -> Eval<F::Value>
+   |     where
+   |         Fields: Has<F, At>,
+   |                 ^^^^^^^^^^ required by this bound in `List::<L, Fields>::sum`

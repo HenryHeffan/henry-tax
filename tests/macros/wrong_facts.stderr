@@ -1,0 +1,69 @@
+error: say what `agi` is, in a `///` line above it
+  --> tests/macros/wrong_facts.rs:14:13
+   |
+14 |             agi: crate::engine::Money,
+   |             ^^^
+
+error: use lowercase letters, digits and underscores, as in `taxable_income`
+  --> tests/macros/wrong_facts.rs:23:13
+   |
+23 |             AGI: crate::engine::Money,
+   |             ^^^
+
+error[E0277]: a fact can't have the type `f64`
+  --> tests/macros/wrong_facts.rs:32:18
+   |
+32 |             agi: f64,
+   |                  ^^^ the trait `FactValue` is not implemented for `f64`
+   |
+  ::: tests/macros/../../src/engine/value.rs
+   |
+   | macro_rules! simple_values {
+   |
+   = note: use Money, Rate, bool, u32, String, EntityId, or a type made by `codes!` or `choice!`
+help: the trait `FactValue` is implemented for `u32`
+  --> tests/macros/../../src/engine/value.rs
+   |
+   |           impl FactValue for $type {
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   | / simple_values! {
+   | |     Money: Money = Some(Money::ZERO);
+   | |     Rate: Rate = None;
+   | |     Bool: bool = Some(false);
+...  |
+   | |     Id: EntityId = None;
+   | | }
+   | |_- in this macro invocation
+note: required by a bound in `Fact::Value`
+  --> tests/macros/../../src/engine/fact.rs
+   |
+   | pub trait Fact {
+   |     type Value: FactValue;
+   |                 ^^^^^^^^^ required by this bound in `Fact::Value`
+
+error[E0277]: a fact can't have the type `f64`
+  --> tests/macros/wrong_facts.rs:32:18
+   |
+32 |             agi: f64,
+   |                  ^^^ the trait `FactValue` is not implemented for `f64`
+   |
+  ::: tests/macros/../../src/engine/value.rs
+   |
+   | macro_rules! simple_values {
+   |
+   = note: use Money, Rate, bool, u32, String, EntityId, or a type made by `codes!` or `choice!`
+help: the trait `FactValue` is implemented for `u32`
+  --> tests/macros/../../src/engine/value.rs
+   |
+   |           impl FactValue for $type {
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+   | / simple_values! {
+   | |     Money: Money = Some(Money::ZERO);
+   | |     Rate: Rate = None;
+   | |     Bool: bool = Some(false);
+...  |
+   | |     Id: EntityId = None;
+   | | }
+   | |_- in this macro invocation

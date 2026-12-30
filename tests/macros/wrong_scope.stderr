@@ -1,0 +1,14 @@
+error[E0080]: evaluation panicked: the rule's `scope` must be the scope of the fact it produces
+  --> tests/macros/wrong_scope.rs:11:15
+   |
+11 | #[rule(fact = Income, scope = Person, years = 2023.., cite = "Sample")]
+   |               ^^^^^^ evaluation of `income::_` failed inside this call
+   |
+note: inside `check_scope`
+  --> tests/macros/../../src/engine/rule.rs
+   |
+   | /     assert!(
+   | |         rule.is(fact),
+   | |         "the rule's `scope` must be the scope of the fact it produces"
+   | |     );
+   | |_____^ the failure occurred here

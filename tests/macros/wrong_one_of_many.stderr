@@ -1,0 +1,16 @@
+error[E0080]: evaluation panicked: `In` needs a fact with one value here. This fact belongs to something below or beside the rule's scope, so read it with `List`
+  --> tests/macros/wrong_one_of_many.rs:12:4
+   |
+12 | fn income(wages: In<Wages>) -> Eval<Money> {
+   |    ^^^^^^ evaluation of `income::_` failed inside this call
+   |
+note: inside `check_reads`
+  --> tests/macros/../../src/engine/rule.rs
+   |
+   |                   None => assert!(
+   |  _________________________^
+   | |                     rule.can_read(read.scope),
+   | |                     "`In` needs a fact with one value here. This fact belongs to something \
+   | |                      below or beside the rule's scope, so read it with `List`"
+   | |                 ),
+   | |_________________^ the failure occurred here

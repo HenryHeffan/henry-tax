@@ -1,0 +1,5 @@
+error: use `MayOverpay`, `MayUnderpay` or `Unclear`
+  --> tests/macros/wrong_effect.rs:15:14
+   |
+15 |     effect = MightOverpay,
+   |              ^^^^^^^^^^^^

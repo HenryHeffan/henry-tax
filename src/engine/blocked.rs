@@ -76,21 +76,11 @@ mod tests {
     use proptest::prelude::*;
 
     use super::*;
-    use crate::engine::fact::{EntityId, Fact, FactKey, Scope, Subject};
-
-    struct BirthDate;
-    impl Fact for BirthDate {
-        type Value = ();
-        const KEY: FactKey = match FactKey::new("facts.birth_date") {
-            Some(key) => key,
-            None => unreachable!(),
-        };
-        const SCOPE: Scope = Scope::Person;
-    }
+    use crate::engine::fact::{EntityId, FactKey, Subject};
 
     fn fact(id: u8) -> FactRef {
         let id = EntityId::new(id.to_string()).unwrap();
-        FactRef::new::<BirthDate>(Subject::Person(id)).unwrap()
+        FactRef::unchecked(FactKey::declared("facts.birth_date"), Subject::Person(id))
     }
 
     fn any_reason() -> impl Strategy<Value = Blocked> {

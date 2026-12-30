@@ -2,6 +2,9 @@
 
 use std::fmt;
 
+use super::rule::Years;
+use super::value::{FactValue, Kind};
+
 /// A fact's name, such as `us.taxable_income`.
 ///
 /// It has two or more parts joined by dots. Each part starts with a lowercase letter and holds
@@ -16,6 +19,15 @@ impl FactKey {
             Some(2..) => Some(Self(name)),
             _ => None,
         }
+    }
+
+    /// For names in the source code. Stops the build if the name isn't valid.
+    pub const fn declared(name: &'static str) -> Self {
+        assert!(
+            matches!(count_parts(name), Some(2..)),
+            "not a valid fact name"
+        );
+        Self(name)
     }
 
     pub const fn as_str(self) -> &'static str {
@@ -56,6 +68,18 @@ const fn count_parts(name: &str) -> Option<usize> {
     if starting { None } else { Some(parts) }
 }
 
+/// Only for text at least as long as `start`.
+const fn starts_with(text: &[u8], start: &[u8]) -> bool {
+    let mut i = 0;
+    while i < start.len() {
+        if text[i] != start[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
 /// A list's name. A dot means a list inside each item of another: `w2s.states` holds the state
 /// rows on each W-2 in `w2s`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -70,8 +94,20 @@ impl ListKey {
         }
     }
 
+    /// For names in the source code. Stops the build if the name isn't valid.
+    pub const fn declared(name: &'static str) -> Self {
+        assert!(count_parts(name).is_some(), "not a valid list name");
+        Self(name)
+    }
+
     pub const fn as_str(self) -> &'static str {
         self.0
+    }
+
+    /// Whether this is a list inside each item of `outer`, at any depth.
+    const fn is_inside(self, outer: Self) -> bool {
+        let (inner, outer) = (self.0.as_bytes(), outer.0.as_bytes());
+        inner.len() > outer.len() && inner[outer.len()] == b'.' && starts_with(inner, outer)
     }
 
     /// The list whose items hold this one, or `None` if the household holds it.
@@ -94,6 +130,74 @@ pub enum Scope {
     Dependent,
     /// One item in a list, such as a single W-2.
     Item(ListKey),
+}
+
+impl Scope {
+    /// `==`, for use while compiling.
+    pub const fn is(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Household, Self::Household)
+            | (Self::Return, Self::Return)
+            | (Self::Person, Self::Person)
+            | (Self::Dependent, Self::Dependent) => true,
+            (Self::Item(a), Self::Item(b)) => {
+                a.0.len() == b.0.len() && starts_with(a.0.as_bytes(), b.0.as_bytes())
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether something of this scope has exactly one `other` at or above it. An item has the
+    /// form it is on, the person it belongs to, their return, and the household.
+    pub const fn can_read(self, other: Self) -> bool {
+        match (self, other) {
+            (_, Self::Household)
+            | (Self::Person | Self::Dependent | Self::Item(_), Self::Return)
+            | (Self::Item(_), Self::Person) => true,
+            (Self::Item(a), Self::Item(b)) => self.is(other) || a.is_inside(b),
+            _ => self.is(other),
+        }
+    }
+
+    /// Whether something of this scope can have several of `other` below it.
+    pub const fn can_list(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Household | Self::Return, Self::Person | Self::Dependent | Self::Item(_))
+            | (Self::Person, Self::Item(_)) => true,
+            (Self::Item(a), Self::Item(b)) => b.is_inside(a),
+            _ => false,
+        }
+    }
+}
+
+/// A scope as a Rust type, so that a rule can name it. `list!` makes one for each list.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` isn't a scope",
+    note = "use Household, Return, Person, Dependent, or a list such as `facts::W2s`"
+)]
+pub trait ScopeName {
+    const SCOPE: Scope;
+}
+
+pub struct Household;
+pub struct Return;
+pub struct Person;
+pub struct Dependent;
+
+impl ScopeName for Household {
+    const SCOPE: Scope = Scope::Household;
+}
+
+impl ScopeName for Return {
+    const SCOPE: Scope = Scope::Return;
+}
+
+impl ScopeName for Person {
+    const SCOPE: Scope = Scope::Person;
+}
+
+impl ScopeName for Dependent {
+    const SCOPE: Scope = Scope::Dependent;
 }
 
 /// An identifier the caller chose for a return, person, dependent or item, such as `p1`.
@@ -180,6 +284,10 @@ impl FactRef {
         })
     }
 
+    pub(super) fn unchecked(key: FactKey, subject: Subject) -> Self {
+        Self { key, subject }
+    }
+
     pub fn key(&self) -> FactKey {
         self.key
     }
@@ -190,10 +298,29 @@ impl FactRef {
 }
 
 /// A fact as a Rust type, so that the compiler knows what its value is.
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` isn't a fact",
+    note = "declare it with `facts!`, `list!` or `choice!`"
+)]
 pub trait Fact {
-    type Value;
+    type Value: FactValue;
     const KEY: FactKey;
     const SCOPE: Scope;
+    const INFO: FactInfo;
+}
+
+/// Everything about a fact that isn't its value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FactInfo {
+    pub key: FactKey,
+    pub scope: Scope,
+    pub kind: Kind,
+    /// What it is, in a sentence or two.
+    pub about: &'static str,
+    /// The box or line it is copied from, which can change from year to year.
+    pub paper: &'static [(Years, &'static str)],
+    /// Whether the user picks it, rather than reporting or calculating it.
+    pub choice: bool,
 }
 
 #[cfg(test)]
@@ -270,6 +397,14 @@ mod tests {
             type Value = crate::engine::Money;
             const KEY: FactKey = FactKey("facts.w2s.states.withheld");
             const SCOPE: Scope = Scope::Item(ListKey("w2s.states"));
+            const INFO: FactInfo = FactInfo {
+                key: Self::KEY,
+                scope: Self::SCOPE,
+                kind: Kind::Money,
+                about: "",
+                paper: &[],
+                choice: false,
+            };
         }
         let item = |name, ids| Subject::Item(ItemRef::new(list(name), ids).unwrap());
         let row = item("w2s.states", vec![id("w1"), id("s1")]);
@@ -285,6 +420,44 @@ mod tests {
             item("w2s.localities", vec![id("w1"), id("s1")]),
         ] {
             assert_eq!(FactRef::new::<Withheld>(other), None);
+        }
+    }
+
+    #[test]
+    fn what_each_scope_can_reach() {
+        let (w2, row) = (Scope::Item(list("w2s")), Scope::Item(list("w2s.states")));
+        let coded = Scope::Item(list("w2s.coded"));
+        // Lists of their own, whose names are only similar.
+        let (alike, longer) = (Scope::Item(list("w2x")), Scope::Item(list("w2sx.a")));
+        let inside_alike = Scope::Item(list("w2x.states"));
+        let (home, taxes) = (Scope::Household, Scope::Return);
+        let (person, child) = (Scope::Person, Scope::Dependent);
+        let lists = [w2, row, coded, alike, longer, inside_alike];
+        let everyone = [person, child];
+        let all = [&[home, taxes], &everyone[..], &lists].concat();
+        let below_return = [&everyone[..], &lists].concat();
+        // For each scope: which others it reads as one value, and which it reads as a list.
+        for (scope, reads, lists) in [
+            (home, vec![home], below_return.clone()),
+            (taxes, vec![home, taxes], below_return),
+            (person, vec![home, taxes, person], lists.to_vec()),
+            (child, vec![home, taxes, child], vec![]),
+            (w2, vec![home, taxes, person, w2], vec![row, coded]),
+            (row, vec![home, taxes, person, w2, row], vec![]),
+        ] {
+            for &target in &all {
+                assert_eq!(
+                    scope.can_read(target),
+                    reads.contains(&target),
+                    "{scope:?} {target:?}"
+                );
+                assert_eq!(
+                    scope.can_list(target),
+                    lists.contains(&target),
+                    "{scope:?} {target:?}"
+                );
+                assert_eq!(scope.is(target), scope == target, "{scope:?} {target:?}");
+            }
         }
     }
 

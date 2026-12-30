@@ -208,7 +208,7 @@ docs/                    guides and design decisions
 
 ## Facts and rules
 
-A rule is a pure function that turns some facts into one new fact. Code here shows intent, and milestone 0 settles the exact syntax.
+A rule is a pure function that turns some facts into one new fact. The examples use the real syntax, which is frozen at gate 0. Working samples are in `src/engine/samples.rs`.
 
 ### Four kinds of facts
 
@@ -224,6 +224,28 @@ A rule is a pure function that turns some facts into one new fact. Code here sho
 The root is a **household**, not a return. It holds people, dependents, jobs, accounts and expenses, and each item records its owner. Returns are built from the household, so joint and separate filing can be compared from the same facts.
 
 Every fact and rule has a scope: household, return, person, dependent, or one item in a list, such as a single W-2 or one state row on it.
+
+### Declaring facts
+
+Every fact has a type, a scope and a description. The build fails if any is missing.
+
+```rust
+facts! {
+    us, scope = Return {
+        /// Adjusted gross income.
+        agi: Money,
+    }
+}
+
+choice! {
+    /// How this return is filed.
+    facts.filing_status, scope = Return {
+        Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
+    }
+}
+```
+
+This makes the types `us::Agi` and `facts::FilingStatus`, for the facts `us.agi` and `facts.filing_status`. A longer name such as `us.person` puts its facts in a module, here `us::person`. Each scope needs its own module, so facts about a person or dependent are named that way.
 
 ### Lists and tax documents
 
@@ -245,20 +267,42 @@ A document is declared once, in `facts`:
 ```rust
 list! {
     /// One Form W-2, copied as printed.
-    w2s, belongs_to = owner {
-        owner: Person,
-        employer_ein: Ein                = paper("b"),
-        wages: Money                     = paper("1"),
-        federal_withheld: Money          = paper("2"),
-        social_security_withheld: Money  = paper("4"),
-        statutory_employee: bool         = paper("13"),
-        coded: list { code: W2Code, amount: Money }              = paper("12"),
-        other: list { kind: W2Other, label: Text, amount: Money }
-            = paper(2023..=2025: "14", 2026..: "14a"),
-        states: list { state: State, wages: Money, withheld: Money } = paper("15 to 17"),
-        localities: list { state: State, name: Text, wages: Money, withheld: Money }
-            = paper("18 to 20"),
+    facts.w2s, belongs_to = owner {
+        /// Whose W-2 it is.
+        #[paper("a")]
+        owner: EntityId,
+        /// The employer's identification number.
+        #[paper("b")]
+        employer_ein: String,
+        /// Wages, tips and other compensation.
+        #[paper("1")]
+        wages: Money,
+        /// Whether the statutory employee box is checked.
+        #[paper("13")]
+        statutory_employee: bool,
+        /// One amount with a code.
+        #[paper("12")]
+        coded: {
+            /// The code, which gives the amount its meaning.
+            code: W2Code,
+            /// The amount beside the code.
+            amount: Money,
+        },
+        /// Something the employer chose to report.
+        #[paper(2023..=2025 => "14", 2026.. => "14a")]
+        other: { /* kind, label, amount */ },
+        /// One state's wages and tax.
+        #[paper("15 to 17")]
+        states: { /* state, wages, withheld */ },
+        /// One locality's wages and tax.
+        #[paper("18 to 20")]
+        localities: { /* state, name, wages, withheld */ },
     }
+}
+
+codes! {
+    /// The codes in box 12 of Form W-2.
+    W2Code { A, B, C, D, /* ... */ II: 2024.., TA: 2026.., TP: 2026.., TT: 2026.. }
 }
 ```
 
@@ -343,24 +387,24 @@ The inputs in the signature are the rule’s only access to data. Rules can’t 
 
 ### A rule that reads a list
 
-A rule names the list and the fields it reads, then says what to do with them:
+A rule names the list and the fields it reads, then says what to do with them. `In` is one value and `List` is many:
 
 ```rust
-#[rule(fact = us::WagesFromW2s, scope = Return, years = 2023..,
-       cite = "Form 1040 instructions, Line 1a; Were You a Statutory Employee?")]
-fn wages_from_w2s(
-    w2s: List<facts::W2s, (Wages, StatutoryEmployee)>,
-) -> Eval<Money> {
+#[rule(
+    fact = us::WagesFromW2s,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040 instructions, Line 1a; Were You a Statutory Employee?",
+)]
+fn wages_from_w2s(w2s: List<W2s, (Wages, StatutoryEmployee)>) -> Eval<Money> {
     // The full rule has more exceptions, such as wages earned in prison.
     let total = w2s.only(StatutoryEmployee, |yes| !yes).sum(Wages)?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-#[rule(fact = ma::WagesOnW2, scope = facts::W2s, years = 2023.., cite = "...")]
-fn wages_on_w2(
-    rows: List<facts::w2s::States, (State, Wages)>,
-) -> Eval<Money> {
-    rows.only(State, |state| state == MA).sum(Wages)
+#[rule(fact = ma::w2::Wages, scope = W2s, years = 2023.., cite = "...")]
+fn wages_on_w2(rows: List<w2s::States, (State, Wages)>) -> Eval<Money> {
+    rows.only(State, |state| state == UsState::MA).sum(Wages)
 }
 ```
 
@@ -369,12 +413,14 @@ fn wages_on_w2(
 - **The operations are few:** `only`, `sum`, `count`, `any`, `all`, `largest`, `smallest` and `by`. There is no way to ask for the first item or a position, so order can’t matter.
 - **`by` groups items that share a value.** The limit on Social Security withholding looks at each employer, and one employer can issue two W-2s, so that rule starts with `w2s.by(EmployerEin).sum(SocialSecurityWithheld)`.
 - **Only what matters can block.** `sum` needs a complete list. A missing amount in a row that `only` has excluded doesn’t block, but a missing value that `only` tests does. `any` is true as soon as one item is, even if the list is unfinished.
+- **People and dependents are read the same way,** as in `List<Person, ...>`, so a return can add up a result for each person.
+- **Mistakes stop the build.** Reading a field that isn’t declared, or using `In` where there could be several values, is a compile error that says what to do.
 - **A result for each item is an ordinary fact** with that item’s scope, such as the amount to print for each W-2.
 
 ### An eligibility rule
 
 ```rust
-#[rule(fact = us::QualifyingChild, scope = Dependent,
+#[rule(fact = us::dependent::QualifyingChild, scope = Dependent,
        years = 2018.., cite = "Publication 501")]
 fn qualifying_child(
     relationship: In<us::RelationshipTest>,
@@ -423,7 +469,7 @@ Create one when another rule, a form line, a choice or an explanation needs the 
 
 - `Money` is a whole number of cents. Floating point is banned in the library.
 - Rates and ratios use exact decimals. Turning one into money requires a named rounding method.
-- **Returns use whole dollars.** Cents are allowed on Form 1040, but rounding is all or nothing ([Form 1040 instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf), “Rounding Off to Whole Dollars”, the same for 2023 to 2025). New York requires whole dollars ([IT-201 instructions](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf)).
+- **Returns use whole dollars.** The project owner decided this, for now. Cents are allowed on Form 1040, but rounding is all or nothing ([Form 1040 instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf), “Rounding Off to Whole Dollars”, the same for 2023 to 2025). New York requires whole dollars ([IT-201 instructions](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf)).
 - **Round when an amount goes on a line.** Under 50 cents is dropped, and 50 to 99 cents goes up. When a line adds amounts from documents, add the cents first and round only the total. [26 CFR 301.6102-1](https://www.ecfr.gov/current/title-26/section-301.6102-1) says the same.
 - **The rule rounds, not the form map.** A fact that appears on a line is already in whole dollars, so later rules use the number that was printed. A form map refuses an amount with cents.
 - **Losses round by size,** so -10.50 becomes -11. No source we found says this directly: the regulation’s examples are all positive. It only matters for a loss ending in exactly 50 cents. See *Decisions for the project owner*.
@@ -476,11 +522,12 @@ As of 2023, 31 states and DC started from federal AGI, five from federal taxable
 
 ```rust
 unsupported! {
-    fact: us::ForeignTaxCredit,
-    years: 2024..,
-    applies_if: facts::PaidForeignTax,
-    otherwise: Money::ZERO,
-    effect: MayOverpay,
+    fact = us::ForeignTaxCredit,
+    years = 2024..,
+    applies_if = facts::PaidForeignTax,
+    otherwise = Money::ZERO,
+    effect = MayOverpay,
+    reason = "We can't work out the foreign tax credit yet.",
 }
 ```
 
@@ -778,8 +825,8 @@ F1 comes first. F7, F8 and F10 can then run beside the engine work.
 | --- | --- | --- | --- |
 | F1 Workspace | Repository, continuous integration, license and dependency checks | None | An empty build passes for native and WebAssembly |
 | F2 Core types | `Money`, exact rates, `Eval`, `Blocked`, scopes, fact keys | F1 | Property tests pass for money and blocked results |
-| F3 Macros | `#[rule]`, `list!`, `choice!`, `unsupported!`, `all_of!`, `read_all!` | F2 | Wrong types and missing citations fail with clear messages |
-| F4 Evaluation | Graph building, nested lists, rulesets, trace, the four interview calls | F2 | Ten sample rules run for all three years |
+| F3 Macros | `#[rule]`, `facts!`, `list!`, `codes!`, `choice!`, `unsupported!`, `all_of!`, `read_all!` | F2 | Wrong types and missing citations fail with clear messages |
+| F4 Evaluation | Graph building, nested lists, yearly parameters as rule inputs, rulesets, trace, the four interview calls | F2 | Ten sample rules run for all three years |
 | F5 Linter | Every check in the linter table | F3, F4 | Each check has one failing example |
 | F6 Test tools | `Scenario`, JSON schema and case runner, year comparison | F4 | One case runs from file to result |
 | F7 PDF trial | Report and thin wrapper for the chosen library | F1 | Fills a real 1040 and one state form, in a browser |

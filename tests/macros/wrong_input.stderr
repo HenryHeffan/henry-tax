@@ -1,0 +1,22 @@
+error[E0277]: a rule can't take `money::Money`
+  --> tests/macros/wrong_input.rs:12:18
+   |
+12 | fn income(wages: Money) -> Eval<Money> {
+   |                  ^^^^^ not a rule input
+   |
+help: the trait `Input` is not implemented for `money::Money`
+  --> tests/macros/../../src/engine/money.rs
+   |
+   | pub struct Money {
+   | ^^^^^^^^^^^^^^^^
+   = note: a rule reads facts through `In<fact>` or `List<list, (field, field)>`
+help: the following other types implement trait `Input`
+  --> tests/macros/../../src/engine/list.rs
+   |
+   | impl<L: ScopeName, Fields: FieldList> Input for List<L, Fields> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `List<L, Fields>`
+   |
+  ::: tests/macros/../../src/engine/rule.rs
+   |
+   | impl<F: Fact> Input for In<F> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `In<F>`

@@ -1,0 +1,8 @@
+error[E0308]: mismatched types
+  --> tests/macros/wrong_type.rs:12:37
+   |
+12 | fn income(w2s: List<W2s, Wages>) -> Eval<usize> {
+   |                                     ^^^^ expected `Result<Money, Blocked>`, found `Result<usize, Blocked>`
+   |
+   = note: expected enum `Result<Money, Blocked>`
+              found enum `Result<usize, Blocked>`
