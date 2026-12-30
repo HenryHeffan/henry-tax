@@ -60,6 +60,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::MixedCityResidence,
+    years = 2023..,
+    applies_if = found::MixedCityResidence,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can't yet handle a couple when only one of them lived in New York City all year.",
+}
+
+unsupported! {
     fact = unhandled::Yonkers,
     years = 2023..,
     applies_if = found::Yonkers,
@@ -87,12 +96,30 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::WithheldFromInterest,
+    fact = unhandled::BondFundDividends,
     years = 2023..,
-    applies_if = found::WithheldFromInterest,
+    applies_if = found::BondFundDividends,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't count state tax withheld from interest yet.",
+    reason = "New York doesn't tax dividends that come from US government bonds, and we can't leave them out yet.",
+}
+
+unsupported! {
+    fact = unhandled::UnclearPension,
+    years = 2023..,
+    applies_if = found::UnclearPension,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York may not tax some of your retirement income, but we can't tell how much. That happens in the year you turn 59½, for an IRA that holds money from a government pension, and for payments that aren't an IRA, a pension or regular payments from a plan at work.",
+}
+
+unsupported! {
+    fact = unhandled::WithheldOn1099s,
+    years = 2023..,
+    applies_if = found::WithheldOn1099s,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't yet count state tax withheld from interest or dividends, or local tax withheld from retirement payments.",
 }
 
 unsupported! {
@@ -120,10 +147,13 @@ pub const RULES: &[Rule] = &[
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
     POSSIBLE_CITY_RESIDENT,
+    MIXED_CITY_RESIDENCE,
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,
-    WITHHELD_FROM_INTEREST,
+    BOND_FUND_DIVIDENDS,
+    UNCLEAR_PENSION,
+    WITHHELD_ON1099S,
     EARNED_INCOME_CREDIT,
     OTHER_PAYMENTS,
 ];

@@ -22,14 +22,14 @@
         "has_other_credits": false,
         "has_other_income": false,
         "has_tips_overtime_or_car_loan": false,
-        "itemizes": false,
         "made_other_payments": false,
         "owes_other_taxes": false,
         "new_york.has_other_changes": false,
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +45,8 @@
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
         "new_york_person.city_home_for_184_days": true,
-        "had_foreign_government_pay": false
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -105,6 +106,22 @@
     "interest_forms": {
       "complete": true,
       "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
     }
   },
   "expect": [
@@ -154,7 +171,7 @@
       "working": "Form 1040 line 25a, W-2 box 2: 17,300.00 = 17,300"
     },
     {
-      "fact": "us.withheld_from_interest",
+      "fact": "us.withheld_on_1099s",
       "value": "0",
       "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
     },
@@ -182,11 +199,6 @@
       "fact": "us.found.claimed_by_someone",
       "value": false,
       "working": "Nobody else can claim them"
-    },
-    {
-      "fact": "us.found.older_or_blind",
-      "value": false,
-      "working": "Not born before January 2, 1959, and not blind"
     },
     {
       "fact": "us.found.nonresident",
@@ -222,11 +234,6 @@
       "fact": "us.found.child_with_investment_income",
       "value": false,
       "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
-    },
-    {
-      "fact": "us.found.high_income",
-      "value": false,
-      "working": "Schedule 2 instructions, lines 11 and 12 (Forms 8959 and 8960): Medicare wages and AGI are not over 200,000 for a single filer"
     },
     {
       "fact": "us.found.low_earned_income",

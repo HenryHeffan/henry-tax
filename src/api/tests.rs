@@ -85,7 +85,10 @@ fn a_limit_says_why() {
         "us.unhandled.other_status",
     );
     assert_eq!(gap["effect"], "unclear");
-    assert_eq!(gap["reason"], "We only handle single filers so far.");
+    assert_eq!(
+        gap["reason"],
+        "We only handle single filers and couples who file jointly so far."
+    );
 }
 
 #[test]

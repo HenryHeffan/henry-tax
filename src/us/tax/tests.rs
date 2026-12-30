@@ -1,5 +1,6 @@
 use super::*;
 use crate::engine::Parameter;
+use crate::us::tests::{filer, married};
 
 /// Each row of the printed tax table: at least, but less than, and the tax for a single filer,
 /// married filing jointly, married filing separately, and head of household.
@@ -74,5 +75,86 @@ fn the_computation_worksheet() {
             expected.round(RoundTo::Dollar, Rounding::HalfUp),
             "{year} {taxable}"
         );
+    }
+}
+
+// The Qualified Dividends and Capital Gain Tax Worksheet, for a single filer in 2025. No tax up to
+// 48,350, 15% up to 533,400 and then 20%.
+#[test]
+fn dividends_and_gains_have_lower_rates() {
+    let tax = |taxable: i64, lower: i64| {
+        filer(2025)
+            .set::<TaxableIncome>(Money::dollars(taxable))
+            .set::<LowerRateIncome>(Money::dollars(lower))
+            .eval::<IncomeTax>()
+            .unwrap()
+    };
+    let table = |taxable: i64| tax_of(2025, taxable);
+    // All below the first limit, even when it is more than taxable income.
+    assert_eq!(tax(48_350, 48_350), Money::ZERO);
+    assert_eq!(tax(10_000, 48_350), Money::ZERO);
+    assert_eq!(tax(48_350, 8_350), table(40_000));
+    // The part over it: 15% of 1,650.
+    assert_eq!(
+        tax(50_000, 10_000),
+        table(40_000) + Money::cents(24_750).round(RoundTo::Dollar, Rounding::HalfUp)
+    );
+    // All between the two.
+    assert_eq!(tax(100_000, 10_000), table(90_000) + Money::dollars(1_500));
+    // 15% of 33,400 and 20% of 66,600.
+    assert_eq!(
+        tax(600_000, 100_000),
+        table(500_000) + Money::dollars(5_010 + 13_320)
+    );
+    // All over the second limit.
+    assert_eq!(
+        tax(700_000, 100_000),
+        table(600_000) + Money::dollars(20_000)
+    );
+    // Nothing at the lower rates.
+    assert_eq!(tax(60_000, 0), table(60_000));
+    // Rounding in the table can make the ordinary tax lower.
+    assert!(tax(48_400, 100) <= table(48_400));
+}
+
+fn tax_of(year: u16, taxable: i64) -> Money {
+    tax(year, FilingStatus::Single, Money::dollars(taxable))
+}
+
+#[test]
+fn limits_of_the_lower_rates() {
+    use FilingStatus::{MarriedJoint, Single};
+    for (year, zero, joint_zero, middle, joint_middle) in [
+        (2023, 44_625, 89_250, 492_300, 553_850),
+        (2024, 47_025, 94_050, 518_900, 583_750),
+        (2025, 48_350, 96_700, 533_400, 600_050),
+    ] {
+        for (status, zero, middle) in [
+            (Single, zero, middle),
+            (MarriedJoint, joint_zero, joint_middle),
+        ] {
+            let scenario = if status == Single {
+                filer(year)
+            } else {
+                married(filer(year))
+            };
+            // Nothing but dividends, so each limit shows by itself.
+            let tax = |taxable: i64| {
+                scenario
+                    .clone()
+                    .set::<TaxableIncome>(Money::dollars(taxable))
+                    .set::<LowerRateIncome>(Money::dollars(taxable))
+                    .eval::<IncomeTax>()
+                    .unwrap()
+            };
+            assert_eq!(tax(zero), Money::ZERO);
+            assert_eq!(tax(zero + 100), Money::dollars(15));
+            let round = |cents| Money::cents(cents).round(RoundTo::Dollar, Rounding::HalfUp);
+            assert_eq!(tax(middle), round((middle - zero) * 15));
+            assert_eq!(
+                tax(middle + 100),
+                round((middle - zero) * 15) + Money::dollars(20)
+            );
+        }
     }
 }

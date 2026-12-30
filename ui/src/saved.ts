@@ -9,7 +9,7 @@ export type Item = Holder & { id: string };
 export type Items = { complete?: boolean; items: Item[] };
 export type Saved = { format: number; year: number; household: Holder };
 
-/** One person filing one return, with nothing answered. More people aren't supported yet. */
+/** One person filing one return, with nothing answered. */
 export function empty(year: number, format: number): Saved {
   return {
     format,
@@ -19,6 +19,37 @@ export function empty(year: number, format: number): Saved {
       people: [{ id: "p1" }],
     },
   };
+}
+
+const SPOUSE = "p2";
+
+/** The people on the return, the filer first. */
+export function peopleOn(saved: Saved): string[] {
+  return (saved.household.returns as { people: string[] }[])[0]?.people ?? [];
+}
+
+export const nameOfPerson = (id: string) => (id === SPOUSE ? "Your spouse" : "You");
+
+/**
+ * Puts a spouse on the return, or takes them off. Their answers are kept in case it was a slip. But
+ * nobody is left out quietly: a form that was theirs goes back to asking whose it is.
+ */
+export function withSpouse(description: Description, saved: Saved, joint: boolean): Saved {
+  if (peopleOn(saved).includes(SPOUSE) === joint) return saved;
+  return changed(saved, (copy) => {
+    const [filer] = copy.household.returns as { people: string[] }[];
+    const people = copy.household.people as Item[];
+    if (filer) filer.people = joint ? ["p1", SPOUSE] : ["p1"];
+    if (joint) {
+      if (!people.some((person) => person.id === SPOUSE)) people.push({ id: SPOUSE });
+      return;
+    }
+    for (const list of description.lists.filter((list) => list.inside === "household")) {
+      const owner = description.facts.find((fact) => fact.fact === list.owner);
+      const items = (copy.household[list.name] as Items | undefined)?.items ?? [];
+      if (owner) for (const item of items) if (item[owner.name] === SPOUSE) delete item[owner.name];
+    }
+  });
 }
 
 function descend(description: Description, holder: Holder, list: string, ids: string[]): Item | undefined {
@@ -92,8 +123,8 @@ export function addItem(description: Description, saved: Saved, list: ListDescri
     const item: Item = { id: `${list.name[0]}${Math.max(0, ...used) + 1}` };
     // With one person there is nobody else it could belong to. With more, it is a question.
     const owner = description.facts.find((fact) => fact.fact === list.owner);
-    const people = copy.household.people as Item[];
-    if (owner && people.length === 1) item[owner.name] = people[0]?.id;
+    const people = peopleOn(copy);
+    if (owner && people.length === 1) item[owner.name] = people[0];
     items.items.push(item);
   });
 }
@@ -110,12 +141,13 @@ export function setComplete(
   saved: Saved,
   list: ListDescription,
   of: string,
-  complete: boolean,
+  complete: boolean | undefined,
 ): Saved {
   return changed(saved, (copy) => {
     const holder = held(description, copy, of);
     const items = (holder[list.name] ??= { items: [] }) as Items;
-    items.complete = complete;
+    if (complete === undefined) delete items.complete;
+    else items.complete = complete;
   });
 }
 

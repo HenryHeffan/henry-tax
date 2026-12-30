@@ -4,11 +4,14 @@ use super::*;
 use crate::engine::Fact;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
-    self, Box14Kind, FilingStatus, State, TaxPlace, interest_forms, new_york, new_york_person,
+    self, Box14Kind, FilingStatus, State, TaxPlace, dividend_forms, interest_forms, new_york,
+    new_york_person,
 };
 use crate::scenario::Scenario;
 use crate::us;
-use crate::us::tests::{filer, with_interest, with_w2, worker};
+use crate::us::tests::{
+    filer, married, with_deduction, with_dividends, with_interest, with_w2, worker,
+};
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
 
@@ -43,7 +46,7 @@ fn with_place(scenario: Scenario, row: &str, place: TaxPlace, withheld: Money) -
 
 /// A city resident with wages of $60,000 and interest of $120, with $2,900 withheld for the state
 /// and $2,000 for the city.
-fn city_worker(year: u16) -> Scenario {
+pub fn city_worker(year: u16) -> Scenario {
     let scenario = new_yorker(worker(year), true);
     let scenario = with_state(scenario, "s1", State::NY, Money::dollars(2_900));
     with_place(scenario, "l1", TaxPlace::NewYorkCity, Money::dollars(2_000))
@@ -283,11 +286,14 @@ fn forms_that_stop_the_return() {
     );
     stops(
         |s| s.set_on::<interest_forms::StateWithheld>("interest_forms/i1", dollar),
-        "unhandled.withheld_from_interest",
+        "unhandled.withheld_on_1099s",
     );
     let with = |scenario: Scenario, kind| {
         let about = "w2s.other/w1/o1";
-        scenario.add(about).set_on::<other::Kind>(about, kind)
+        scenario
+            .add(about)
+            .set_on::<other::Kind>(about, kind)
+            .set_on::<other::Amount>(about, Money::dollars(1))
     };
     for kind in [Box14Kind::PublicPension414h, Box14Kind::FlexibleBenefits125] {
         stops(|s| with(s, kind), "unhandled.added_back");
@@ -349,11 +355,165 @@ fn higher_incomes() {
     }
 }
 
+/// A couple in the city, for a New York AGI. Their standard deduction is $16,050.
+pub fn city_couple(year: u16) -> Scenario {
+    let couple = married(city_worker(year));
+    let about = "person/p2";
+    couple
+        .set_on::<new_york_person::StateResidentAllYear>(about, true)
+        .set_on::<new_york_person::CityResidentAllYear>(about, true)
+        .set_on::<new_york_person::CityResidentPartOfYear>(about, false)
+        .set_on::<new_york_person::CityHomeFor184Days>(about, true)
+        .set_on::<new_york_person::LivedOrWorkedInYonkers>(about, false)
+}
+
+// Each is worked line by line from tax computation worksheets 1 to 6.
+#[test]
+fn higher_incomes_of_couples() {
+    for year in YEARS {
+        for (agi, recaptured, tax) in [
+            // Only the schedule: 1,202 + 5.5% of 63,700 = 4,705.50.
+            (107_650, 0, 4_706),
+            // Worksheet 1. 5.5% of 116,600 = 6,413, and 1,202 + 5.5% of 88,700 = 6,080.50, which
+            // is 6,081. Their difference is 332, and half of it is 166.
+            (132_650, 166, 6_247),
+            // 5.5% of 141,600 = 7,788. The schedule gives 1,202 + 6,253.50 = 7,456.
+            (157_650, 332, 7_788),
+            // The last dollar of worksheet 1: 5.5% of 161,550 = 8,885.25. The schedule gives
+            // 8,552.75.
+            (177_600, 332, 8_885),
+            // Worksheet 2. 16,051 / 50,000 = 0.3210. 807 x 0.321 = 259.05, plus 333.
+            (177_601, 592, 9_145),
+            // The last dollar of worksheet 2: 8,553 + 6% of 161,650 = 18,252.
+            (339_250, 1_140, 19_392),
+            // Worksheet 3. 2,747 x 0.321 = 881.79, plus 1,140.
+            (339_251, 2_022, 20_274),
+            // The last dollar of worksheet 3: 18,252 + 6.85% of 1,832,150 = 143,754.28.
+            (2_171_400, 3_887, 147_641),
+            // Worksheet 4. 60,350 x 0.321 = 19,372.35, plus 3,887.
+            (2_171_401, 23_259, 167_013),
+        ] {
+            let scenario = city_couple(year).set::<Agi>(Money::dollars(agi));
+            let found = (
+                dollars::<RecapturedBenefit>(&scenario),
+                dollars::<IncomeTax>(&scenario),
+            );
+            let expected = (Money::dollars(recaptured), Money::dollars(tax));
+            assert_eq!(found, expected, "{year} {agi}");
+        }
+        for (agi, tax) in [
+            // The last dollar of worksheet 4: 418,263 + 3,887 + 60,350.
+            (5_016_050, 482_500),
+            // Worksheet 5. 32,500 x 0.321 = 10,432.50, plus 64,237, plus 418,263.
+            (5_016_051, 492_933),
+            // Worksheet 6: 10.9% of 24,983,951.
+            (25_000_001, 2_723_251),
+        ] {
+            let scenario = city_couple(year).set::<Agi>(Money::dollars(agi));
+            assert_eq!(
+                dollars::<IncomeTax>(&scenario),
+                Money::dollars(tax),
+                "{agi}"
+            );
+        }
+    }
+}
+
+#[test]
+fn couples_have_their_own_credits() {
+    for year in YEARS {
+        // Tables 2 and 5, in the column for two people.
+        for (agi, state, city) in [
+            (-100, 105, 60),
+            (5_000, 105, 60),
+            (5_001, 90, 60),
+            (6_000, 90, 60),
+            (6_001, 80, 60),
+            (7_000, 80, 60),
+            (7_001, 75, 60),
+            (15_000, 75, 60),
+            (15_001, 75, 50),
+            (17_500, 75, 50),
+            (17_501, 75, 30),
+            (20_000, 75, 30),
+            (20_001, 70, 20),
+            (22_000, 70, 20),
+            (22_001, 60, 20),
+            (22_500, 60, 20),
+            (22_501, 60, 0),
+            (25_000, 60, 0),
+            (25_001, 45, 0),
+            (28_000, 45, 0),
+            (28_001, 25, 0),
+            (32_000, 25, 0),
+            (32_001, 0, 0),
+        ] {
+            let scenario = city_couple(year).set::<us::Agi>(Money::dollars(agi));
+            let found = (
+                dollars::<HouseholdCredit>(&scenario),
+                dollars::<city::HouseholdCredit>(&scenario),
+            );
+            let expected = (Money::dollars(state), Money::dollars(city));
+            assert_eq!(found, expected, "{agi}");
+        }
+    }
+    let couple = city_couple(2025);
+    assert_eq!(
+        dollars::<StandardDeduction>(&couple),
+        Money::dollars(16_050)
+    );
+    assert_eq!(dollars::<city::SchoolCredit>(&couple), Money::dollars(125));
+    assert!(couple.blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn a_couple_with_one_city_resident() {
+    let mixed = city_couple(2025)
+        .set_on::<new_york_person::CityResidentAllYear>("person/p2", false)
+        .set_on::<new_york_person::CityHomeFor184Days>("person/p2", false);
+    assert_eq!(
+        mixed.blocked::<Refund>(),
+        [gap("unhandled.mixed_city_residence")]
+    );
+}
+
+#[test]
+fn dividends_from_us_bonds() {
+    let about = "dividend_forms/d1";
+    let plain = with_dividends(city_worker(2025), "d1");
+    // Nobody is asked without any dividends.
+    assert!(plain.blocked::<Refund>().is_empty());
+    let some = plain.set_on::<dividend_forms::Ordinary>(about, Money::dollars(1));
+    assert_eq!(
+        some.blocked::<Refund>(),
+        ["facts.new_york.has_bond_fund_dividends of return/r1"]
+    );
+    let taxed = some
+        .clone()
+        .set::<facts::new_york::HasBondFundDividends>(false);
+    assert!(taxed.blocked::<Refund>().is_empty());
+    let bonds = some.set::<facts::new_york::HasBondFundDividends>(true);
+    assert_eq!(
+        bonds.blocked::<Refund>(),
+        [gap("unhandled.bond_fund_dividends")]
+    );
+    let withheld = taxed.set_on::<dividend_forms::StateWithheld>(about, Money::dollars(1));
+    assert_eq!(
+        withheld.blocked::<Refund>(),
+        [gap("unhandled.withheld_on_1099s")]
+    );
+}
+
 #[test]
 fn what_stops_the_federal_return_stops_this_one() {
     for change in [
         city_worker(2025).set::<facts::HasOtherIncome>(true),
-        city_worker(2025).set::<facts::Itemizes>(true),
+        with_deduction(
+            city_worker(2025),
+            "d1",
+            facts::DeductionKind::SomethingElse,
+            Money::dollars(1),
+        ),
         city_worker(2025).set::<facts::HasDependents>(true),
         city_worker(2025).set::<FilingStatus>(FilingStatus::HeadOfHousehold),
         city_worker(2025).set::<facts::person::CanBeClaimed>(true),

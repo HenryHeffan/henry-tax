@@ -9,24 +9,28 @@ import {
   isCopied,
   listIn,
   nameOf,
+  nameOfPerson,
+  peopleOn,
   removeItem,
   type Saved,
   setComplete,
   type Value,
 } from "./saved";
-import type { Screen } from "./screens";
+import { type Screen, STATE_FACTS } from "./screens";
+import type { States } from "./store";
 
 type Shared = {
   description: Description;
   saved: Saved;
   onChange: (change: (saved: Saved) => Saved) => void;
+  states: States;
 };
 
-export function Forms({ description, saved, onChange, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
+export function Forms({ description, saved, onChange, states, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
   const list = description.lists.find((found) => found.list === wanted.name);
   if (!list) return null;
   const { items, complete } = listIn(description, saved, list, "household");
-  const shared = { description, saved, onChange };
+  const shared = { description, saved, onChange, states };
   return (
     <>
       {items.map((item, index) => {
@@ -85,6 +89,51 @@ export function Forms({ description, saved, onChange, list: wanted }: Shared & {
   );
 }
 
+/** Asks which kinds of form there are, so that nobody sees the others. */
+export function Kinds({ description, saved, onChange, screens }: Omit<Shared, "states"> & { screens: readonly Screen[] }) {
+  const kinds = screens.flatMap(({ list: wanted }) => {
+    const list = description.lists.find((found) => found.list === wanted?.name);
+    return list && wanted ? [{ list, wanted, ...listIn(description, saved, list, "household") }] : [];
+  });
+  const open = kinds.filter(({ items, complete }) => items.length === 0 && complete !== true);
+  return (
+    <fieldset className="question ticks">
+      <legend>Which of these did you get{peopleOn(saved).length > 1 ? ", either of you" : ""}?</legend>
+      {kinds.map(({ list, wanted, items }) => (
+        <label key={list.list} id={placeOf(list.complete, "household")} tabIndex={-1} data-list={list.list}>
+          <input
+            type="checkbox"
+            checked={items.length > 0}
+            onChange={(event) => {
+              const add = event.target.checked;
+              if (!add && !window.confirm(`Remove ${items.length === 1 ? "it" : `all ${items.length}`} and everything you copied?`)) return;
+              onChange((saved) => {
+                const open = setComplete(description, saved, list, "household", undefined);
+                if (add) return addItem(description, open, list, "household");
+                return items.reduce((saved, item) => removeItem(description, saved, list, "household", item.id), open);
+              });
+            }}
+          />
+          {wanted.kind}
+        </label>
+      ))}
+      {open.length > 0 ? (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() =>
+            onChange((saved) => open.reduce((saved, { list }) => setComplete(description, saved, list, "household", true), saved))
+          }
+        >
+          {open.length === kinds.length ? "None of these" : "None of the others"}
+        </button>
+      ) : (
+        <p className="done">That’s all of them. You can still change this.</p>
+      )}
+    </fieldset>
+  );
+}
+
 /** Lettered boxes come first, then numbered ones, as on the paper. What has no box leads its row. */
 function byBox(a: string | null, b: string | null): number {
   const rank = (box: string | null) => (box === null ? 0 : /^\d/.test(box) ? 2 : 1);
@@ -92,9 +141,14 @@ function byBox(a: string | null, b: string | null): number {
 }
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
-  const { description, saved, onChange } = shared;
-  // With one person, whose form it is has only one answer.
-  const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner);
+  const { description, saved, onChange, states } = shared;
+  const wanted = (fact: string) => {
+    const state = STATE_FACTS[fact];
+    return state === undefined || states[state] === true;
+  };
+  const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner && wanted(fact.fact));
+  const owner = description.facts.find((fact) => fact.fact === list.owner);
+  const people = peopleOn(saved);
   const lists = description.lists.filter((inner) => inner.inside === list.list);
   const parts = [
     ...facts.map((fact) => ({ paper: fact.paper, fact, inner: undefined })),
@@ -102,6 +156,26 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   ].sort((a, b) => byBox(a.paper, b.paper));
   return (
     <div className="fields">
+      {/* With one person, whose form it is has only one answer. */}
+      {owner && (people.length > 1 || item[owner.name] === undefined) && (
+        <fieldset className="question owner" id={placeOf(owner.fact, of)} tabIndex={-1} data-fact={owner.fact} data-of={of}>
+          <legend>Whose is it?</legend>
+          <div className="choices side-by-side">
+            {people.map((id) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name={placeOf(owner.fact, of)}
+                  value={id}
+                  checked={item[owner.name] === id}
+                  onChange={() => onChange((saved) => answer(description, saved, owner, of, id))}
+                />
+                {nameOfPerson(id)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {parts.map(({ fact, inner }) =>
         fact ? (
           <Question

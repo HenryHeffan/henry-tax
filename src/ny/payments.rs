@@ -1,13 +1,13 @@
 //! Total New York tax, payments, and the refund or amount owed.
 
-use super::unhandled::{EarnedIncomeCredit, OtherPayments, WithheldFromInterest, Yonkers};
+use super::unhandled::{EarnedIncomeCredit, OtherPayments, WithheldOn1099s, Yonkers};
 use super::{
     AmountOwed, Refund, RefundableCredits, StateWithheld, TaxAfterCredits, TotalPayments, TotalTax,
     UseTax, city,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::w2s::{localities, states};
-use crate::facts::{State, TaxPlace, w2s};
+use crate::facts::{State, TaxPlace, retirement_forms, w2s};
 
 #[rule(
     fact = TotalTax,
@@ -31,10 +31,22 @@ fn total_tax(
     years = 2023..,
     cite = "Instructions for Form IT-201, line 72",
 )]
-pub fn state_withheld(rows: List<w2s::States, (states::State, states::Withheld)>) -> Eval<Money> {
-    let total = rows
-        .only(states::State, |state| state == State::NY)
-        .sum(states::Withheld)?;
+pub fn state_withheld(
+    wages: List<w2s::States, (states::State, states::Withheld)>,
+    retirement: List<
+        retirement_forms::States,
+        (
+            retirement_forms::states::State,
+            retirement_forms::states::Withheld,
+        ),
+    >,
+) -> Eval<Money> {
+    let new_york = |state| state == State::NY;
+    let wages = wages.only(states::State, new_york).sum(states::Withheld)?;
+    let retirement = retirement
+        .only(retirement_forms::states::State, new_york)
+        .sum(retirement_forms::states::Withheld)?;
+    let total = wages + retirement;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
@@ -69,7 +81,7 @@ fn total_payments(
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
     other: In<OtherPayments>,
-    interest: In<WithheldFromInterest>,
+    interest: In<WithheldOn1099s>,
 ) -> Eval<Money> {
     let (state, city, school, school_rate, credits, ..) = read_all!(
         state,

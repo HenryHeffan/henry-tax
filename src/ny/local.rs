@@ -7,10 +7,11 @@ use super::city::{
     HouseholdCredit, IncomeTax, Resident, SchoolCredit, SchoolCreditRateReduction, TaxAfterCredits,
 };
 use super::numbers::{
-    CityHouseholdCreditSingle, CitySchoolCredit, CitySchoolCreditIncomeLimit,
-    CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit, CityTaxRates, TaxTableLimit,
+    CityHouseholdCreditJoint, CityHouseholdCreditSingle, CitySchoolCredit,
+    CitySchoolCreditIncomeLimit, CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit,
+    CityTaxRates, TaxTableLimit,
 };
-use super::unhandled::{PartYearCityResident, PossibleCityResident};
+use super::unhandled::{MixedCityResidence, PartYearCityResident, PossibleCityResident};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
     read_all, rule,
@@ -30,9 +31,10 @@ fn resident(
     people: List<Person, CityResidentAllYear>,
     part_year: In<PartYearCityResident>,
     possible: In<PossibleCityResident>,
+    mixed: In<MixedCityResidence>,
 ) -> Eval<bool> {
     let all_year = people.any(CityResidentAllYear, |yes| yes);
-    let gaps = join(part_year.get(), possible.get());
+    let gaps = join(join(part_year.get(), possible.get()), mixed.get());
     join(all_year, gaps).map(|(all_year, _)| all_year)
 }
 
@@ -87,10 +89,12 @@ fn middle_of_row(taxable: Money) -> Money {
     fact = HouseholdCredit,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form IT-201, line 48, table 4",
+    cite = "Instructions for Form IT-201, line 48, tables 4 and 5",
 )]
 fn household_credit(
-    table: Param<CityHouseholdCreditSingle>,
+    single: Param<CityHouseholdCreditSingle>,
+    joint: Param<CityHouseholdCreditJoint>,
+    status: In<FilingStatus>,
     resident: In<Resident>,
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
@@ -99,7 +103,13 @@ fn household_credit(
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (table, federal_agi, ..) = read_all!(table, federal_agi, other_status, claimed)?;
+    let (single, joint, status, federal_agi, ..) =
+        read_all!(single, joint, status, federal_agi, other_status, claimed)?;
+    let table = if status == FilingStatus::MarriedJoint {
+        joint
+    } else {
+        single
+    };
     Ok(table
         .at(federal_agi)
         .round(RoundTo::Dollar, Rounding::HalfUp))
@@ -116,7 +126,7 @@ fn tax_after_credits(tax: In<IncomeTax>, credit: In<HouseholdCredit>) -> Eval<Mo
     Ok((tax - credit).max(Money::ZERO))
 }
 
-// Income here leaves out IRA payments, which stop the return anyway.
+// Income here is federal AGI without what came from an IRA.
 #[rule(
     fact = SchoolCredit,
     scope = Return,
@@ -128,13 +138,16 @@ fn school_credit(
     limit: Param<CitySchoolCreditIncomeLimit>,
     resident: In<Resident>,
     status: In<FilingStatus>,
-    income: In<us::Agi>,
+    agi: In<us::Agi>,
+    iras: In<us::IraDistributions>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (amount, limit, status, income, _) = read_all!(amount, limit, status, income, claimed)?;
+    let (amount, limit, status, agi, iras, _) =
+        read_all!(amount, limit, status, agi, iras, claimed)?;
+    let income = agi - iras;
     Ok(if income > limit {
         Money::ZERO
     } else {
@@ -148,20 +161,25 @@ fn school_credit(
     years = 2023..,
     cite = "Instructions for Form IT-201, line 69a",
 )]
+#[expect(clippy::too_many_arguments, reason = "two kinds of income and a table")]
 fn school_credit_rate_reduction(
     rates: Param<CitySchoolCreditRates>,
     limit: Param<CitySchoolCreditRatesIncomeLimit>,
     resident: In<Resident>,
     status: In<FilingStatus>,
-    income: In<us::Agi>,
+    agi: In<us::Agi>,
+    iras: In<us::IraDistributions>,
     taxable: In<TaxableIncome>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (rates, limit, status, income, taxable, _) =
-        read_all!(rates, limit, status, income, taxable, claimed)?;
+    let ((rates, limit, status, taxable, _), (agi, iras)) = join(
+        read_all!(rates, limit, status, taxable, claimed),
+        read_all!(agi, iras),
+    )?;
+    let income = agi - iras;
     Ok(if income > limit {
         Money::ZERO
     } else {

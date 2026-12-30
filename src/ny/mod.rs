@@ -1,28 +1,45 @@
 //! New York and New York City rules. May read federal facts.
 //!
-//! So far this covers a single person who lived in New York State all year, and either all year
-//! or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
+//! So far this covers a single person or a couple filing jointly who lived in New York State all
+//! year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
 //! for it. A federal gap stops this one too when it changes something that New York uses.
 
 mod detect;
 mod gaps;
+mod itemized;
 mod local;
 mod numbers;
 mod payments;
+mod retirement;
 mod state;
 
-use crate::engine::{Module, Money, Return, facts};
+use crate::engine::{Module, Money, Person, Return, facts};
 
 facts! {
     ny, scope = Return {
         /// Interest on US government bonds, which New York doesn't tax.
         us_bond_interest: Money,
+        /// Pensions from the federal government, New York State and local governments in it, which
+        /// New York doesn't tax.
+        government_pensions: Money,
+        /// The part of other retirement income that New York doesn't tax.
+        pension_exclusion: Money,
         /// Other changes that New York makes to federal income.
         other_changes: Money,
         /// New York adjusted gross income.
         agi: Money,
         /// The New York standard deduction.
         standard_deduction: Money,
+        /// Medical costs that can be itemized.
+        medical_deduction: Money,
+        /// Union dues.
+        union_dues: Money,
+        /// Itemized deductions, before the cuts for higher New York incomes.
+        itemized_before_cuts: Money,
+        /// Everything that can be itemized.
+        itemized_deductions: Money,
+        /// The larger of the itemized and standard deductions.
+        deduction: Money,
         /// New York taxable income.
         taxable_income: Money,
         /// New York State income tax, before credits.
@@ -52,6 +69,19 @@ facts! {
 }
 
 facts! {
+    ny.person, scope = Person {
+        /// Their retirement income that can be left out up to a limit.
+        other_retirement_income: Money,
+        /// How much of it is left out.
+        pension_exclusion: Money,
+        /// Whether they have some, and turned 59½ during the year.
+        turned_59_and_a_half: bool,
+        /// Whether they have some that New York might leave out.
+        unclear_retirement_income: bool,
+    }
+}
+
+facts! {
     ny.city, scope = Return {
         /// Whether the filer was a New York City resident all year.
         resident: bool,
@@ -72,20 +102,26 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
-        /// Whether the filer lived outside New York State at any time.
+        /// Whether anyone lived outside New York State at any time.
         not_resident_all_year: bool,
-        /// Whether the filer was a city resident for part of the year.
+        /// Whether anyone was a city resident for part of the year.
         part_year_city_resident: bool,
         /// Whether someone who says they weren't a city resident may count as one.
         possible_city_resident: bool,
+        /// Whether only one of a couple was a city resident.
+        mixed_city_residence: bool,
         /// Whether a Yonkers tax might apply.
         yonkers: bool,
         /// Whether a W-2 is from another state.
         other_state: bool,
         /// Whether a W-2 has an amount that New York adds back to income.
         added_back: bool,
-        /// Whether a state withheld tax from interest.
-        withheld_from_interest: bool,
+        /// Whether some dividends may come from US government bonds.
+        bond_fund_dividends: bool,
+        /// Whether we can't tell how much retirement income New York leaves out.
+        unclear_pension: bool,
+        /// Whether a state or city withheld tax on a 1099 in a way we can't count.
+        withheld_on_1099s: bool,
     }
 }
 
@@ -98,14 +134,20 @@ facts! {
         part_year_city_resident: bool,
         /// Someone who may count as a city resident.
         possible_city_resident: bool,
+        /// A couple with only one city resident.
+        mixed_city_residence: bool,
         /// Yonkers taxes.
         yonkers: bool,
         /// Income from another state.
         other_state: bool,
         /// Amounts that New York adds back to income.
         added_back: bool,
-        /// State tax withheld from interest.
-        withheld_from_interest: bool,
+        /// Dividends from US government bonds.
+        bond_fund_dividends: bool,
+        /// Retirement income that New York might leave out.
+        unclear_pension: bool,
+        /// State or city tax withheld on a 1099.
+        withheld_on_1099s: bool,
         /// The state and city earned income credits.
         earned_income_credit: bool,
         /// Payments other than withholding.
@@ -114,16 +156,28 @@ facts! {
 }
 
 pub const MODULE: Module = Module {
-    facts: &[FACTS, city::FACTS, found::FACTS, unhandled::FACTS],
+    facts: &[
+        FACTS,
+        person::FACTS,
+        city::FACTS,
+        found::FACTS,
+        unhandled::FACTS,
+    ],
     rules: &[
         state::RULES,
+        itemized::RULES,
         local::RULES,
         payments::RULES,
+        retirement::RULES,
         detect::RULES,
         gaps::RULES,
     ],
     params: &[numbers::PARAMS],
-    outcomes: &[detect::STATE_OUTCOMES, detect::TAX_PLACE_OUTCOMES],
+    outcomes: &[
+        detect::STATE_OUTCOMES,
+        detect::TAX_PLACE_OUTCOMES,
+        retirement::RETIREMENT_SOURCE_OUTCOMES,
+    ],
     ..Module::EMPTY
 };
 

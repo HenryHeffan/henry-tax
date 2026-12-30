@@ -12,31 +12,49 @@ choice! {
 
 facts! {
     facts, scope = Return {
+        /// Whether anyone on the return died before the end of the year. It changes who signs, and
+        /// can change whether they count as 65.
+        #[ask("Did anyone on this return die before the end of the year?")]
+        someone_died: bool,
         /// Whether anyone might be a dependent on this return.
         #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
         has_dependents: bool,
-        /// Whether there is income other than wages on a W-2 and interest.
+        /// Whether there is income other than wages on a W-2, interest, dividends and retirement payments.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as dividends, sales of stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, or a state tax refund after itemizing?")]
+        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, Social Security or railroad retirement payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
         has_adjustments: bool,
-        /// Whether to itemize deductions on any return.
-        #[ask("Do you want to itemize deductions, on your federal or state return, instead of taking the standard deduction?")]
-        itemizes: bool,
         /// Whether any of the deductions that started in 2025 might apply.
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
         has_tips_overtime_or_car_loan: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit, such as for education, retirement savings, clean energy, a vehicle, dependent care or foreign tax?")]
+        #[ask("Do you want to claim any tax credit, such as for education, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn't on a 1099-DIV?")]
         has_other_credits: bool,
+        /// Whether some dividends don't qualify for a lower tax, because the shares weren't held for
+        /// long enough. Only matters for amounts in box 1b or 5 of a 1099-DIV.
+        // Boxes 1b and 5 can include these. The limits are 61 days (91 for some preferred stock)
+        // around the dividend for box 1b, and 45 days for box 5, so a sale can be in the next year.
+        #[ask("Were any dividends in box 1b or 5 of your 1099-DIVs on shares that you held for less than about three months in all, counting shares you sold after the year ended, or that you hedged, sold short or lent out?")]
+        has_briefly_held_dividends: bool,
+        /// Whether some of the foreign tax on a 1099-DIV may not count. Only matters if there is any.
+        #[ask("Is any foreign tax on your 1099-DIVs from shares you held for less than 16 days, from dividends you had to pass on to someone else, or tax that you didn't owe, could get back or could have had lowered by a treaty, or that went to a country the United States doesn't recognize or says supports terrorism?")]
+        foreign_tax_may_not_count: bool,
+        /// Whether a loss from an earlier year lowers the deduction for REIT dividends. Only
+        /// matters if there are some.
+        #[ask("Does your most recent Form 8995 or 8995-A carry a loss forward for REIT dividends and publicly traded partnerships?")]
+        has_partnership_loss: bool,
+        /// Whether an exception to the tax on early withdrawals might apply. Only matters if a
+        /// 1099-R says there was one.
+        #[ask("Was any early retirement withdrawal for medical bills, college, a first home, a birth or adoption, a disaster, an emergency, health insurance while unemployed or a divorce order, one of a series of equal payments, taken after leaving the job at 55 or older (50 for public safety), taken when you were 59½ or older, disabled, very ill, abused or on active duty, or excused for any other reason that Form 5329 lists?")]
+        may_avoid_early_withdrawal_tax: bool,
         /// Whether anyone had health insurance from a Marketplace.
         #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
         had_marketplace_insurance: bool,
         /// Whether other federal taxes might be due.
-        #[ask("Might you owe any other federal tax, such as for a household employee, an early retirement withdrawal, or repaying a credit?")]
+        #[ask("Might you owe any other federal tax, such as for a household employee, for taking too little from a retirement account when you had to take some, for putting too much into one, or repaying a credit?")]
         owes_other_taxes: bool,
         /// Whether incentive stock options were exercised and the shares kept. It can lead to
         /// alternative minimum tax, and nothing on a W-2 shows it.
@@ -65,8 +83,14 @@ facts! {
         /// Whether someone else can claim them as a dependent, even if nobody does.
         #[ask("Could someone else, such as a parent, claim you as a dependent, even if they chose not to?")]
         can_be_claimed: bool,
+        /// Whether they have a Social Security number that some credits and deductions need.
+        #[ask("Was your Social Security number issued before this return is due (including any extension), on a card that doesn't say \"Not valid for employment\" or need a work authorization that has ended?")]
+        ssn_valid_for_work: bool,
+        /// Whether part of their IRA money was already taxed. Only matters if they took some out.
+        #[ask("Have you ever put money into a traditional IRA without deducting it, moved after-tax money into one from a plan at work, which Form 8606 keeps track of, or taken back a contribution to an IRA this year?")]
+        has_taxed_ira_money: bool,
         /// Whether they were a nonresident for US tax at any time in the year.
-        #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are?")]
+        #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are, even if you chose to be taxed as a resident with your spouse?")]
         nonresident_alien: bool,
         /// Whether they had pay as clergy, or from a church that doesn't withhold Social Security
         /// and Medicare tax. They may owe self-employment tax on it.

@@ -1,0 +1,333 @@
+//! Itemized deductions, as on Schedule A.
+
+use super::numbers::{
+    GiftsLimitRate, GiftsOfThingsLimit, MedicalFloorRate, MortgageLimit, OlderMortgageLimit,
+    StateTaxLimit, StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
+};
+use super::unhandled::{LargeGifts, LimitedMortgage, OtherDeductions, OtherStatus};
+use super::{
+    Agi, CharitableGifts, Deduction, ItemizedDeductions, Itemizes, MedicalDeduction,
+    MedicalExpenses, MortgageInterest, PropertyTaxPaid, StandardDeduction, StateIncomeTaxPaid,
+    StateTaxDeduction, found,
+};
+use crate::engine::{
+    Date, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known, join, outcomes,
+    read_all, rule,
+};
+use crate::facts::deductions::{Amount, Kind};
+use crate::facts::mortgages::{Interest, Limited, Points, Principal, Started};
+use crate::facts::{
+    self, Box14Kind, DeductionKind, Deductions, DividendForms, InterestForms, Mortgages,
+    dividend_forms, interest_forms, mortgages, retirement_forms, w2s,
+};
+
+fn dollars(amount: Money) -> Money {
+    amount.round(RoundTo::Dollar, Rounding::HalfUp)
+}
+
+/// All the deductions of one kind.
+fn total(items: List<Deductions, (Kind, Amount)>, wanted: DeductionKind) -> Eval<Money> {
+    items.only(Kind, |kind| kind == wanted).sum(Amount)
+}
+
+// Income tax is always used, never sales tax. Estimated payments stop the return. What was withheld
+// counts even if some comes back later.
+#[rule(
+    fact = StateIncomeTaxPaid,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 5a, State and Local Income Taxes",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each place it is shown")]
+fn state_income_tax_paid(
+    states: List<w2s::States, w2s::states::Withheld>,
+    localities: List<w2s::Localities, w2s::localities::Withheld>,
+    funds: List<w2s::Other, (w2s::other::Kind, w2s::other::Amount)>,
+    interest: List<InterestForms, interest_forms::StateWithheld>,
+    dividends: List<DividendForms, dividend_forms::StateWithheld>,
+    retirement: List<retirement_forms::States, retirement_forms::states::Withheld>,
+    retirement_local: List<facts::RetirementForms, retirement_forms::LocalWithheld>,
+    earlier: List<Deductions, (Kind, Amount)>,
+) -> Eval<Money> {
+    use Box14Kind::{DisabilityInsurance, FamilyLeaveInsurance};
+    let fund = |kind| matches!(kind, DisabilityInsurance | FamilyLeaveInsurance);
+    let funds = funds.only(w2s::other::Kind, fund);
+    let parts = [
+        states.sum(w2s::states::Withheld)?,
+        localities.sum(w2s::localities::Withheld)?,
+        funds.sum(w2s::other::Amount)?,
+        interest.sum(interest_forms::StateWithheld)?,
+        dividends.sum(dividend_forms::StateWithheld)?,
+        retirement.sum(retirement_forms::states::Withheld)?,
+        retirement_local.sum(retirement_forms::LocalWithheld)?,
+        total(earlier, DeductionKind::EarlierStateTax)?,
+    ];
+    Ok(dollars(parts.into_iter().sum()))
+}
+
+#[rule(
+    fact = PropertyTaxPaid,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 5b",
+)]
+fn property_tax_paid(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
+    total(items, DeductionKind::PropertyTax).map(dollars)
+}
+
+#[rule(
+    fact = StateTaxDeduction,
+    scope = Return,
+    years = 2023..=2024,
+    cite = "Schedule A (Form 1040), lines 5d and 5e",
+)]
+fn state_tax_deduction_v2023(
+    limit: Param<StateTaxLimit>,
+    income_tax: In<StateIncomeTaxPaid>,
+    property_tax: In<PropertyTaxPaid>,
+    other_status: In<OtherStatus>,
+) -> Eval<Money> {
+    let (limit, income_tax, property_tax, _) =
+        read_all!(limit, income_tax, property_tax, other_status)?;
+    Ok((income_tax + property_tax).min(limit))
+}
+
+#[rule(
+    fact = StateTaxDeduction,
+    scope = Return,
+    years = 2025..,
+    cite = "Instructions for Schedule A (Form 1040) (2025), line 5e, \
+            State and Local Tax Deduction Worksheet",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each number on the worksheet"
+)]
+fn state_tax_deduction_v2025(
+    limit: Param<StateTaxLimit>,
+    start: Param<StateTaxLimitPhaseOutStart>,
+    rate: Param<StateTaxLimitPhaseOutRate>,
+    floor: Param<StateTaxLimitFloor>,
+    agi: In<Agi>,
+    income_tax: In<StateIncomeTaxPaid>,
+    property_tax: In<PropertyTaxPaid>,
+    other_status: In<OtherStatus>,
+) -> Eval<Money> {
+    let (numbers, facts) = join(
+        read_all!(limit, start, rate, floor),
+        read_all!(agi, income_tax, property_tax, other_status),
+    )?;
+    let ((limit, start, rate, floor), (agi, income_tax, property_tax, _)) = (numbers, facts);
+    let over = (agi - start).max(Money::ZERO);
+    let less = (over * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok((income_tax + property_tax).min((limit - less).max(floor)))
+}
+
+#[rule(
+    fact = MortgageInterest,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 8a",
+)]
+fn mortgage_interest(
+    forms: List<Mortgages, Interest>,
+    points: List<Mortgages, Points>,
+    limited: In<LimitedMortgage>,
+) -> Eval<Money> {
+    limited.get()?;
+    Ok(dollars(forms.sum(Interest)? + points.sum(Points)?))
+}
+
+#[rule(
+    fact = CharitableGifts,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), lines 11 and 12",
+)]
+fn charitable_gifts(
+    money: List<Deductions, (Kind, Amount)>,
+    things: List<Deductions, (Kind, Amount)>,
+    large: In<LargeGifts>,
+) -> Eval<Money> {
+    large.get()?;
+    let money = total(money, DeductionKind::GiftOfMoney)?;
+    let things = total(things, DeductionKind::GiftOfThings)?;
+    Ok(dollars(money) + dollars(things))
+}
+
+#[rule(
+    fact = MedicalExpenses,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 1",
+)]
+fn medical_expenses(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
+    total(items, DeductionKind::Medical).map(dollars)
+}
+
+#[rule(
+    fact = MedicalDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), lines 1 to 4",
+)]
+fn medical_deduction(
+    rate: Param<MedicalFloorRate>,
+    paid: In<MedicalExpenses>,
+    agi: In<Agi>,
+) -> Eval<Money> {
+    let (rate, paid, agi) = read_all!(rate, paid, agi)?;
+    let floor = (agi * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok((paid - floor).max(Money::ZERO))
+}
+
+#[rule(
+    fact = ItemizedDeductions,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), line 17",
+)]
+fn itemized_deductions(
+    medical: In<MedicalDeduction>,
+    taxes: In<StateTaxDeduction>,
+    interest: In<MortgageInterest>,
+    gifts: In<CharitableGifts>,
+    other: In<OtherDeductions>,
+) -> Eval<Money> {
+    let (medical, taxes, interest, gifts, _) = read_all!(medical, taxes, interest, gifts, other)?;
+    Ok(medical + taxes + interest + gifts)
+}
+
+// The larger one never gives more tax. The minimum tax adds back the state taxes or the standard
+// deduction, so there too the itemized ones can only lower it.
+#[rule(
+    fact = Itemizes,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 12 (line 12e in 2025), Itemized Deductions",
+)]
+fn itemizes(itemized: In<ItemizedDeductions>, standard: In<StandardDeduction>) -> Eval<bool> {
+    let (itemized, standard) = read_all!(itemized, standard)?;
+    Ok(itemized > standard)
+}
+
+#[rule(
+    fact = Deduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, line 12 (line 12e in 2025)",
+)]
+fn deduction(
+    itemizes: In<Itemizes>,
+    itemized: In<ItemizedDeductions>,
+    standard: In<StandardDeduction>,
+) -> Eval<Money> {
+    let (itemizes, itemized, standard) = read_all!(itemizes, itemized, standard)?;
+    Ok(if itemizes { itemized } else { standard })
+}
+
+// Publication 936 is needed when any of these is true. New York's own limits are never lower.
+#[rule(
+    fact = found::LimitedMortgage,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), line 8, Limits on home mortgage interest; \
+            Form 1098, Instructions for Payer/Borrower, boxes 2 to 4",
+)]
+fn limited_mortgage(
+    limit: Param<MortgageLimit>,
+    older_limit: Param<OlderMortgageLimit>,
+    limited: List<Mortgages, Limited>,
+    refunds: List<Mortgages, mortgages::Refund>,
+    unknown: List<Mortgages, (Interest, Principal)>,
+    owed: List<Mortgages, Principal>,
+    started: List<Mortgages, Started>,
+) -> Eval<bool> {
+    let (limit, older_limit) = read_all!(limit, older_limit)?;
+    let filled = |amount| amount != Money::ZERO;
+    let too_large = owed.sum(Principal).and_then(|owed| {
+        if owed <= limit {
+            return Ok(false);
+        }
+        let older = |date: Date| (date.year(), date.month(), date.day()) <= (2017, 12, 15);
+        Ok(owed > older_limit || !started.all(Started, older)?)
+    });
+    any_known([
+        limited.any(Limited, |yes| yes),
+        refunds.any(mortgages::Refund, filled),
+        unknown
+            .only(Interest, filled)
+            .any(Principal, |owed| !filled(owed)),
+        too_large,
+    ])
+}
+
+// Publication 526 or Form 8283 is needed when either is true.
+#[rule(
+    fact = found::LargeGifts,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule A (Form 1040), Limit on the amount you can deduct, \
+            and line 12, Deduction more than $500",
+)]
+fn large_gifts(
+    rate: Param<GiftsLimitRate>,
+    things_limit: Param<GiftsOfThingsLimit>,
+    money: List<Deductions, (Kind, Amount)>,
+    things: List<Deductions, (Kind, Amount)>,
+    agi: In<Agi>,
+) -> Eval<bool> {
+    let (rate, things_limit) = read_all!(rate, things_limit)?;
+    let money = total(money, DeductionKind::GiftOfMoney)?;
+    let things = total(things, DeductionKind::GiftOfThings)?;
+    if money + things == Money::ZERO {
+        return Ok(false);
+    }
+    if things > things_limit {
+        return Ok(true);
+    }
+    let most = (agi.get()? * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok(dollars(money) + dollars(things) > most)
+}
+
+#[rule(
+    fact = found::OtherDeductions,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), lines 5a to 16",
+)]
+fn other_deductions(items: List<Deductions, Kind>) -> Eval<bool> {
+    items.any(Kind, |kind| kind == DeductionKind::SomethingElse)
+}
+
+outcomes! {
+    DeductionKind {
+        PropertyTax => PROPERTY_TAX_PAID,
+        GiftOfMoney => CHARITABLE_GIFTS,
+        GiftOfThings => CHARITABLE_GIFTS,
+        Medical => MEDICAL_EXPENSES,
+        EarlierStateTax => STATE_INCOME_TAX_PAID,
+        UnionDues => "Only New York lets people deduct them.",
+        SomethingElse => OTHER_DEDUCTIONS,
+    }
+}
+
+pub const RULES: &[Rule] = &[
+    STATE_INCOME_TAX_PAID,
+    PROPERTY_TAX_PAID,
+    STATE_TAX_DEDUCTION_V2023,
+    STATE_TAX_DEDUCTION_V2025,
+    MORTGAGE_INTEREST,
+    CHARITABLE_GIFTS,
+    MEDICAL_EXPENSES,
+    MEDICAL_DEDUCTION,
+    ITEMIZED_DEDUCTIONS,
+    ITEMIZES,
+    DEDUCTION,
+    LIMITED_MORTGAGE,
+    LARGE_GIFTS,
+    OTHER_DEDUCTIONS,
+];
+
+#[cfg(test)]
+mod tests;

@@ -12,8 +12,8 @@ unsupported! {
     years = 2023..,
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
-    effect = MayUnderpay,
-    reason = "We only handle W-2 wages and interest so far.",
+    effect = Unclear,
+    reason = "We only handle W-2 wages, interest, dividends and simple retirement payments so far.",
 }
 
 unsupported! {
@@ -77,7 +77,7 @@ unsupported! {
     applies_if = found::OtherStatus,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle single filers so far.",
+    reason = "We only handle single filers and couples who file jointly so far.",
 }
 
 unsupported! {
@@ -99,12 +99,12 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::OlderOrBlind,
+    fact = unhandled::SomeoneDied,
     years = 2023..,
-    applies_if = found::OlderOrBlind,
+    applies_if = facts::SomeoneDied,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't yet work out the larger deductions for people who are 65 or older, or blind.",
+    effect = Unclear,
+    reason = "We can't yet prepare a return for someone who died during the year.",
 }
 
 unsupported! {
@@ -126,7 +126,7 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::AlternativeMinimumTax,
+    fact = unhandled::IncentiveStock,
     years = 2023..,
     applies_if = facts::KeptIncentiveStock,
     otherwise = false,
@@ -144,12 +144,30 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::Itemizing,
+    fact = unhandled::LimitedMortgage,
     years = 2023..,
-    applies_if = facts::Itemizes,
+    applies_if = found::LimitedMortgage,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Some of your mortgage interest may not be deductible. That happens with large mortgages, mortgages used for something else or shared with someone, refunds of interest, and a 1098 without an amount in box 2.",
+}
+
+unsupported! {
+    fact = unhandled::LargeGifts,
+    years = 2023..,
+    applies_if = found::LargeGifts,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Your gifts to charity need more forms, because the things you gave were worth more than $500 or the gifts are more than 30% of your income.",
+}
+
+unsupported! {
+    fact = unhandled::OtherDeductions,
+    years = 2023..,
+    applies_if = found::OtherDeductions,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't work out itemized deductions yet.",
+    reason = "You listed a deduction that we can't handle yet.",
 }
 
 unsupported! {
@@ -198,6 +216,69 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::SpecialDividends,
+    years = 2023..,
+    applies_if = found::SpecialDividends,
+    otherwise = false,
+    effect = Unclear,
+    reason = "A 1099-DIV has something in box 2b, 2c, 2d, 3, 6, 9, 10, 12 or 13, or more in box 1b or 5 than in box 1a.",
+}
+
+unsupported! {
+    fact = unhandled::BrieflyHeldDividends,
+    years = 2023..,
+    applies_if = found::BrieflyHeldDividends,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "Dividends on shares you didn't hold for long enough are taxed more, and we can't tell which those are.",
+}
+
+unsupported! {
+    fact = unhandled::SpecialRetirement,
+    years = 2023..,
+    applies_if = found::SpecialRetirement,
+    otherwise = false,
+    effect = Unclear,
+    reason = "A 1099-R is for something we can't handle yet. We handle codes 1, 2, 7, G and Q, when the taxable amount is clear and the money wasn't moved somewhere else.",
+}
+
+unsupported! {
+    fact = unhandled::TaxedIraMoney,
+    years = 2023..,
+    applies_if = found::TaxedIraMoney,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Some of the money you took from an IRA may already have been taxed. That needs Form 8606, which we can't fill in yet.",
+}
+
+unsupported! {
+    fact = unhandled::EarlyWithdrawalException,
+    years = 2023..,
+    applies_if = found::EarlyWithdrawalException,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "You may not owe the extra tax on an early withdrawal. That needs Form 5329, which we can't fill in yet.",
+}
+
+unsupported! {
+    fact = unhandled::ForeignTax,
+    years = 2023..,
+    applies_if = found::ForeignTaxNeedsForm,
+    otherwise = false,
+    effect = Unclear,
+    reason = "The credit for the foreign tax on your dividends needs Form 1116, which we can't fill in yet.",
+}
+
+unsupported! {
+    fact = unhandled::PartnershipLoss,
+    years = 2023..,
+    applies_if = facts::HasPartnershipLoss,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "A loss from an earlier year lowers the deduction for REIT dividends, which we can't work out yet.",
+}
+
+unsupported! {
     fact = unhandled::ForeignAccounts,
     years = 2023..,
     applies_if = facts::HasForeignAccounts,
@@ -212,16 +293,7 @@ unsupported! {
     applies_if = found::ChildWithInvestmentIncome,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "Interest of someone under 24 may be taxed at a parent's rate.",
-}
-
-unsupported! {
-    fact = unhandled::HighIncome,
-    years = 2023..,
-    applies_if = found::HighIncome,
-    otherwise = false,
-    effect = MayUnderpay,
-    reason = "We can't yet work out the extra taxes on high incomes.",
+    reason = "Investment income of someone under 24 may be taxed at a parent's rate.",
 }
 
 unsupported! {
@@ -262,20 +334,28 @@ pub const RULES: &[Rule] = &[
     OTHER_STATUS,
     DEPENDENTS,
     CLAIMED_BY_SOMEONE,
-    OLDER_OR_BLIND,
+    SOMEONE_DIED,
     NONRESIDENT,
     SELF_EMPLOYMENT_TAX,
-    ALTERNATIVE_MINIMUM_TAX,
+    INCENTIVE_STOCK,
     VEHICLE_CREDIT_REPAYMENT,
-    ITEMIZING,
+    LIMITED_MORTGAGE,
+    LARGE_GIFTS,
+    OTHER_DEDUCTIONS,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,
     UNEXPLAINED_W2_AMOUNT,
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
+    SPECIAL_DIVIDENDS,
+    BRIEFLY_HELD_DIVIDENDS,
+    SPECIAL_RETIREMENT,
+    TAXED_IRA_MONEY,
+    EARLY_WITHDRAWAL_EXCEPTION,
+    FOREIGN_TAX,
+    PARTNERSHIP_LOSS,
     FOREIGN_ACCOUNTS,
     CHILD_WITH_INVESTMENT_INCOME,
-    HIGH_INCOME,
     MARKETPLACE_INSURANCE,
     EARNED_INCOME_CREDIT,
     EXCESS_SOCIAL_SECURITY,

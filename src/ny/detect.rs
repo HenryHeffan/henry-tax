@@ -1,19 +1,22 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    AddedBack, NotResidentAllYear, OtherState, PartYearCityResident, PossibleCityResident,
-    WithheldFromInterest, Yonkers,
+    AddedBack, BondFundDividends, MixedCityResidence, NotResidentAllYear, OtherState,
+    PartYearCityResident, PossibleCityResident, WithheldOn1099s, Yonkers,
 };
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use crate::engine::{
-    Eval, List, Money, Person, Return, Rule, all_known, any_known, outcomes, rule,
+    Eval, In, List, Money, Person, Return, Rule, all_known, any_known, outcomes, rule,
 };
 use crate::facts::new_york_person::{
     CityHomeFor184Days, CityResidentAllYear, CityResidentPartOfYear, LivedOrWorkedInYonkers,
     StateResidentAllYear,
 };
 use crate::facts::w2s::{localities, other, states};
-use crate::facts::{self, Box14Kind, InterestForms, State, TaxPlace, interest_forms, w2s};
+use crate::facts::{
+    self, Box14Kind, DividendForms, InterestForms, RetirementForms, State, TaxPlace,
+    dividend_forms, interest_forms, retirement_forms, w2s,
+};
 
 #[rule(
     fact = NotResidentAllYear,
@@ -44,12 +47,28 @@ fn part_year_city_resident(people: List<Person, CityResidentPartOfYear>) -> Eval
     cite = "Instructions for Form IT-201, Item E and the definition of Resident",
 )]
 fn possible_city_resident(
-    all_year: List<Person, CityResidentAllYear>,
-    home: List<Person, CityHomeFor184Days>,
+    people: List<Person, (CityResidentAllYear, CityHomeFor184Days)>,
+) -> Eval<bool> {
+    // Both must be true of the same person.
+    people
+        .only(CityHomeFor184Days, |yes| yes)
+        .any(CityResidentAllYear, |yes| !yes)
+}
+
+// The city resident then works out their share on another form.
+#[rule(
+    fact = MixedCityResidence,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 47a, Joint returns",
+)]
+fn mixed_city_residence(
+    residents: List<Person, CityResidentAllYear>,
+    others: List<Person, CityResidentAllYear>,
 ) -> Eval<bool> {
     all_known([
-        all_year.any(CityResidentAllYear, |yes| !yes),
-        home.any(CityHomeFor184Days, |yes| yes),
+        residents.any(CityResidentAllYear, |yes| yes),
+        others.any(CityResidentAllYear, |yes| !yes),
     ])
 }
 
@@ -76,8 +95,15 @@ fn yonkers(
     years = 2023..,
     cite = "Instructions for Form IT-201, line 41",
 )]
-fn other_state(rows: List<w2s::States, states::State>) -> Eval<bool> {
-    rows.any(states::State, |state| state != State::NY)
+fn other_state(
+    wages: List<w2s::States, states::State>,
+    retirement: List<retirement_forms::States, retirement_forms::states::State>,
+) -> Eval<bool> {
+    let elsewhere = |state| state != State::NY;
+    any_known([
+        wages.any(states::State, elsewhere),
+        retirement.any(retirement_forms::states::State, elsewhere),
+    ])
 }
 
 #[rule(
@@ -96,16 +122,40 @@ fn added_back(rows: List<w2s::Other, other::Kind>) -> Eval<bool> {
     })
 }
 
+// Nobody without dividends is asked.
 #[rule(
-    fact = WithheldFromInterest,
+    fact = BondFundDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 28",
+)]
+fn bond_fund_dividends(
+    dividends: List<DividendForms, dividend_forms::Ordinary>,
+    from_bonds: In<facts::new_york::HasBondFundDividends>,
+) -> Eval<bool> {
+    if !dividends.any(dividend_forms::Ordinary, |amount| amount != Money::ZERO)? {
+        return Ok(false);
+    }
+    from_bonds.get()
+}
+
+#[rule(
+    fact = WithheldOn1099s,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form IT-201, lines 72 to 74",
 )]
-fn withheld_from_interest(forms: List<InterestForms, interest_forms::StateWithheld>) -> Eval<bool> {
-    forms.any(interest_forms::StateWithheld, |amount| {
-        amount != Money::ZERO
-    })
+fn withheld_on_1099s(
+    interest: List<InterestForms, interest_forms::StateWithheld>,
+    dividends: List<DividendForms, dividend_forms::StateWithheld>,
+    retirement: List<RetirementForms, retirement_forms::LocalWithheld>,
+) -> Eval<bool> {
+    let filled = |amount: Money| amount != Money::ZERO;
+    any_known([
+        interest.any(interest_forms::StateWithheld, filled),
+        dividends.any(dividend_forms::StateWithheld, filled),
+        retirement.any(retirement_forms::LocalWithheld, filled),
+    ])
 }
 
 outcomes! {
@@ -176,8 +226,10 @@ pub const RULES: &[Rule] = &[
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
     POSSIBLE_CITY_RESIDENT,
+    MIXED_CITY_RESIDENCE,
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,
-    WITHHELD_FROM_INTEREST,
+    BOND_FUND_DIVIDENDS,
+    WITHHELD_ON_1099S,
 ];

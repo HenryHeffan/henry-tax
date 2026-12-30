@@ -9,6 +9,19 @@ const go = (page: Page, title: string) =>
 const choose = (page: Page, fact: string, value: string) =>
   page.locator(`[data-fact="${fact}"] input[value="${value}"]`).check();
 
+/** Past the first page, where the engine has finished loading. */
+async function start(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByText(/answers still needed/).first()).toBeVisible();
+}
+
+async function addW2(page: Page) {
+  await go(page, "Your forms");
+  await page.getByLabel(/^W-2/).check();
+  await go(page, "Your W-2s");
+}
+
 test("answers reach the engine, stay on the device and survive a refresh", async ({ page, context, baseURL }) => {
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
@@ -16,18 +29,16 @@ test("answers reach the engine, stay on the device and survive a refresh", async
   page.on("pageerror", (error) => mistakes.push(error.message));
   page.on("console", (message) => message.type() === "error" && mistakes.push(message.text()));
 
-  await page.goto("/");
-  await expect(page.getByText(/answers still needed/).first()).toBeVisible();
+  await start(page);
 
   // Everything after this happens with the network off.
   await context.setOffline(true);
   const loaded = requests.length;
-  await choose(page, "facts.filing_status", "married_joint");
-  await expect(page.getByText("We only handle single filers so far.").first()).toBeVisible();
+  await choose(page, "facts.filing_status", "married_separate");
+  await expect(page.getByText("We only handle single filers and couples who file jointly so far.").first()).toBeVisible();
   await choose(page, "facts.filing_status", "single");
-  await expect(page.getByText("We only handle single filers so far.")).toHaveCount(0);
-  await go(page, "Your W-2s");
-  await page.getByRole("button", { name: "Add a W-2" }).click();
+  await expect(page.getByText("We only handle single filers and couples who file jointly so far.")).toHaveCount(0);
+  await addW2(page);
   await page.getByLabel(/^Box 1: /).fill("60,000");
   await go(page, "Review");
   await expect(page.getByRole("heading", { name: "Still needed" })).toBeVisible();
@@ -44,7 +55,7 @@ test("answers reach the engine, stay on the device and survive a refresh", async
 });
 
 test("refreshing straight after an answer keeps it", async ({ page }) => {
-  await page.goto("/");
+  await start(page);
   await choose(page, "facts.person.blind", "true");
   for (const value of ["false", "true", "false", "true", "false"]) {
     await choose(page, "facts.person.blind", value);
@@ -62,33 +73,44 @@ test("the page can't connect to anyone else", async ({ page }) => {
 });
 
 test("every screen is accessible, on a wide and a narrow page", async ({ page }) => {
+  const check = async (what: string) => {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html]), what).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, what).toBeLessThanOrEqual(0);
+  };
   await page.goto("/");
-  await expect(page.getByText(/answers still needed/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start" })).toBeEnabled();
+  await check("the first page");
+  await start(page);
+  await choose(page, "facts.filing_status", "married_joint");
+  await page.locator('[data-state="New York"] input[value="true"]').check();
+  await go(page, "Your forms");
+  for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
+  const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
+  expect(titles.length).toBeGreaterThan(6);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const title of ["About you", "Your W-2s", "Your 1099-INTs", "What else applies", "New York", "Review"]) {
+    for (const title of titles) {
       await go(page, title);
-      if (width === 1280 && title === "Your W-2s") await page.getByRole("button", { name: "Add a W-2" }).click();
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html]), title).toEqual([]);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow, `${title} at ${width}`).toBeLessThanOrEqual(0);
+      await check(`${title} at ${width}`);
     }
   }
 });
 
 test("only one tab can change a return", async ({ page, context }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "About you" })).toBeVisible();
+  await start(page);
   const other = await context.newPage();
   await other.goto("/");
   await expect(other.getByRole("heading", { name: "henry-tax is open in another tab" })).toBeVisible();
 });
 
 test("deleting everything deletes it", async ({ page }) => {
-  await page.goto("/");
+  await start(page);
   await choose(page, "facts.filing_status", "single");
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete everything" }).click();
+  // The page reloads itself, and starts from the beginning.
+  await page.getByRole("button", { name: "Start" }).click();
   await expect(page.locator('[data-fact="facts.filing_status"] input:checked')).toHaveCount(0);
 });

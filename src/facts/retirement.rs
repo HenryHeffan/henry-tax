@@ -1,0 +1,82 @@
+//! Money from retirement plans and IRAs, as on Form 1099-R.
+
+use crate::engine::{EntityId, Money, codes, list};
+use crate::facts::State;
+
+codes! {
+    /// What is in box 7 of Form 1099-R. We only tell apart the ones we handle.
+    RetirementCode {
+        Early1, EarlyWithException2, Normal7, DirectRolloverG, RothQ, SomethingElse,
+    }
+}
+
+codes! {
+    /// Where the money came from, which decides how much of it New York taxes.
+    RetirementSource { GovernmentPension, IraOrRegularPayments, SomethingElse }
+}
+
+list! {
+    /// One Form 1099-R, copied as printed.
+    #[ask("Have you listed every 1099-R?")]
+    facts.retirement_forms, belongs_to = owner {
+        /// Whose money it is.
+        #[ask("Whose money is this?")]
+        owner: EntityId,
+        /// Who paid it.
+        #[ask("Who paid this money?")]
+        payer: String,
+        /// Gross distribution.
+        #[paper("1")]
+        gross: Money,
+        /// Taxable amount.
+        #[paper("2a")]
+        taxable: Money,
+        /// Whether "Taxable amount not determined" is checked.
+        #[paper("2b")]
+        #[ask("Box 2b: is \"Taxable amount not determined\" checked?")]
+        taxable_not_determined: bool,
+        /// Capital gain that is part of box 2a.
+        #[paper("3")]
+        capital_gain: Money,
+        /// Federal income tax withheld.
+        #[paper("4")]
+        federal_withheld: Money,
+        /// Net unrealized appreciation in employer's securities.
+        #[paper("6")]
+        unrealized_appreciation: Money,
+        /// What is in box 7, which says what kind of payment it was.
+        #[paper("7")]
+        #[ask("Box 7: what is the distribution code?")]
+        code: RetirementCode,
+        /// Whether the IRA/SEP/SIMPLE box is checked.
+        #[paper("7")]
+        #[ask("Box 7: is the IRA/SEP/SIMPLE box checked?")]
+        ira: bool,
+        /// Other.
+        #[paper("8")]
+        other: Money,
+        /// Amount allocable to an in-plan Roth rollover.
+        #[paper("10")]
+        roth_rollover: Money,
+        /// Local tax withheld, for every locality on the form.
+        #[paper("17")]
+        local_withheld: Money,
+        /// Whether something happened to the money that can make less of it taxable.
+        #[ask("Did you put any of this money back or into another retirement account yourself, turn it into Roth money, have it sent straight from an IRA to a charity or a health savings account, or do you want to leave out insurance premiums as a retired public safety officer?")]
+        moved_or_given: bool,
+        /// Where the money came from. Only New York needs it.
+        #[ask("Where did this money come from?")]
+        source: RetirementSource,
+        /// Tax withheld for one state.
+        #[paper("14 to 15")]
+        #[ask("Have you listed every state on this 1099-R?")]
+        states: {
+            /// State tax withheld.
+            #[paper("14")]
+            withheld: Money,
+            /// The state.
+            #[paper("15")]
+            state: State,
+        },
+    }
+}

@@ -493,7 +493,7 @@ Create one when another rule, a form line, a choice or an explanation needs the 
 - **Losses round by size,** so -10.50 becomes -11. No source we found says this directly: the regulation’s examples are all positive. It only matters for a loss ending in exactly 50 cents. See *Decisions for the project owner*.
 - **Follow the worksheet when it says something else.** Schedule 8812 rounds up to the next $1,000. The student loan worksheet wants a decimal with “at least three places”, so the rule must say how many it keeps.
 - Below the income limit where the IRS requires its tax table, results must match the printed table, which differs slightly from the bracket formula. Test every row.
-- **New York’s printed tables follow its printed schedule,** whose starting amounts are rounded. Working from exact brackets gives a different answer in 510 of the 1,302 rows for a single filer’s state tax, and in 353 for city tax. In the joint column, 22 rows of the state table are $1 away from the printed schedule. Settle that before supporting joint New York returns.
+- **New York’s printed tables follow its printed schedule,** whose starting amounts are rounded. Working from exact brackets gives a different answer in 510 of the 1,302 rows for a single filer’s state tax, and in 353 for city tax. In the joint column, 22 rows of the state table are $1 away from the printed schedule, because the table starts one bracket at $976.25 where the schedule prints $976. The table’s amounts have their own parameter, `tax_table_rates`.
 
 ### Circular definitions
 
@@ -586,7 +586,10 @@ People design the screens. The engine doesn’t decide wording, order or groupin
 - **The engine describes itself, and the interface never keeps its own copy.** Questions, box labels, codes, lists and results come from `describe(year)` in `src/api`. The TypeScript types, including the name of every fact, list and code, are generated from the Rust code each time the app is built, and aren’t committed. So a screen that names a fact that no longer exists doesn’t compile.
 - A question that no screen has placed appears on a “More questions” screen, and a test fails until it gets a proper place.
 - Tests enter whole hand-worked cases from `cases/` through the real screens, and compare the results.
-- Each screen lists the facts it collects. Common topics get designed, batched screens. Uncommon ones stay hidden until relevant.
+- Each screen lists the facts it collects. Common topics get designed, batched screens.
+- **Nobody is asked about what doesn’t apply to them.** One checklist asks which forms people got, and only those get a screen. Rare situations are one list to tick, with “None of these apply”. A question that the engine says can’t matter yet isn’t shown. Forms that follow from others, such as 8959 and 8960, are never mentioned.
+- A blank tick isn’t an answer. People say “None of these apply” before it counts as no.
+- On a joint return, each question about a person is asked once for each spouse, and each form says whose it is.
 - A state can add fields to an existing screen, such as the source state of tax-exempt interest. Anything left over goes on that state’s own screen.
 - Every world fact also has a plain fallback question. Before the review page, ask for anything still in `needed_now`.
 - Final PDFs are available only when nothing is missing or unsupported, apart from benefits the user has knowingly given up.

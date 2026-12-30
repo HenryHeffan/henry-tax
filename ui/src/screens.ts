@@ -1,14 +1,23 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
 
+/** The states that we can prepare a return for. */
+export type State = "New York";
+
 export type Screen = {
   id: string;
   title: string;
   intro?: string;
-  /** Questions about the return or the person. The compiler checks that each one exists. */
+  /** Questions about the return or each person. The compiler checks that each one exists. */
   facts?: readonly AnswerFact[];
-  /** A list of forms in the household. */
-  list?: { name: ListName; one: string; add: string };
+  /** Shows the questions as one list to tick, for things that don't apply to most people. */
+  tick?: true;
+  /** Asks which kinds of form there are. */
+  forms?: true;
+  /** Only for people who want this state's return. */
+  state?: State;
+  /** A list of forms in the household. It only has a screen when there is one of them. */
+  list?: { name: ListName; kind: string; one: string; add: string };
 };
 
 export const SCREENS: readonly Screen[] = [
@@ -20,32 +29,63 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.birth_date",
       "facts.person.blind",
       "facts.person.can_be_claimed",
-      "facts.person.nonresident_alien",
+      "facts.person.ssn_valid_for_work",
       "facts.has_dependents",
     ],
   },
+  { id: "forms", title: "Your forms", forms: true },
   {
     id: "w2s",
     title: "Your W-2s",
     intro: "Add a W-2 for each job, and copy each box as it is printed. Leave a box empty if it is blank on the paper.",
-    list: { name: "w2s", one: "W-2", add: "Add a W-2" },
+    list: { name: "w2s", kind: "W-2, from an employer", one: "W-2", add: "Add a W-2" },
   },
   {
     id: "interest",
     title: "Your 1099-INTs",
     intro: "Add a 1099-INT for each bank or other payer that paid you interest. If one didn’t send you a form, add one anyway and put the interest in box 1, or in box 3 if it came from US savings bonds or Treasury bonds.",
-    list: { name: "interest_forms", one: "1099-INT", add: "Add a 1099-INT" },
+    list: { name: "interest_forms", kind: "1099-INT, or any interest without a form", one: "1099-INT", add: "Add a 1099-INT" },
+  },
+  {
+    id: "dividends",
+    title: "Your 1099-DIVs",
+    intro: "Add a 1099-DIV for each fund company, broker or other payer that paid you dividends. A broker’s yearly statement has the same boxes, often on a page called 1099-DIV.",
+    list: { name: "dividend_forms", kind: "1099-DIV, or any dividends without a form", one: "1099-DIV", add: "Add a 1099-DIV" },
+  },
+  {
+    id: "retirement",
+    title: "Your 1099-Rs",
+    intro: "Add a 1099-R for each payment from a pension, an IRA or another retirement plan, such as a 401(k). Include money you moved straight to another plan. Railroad retirement (Form RRB-1099-R) doesn’t go here.",
+    list: { name: "retirement_forms", kind: "1099-R, from a pension, IRA or other retirement plan", one: "1099-R", add: "Add a 1099-R" },
+  },
+  {
+    id: "mortgages",
+    title: "Your 1098s",
+    intro: "Add a 1098 for each mortgage on your main home or a second home. If it shows property tax in box 10, add that on the next screen.",
+    list: { name: "mortgages", kind: "1098, for interest on a mortgage", one: "1098", add: "Add a 1098" },
+  },
+  {
+    id: "deductions",
+    title: "Other deductions",
+    intro: "Add what you paid during the year. We’ll use these only if they come to more than the standard deduction, and we already count state tax taken from your pay.",
+    list: { name: "deductions", kind: "Property tax, gifts to charity, large medical bills or other things to deduct", one: "deduction", add: "Add another deduction" },
   },
   {
     id: "else",
     title: "What else applies",
-    intro: "We can’t handle most of these yet. If you answer yes, we’ll say what it means for your return.",
+    intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle most of them yet, and will say what each one means for your return.",
+    tick: true,
     facts: [
+      "facts.person.nonresident_alien",
       "facts.has_other_income",
+      "facts.person.has_taxed_ira_money",
+      "facts.may_avoid_early_withdrawal_tax",
       "facts.has_adjustments",
-      "facts.itemizes",
       "facts.has_tips_overtime_or_car_loan",
       "facts.has_other_credits",
+      "facts.has_briefly_held_dividends",
+      "facts.foreign_tax_may_not_count",
+      "facts.has_partnership_loss",
       "facts.had_marketplace_insurance",
       "facts.transferred_vehicle_credit",
       "facts.kept_incentive_stock",
@@ -54,23 +94,29 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.had_foreign_government_pay",
       "facts.owes_other_taxes",
       "facts.made_other_payments",
+      "facts.someone_died",
     ],
   },
   {
     id: "new-york",
     title: "New York",
+    state: "New York",
     facts: [
       "facts.new_york_person.state_resident_all_year",
       "facts.new_york_person.city_resident_all_year",
       "facts.new_york_person.city_resident_part_of_year",
       "facts.new_york_person.city_home_for_184_days",
       "facts.new_york_person.lived_or_worked_in_yonkers",
+      "facts.new_york.has_bond_fund_dividends",
       "facts.new_york.has_other_changes",
       "facts.new_york.has_other_credits",
       "facts.new_york.owes_use_tax",
     ],
   },
 ];
+
+/** Questions on a form that only matter to one state's return. */
+export const STATE_FACTS: { readonly [fact: string]: State } = { "facts.retirement_forms.source": "New York" };
 
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {
@@ -88,7 +134,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place"
+  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -104,6 +150,32 @@ const CODES: Pick<
     FamilyLeaveInsurance: "Paid family leave insurance",
     UnionDues: "Union dues",
     SomethingElse: "Something else, or I don’t know",
+  },
+  "facts.retirement_forms.code": {
+    Early1: "1",
+    EarlyWithException2: "2",
+    Normal7: "7",
+    DirectRolloverG: "G",
+    RothQ: "Q",
+    SomethingElse: "Another code, or more than one",
+  },
+  "facts.retirement_forms.source": {
+    GovernmentPension:
+      "A pension from New York State, a local government in it, or the federal government or military, including as a former spouse or survivor. Not an IRA, or a 403(b), annuity or 457 plan that you paid into from your salary",
+    IraOrRegularPayments:
+      "An IRA of your own, or regular payments from any other pension, 401(k), 403(b) or 457 plan, even if you worked for a government",
+    SomethingElse:
+      "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a former spouse’s private plan, the Thrift Savings Plan, or money you put in after retiring",
+  },
+  "facts.deductions.kind": {
+    PropertyTax: "Property tax on a home. Take off any refund, rebate or STAR credit, and charges for services such as trash or water",
+    GiftOfMoney: "Money given to a charity. Take off the value of anything you got for it",
+    GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
+    Medical: "Medical or dental costs that you paid yourself. Leave out insurance taken from your pay before tax, and long-term care insurance",
+    EarlierStateTax: "State or city income tax paid with last year’s return or an older one, without penalties or interest",
+    UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
+    SomethingElse:
+      "Something else, such as tax based on a car’s value, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts carried over, for a tax credit, to a private foundation or that grew in value",
   },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",
