@@ -61,7 +61,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "mortgages",
     title: "Your 1098s",
-    intro: "Add a 1098 for each mortgage on your main home or a second home. If it shows property tax in box 10, add that on the next screen.",
+    intro: "Add a 1098 for each mortgage on your main home or a second home. A co-op may send you one for your share of its mortgage. If it shows property tax in box 10, add that on the next screen.",
     list: { name: "mortgages", kind: "1098, for interest on a mortgage", one: "1098", add: "Add a 1098" },
   },
   {
@@ -168,14 +168,14 @@ const CODES: Pick<
       "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a former spouse’s private plan, the Thrift Savings Plan, or money you put in after retiring",
   },
   "facts.deductions.kind": {
-    PropertyTax: "Property tax on a home. Take off any refund, rebate or STAR credit, and charges for services such as trash or water",
-    GiftOfMoney: "Money given to a charity. Take off the value of anything you got for it",
+    PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",
+    GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
-    Medical: "Medical or dental costs that you paid yourself. Leave out insurance taken from your pay before tax, and long-term care insurance",
+    Medical: "Medical or dental costs that you paid yourself. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
     EarlierStateTax: "State or city income tax paid with last year’s return or an older one, without penalties or interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:
-      "Something else, such as tax based on a car’s value, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts carried over, for a tax credit, to a private foundation or that grew in value",
+      "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",
   },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",

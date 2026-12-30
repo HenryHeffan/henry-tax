@@ -162,6 +162,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::ItemizingMightHelp,
+    years = 2023..,
+    applies_if = found::ItemizingMightHelp,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Your standard deduction is larger, but itemizing might still give less tax because of the minimum tax or the tax on investment income. We can't compare the two yet.",
+}
+
+unsupported! {
     fact = unhandled::OtherDeductions,
     years = 2023..,
     applies_if = found::OtherDeductions,
@@ -341,6 +350,7 @@ pub const RULES: &[Rule] = &[
     VEHICLE_CREDIT_REPAYMENT,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,
+    ITEMIZING_MIGHT_HELP,
     OTHER_DEDUCTIONS,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,

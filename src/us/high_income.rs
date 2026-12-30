@@ -10,11 +10,14 @@ use super::numbers::{
 };
 use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
 use super::{
-    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AlternativeMinimumTax,
-    BusinessDeduction, CapitalGainDistributions, IncomeTax, InvestmentTaxDeduction,
-    ItemizedDeductions, Itemizes, LowerRateIncome, MinimumTaxIncome, NetInvestmentIncome,
-    NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, PropertyTaxPaid, StateIncomeTaxPaid,
-    StateTaxDeduction, TaxableIncome, TaxableInterest, TemporaryDeductions, person,
+    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverInvestmentTaxLimit,
+    AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions, IncomeTax,
+    InvestmentIncome, InvestmentTaxAgiLimit, InvestmentTaxDeduction, ItemizedDeductions, Itemizes,
+    LowerRateIncome, MedicareWages, MedicareWagesLimit, MedicareWagesOverLimit, MedicareWithheld,
+    MinimumTaxBeforeRegularTax, MinimumTaxIncome, NetInvestmentIncome, NetInvestmentIncomeTax,
+    OrdinaryDividends, OtherIncome, PropertyTaxPaid, RegularMedicareTax, StateIncomeTaxPaid,
+    StateTaxDeduction, TaxableIncome, TaxableInterest, TaxedInvestmentIncome, TemporaryDeductions,
+    person,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
@@ -28,34 +31,60 @@ fn dollars(amount: ExactAmount) -> Money {
 
 // Tips an employer didn't hear about, self-employment and railroad pay all stop the return.
 #[rule(
+    fact = MedicareWages,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, lines 1 to 4",
+)]
+fn medicare_wages(
+    wages: List<W2s, w2s::MedicareWages>,
+    unexplained: In<UnexplainedW2Amount>,
+) -> Eval<Money> {
+    let (wages, _) = join(wages.sum(w2s::MedicareWages), unexplained.get())?;
+    Ok(wages.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = MedicareWagesLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 5",
+)]
+fn medicare_wages_limit(
+    limit: Param<AdditionalMedicareTaxThreshold>,
+    status: In<FilingStatus>,
+    other_status: In<OtherStatus>,
+) -> Eval<Money> {
+    let (limit, status, _) = read_all!(limit, status, other_status)?;
+    Ok(limit(status))
+}
+
+#[rule(
+    fact = MedicareWagesOverLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 6",
+)]
+fn medicare_wages_over_limit(
+    wages: In<MedicareWages>,
+    limit: In<MedicareWagesLimit>,
+) -> Eval<Money> {
+    let (wages, limit) = read_all!(wages, limit)?;
+    Ok((wages - limit).max(Money::ZERO))
+}
+
+#[rule(
     fact = AdditionalMedicareTax,
     scope = Return,
     years = 2023..,
-    cite = "Form 8959, Parts I and IV",
+    cite = "Form 8959, lines 7 and 18",
 )]
 fn additional_medicare_tax(
-    threshold: Param<AdditionalMedicareTaxThreshold>,
     rate: Param<AdditionalMedicareTaxRate>,
-    status: In<FilingStatus>,
-    wages: List<W2s, w2s::MedicareWages>,
-    other_status: In<OtherStatus>,
+    over: In<MedicareWagesOverLimit>,
     self_employment: In<SelfEmploymentTax>,
-    unexplained: In<UnexplainedW2Amount>,
 ) -> Eval<Money> {
-    let wages = wages.sum(w2s::MedicareWages);
-    let ((threshold, rate, status, ..), wages) = join(
-        read_all!(
-            threshold,
-            rate,
-            status,
-            other_status,
-            self_employment,
-            unexplained
-        ),
-        wages,
-    )?;
-    let wages = wages.round(RoundTo::Dollar, Rounding::HalfUp);
-    let over = (wages - threshold(status)).max(Money::ZERO);
+    let (rate, over, _) = read_all!(rate, over, self_employment)?;
     Ok(dollars(over * rate))
 }
 
@@ -65,8 +94,30 @@ fn additional_medicare_tax(
     years = 2023..,
     cite = "Form 8959, line 1",
 )]
-fn medicare_wages(wages: List<W2s, w2s::MedicareWages>) -> Eval<Money> {
+fn medicare_wages_of_one(wages: List<W2s, w2s::MedicareWages>) -> Eval<Money> {
     wages.sum(w2s::MedicareWages)
+}
+
+#[rule(
+    fact = MedicareWithheld,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 19",
+)]
+fn medicare_withheld(withheld: List<W2s, w2s::MedicareWithheld>) -> Eval<Money> {
+    let total = withheld.sum(w2s::MedicareWithheld)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = RegularMedicareTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, lines 20 and 21",
+)]
+fn regular_medicare_tax(rate: Param<MedicareTaxRate>, wages: In<MedicareWages>) -> Eval<Money> {
+    let (rate, wages) = read_all!(rate, wages)?;
+    Ok(dollars(wages * rate))
 }
 
 // An employer withholds the extra tax once it has paid one person over $200,000, which can be on
@@ -76,30 +127,44 @@ fn medicare_wages(wages: List<W2s, w2s::MedicareWages>) -> Eval<Money> {
     fact = AdditionalMedicareWithheld,
     scope = Return,
     years = 2023..,
-    cite = "Form 8959, Part V; Instructions for Form 8959, Who Must File",
+    cite = "Form 8959, lines 22 to 24; Instructions for Form 8959, Who Must File",
 )]
 fn additional_medicare_withheld(
-    threshold: Param<AdditionalMedicareTaxThreshold>,
     one_job: Param<MedicareWithholdingThreshold>,
-    rate: Param<MedicareTaxRate>,
-    status: In<FilingStatus>,
-    wages: List<W2s, w2s::MedicareWages>,
+    over: In<MedicareWagesOverLimit>,
     people: List<Person, person::MedicareWages>,
-    withheld: List<W2s, w2s::MedicareWithheld>,
+    withheld: In<MedicareWithheld>,
+    regular: In<RegularMedicareTax>,
 ) -> Eval<Money> {
-    let (threshold, one_job, rate, status) = read_all!(threshold, one_job, rate, status)?;
-    let wages = wages.sum(w2s::MedicareWages)?;
-    let most = people.largest(person::MedicareWages)?;
-    if wages <= threshold(status) && most.is_none_or(|most| most <= one_job) {
+    let ((one_job, over), most) = join(
+        read_all!(one_job, over),
+        people.largest(person::MedicareWages),
+    )?;
+    if over == Money::ZERO && most.is_none_or(|most| most <= one_job) {
         return Ok(Money::ZERO);
     }
-    let round = |amount: Money| amount.round(RoundTo::Dollar, Rounding::HalfUp);
-    let withheld = round(withheld.sum(w2s::MedicareWithheld)?);
-    Ok((withheld - dollars(round(wages) * rate)).max(Money::ZERO))
+    let (withheld, regular) = read_all!(withheld, regular)?;
+    Ok((withheld - regular).max(Money::ZERO))
 }
 
 // Payments from IRAs and plans at work aren't investment income. An annuity someone bought is, but
 // its code D stops the return.
+#[rule(
+    fact = InvestmentIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8960, lines 1 to 8",
+)]
+fn investment_income(
+    interest: In<TaxableInterest>,
+    dividends: In<OrdinaryDividends>,
+    gains: In<CapitalGainDistributions>,
+    other: In<OtherIncome>,
+) -> Eval<Money> {
+    let (interest, dividends, gains, _) = read_all!(interest, dividends, gains, other)?;
+    Ok(interest + dividends + gains)
+}
+
 // Any reasonable method may be used to find the part of the state tax that is for investment income.
 // We use its share of AGI, and the income tax's share of the state and local taxes if those are
 // limited.
@@ -109,28 +174,18 @@ fn additional_medicare_withheld(
     years = 2023..,
     cite = "Instructions for Form 8960, line 9b, and Reasonable method allocations",
 )]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "three kinds of income and three of tax"
-)]
 fn investment_tax_deduction(
-    interest: In<TaxableInterest>,
-    dividends: In<OrdinaryDividends>,
-    gains: In<CapitalGainDistributions>,
+    income: In<InvestmentIncome>,
     agi: In<Agi>,
     itemizes: In<Itemizes>,
     deducted: In<StateTaxDeduction>,
     income_tax: In<StateIncomeTaxPaid>,
     property_tax: In<PropertyTaxPaid>,
 ) -> Eval<Money> {
-    let (income, taxes) = join(
-        read_all!(interest, dividends, gains, agi),
-        read_all!(itemizes, deducted, income_tax, property_tax),
-    )?;
-    let ((interest, dividends, gains, agi), (itemizes, deducted, income_tax, property_tax)) =
-        (income, taxes);
+    let (income, agi, itemizes, deducted, income_tax, property_tax) =
+        read_all!(income, agi, itemizes, deducted, income_tax, property_tax)?;
     let share = |part: Money, whole| Rate::ratio(part, whole, 4, Rounding::HalfUp);
-    let investment = share((interest + dividends + gains).min(agi), agi);
+    let investment = share(income.min(agi), agi);
     let income_tax_share = share(income_tax, income_tax + property_tax);
     Ok(match (itemizes, investment, income_tax_share) {
         (true, Some(investment), Some(income_tax_share)) => {
@@ -144,39 +199,69 @@ fn investment_tax_deduction(
     fact = NetInvestmentIncome,
     scope = Return,
     years = 2023..,
-    cite = "Form 8960, Parts I and II, and line 12",
+    cite = "Form 8960, lines 9 to 12",
 )]
 fn net_investment_income(
-    interest: In<TaxableInterest>,
-    dividends: In<OrdinaryDividends>,
-    gains: In<CapitalGainDistributions>,
+    income: In<InvestmentIncome>,
     state_tax: In<InvestmentTaxDeduction>,
-    other: In<OtherIncome>,
 ) -> Eval<Money> {
-    let (interest, dividends, gains, state_tax, _) =
-        read_all!(interest, dividends, gains, state_tax, other)?;
-    Ok((interest + dividends + gains - state_tax).max(Money::ZERO))
+    let (income, state_tax) = read_all!(income, state_tax)?;
+    Ok((income - state_tax).max(Money::ZERO))
+}
+
+#[rule(
+    fact = InvestmentTaxAgiLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8960, line 14",
+)]
+fn investment_tax_agi_limit(
+    limit: Param<NetInvestmentIncomeTaxThreshold>,
+    status: In<FilingStatus>,
+    other_status: In<OtherStatus>,
+) -> Eval<Money> {
+    let (limit, status, _) = read_all!(limit, status, other_status)?;
+    Ok(limit(status))
 }
 
 // The income here is AGI, because the return stops for income earned abroad.
 #[rule(
+    fact = AgiOverInvestmentTaxLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8960, lines 13 to 15",
+)]
+fn agi_over_investment_tax_limit(agi: In<Agi>, limit: In<InvestmentTaxAgiLimit>) -> Eval<Money> {
+    let (agi, limit) = read_all!(agi, limit)?;
+    Ok((agi - limit).max(Money::ZERO))
+}
+
+#[rule(
+    fact = TaxedInvestmentIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8960, line 16",
+)]
+fn taxed_investment_income(
+    net: In<NetInvestmentIncome>,
+    over: In<AgiOverInvestmentTaxLimit>,
+) -> Eval<Money> {
+    let (net, over) = read_all!(net, over)?;
+    Ok(net.min(over))
+}
+
+#[rule(
     fact = NetInvestmentIncomeTax,
     scope = Return,
     years = 2023..,
-    cite = "Form 8960, lines 13 to 17",
+    cite = "Form 8960, line 17",
 )]
 fn net_investment_income_tax(
-    threshold: Param<NetInvestmentIncomeTaxThreshold>,
     rate: Param<NetInvestmentIncomeTaxRate>,
-    status: In<FilingStatus>,
-    agi: In<Agi>,
-    net: In<NetInvestmentIncome>,
-    other_status: In<OtherStatus>,
+    income: In<TaxedInvestmentIncome>,
 ) -> Eval<Money> {
-    let (threshold, rate, status, agi, net, _) =
-        read_all!(threshold, rate, status, agi, net, other_status)?;
-    let over = (agi - threshold(status)).max(Money::ZERO);
-    Ok(dollars(net.min(over) * rate))
+    let (rate, income) = read_all!(rate, income)?;
+    Ok(dollars(income * rate))
 }
 
 /// The part of the deduction that the minimum tax allows too.
@@ -240,15 +325,14 @@ fn minimum_tax_income_v2025(
     Ok(agi - (itemized + business + temporary))
 }
 
-// The credit for foreign tax lowers lines 8 and 10 by the same amount, so it never changes line 11.
 #[rule(
-    fact = AlternativeMinimumTax,
+    fact = MinimumTaxBeforeRegularTax,
     scope = Return,
     years = 2023..,
-    cite = "Form 6251, Parts II and III",
+    cite = "Form 6251, lines 5 to 7, and Part III",
 )]
 #[expect(clippy::too_many_arguments, reason = "one for each number on the form")]
-fn alternative_minimum_tax(
+fn minimum_tax_before_regular_tax(
     exemption: Param<MinimumTaxExemption>,
     phase_out: Param<MinimumTaxPhaseOutStart>,
     phase_out_rate: Param<MinimumTaxPhaseOutRate>,
@@ -264,10 +348,8 @@ fn alternative_minimum_tax(
     income: In<MinimumTaxIncome>,
     taxable: In<TaxableIncome>,
     lower_rate: In<LowerRateIncome>,
-    income_tax: In<IncomeTax>,
 ) -> Eval<Money> {
-    let (income, taxable, lower_rate, income_tax, status) =
-        read_all!(income, taxable, lower_rate, income_tax, status)?;
+    let (income, taxable, lower_rate, status) = read_all!(income, taxable, lower_rate, status)?;
     let (exemption, phase_out, phase_out_rate) = read_all!(exemption, phase_out, phase_out_rate)?;
     let (higher_start, rate, higher_rate, subtraction) =
         read_all!(higher_start, rate, higher_rate, subtraction)?;
@@ -295,19 +377,43 @@ fn alternative_minimum_tax(
     let top = at_lower - (untaxed + middle);
     let split =
         ordinary_rates(left - at_lower) + dollars(middle * middle_rate) + dollars(top * top_rate);
-    let tentative = split.min(ordinary_rates(left));
-    Ok((tentative - income_tax).max(Money::ZERO))
+    Ok(split.min(ordinary_rates(left)))
+}
+
+// The credit for foreign tax lowers lines 8 and 10 by the same amount, so it never changes line 11.
+#[rule(
+    fact = AlternativeMinimumTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 6251, lines 7 to 11",
+)]
+fn alternative_minimum_tax(
+    minimum: In<MinimumTaxBeforeRegularTax>,
+    income_tax: In<IncomeTax>,
+) -> Eval<Money> {
+    let (minimum, income_tax) = read_all!(minimum, income_tax)?;
+    Ok((minimum - income_tax).max(Money::ZERO))
 }
 
 pub const RULES: &[Rule] = &[
     MEDICARE_WAGES,
+    MEDICARE_WAGES_LIMIT,
+    MEDICARE_WAGES_OVER_LIMIT,
     ADDITIONAL_MEDICARE_TAX,
+    MEDICARE_WAGES_OF_ONE,
+    MEDICARE_WITHHELD,
+    REGULAR_MEDICARE_TAX,
     ADDITIONAL_MEDICARE_WITHHELD,
+    INVESTMENT_INCOME,
     INVESTMENT_TAX_DEDUCTION,
     NET_INVESTMENT_INCOME,
+    INVESTMENT_TAX_AGI_LIMIT,
+    AGI_OVER_INVESTMENT_TAX_LIMIT,
+    TAXED_INVESTMENT_INCOME,
     NET_INVESTMENT_INCOME_TAX,
     MINIMUM_TAX_INCOME_V2023,
     MINIMUM_TAX_INCOME_V2025,
+    MINIMUM_TAX_BEFORE_REGULAR_TAX,
     ALTERNATIVE_MINIMUM_TAX,
 ];
 

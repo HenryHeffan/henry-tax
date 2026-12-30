@@ -1,0 +1,368 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-found-itemizing-might-help-minimum-tax",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2025 Schedule A and its instructions; 2025 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions",
+  "worked_by": "case-writer-1",
+  "note": "Minimum tax is due with the standard deduction. The itemized total is smaller, but the gift in it would lower the minimum tax, which the standard deduction doesn't.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "new_york.has_bond_fund_dividends": false,
+        "has_briefly_held_dividends": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1971-09-19",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "95100.25",
+          "federal_withheld": "15000.00",
+          "social_security_wages": "95100.25",
+          "social_security_withheld": "5896.22",
+          "medicare_wages": "95100.25",
+          "medicare_withheld": "1378.95",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "95100.25",
+                "withheld": "5600.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "owner": "p1",
+          "payer": "Invented Index Fund",
+          "ordinary": "612300.40",
+          "qualified": "605100.75",
+          "capital_gain": "221500.60",
+          "section_1250_gain": null,
+          "section_1202_gain": null,
+          "collectibles_gain": null,
+          "nondividend": null,
+          "federal_withheld": null,
+          "section_199a": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "cash_liquidation": null,
+          "noncash_liquidation": null,
+          "exempt_interest": null,
+          "private_activity": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": [
+        {
+          "id": "k1",
+          "owner": "p1",
+          "kind": "GiftOfMoney",
+          "paid_to": "Invented Hospital Fund",
+          "amount": "4000.00"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "95100",
+      "working": "Form 1040 line 1a, W-2 box 1: 95,100.25, rounded to 95,100"
+    },
+    {
+      "fact": "us.agi",
+      "value": "928901",
+      "working": "Form 1040 line 11a: 928,901 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.state_income_tax_paid",
+      "value": "5600",
+      "working": "Schedule A line 5a, state and local income tax withheld (W-2 boxes 17 and 19, box 14 disability and family leave insurance, Forms 1099) and paid this year for earlier years: 5,600.00"
+    },
+    {
+      "fact": "us.property_tax_paid",
+      "value": "0",
+      "working": "Schedule A line 5b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.state_tax_deduction",
+      "value": "5600",
+      "working": "Schedule A line 5d: 5,600 + 0 = 5,600; line 5e: 5,600 is not over 10,000, so it isn't limited"
+    },
+    {
+      "fact": "us.mortgage_interest",
+      "value": "0",
+      "working": "Schedule A line 8a, Form 1098 boxes 1 and 6: no amount on any form: 0"
+    },
+    {
+      "fact": "us.charitable_gifts",
+      "value": "4000",
+      "working": "Schedule A line 11: 4,000.00; line 12: no amount on any form: 0; line 14: 4,000 + 0"
+    },
+    {
+      "fact": "us.itemized_deductions",
+      "value": "9600",
+      "working": "Schedule A line 17: 0 (line 4) + 5,600 (line 7) + 0 (line 10) + 4,000 (line 14)"
+    },
+    {
+      "fact": "us.itemizes",
+      "value": false,
+      "working": "9,600 is not more than the standard deduction of 15,750"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "9408",
+      "working": "Form 6251 line 5, exemption worksheet: 928,901 - 626,350 = 302,551; 302,551 x 0.25 = 75,637.75, rounded to 75,638; 88,100 - 75,638 = 12,462; line 6: 928,901 - 12,462 = 916,439. Part III, line 12: 916,439; lines 13 and 15: 826,602; line 16: 826,602; line 17: 89,837; line 18: 89,837 x 0.26 = 23,357.62, rounded to 23,358; line 19: 48,350; line 20: 86,549; line 21: 0; line 22: 826,602; line 23 (taxed at 0%): 0; line 24: 826,602; line 25: 533,400; line 28: 86,549; line 29: 446,851; line 30: 446,851; line 31: 446,851 x 0.15 = 67,027.65, rounded to 67,028; line 32: 446,851; line 33: 379,751; line 34: 379,751 x 0.2 = 75,950.2, rounded to 75,950; line 38: 166,336; line 39: 916,439 x 0.28 - 4,782 = 251,820.92, rounded to 251,821; lines 40 and 7, the smaller: 166,336; line 10: 156,928 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 156,928; line 8, the same credit because Form 1116 isn't filed: 0; line 9: 166,336; line 11: 166,336 - 156,928 = 9,408"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 928,901 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. 5,896.22"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "us.found.special_dividends",
+      "value": false,
+      "working": "Form 1099-DIV boxes 2b, 2c, 2d, 3, 6, 9, 10, 12 and 13 are blank"
+    },
+    {
+      "fact": "us.found.foreign_tax_needs_form",
+      "value": false,
+      "working": "Form 1099-DIV box 7 is blank"
+    },
+    {
+      "fact": "us.found.briefly_held_dividends",
+      "value": false,
+      "working": "Nobody has qualified or real estate dividends on shares held for too short a time"
+    },
+    {
+      "fact": "us.found.special_retirement",
+      "value": false,
+      "working": "Every Form 1099-R has one ordinary code, a clear taxable amount, nothing in boxes 3, 6, 8 or 10, and no money moved or given away"
+    },
+    {
+      "fact": "us.found.taxed_ira_money",
+      "value": false,
+      "working": "No one took a payment from an IRA that holds already taxed money"
+    },
+    {
+      "fact": "us.found.early_withdrawal_exception",
+      "value": false,
+      "working": "No Form 1099-R has code 1"
+    },
+    {
+      "fact": "us.found.limited_mortgage",
+      "value": false,
+      "working": "No mortgage interest"
+    },
+    {
+      "fact": "us.found.large_gifts",
+      "value": false,
+      "working": "Schedule A instructions, lines 11 and 12: gifts of things aren't over 500, and all gifts aren't over 30% of AGI"
+    },
+    {
+      "fact": "us.found.other_deductions",
+      "value": false,
+      "working": "Nothing listed is of another kind"
+    },
+    {
+      "fact": "us.found.itemizing_might_help",
+      "value": true,
+      "working": "There is minimum tax of 9,408, and the itemized total of 9,600 includes 4,000 besides the state and local tax deduction; investment income tax of 27,698: 3.8% of 5,600 is 212.80, not more than 15% of (15,750 - 9,600), 922.50"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17, Form 1099-DIV box 16 and Form 1099-R box 17 are blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody who says they weren't a full-year city resident had a New York City home and spent 184 days or more there (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "ny.found.bond_fund_dividends",
+      "value": false,
+      "working": "No dividends came from a fund that holds US government bonds"
+    },
+    {
+      "fact": "ny.found.unclear_pension",
+      "value": false,
+      "working": "No one with such payments turned 59 1/2 during the year, and no one that old has a taxed payment that is none of a government pension, an IRA payment or a regular plan payment"
+    }
+  ]
+}

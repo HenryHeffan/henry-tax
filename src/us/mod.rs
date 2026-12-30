@@ -10,11 +10,13 @@ mod high_income;
 mod income;
 mod itemized;
 mod numbers;
+mod paperwork;
 mod payments;
 pub mod retirement;
 mod tax;
 
 use crate::engine::{Date, Module, Money, Person, Return, facts};
+use crate::facts::{DividendForms, InterestForms};
 
 facts! {
     us, scope = Return {
@@ -36,6 +38,18 @@ facts! {
         lower_rate_income: Money,
         /// Income from anything else.
         other_income: Money,
+        /// Everything on the lines for wages.
+        total_wages: Money,
+        /// IRA payments, if some of them aren't taxed.
+        ira_payments_shown: Money,
+        /// Other retirement payments, if some of them aren't taxed.
+        pension_payments_shown: Money,
+        /// Whether money was moved straight from an IRA to another plan.
+        ira_rollover: bool,
+        /// Whether money was moved straight from another plan.
+        pension_rollover: bool,
+        /// Whether there are capital gains, all of them from funds.
+        capital_gains_without_schedule_d: bool,
         /// Total income.
         total_income: Money,
         /// Adjustments to income.
@@ -48,14 +62,22 @@ facts! {
         state_income_tax_paid: Money,
         /// Property tax paid on homes.
         property_tax_paid: Money,
+        /// Both of those.
+        state_taxes_paid: Money,
         /// How much of the state and local taxes can be itemized.
         state_tax_deduction: Money,
         /// Mortgage interest that can be itemized.
         mortgage_interest: Money,
+        /// Money given to charity.
+        gifts_of_money: Money,
+        /// What things given to charity were worth.
+        gifts_of_things: Money,
         /// Gifts to charity that can be itemized.
         charitable_gifts: Money,
         /// Medical costs paid.
         medical_expenses: Money,
+        /// Medical costs up to this don't count.
+        medical_floor: Money,
         /// How much of them can be itemized.
         medical_deduction: Money,
         /// Everything that can be itemized.
@@ -64,14 +86,32 @@ facts! {
         itemizes: bool,
         /// The larger of the itemized and standard deductions.
         deduction: Money,
+        /// How far AGI is over the limit for the senior deduction.
+        senior_deduction_excess: Money,
+        /// How much that takes off it.
+        senior_deduction_reduction: Money,
+        /// The deduction for each person who gets it.
+        senior_deduction_each: Money,
         /// The deduction for each person who is 65 or older, which started in 2025.
         senior_deduction: Money,
         /// The deductions for tips, overtime and car loan interest.
         temporary_deductions: Money,
+        /// The deductions that started in 2025.
+        additional_deductions: Money,
         /// Taxable income before the deduction for business income.
         income_before_business_deduction: Money,
+        /// REIT dividends.
+        reit_dividends: Money,
+        /// The part of them that can be deducted.
+        reit_deduction: Money,
+        /// That income without what is taxed at the lower rates.
+        income_without_lower_rates: Money,
+        /// The most that can be deducted.
+        business_deduction_limit: Money,
         /// The deduction for business income, so far only from REIT dividends.
         business_deduction: Money,
+        /// Everything taken off AGI.
+        total_deductions: Money,
         /// Taxable income.
         taxable_income: Money,
         /// Income tax, before credits.
@@ -82,32 +122,62 @@ facts! {
         foreign_tax_credit: Money,
         /// Income that counts for alternative minimum tax.
         minimum_tax_income: Money,
+        /// The minimum tax before the regular tax is taken off.
+        minimum_tax_before_regular_tax: Money,
         /// Alternative minimum tax.
         alternative_minimum_tax: Money,
+        /// Wages that Medicare tax is on.
+        medicare_wages: Money,
+        /// Above this, they have an extra tax.
+        medicare_wages_limit: Money,
+        /// How far they are above it.
+        medicare_wages_over_limit: Money,
         /// The extra Medicare tax on high wages.
         additional_medicare_tax: Money,
+        /// Interest, dividends and capital gains.
+        investment_income: Money,
         /// The part of the itemized state income tax that is for investment income.
         investment_tax_deduction: Money,
         /// Net investment income.
         net_investment_income: Money,
+        /// AGI over this has a tax on investment income.
+        investment_tax_agi_limit: Money,
+        /// How far AGI is over it.
+        agi_over_investment_tax_limit: Money,
+        /// The investment income that is taxed.
+        taxed_investment_income: Money,
         /// The tax on it when AGI is high.
         net_investment_income_tax: Money,
         /// The extra tax on early withdrawals from retirement plans.
         early_withdrawal_tax: Money,
         /// Any other taxes.
         other_taxes: Money,
+        /// Income tax and the minimum tax.
+        tax_before_credits: Money,
+        /// Every credit that can only lower the tax to zero.
+        total_nonrefundable_credits: Money,
+        /// What is left after them.
+        tax_after_credits: Money,
+        /// Every tax that credits don't lower.
+        total_other_taxes: Money,
         /// Total tax.
         total_tax: Money,
         /// Federal tax withheld on every W-2.
         withheld_from_wages: Money,
         /// Federal tax withheld on every 1099.
         withheld_on_1099s: Money,
+        /// Medicare tax withheld.
+        medicare_withheld: Money,
+        /// The Medicare tax that everyone pays.
+        regular_medicare_tax: Money,
         /// The extra Medicare tax that employers withheld.
         additional_medicare_withheld: Money,
         /// Estimated tax and other payments made directly.
         other_payments: Money,
         /// Credits that are paid out even when there is no tax.
         refundable_credits: Money,
+        /// All the tax withheld.
+        total_withheld: Money,
         /// Total payments.
         total_payments: Money,
         /// The amount overpaid, all of which is refunded.
@@ -121,6 +191,8 @@ facts! {
     us.person, scope = Person {
         /// Whether they count as 65 or older at the end of the year.
         is_65: bool,
+        /// Their part of the senior deduction.
+        senior_deduction: Money,
         /// Whether they get the deduction for people who are 65 or older.
         gets_senior_deduction: bool,
         /// Their wages that count for Medicare tax, from every job.
@@ -131,6 +203,44 @@ facts! {
         over_deferral_limit: bool,
         /// Whether more Social Security tax was withheld than anyone owes.
         over_social_security_limit: bool,
+    }
+}
+
+facts! {
+    // Which forms the return has.
+    us.needs, scope = Return {
+        /// The deductions that started in 2025.
+        schedule_1a: bool,
+        /// Other taxes.
+        schedule_2: bool,
+        /// Credits.
+        schedule_3: bool,
+        /// Interest and dividends.
+        schedule_b: bool,
+        /// The extra Medicare tax.
+        form_8959: bool,
+        /// The tax on investment income.
+        form_8960: bool,
+        /// The minimum tax.
+        form_6251: bool,
+        /// The deduction for REIT dividends.
+        form_8995: bool,
+        /// The same, for higher incomes.
+        form_8995a: bool,
+    }
+}
+
+facts! {
+    us.interest_form, scope = InterestForms {
+        /// The interest on it that Schedule B lists.
+        listed: Money,
+    }
+}
+
+facts! {
+    us.dividend_form, scope = DividendForms {
+        /// The dividends on it that Schedule B lists.
+        listed: Money,
     }
 }
 
@@ -162,6 +272,8 @@ facts! {
         limited_mortgage: bool,
         /// Whether gifts to charity need more forms.
         large_gifts: bool,
+        /// Whether itemizing less than the standard deduction could be better.
+        itemizing_might_help: bool,
         /// Whether there is something to deduct that we can't handle.
         other_deductions: bool,
         /// Whether a 1099-R has something we can't handle.
@@ -198,6 +310,8 @@ facts! {
         limited_mortgage: bool,
         /// Gifts to charity that need more forms.
         large_gifts: bool,
+        /// A return where itemizing less than the standard deduction could be better.
+        itemizing_might_help: bool,
         /// Something to deduct that we can't handle.
         other_deductions: bool,
         /// Self-employment tax on pay from an employer.
@@ -244,7 +358,15 @@ facts! {
 }
 
 pub const MODULE: Module = Module {
-    facts: &[FACTS, person::FACTS, found::FACTS, unhandled::FACTS],
+    facts: &[
+        FACTS,
+        needs::FACTS,
+        interest_form::FACTS,
+        dividend_form::FACTS,
+        person::FACTS,
+        found::FACTS,
+        unhandled::FACTS,
+    ],
     rules: &[
         income::RULES,
         itemized::RULES,
@@ -252,6 +374,7 @@ pub const MODULE: Module = Module {
         tax::RULES,
         high_income::RULES,
         payments::RULES,
+        paperwork::RULES,
         retirement::RULES,
         detect::RULES,
         gaps::RULES,

@@ -143,7 +143,8 @@ async function fillIn(user: UserEvent, wanted: Case, newYork = true): Promise<st
       const owner = description.facts.find((fact) => fact.fact === about.owner)!;
       if (people.length > 1) await user.click(question(owner.fact, to).querySelector(`[value="${item[owner.name]}"]`)!);
       await copyForm(user, description, item, list.name, to);
-      await user.click(screen.getByRole("button", { name: `That’s everything on ${list.one} ${index + 1}` }));
+      const boxes = description.facts.some((fact) => fact.of === list.name && fact.paper);
+      if (boxes) await user.click(screen.getByRole("button", { name: `That’s everything on ${list.one} ${index + 1}` }));
     }
     await put(user, question(about.complete, "household"), true);
   }
@@ -172,6 +173,7 @@ for (const id of [
   "us-ny-2025-retired-couple-dividends",
   "us-ny-2024-early-withdrawal",
   "us-ny-2023-retired-couple-iras-and-pensions",
+  "us-ny-2023-couple-homeowners",
 ]) {
   test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
     const wanted = read(id);

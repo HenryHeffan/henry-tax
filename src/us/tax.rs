@@ -7,17 +7,17 @@ use super::numbers::{
     TaxTableLimit,
 };
 use super::unhandled::{
-    ChildWithInvestmentIncome, Dependents, ForeignTax, MarketplaceInsurance, OtherStatus,
-    VehicleCreditRepayment,
+    ChildWithInvestmentIncome, Dependents, ForeignTax, ItemizingMightHelp, MarketplaceInsurance,
+    OtherStatus, VehicleCreditRepayment,
 };
 use super::{
     AdditionalMedicareTax, AlternativeMinimumTax, EarlyWithdrawalTax, ForeignTaxCredit, IncomeTax,
-    LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits, OtherTaxes, TaxableIncome,
-    TotalTax,
+    LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits, OtherTaxes, TaxAfterCredits,
+    TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
 };
 use crate::engine::{
-    Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join,
-    read_all, rule,
+    Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all,
+    rule,
 };
 use crate::facts::{DividendForms, FilingStatus, dividend_forms};
 
@@ -117,40 +117,92 @@ fn foreign_tax_credit(
         .min(income_tax))
 }
 
+// Schedule 2, line 3, is only the minimum tax. What could be added to it stops the return.
+#[rule(
+    fact = TaxBeforeCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, lines 16 to 18",
+)]
+fn tax_before_credits(
+    income_tax: In<IncomeTax>,
+    minimum_tax: In<AlternativeMinimumTax>,
+    marketplace: In<MarketplaceInsurance>,
+    vehicle: In<VehicleCreditRepayment>,
+) -> Eval<Money> {
+    let (income_tax, minimum_tax, ..) = read_all!(income_tax, minimum_tax, marketplace, vehicle)?;
+    Ok(income_tax + minimum_tax)
+}
+
+#[rule(
+    fact = TotalNonrefundableCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, lines 19 to 21",
+)]
+fn total_nonrefundable_credits(
+    foreign: In<ForeignTaxCredit>,
+    credits: In<NonrefundableCredits>,
+    dependents: In<Dependents>,
+) -> Eval<Money> {
+    let (foreign, credits, _) = read_all!(foreign, credits, dependents)?;
+    Ok(foreign + credits)
+}
+
+#[rule(
+    fact = TaxAfterCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, line 22",
+)]
+fn tax_after_credits(
+    tax: In<TaxBeforeCredits>,
+    credits: In<TotalNonrefundableCredits>,
+) -> Eval<Money> {
+    let (tax, credits) = read_all!(tax, credits)?;
+    Ok((tax - credits).max(Money::ZERO))
+}
+
+#[rule(
+    fact = TotalOtherTaxes,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, line 23; Schedule 2 (Form 1040), Part II",
+)]
+fn total_other_taxes(
+    medicare: In<AdditionalMedicareTax>,
+    investment: In<NetInvestmentIncomeTax>,
+    early: In<EarlyWithdrawalTax>,
+    other: In<OtherTaxes>,
+) -> Eval<Money> {
+    let (medicare, investment, early, other) = read_all!(medicare, investment, early, other)?;
+    Ok(medicare + investment + early + other)
+}
+
 #[rule(
     fact = TotalTax,
     scope = Return,
     years = 2023..,
-    cite = "Form 1040, lines 16 to 24",
-)]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "each tax, and what stops the return"
+    cite = "Form 1040, line 24",
 )]
 fn total_tax(
-    income_tax: In<IncomeTax>,
-    foreign: In<ForeignTaxCredit>,
-    credits: In<NonrefundableCredits>,
-    other: In<OtherTaxes>,
-    dependents: In<Dependents>,
-    minimum_tax: In<AlternativeMinimumTax>,
-    medicare: In<AdditionalMedicareTax>,
-    investment: In<NetInvestmentIncomeTax>,
-    early: In<EarlyWithdrawalTax>,
-    marketplace: In<MarketplaceInsurance>,
-    vehicle: In<VehicleCreditRepayment>,
+    after_credits: In<TaxAfterCredits>,
+    others: In<TotalOtherTaxes>,
+    itemizing: In<ItemizingMightHelp>,
 ) -> Eval<Money> {
-    let gaps = read_all!(dependents, marketplace, vehicle);
-    let taxes = read_all!(income_tax, minimum_tax, medicare, investment, early, other);
-    let credits = read_all!(foreign, credits);
-    let ((taxes, credits), _) = join(join(taxes, credits), gaps)?;
-    let (income_tax, minimum_tax, medicare, investment, early, other) = taxes;
-    let (foreign, credits) = credits;
-    let after_credits = (income_tax + minimum_tax - (foreign + credits)).max(Money::ZERO);
-    Ok(after_credits + medicare + investment + early + other)
+    let (after_credits, others, _) = read_all!(after_credits, others, itemizing)?;
+    Ok(after_credits + others)
 }
 
-pub const RULES: &[Rule] = &[INCOME_TAX, FOREIGN_TAX_CREDIT, TOTAL_TAX];
+pub const RULES: &[Rule] = &[
+    INCOME_TAX,
+    FOREIGN_TAX_CREDIT,
+    TAX_BEFORE_CREDITS,
+    TOTAL_NONREFUNDABLE_CREDITS,
+    TAX_AFTER_CREDITS,
+    TOTAL_OTHER_TAXES,
+    TOTAL_TAX,
+];
 
 #[cfg(test)]
 mod tests;

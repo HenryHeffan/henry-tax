@@ -93,5 +93,9 @@ params! {
         gifts_limit_rate: Rate,
         /// The most that gifts of things can be worth without another form.
         gifts_of_things_limit: Money,
+        /// Interest or dividends over this need their own form.
+        schedule_b_limit: Money,
+        /// Up to this income, the shorter form for REIT dividends is used.
+        form_8995_limit: Money by FilingStatus,
     }
 }

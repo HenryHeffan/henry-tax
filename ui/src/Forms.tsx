@@ -31,6 +31,8 @@ export function Forms({ description, saved, onChange, states, list: wanted }: Sh
   if (!list) return null;
   const { items, complete } = listIn(description, saved, list, "household");
   const shared = { description, saved, onChange, states };
+  // Only something printed has boxes that can be blank.
+  const boxes = description.facts.some((fact) => fact.of === list.list && fact.paper);
   return (
     <>
       {items.map((item, index) => {
@@ -53,7 +55,7 @@ export function Forms({ description, saved, onChange, states, list: wanted }: Sh
               </button>
             </header>
             <Fields {...shared} list={list} item={item} of={of} />
-            {done ? (
+            {!boxes ? null : done ? (
               <p className="done">Copied. Empty boxes count as blank on the paper.</p>
             ) : (
               <button type="button" onClick={() => onChange((saved) => copied(description, saved, list, of))}>

@@ -1,0 +1,268 @@
+//! What only the forms need: which ones a return has, and amounts that they show in another way.
+
+use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit};
+use super::{
+    AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
+    AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
+    CapitalGainsWithoutScheduleD, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
+    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
+    MinimumTaxBeforeRegularTax, OrdinaryDividends, PensionPaymentsShown, PensionRollover, Pensions,
+    TaxableInterest, TotalNonrefundableCredits, TotalOtherTaxes, TotalWages, Wages, dividend_form,
+    interest_form, needs,
+};
+use crate::engine::{
+    Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
+};
+use crate::facts::retirement_forms::{Code, Gross, Ira};
+use crate::facts::{
+    DividendForms, FilingStatus, InterestForms, RetirementCode, RetirementForms, W2s,
+    dividend_forms, interest_forms, w2s,
+};
+
+// Every other kind of wages stops the return.
+#[rule(
+    fact = TotalWages,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, line 1z",
+)]
+fn total_wages(wages: In<Wages>) -> Eval<Money> {
+    wages.get()
+}
+
+// Only shown when some of it isn't taxed.
+#[rule(
+    fact = IraPaymentsShown,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, lines 4a to 5b",
+)]
+fn ira_payments_shown(
+    forms: List<RetirementForms, (Ira, Gross)>,
+    taxable: In<IraDistributions>,
+) -> Eval<Money> {
+    let (gross, taxable) = join(forms.only(Ira, |yes| yes).sum(Gross), taxable.get())?;
+    let gross = gross.round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok(if gross == taxable { Money::ZERO } else { gross })
+}
+
+#[rule(
+    fact = PensionPaymentsShown,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, lines 4a to 5b",
+)]
+fn pension_payments_shown(
+    forms: List<RetirementForms, (Ira, Gross)>,
+    taxable: In<Pensions>,
+) -> Eval<Money> {
+    let (gross, taxable) = join(forms.only(Ira, |yes| !yes).sum(Gross), taxable.get())?;
+    let gross = gross.round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok(if gross == taxable { Money::ZERO } else { gross })
+}
+
+#[rule(
+    fact = IraRollover,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 4c",
+)]
+fn ira_rollover(forms: List<RetirementForms, (Ira, Code)>) -> Eval<bool> {
+    let rolled = |code| code == RetirementCode::DirectRolloverG;
+    Ok(forms.only(Ira, |yes| yes).only(Code, rolled).count()? > 0)
+}
+
+#[rule(
+    fact = PensionRollover,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 5c",
+)]
+fn pension_rollover(forms: List<RetirementForms, (Ira, Code)>) -> Eval<bool> {
+    let rolled = |code| code == RetirementCode::DirectRolloverG;
+    Ok(forms.only(Ira, |yes| !yes).only(Code, rolled).count()? > 0)
+}
+
+#[rule(
+    fact = CapitalGainsWithoutScheduleD,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 7 (line 7a in 2025), Exception 1",
+)]
+fn capital_gains_without_schedule_d(gains: In<CapitalGainDistributions>) -> Eval<bool> {
+    Ok(gains.get()? != Money::ZERO)
+}
+
+#[rule(
+    fact = interest_form::Listed,
+    scope = InterestForms,
+    years = 2023..,
+    cite = "Schedule B (Form 1040), line 1",
+)]
+fn interest_listed(
+    interest: In<interest_forms::Interest>,
+    bonds: In<interest_forms::UsBondInterest>,
+) -> Eval<Money> {
+    let (interest, bonds) = read_all!(interest, bonds)?;
+    Ok((interest + bonds).round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = dividend_form::Listed,
+    scope = DividendForms,
+    years = 2023..,
+    cite = "Schedule B (Form 1040), line 5",
+)]
+fn dividends_listed(dividends: In<dividend_forms::Ordinary>) -> Eval<Money> {
+    Ok(dividends.get()?.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = needs::Schedule1a,
+    scope = Return,
+    years = 2025..,
+    cite = "Schedule 1-A (Form 1040), line 38",
+)]
+fn needs_schedule_1a(total: In<AdditionalDeductions>) -> Eval<bool> {
+    Ok(total.get()? != Money::ZERO)
+}
+
+#[rule(
+    fact = needs::Schedule2,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 2",
+)]
+fn needs_schedule_2(
+    minimum_tax: In<AlternativeMinimumTax>,
+    others: In<TotalOtherTaxes>,
+) -> Eval<bool> {
+    let (minimum_tax, others) = read_all!(minimum_tax, others)?;
+    Ok(minimum_tax + others != Money::ZERO)
+}
+
+#[rule(
+    fact = needs::Schedule3,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3",
+)]
+fn needs_schedule_3(credits: In<TotalNonrefundableCredits>) -> Eval<bool> {
+    Ok(credits.get()? != Money::ZERO)
+}
+
+#[rule(
+    fact = needs::ScheduleB,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule B (Form 1040), Purpose of Form",
+)]
+fn needs_schedule_b(
+    limit: Param<ScheduleBLimit>,
+    interest: In<TaxableInterest>,
+    dividends: In<OrdinaryDividends>,
+) -> Eval<bool> {
+    let (limit, interest, dividends) = read_all!(limit, interest, dividends)?;
+    Ok(interest > limit || dividends > limit)
+}
+
+#[rule(
+    fact = needs::Form8959,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8959, Who Must File",
+)]
+fn needs_form_8959(
+    one_job: Param<MedicareWithholdingThreshold>,
+    jobs: List<W2s, w2s::MedicareWages>,
+    over: In<MedicareWagesOverLimit>,
+    withheld: In<AdditionalMedicareWithheld>,
+) -> Eval<bool> {
+    let ((one_job, over, withheld), most) = join(
+        read_all!(one_job, over, withheld),
+        jobs.largest(w2s::MedicareWages),
+    )?;
+    let one_is_over = most.is_some_and(|most| most > one_job);
+    Ok(one_is_over || over + withheld != Money::ZERO)
+}
+
+#[rule(
+    fact = needs::Form8960,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8960, Who Must File",
+)]
+fn needs_form_8960(over: In<AgiOverInvestmentTaxLimit>) -> Eval<bool> {
+    Ok(over.get()? != Money::ZERO)
+}
+
+// Line 7 is more than line 10. The other reasons to file need credits that stop the return.
+#[rule(
+    fact = needs::Form6251,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 6251, Who Must File",
+)]
+fn needs_form_6251(
+    minimum: In<MinimumTaxBeforeRegularTax>,
+    income_tax: In<IncomeTax>,
+    foreign: In<ForeignTaxCredit>,
+) -> Eval<bool> {
+    let (minimum, income_tax, foreign) = read_all!(minimum, income_tax, foreign)?;
+    Ok(minimum > income_tax - foreign)
+}
+
+#[rule(
+    fact = needs::Form8995,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8995, Who Can Take the Deduction",
+)]
+fn needs_form_8995(
+    limit: Param<Form8995Limit>,
+    status: In<FilingStatus>,
+    income: In<IncomeBeforeBusinessDeduction>,
+    deduction: In<BusinessDeduction>,
+) -> Eval<bool> {
+    let (limit, status, income, deduction) = read_all!(limit, status, income, deduction)?;
+    Ok(deduction != Money::ZERO && income <= limit(status))
+}
+
+#[rule(
+    fact = needs::Form8995a,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8995, Who Can Take the Deduction",
+)]
+fn needs_form_8995a(
+    limit: Param<Form8995Limit>,
+    status: In<FilingStatus>,
+    income: In<IncomeBeforeBusinessDeduction>,
+    deduction: In<BusinessDeduction>,
+) -> Eval<bool> {
+    let (limit, status, income, deduction) = read_all!(limit, status, income, deduction)?;
+    Ok(deduction != Money::ZERO && income > limit(status))
+}
+
+pub const RULES: &[Rule] = &[
+    TOTAL_WAGES,
+    IRA_PAYMENTS_SHOWN,
+    PENSION_PAYMENTS_SHOWN,
+    IRA_ROLLOVER,
+    PENSION_ROLLOVER,
+    CAPITAL_GAINS_WITHOUT_SCHEDULE_D,
+    INTEREST_LISTED,
+    DIVIDENDS_LISTED,
+    NEEDS_SCHEDULE_1A,
+    NEEDS_SCHEDULE_2,
+    NEEDS_SCHEDULE_3,
+    NEEDS_SCHEDULE_B,
+    NEEDS_FORM_8959,
+    NEEDS_FORM_8960,
+    NEEDS_FORM_6251,
+    NEEDS_FORM_8995,
+    NEEDS_FORM_8995A,
+];
+
+#[cfg(test)]
+mod tests;

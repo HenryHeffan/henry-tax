@@ -5,7 +5,7 @@ use super::unhandled::{
 };
 use super::{
     AdditionalMedicareWithheld, AmountOwed, OtherPayments, Refund, RefundableCredits,
-    TotalPayments, TotalTax, WithheldFromWages, WithheldOn1099s,
+    TotalPayments, TotalTax, TotalWithheld, WithheldFromWages, WithheldOn1099s,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::{
@@ -45,30 +45,36 @@ fn withheld_on_1099s(
 }
 
 #[rule(
+    fact = TotalWithheld,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, line 25d",
+)]
+fn total_withheld(
+    wages: In<WithheldFromWages>,
+    other_forms: In<WithheldOn1099s>,
+    medicare: In<AdditionalMedicareWithheld>,
+) -> Eval<Money> {
+    let (wages, other_forms, medicare) = read_all!(wages, other_forms, medicare)?;
+    Ok(wages + other_forms + medicare)
+}
+
+#[rule(
     fact = TotalPayments,
     scope = Return,
     years = 2023..,
     cite = "Form 1040, lines 25d to 33",
 )]
 fn total_payments(
-    wages: In<WithheldFromWages>,
-    other_forms: In<WithheldOn1099s>,
-    medicare: In<AdditionalMedicareWithheld>,
+    withheld: In<TotalWithheld>,
     other: In<OtherPayments>,
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
     social_security: In<ExcessSocialSecurity>,
 ) -> Eval<Money> {
-    let (wages, other_forms, medicare, other, credits, ..) = read_all!(
-        wages,
-        other_forms,
-        medicare,
-        other,
-        credits,
-        earned_income,
-        social_security
-    )?;
-    Ok(wages + other_forms + medicare + other + credits)
+    let (withheld, other, credits, ..) =
+        read_all!(withheld, other, credits, earned_income, social_security)?;
+    Ok(withheld + other + credits)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form 1040, lines 34 and 35a")]
@@ -86,6 +92,7 @@ fn amount_owed(payments: In<TotalPayments>, tax: In<TotalTax>) -> Eval<Money> {
 pub const RULES: &[Rule] = &[
     WITHHELD_FROM_WAGES,
     WITHHELD_ON_1099S,
+    TOTAL_WITHHELD,
     TOTAL_PAYMENTS,
     REFUND,
     AMOUNT_OWED,

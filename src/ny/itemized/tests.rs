@@ -90,3 +90,21 @@ fn the_most_that_is_lost() {
     let left = left + Money::dollars(1_000);
     assert_eq!(dollars_of::<ItemizedBeforeCuts>(&scenario), left);
 }
+
+#[test]
+fn the_question_about_the_lowest_limit() {
+    // Everyone is asked about the limit for married people who file separately.
+    for (agi, answer) in [(204_399, false), (204_400, false), (204_401, true)] {
+        let scenario = deducting(2025, agi, GiftOfMoney, 100);
+        assert_eq!(scenario.eval::<MayBeLimited>(), Ok(answer), "{agi}");
+        assert_eq!(dollars_of::<ItemizedOverLimit>(&scenario), Money::ZERO);
+    }
+}
+
+#[test]
+fn whether_new_york_itemizes() {
+    for (gifts, answer) in [(7_999, false), (8_000, false), (8_001, true)] {
+        let scenario = deducting(2025, 60_120, GiftOfMoney, gifts);
+        assert_eq!(scenario.eval::<Itemizes>(), Ok(answer), "{gifts}");
+    }
+}

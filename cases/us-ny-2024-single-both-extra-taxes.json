@@ -424,6 +424,11 @@
       "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
     },
     {
+      "fact": "us.found.itemizing_might_help",
+      "value": false,
+      "working": "No minimum tax; investment income tax of 477: 3.8% of 10,000 is 380.00, not more than 15% of (14,600 - 10,000), 690.00"
+    },
+    {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
       "working": "New York State resident all year"

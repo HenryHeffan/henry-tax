@@ -9,6 +9,7 @@ mod gaps;
 mod itemized;
 mod local;
 mod numbers;
+mod paperwork;
 mod payments;
 mod retirement;
 mod state;
@@ -17,6 +18,8 @@ use crate::engine::{Module, Money, Person, Return, facts};
 
 facts! {
     ny, scope = Return {
+        /// Federal AGI, and what New York adds to it.
+        income_with_additions: Money,
         /// Interest on US government bonds, which New York doesn't tax.
         us_bond_interest: Money,
         /// Pensions from the federal government, New York State and local governments in it, which
@@ -24,22 +27,50 @@ facts! {
         government_pensions: Money,
         /// The part of other retirement income that New York doesn't tax.
         pension_exclusion: Money,
+        /// Everything that New York takes off it.
+        total_subtractions: Money,
         /// Other changes that New York makes to federal income.
         other_changes: Money,
         /// New York adjusted gross income.
         agi: Money,
         /// The New York standard deduction.
         standard_deduction: Money,
+        /// Medical costs up to this don't count.
+        medical_floor: Money,
         /// Medical costs that can be itemized.
         medical_deduction: Money,
         /// Union dues.
         union_dues: Money,
+        /// Union dues up to this count in another way.
+        union_dues_floor: Money,
+        /// Union dues above it.
+        union_dues_over_floor: Money,
+        /// The deductions that are limited for higher federal incomes.
+        itemized_with_limit: Money,
+        /// How much the limit takes off them.
+        itemized_over_limit: Money,
+        /// Whether the lowest of the limits might apply, as the form asks.
+        may_be_limited: bool,
+        /// What is left, with medical costs.
+        itemized_after_limit: Money,
+        /// The state income tax in it, which New York takes off.
+        income_tax_taken_off: Money,
+        /// What is left after that.
+        itemized_after_income_tax: Money,
+        /// The other union dues, which New York adds back.
+        union_dues_added_back: Money,
         /// Itemized deductions, before the cuts for higher New York incomes.
         itemized_before_cuts: Money,
+        /// The cut for higher New York incomes.
+        itemized_cut: Money,
         /// Everything that can be itemized.
         itemized_deductions: Money,
+        /// Whether they are more than the standard deduction.
+        itemizes: bool,
         /// The larger of the itemized and standard deductions.
         deduction: Money,
+        /// Income after the deduction, before any exemption.
+        income_after_deduction: Money,
         /// New York taxable income.
         taxable_income: Money,
         /// New York State income tax, before credits.
@@ -49,8 +80,14 @@ facts! {
         recaptured_benefit: Money,
         /// The household credit.
         household_credit: Money,
+        /// Credits that can only lower the tax to zero.
+        total_credits: Money,
         /// New York State income tax, after credits.
         tax_after_credits: Money,
+        /// All New York State tax other than sales and use tax.
+        total_state_tax: Money,
+        /// All New York City and Yonkers tax.
+        total_local_tax: Money,
         /// Sales and use tax.
         use_tax: Money,
         /// All New York State and local tax.
@@ -85,10 +122,14 @@ facts! {
     ny.city, scope = Return {
         /// Whether the filer was a New York City resident all year.
         resident: bool,
+        /// The income that the city taxes.
+        taxable_income: Money,
         /// New York City income tax, before credits.
         income_tax: Money,
         /// The New York City household credit.
         household_credit: Money,
+        /// What is left of it after that.
+        tax_after_household_credit: Money,
         /// New York City income tax, after credits.
         tax_after_credits: Money,
         /// The fixed amount of the school tax credit.
@@ -97,6 +138,16 @@ facts! {
         school_credit_rate_reduction: Money,
         /// New York City tax withheld on every W-2.
         withheld: Money,
+    }
+}
+
+facts! {
+    // Which other forms the return has.
+    ny.needs, scope = Return {
+        /// A copy of every W-2.
+        it2: bool,
+        /// A copy of every 1099-R, if New York tax was withheld.
+        it1099r: bool,
     }
 }
 
@@ -160,6 +211,7 @@ pub const MODULE: Module = Module {
         FACTS,
         person::FACTS,
         city::FACTS,
+        needs::FACTS,
         found::FACTS,
         unhandled::FACTS,
     ],
@@ -168,6 +220,7 @@ pub const MODULE: Module = Module {
         itemized::RULES,
         local::RULES,
         payments::RULES,
+        paperwork::RULES,
         retirement::RULES,
         detect::RULES,
         gaps::RULES,

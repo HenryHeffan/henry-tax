@@ -9,12 +9,13 @@ use super::numbers::{
 };
 use super::unhandled::{AddedBack, BondFundDividends, NotResidentAllYear, OtherState};
 use super::{
-    Agi, Deduction, GovernmentPensions, HouseholdCredit, IncomeTax, OtherChanges, PensionExclusion,
-    RecapturedBenefit, StandardDeduction, TaxAfterCredits, TaxableIncome, UsBondInterest,
+    Agi, Deduction, GovernmentPensions, HouseholdCredit, IncomeAfterDeduction, IncomeTax,
+    IncomeWithAdditions, OtherChanges, PensionExclusion, RecapturedBenefit, StandardDeduction,
+    TaxAfterCredits, TaxableIncome, TotalCredits, TotalSubtractions, UsBondInterest,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
-    join, read_all, rule,
+    read_all, rule,
 };
 use crate::facts::{FilingStatus, InterestForms, interest_forms};
 use crate::us;
@@ -32,30 +33,50 @@ fn us_bond_interest(forms: List<InterestForms, interest_forms::UsBondInterest>) 
 }
 
 #[rule(
-    fact = Agi,
+    fact = IncomeWithAdditions,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-201, lines 19 to 33",
+    cite = "Form IT-201, lines 19 to 24",
 )]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one for each line, and three stop the return"
-)]
-fn agi(
+fn income_with_additions(
     federal: In<us::Agi>,
+    other: In<OtherChanges>,
+    added_back: In<AddedBack>,
+) -> Eval<Money> {
+    let (federal, other, _) = read_all!(federal, other, added_back)?;
+    Ok(federal + other)
+}
+
+#[rule(
+    fact = TotalSubtractions,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, line 32",
+)]
+fn total_subtractions(
     us_bonds: In<UsBondInterest>,
     government: In<GovernmentPensions>,
     excluded: In<PensionExclusion>,
-    other: In<OtherChanges>,
-    resident: In<NotResidentAllYear>,
-    added_back: In<AddedBack>,
     bond_funds: In<BondFundDividends>,
 ) -> Eval<Money> {
-    let ((federal, other, ..), (us_bonds, government, excluded)) = join(
-        read_all!(federal, other, resident, added_back, bond_funds),
-        read_all!(us_bonds, government, excluded),
-    )?;
-    Ok(federal - (us_bonds + government + excluded) + other)
+    let (us_bonds, government, excluded, _) =
+        read_all!(us_bonds, government, excluded, bond_funds)?;
+    Ok(us_bonds + government + excluded)
+}
+
+#[rule(
+    fact = Agi,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, line 33",
+)]
+fn agi(
+    income: In<IncomeWithAdditions>,
+    subtractions: In<TotalSubtractions>,
+    resident: In<NotResidentAllYear>,
+) -> Eval<Money> {
+    let (income, subtractions, _) = read_all!(income, subtractions, resident)?;
+    Ok(income - subtractions)
 }
 
 #[rule(
@@ -75,20 +96,27 @@ fn standard_deduction(
     Ok(amount(status))
 }
 
+#[rule(
+    fact = IncomeAfterDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, line 35",
+)]
+fn income_after_deduction(agi: In<Agi>, deduction: In<Deduction>) -> Eval<Money> {
+    let (agi, deduction) = read_all!(agi, deduction)?;
+    Ok((agi - deduction).max(Money::ZERO))
+}
+
 // The exemption on line 36 is only for dependents, and we don't handle those yet.
 #[rule(
     fact = TaxableIncome,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-201, lines 35 to 38",
+    cite = "Form IT-201, lines 36 to 38",
 )]
-fn taxable_income(
-    agi: In<Agi>,
-    deduction: In<Deduction>,
-    dependents: In<Dependents>,
-) -> Eval<Money> {
-    let (agi, deduction, _) = read_all!(agi, deduction, dependents)?;
-    Ok((agi - deduction).max(Money::ZERO))
+fn taxable_income(income: In<IncomeAfterDeduction>, dependents: In<Dependents>) -> Eval<Money> {
+    let (income, _) = read_all!(income, dependents)?;
+    Ok(income)
 }
 
 #[rule(
@@ -231,28 +259,39 @@ fn household_credit(
 }
 
 #[rule(
+    fact = TotalCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, line 43",
+)]
+fn total_credits(household: In<HouseholdCredit>, other_state: In<OtherState>) -> Eval<Money> {
+    let (household, _) = read_all!(household, other_state)?;
+    Ok(household)
+}
+
+#[rule(
     fact = TaxAfterCredits,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-201, lines 43 to 46",
+    cite = "Form IT-201, line 44",
 )]
-fn tax_after_credits(
-    tax: In<IncomeTax>,
-    credit: In<HouseholdCredit>,
-    other_state: In<OtherState>,
-) -> Eval<Money> {
-    let (tax, credit, _) = read_all!(tax, credit, other_state)?;
-    Ok((tax - credit).max(Money::ZERO))
+fn tax_after_credits(tax: In<IncomeTax>, credits: In<TotalCredits>) -> Eval<Money> {
+    let (tax, credits) = read_all!(tax, credits)?;
+    Ok((tax - credits).max(Money::ZERO))
 }
 
 pub const RULES: &[Rule] = &[
     US_BOND_INTEREST,
+    INCOME_WITH_ADDITIONS,
+    TOTAL_SUBTRACTIONS,
     AGI,
     STANDARD_DEDUCTION,
+    INCOME_AFTER_DEDUCTION,
     TAXABLE_INCOME,
     INCOME_TAX,
     RECAPTURED_BENEFIT,
     HOUSEHOLD_CREDIT,
+    TOTAL_CREDITS,
     TAX_AFTER_CREDITS,
 ];
 

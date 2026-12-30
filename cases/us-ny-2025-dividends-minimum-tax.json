@@ -454,6 +454,11 @@
       "working": "Nobody received dividends on shares held for too short a time (Form 1040 instructions, line 3a, Exception; Form 8995 instructions, qualified REIT dividends)"
     },
     {
+      "fact": "us.found.itemizing_might_help",
+      "value": false,
+      "working": "There is minimum tax of 9,494, and nothing but the state and local tax deduction could be itemized; investment income tax of 27,742: 3.8% of 5,700 is 216.60, not more than 15% of (15,750 - 5,700), 1,507.50"
+    },
+    {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
       "working": "New York State resident all year"
