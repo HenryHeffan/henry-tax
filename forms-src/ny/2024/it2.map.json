@@ -1,0 +1,8 @@
+{
+  "title": "Form IT-2",
+  "needed_if": "ny.needs.it2",
+  "lines": [],
+  "by_hand": [
+    {"label": "The whole form", "what": "We can't fill in this form yet. Copy every W-2 onto it, and attach it."}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Form 8995-A",
+  "needed_if": "us.needs.form_8995a",
+  "lines": [
+    {"label": "28", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page2[0].f2_37[0]", "format": "dollars"},
+    {"label": "30", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page2[0].f2_39[0]", "format": "dollars"},
+    {"label": "31", "fact": "us.reit_deduction", "field": "topmostSubform[0].Page2[0].f2_40[0]", "format": "dollars"},
+    {"label": "32", "fact": "us.reit_deduction", "field": "topmostSubform[0].Page2[0].f2_41[0]", "format": "dollars"},
+    {"label": "33", "fact": "us.income_before_business_deduction", "field": "topmostSubform[0].Page2[0].f2_42[0]", "format": "dollars"},
+    {"label": "34", "fact": "us.lower_rate_income", "field": "topmostSubform[0].Page2[0].f2_43[0]", "format": "dollars"},
+    {"label": "35", "fact": "us.income_without_lower_rates", "field": "topmostSubform[0].Page2[0].f2_44[0]", "format": "dollars"},
+    {"label": "36", "fact": "us.business_deduction_limit", "field": "topmostSubform[0].Page2[0].f2_45[0]", "format": "dollars"},
+    {"label": "37", "fact": "us.business_deduction", "field": "topmostSubform[0].Page2[0].f2_46[0]", "format": "dollars"},
+    {"label": "39", "fact": "us.business_deduction", "field": "topmostSubform[0].Page2[0].f2_48[0]", "format": "dollars"}
+  ],
+  "by_hand": [
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"},
+    {"label": "40", "what": "0, because there are no losses to carry forward"}
+  ]
+}

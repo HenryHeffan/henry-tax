@@ -2,15 +2,30 @@
 
 use std::collections::BTreeSet;
 
-use super::map::{Answer, Format, Line, Place, info};
+use super::form::Form;
+use super::map::{Answer, Format, Line, Place};
 use super::pdf::{self, FieldKind};
-use super::{Form, Placed};
+use super::place::{Placed, info};
 use crate::engine::{FactInfo, Kind, Ruleset, Scope};
 
 impl Form {
-    /// Every mistake in the map.
-    pub fn problems(&self, blank: &[u8], ruleset: &Ruleset) -> Vec<String> {
+    /// Every mistake in the map. `blank` is the PDF, if there is one.
+    pub fn problems(&self, blank: Option<&[u8]>, ruleset: &Ruleset) -> Vec<String> {
         let mut problems = Vec::new();
+        for fact in self.unplaced().chain(&self.map.needed_if) {
+            if info(ruleset, fact).is_none_or(|info| info.scope != Scope::Return) {
+                problems.push(format!("there is no fact `{fact}` about a return"));
+            }
+        }
+        let Some(blank) = blank else {
+            if self.map.needed_if.is_none() || self.map.by_hand.is_empty() {
+                problems.push("a form without a PDF must say who needs it, and what to do".into());
+            }
+            if self.sha256.is_some() || !self.map.lines.is_empty() {
+                problems.push("this form needs its PDF".into());
+            }
+            return problems;
+        };
         // Refused if the hash is wrong, whatever is on it.
         let nothing = Placed {
             needed: Some(true),
@@ -58,31 +73,37 @@ impl Form {
                 }
             }
         }
-
-        let placed = self.map.lines.iter().map(|line| &line.fact);
-        let unplaced = self.map.unplaced.iter().map(|unplaced| &unplaced.fact);
-        let known: BTreeSet<&String> = placed.chain(unplaced.clone()).collect();
-        for fact in unplaced.chain(&self.map.needed_if) {
-            if info(ruleset, fact).is_none_or(|info| info.scope != Scope::Return) {
-                problems.push(format!("there is no fact `{fact}` about a return"));
-            }
-        }
-        // An amount that a rule works out but the form doesn't show is easy to miss.
-        let agency = self.path.split('/').next();
-        let amounts = ruleset.facts().filter(|info| {
-            Some(info.key.namespace()) == agency
-                && info.kind == Kind::Money
-                && info.scope == Scope::Return
-                && ruleset.rule(info.key).is_some()
-        });
-        for info in amounts {
-            if !known.contains(&info.key.as_str().to_owned()) {
-                let fact = info.key;
-                problems.push(format!("`{fact}` needs a line, or an entry in `unplaced`"));
-            }
-        }
         problems
     }
+
+    fn unplaced(&self) -> impl Iterator<Item = &String> {
+        self.map.unplaced.iter().map(|unplaced| &unplaced.fact)
+    }
+}
+
+/// Amounts that a rule works out but that none of the agency's forms shows are easy to miss. `forms`
+/// are all of them for the year.
+pub fn unshown(forms: &[Form], ruleset: &Ruleset) -> Vec<String> {
+    let mut problems = Vec::new();
+    let amounts = ruleset.facts().filter(|info| {
+        info.kind == Kind::Money && info.scope == Scope::Return && ruleset.rule(info.key).is_some()
+    });
+    for info in amounts {
+        let fact = info.key.as_str();
+        let own = |form: &&Form| form.agency() == info.key.namespace();
+        let mut lines = (forms.iter().filter(own)).flat_map(|form| &form.map.lines);
+        let shown = lines.any(|line| line.fact == fact);
+        let unplaced = (forms.iter().filter(own))
+            .flat_map(|form| &form.map.unplaced)
+            .filter(|unplaced| unplaced.fact == fact);
+        if !shown && unplaced.clone().next().is_none() {
+            problems.push(format!("`{fact}` needs a line, or an entry in `unplaced`"));
+        }
+        if shown && unplaced.clone().any(|unplaced| !unplaced.must_be_zero) {
+            problems.push(format!("`{fact}` has a line, so it isn't `unplaced`"));
+        }
+    }
+    problems
 }
 
 impl Line {

@@ -1,0 +1,23 @@
+{
+  "title": "Schedule 1-A (Form 1040)",
+  "needed_if": "us.needs.schedule_1a",
+  "lines": [
+    {"label": "1", "fact": "us.agi", "field": "form1[0].Page1[0].f1_03[0]", "format": "dollars"},
+    {"label": "3", "fact": "us.agi", "field": "form1[0].Page1[0].f1_09[0]", "format": "dollars"},
+    {"label": "31", "fact": "us.agi", "field": "form1[0].Page2[0].f2_15[0]", "format": "dollars"},
+    {"label": "33", "fact": "us.senior_deduction_excess", "field": "form1[0].Page2[0].f2_17[0]", "format": "dollars"},
+    {"label": "34", "fact": "us.senior_deduction_reduction", "field": "form1[0].Page2[0].f2_18[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "35", "fact": "us.senior_deduction_each", "field": "form1[0].Page2[0].f2_19[0]", "format": "dollars"},
+    {"label": "36a", "fact": "us.person.senior_deduction", "person": 1, "field": "form1[0].Page2[0].f2_20[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "36b", "fact": "us.person.senior_deduction", "person": 2, "field": "form1[0].Page2[0].f2_21[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "37", "fact": "us.senior_deduction", "field": "form1[0].Page2[0].f2_22[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "38", "fact": "us.additional_deductions", "field": "form1[0].Page2[0].f2_23[0]", "format": "dollars"}
+  ],
+  "unplaced": [
+    {"fact": "us.temporary_deductions", "why": "It mixes lines 13, 21 and 30. Each needs a fact of its own.", "must_be_zero": true}
+  ],
+  "by_hand": [
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"},
+    {"label": "32", "what": "$75,000, or $150,000 if married filing jointly"}
+  ]
+}

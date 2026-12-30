@@ -201,15 +201,19 @@ mod forms {
             /// Its short name, such as `f1040`.
             pub form: &'static str,
             pub title: String,
+            /// Whose form it is: `us` for federal, or the state's code, such as `ny`.
+            pub agency: &'static str,
             /// The return it is for, such as `return/r1`.
             pub of: String,
-            /// Where the official PDF is, inside `forms-src`.
-            pub pdf: String,
+            /// Where the official PDF is, inside `forms-src`. `null` if we can't fill in this form
+            /// yet, not even as a draft. The user must do it, or the return isn't complete.
+            pub pdf: Option<String>,
             /// The hash of that PDF. No other file can be filled in.
-            pub sha256: String,
+            pub sha256: Option<String>,
             /// Whether the return needs this form. `null` if that isn't known yet.
             pub needed: Option<bool>,
-            /// Whether a final PDF can be made. A draft always can.
+            /// Whether a final PDF can be made. A draft can be made of any form that is needed and has
+            /// a PDF.
             pub ready: bool,
             pub blocked: Blocker,
             /// Results that the form can't show.
