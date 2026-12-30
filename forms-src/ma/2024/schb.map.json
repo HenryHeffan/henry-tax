@@ -1,0 +1,24 @@
+{
+  "title": "Schedule B",
+  "needed_if": "ma.needs.schedule_b",
+  "lines": [
+    {"label": "1", "fact": "us.taxable_interest", "field": "Line 1", "format": "dollars", "blank_if_zero": true},
+    {"label": "2", "fact": "us.ordinary_dividends", "field": "Line 2", "format": "dollars", "blank_if_zero": true},
+    {"label": "4", "fact": "ma.all_interest_and_dividends", "field": "Line 4", "format": "dollars", "blank_if_zero": true},
+    {"label": "5", "fact": "ma.bank_interest", "field": "Line 5", "format": "dollars", "blank_if_zero": true},
+    {"label": "6a", "fact": "ma.us_bond_interest", "field": "Line 6a", "format": "dollars", "blank_if_zero": true},
+    {"label": "7", "fact": "ma.interest_and_dividends", "field": "Line 7", "format": "dollars"},
+    {"label": "9", "fact": "ma.interest_and_dividends", "field": "Line 9", "format": "dollars"},
+    {"label": "29", "fact": "ma.interest_and_dividends", "field": "Line 29", "format": "dollars"},
+    {"label": "31", "fact": "ma.interest_and_dividends", "field": "Line 31", "format": "dollars"},
+    {"label": "33", "fact": "ma.interest_and_dividends", "field": "Line 33", "format": "dollars"},
+    {"label": "35", "fact": "ma.interest_and_dividends", "field": "Line 35", "format": "dollars"},
+    {"label": "36", "fact": "ma.exemptions_on_interest", "field": "Line 36", "format": "dollars", "blank_if_zero": true},
+    {"label": "37", "fact": "ma.taxed_interest_and_dividends", "field": "Line 37", "format": "dollars"},
+    {"label": "38", "fact": "ma.taxed_interest_and_dividends", "field": "Line 38", "format": "dollars"}
+  ],
+  "by_hand": [
+    {"label": "Top of the form", "what": "The name and Social Security number of the first person on Form 1"},
+    {"label": "6a, statement", "what": "If there is an amount on line 6a, enclose a sheet that says it is interest on US savings bonds or Treasury bonds, and who paid it"}
+  ]
+}
