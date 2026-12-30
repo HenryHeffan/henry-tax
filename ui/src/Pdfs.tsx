@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { download } from "./download";
 import type { FormStatus } from "./engine/generated/types";
 import { pdfs } from "./engine/pdfs";
+import { formsDownload, type Loaded } from "./engine/progress";
+import { Download, Progress } from "./Progress";
 import { Reasons } from "./Results";
 import type { Saved } from "./saved";
-import { Progress } from "./Welcome";
 
 /** `agencies` are the ones whose returns someone wants. */
 export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly string[] }) {
@@ -30,8 +31,7 @@ export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly str
   if (!found) {
     return (
       <div aria-busy="true">
-        <p>Loading the official forms…</p>
-        <Progress done={false} />
+        <Download of={formsDownload} what="Downloading what fills in the forms" then="Filling in your forms" />
       </div>
     );
   }
@@ -40,20 +40,20 @@ export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly str
 }
 
 function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<Loaded>();
   const [problem, setProblem] = useState<string>();
   const { title, needed, ready, blocked, problems, by_hand, pdf } = form;
   const make = async () => {
-    setBusy(true);
+    setBusy({ loaded: 0 });
     setProblem(undefined);
     try {
       const name = `${saved.year}-${form.form}${ready ? "" : "-draft"}.pdf`;
-      const bytes = await pdfs.make(JSON.stringify(saved), form, !ready);
+      const bytes = await pdfs.make(JSON.stringify(saved), form, !ready, setBusy);
       download(name, bytes as Uint8Array<ArrayBuffer>, "application/pdf");
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
     }
-    setBusy(false);
+    setBusy(undefined);
   };
   const missing = blocked.missing.length;
   return (
@@ -72,10 +72,11 @@ function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
       {pdf === null ? (
         needed && <p className="stopped">You need this form, but we can’t fill it in yet.</p>
       ) : (
-        <button type="button" className={ready ? undefined : "secondary"} disabled={busy} onClick={make}>
+        <button type="button" className={ready ? undefined : "secondary"} disabled={busy !== undefined} onClick={make}>
           {ready ? `Download ${title}` : `Download a draft of ${title}`}
         </button>
       )}
+      {busy && <Progress what="Downloading the blank form" then="Filling it in" now={busy} />}
       {problem && <p className="mistake" role="alert">{problem}</p>}
       {by_hand.length > 0 && (
         <details>

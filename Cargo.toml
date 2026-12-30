@@ -72,6 +72,12 @@ opt-level = 2
 [profile.dev.package.sha2]
 opt-level = 2
 
+# Only the web app's engine is built this way. People download it, and it is no slower like this.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+
 # Library crates opt in to these. The cli and xtask don't, because they do input and output.
 [workspace.lints.rust]
 unsafe_code = "deny"

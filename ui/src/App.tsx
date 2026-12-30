@@ -11,7 +11,7 @@ import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
 import { SCREENS, type Screen, type State, screensFor } from "./screens";
 import { type States, store } from "./store";
-import { Progress, Welcome } from "./Welcome";
+import { EngineDownload, Welcome } from "./Welcome";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
 const PDFS: Screen = {
@@ -112,8 +112,7 @@ export function App() {
   if (!open || !saved) {
     return (
       <main className="alone" aria-busy="true">
-        <p>Loading your answers…</p>
-        <Progress done={false} />
+        <EngineDownload />
       </main>
     );
   }

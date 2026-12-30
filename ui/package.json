@@ -5,6 +5,7 @@
   "scripts": {
     "engine": "cargo xtask engine",
     "dev": "npm run engine && vite",
+    "app": "npm run engine && vite build && vite preview --port 5173",
     "check": "tsc --noEmit && vitest run && vite build",
     "browser": "playwright test"
   },

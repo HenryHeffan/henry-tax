@@ -55,6 +55,29 @@ test("answers reach the engine, stay on the device and survive a refresh", async
   expect(mistakes).toEqual([]);
 });
 
+test("downloads show how far they have got", async ({ page }) => {
+  // Holds each engine back until the page has been seen without it.
+  const held: (() => void)[] = [];
+  await page.context().route(/\.wasm$/, async (route) => {
+    await new Promise<void>((resolve) => held.push(resolve));
+    await route.continue();
+  });
+  await page.goto("/");
+  await expect(page.getByRole("progressbar", { name: "Downloading the tax engine" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Getting ready" })).toBeDisabled();
+  await expect.poll(() => held.length).toBe(1);
+  held[0]!();
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+
+  await go(page, "Official forms");
+  await expect(page.getByRole("progressbar", { name: "Downloading what fills in the forms" })).toBeVisible();
+  await expect.poll(() => held.length).toBe(2);
+  held[1]!();
+  await expect(page.getByRole("button", { name: "Download a draft of Form 1040" })).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+});
+
 test("refreshing straight after an answer keeps it", async ({ page }) => {
   await start(page);
   await choose(page, "facts.person.blind", "true");

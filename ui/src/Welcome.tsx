@@ -1,4 +1,11 @@
 // The first thing people see. It shows at once, while the tax engine is still loading.
+import { engineDownload } from "./engine/progress";
+import { Download } from "./Progress";
+
+export const EngineDownload = () => (
+  <Download of={engineDownload} what="Downloading the tax engine" then="Starting the tax engine" />
+);
+
 export function Welcome({ ready, onStart }: { ready: boolean; onStart: () => void }) {
   return (
     <main className="alone welcome">
@@ -18,15 +25,7 @@ export function Welcome({ ready, onStart }: { ready: boolean; onStart: () => voi
       <button type="button" disabled={!ready} onClick={onStart}>
         {ready ? "Start" : "Getting ready…"}
       </button>
-      <Progress done={ready} />
+      {!ready && <EngineDownload />}
     </main>
-  );
-}
-
-export function Progress({ done }: { done: boolean }) {
-  return (
-    <div className={done ? "progress done" : "progress"} role="status">
-      <span className="hidden">{done ? "Ready" : "Loading the tax engine"}</span>
-    </div>
   );
 }

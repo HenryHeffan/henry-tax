@@ -26,9 +26,27 @@ fn web_assembly(output: &str, features: &[&str]) -> Result<(), String> {
         .arg("--target=wasm32-unknown-unknown")
         .args(features))?;
     run(Command::new("wasm-bindgen")
-        .args(["--target=web", "--out-dir"])
+        .args([
+            "--target=web",
+            "--remove-name-section",
+            "--remove-producers-section",
+        ])
+        .arg("--out-dir")
         .arg(Path::new(ROOT).join(output))
-        .arg(target_folder()?.join("wasm32-unknown-unknown/release/henry_tax_wasm.wasm")))
+        .arg(target_folder()?.join("wasm32-unknown-unknown/release/henry_tax_wasm.wasm")))?;
+
+    // The page shows how much has arrived. A server that compresses the file doesn't say how large
+    // the whole of it is.
+    let output = Path::new(ROOT).join(output);
+    let failed = |error| format!("{}: {error}", output.display());
+    let size = fs::metadata(output.join("henry_tax_wasm_bg.wasm"))
+        .map_err(failed)?
+        .len();
+    fs::write(
+        output.join("size.ts"),
+        format!("export const SIZE = {size};\n"),
+    )
+    .map_err(failed)
 }
 
 /// It can be moved with a setting or an environment variable, so cargo has to say.
