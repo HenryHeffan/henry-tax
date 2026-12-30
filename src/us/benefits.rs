@@ -5,7 +5,8 @@ use super::numbers::{
 };
 use super::unhandled::{OtherStatus, UnusualBenefits};
 use super::{
-    Adjustments, Benefits, EarlyWithdrawalPenalty, IncomeForBenefits, IncomeWithoutBenefits, TaxableBenefits, found,
+    Adjustments, Benefits, EarlyWithdrawalPenalty, IncomeForBenefits, IncomeWithoutBenefits,
+    TaxableBenefits, found,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all, rule,

@@ -11,13 +11,13 @@ use super::numbers::{
 use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
 use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverInvestmentTaxLimit,
-    AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions, IncomeTax,
-    InvestmentIncome, InvestmentTaxAgiLimit, InvestmentTaxDeduction, ItemizedDeductions, Itemizes,
-    LowerRateIncome, MedicareWages, MedicareWagesLimit, MedicareWagesOverLimit, MedicareWithheld,
-    MinimumTaxBeforeRegularTax, MinimumTaxIncome, NetInvestmentIncome, NetInvestmentIncomeTax,
-    OrdinaryDividends, OtherIncome, PropertyTaxPaid, RegularMedicareTax, StateIncomeTaxPaid,
-    StateTaxDeduction, TaxableIncome, TaxableInterest, TaxedInvestmentIncome, TemporaryDeductions,
-    person,
+    AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions, EarlyWithdrawalPenalty,
+    IncomeTax, InvestmentDeductions, InvestmentIncome, InvestmentTaxAgiLimit,
+    InvestmentTaxDeduction, ItemizedDeductions, Itemizes, LowerRateIncome, MedicareWages,
+    MedicareWagesLimit, MedicareWagesOverLimit, MedicareWithheld, MinimumTaxBeforeRegularTax,
+    MinimumTaxIncome, NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome,
+    PropertyTaxPaid, RegularMedicareTax, StateIncomeTaxPaid, StateTaxDeduction, TaxableIncome,
+    TaxableInterest, TaxedInvestmentIncome, TemporaryDeductions, person,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,

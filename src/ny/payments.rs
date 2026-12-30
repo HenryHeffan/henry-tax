@@ -7,7 +7,9 @@ use super::{
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::w2s::{localities, states};
-use crate::facts::{self, State, TaxPlace, retirement_forms, w2s};
+use crate::facts::{
+    self, State, TaxPlace, UnemploymentForms, retirement_forms, unemployment_forms, w2s,
+};
 
 // The other state taxes on line 45 stop the return.
 #[rule(
@@ -61,13 +63,20 @@ pub fn state_withheld(
             retirement_forms::states::Withheld,
         ),
     >,
+    unemployment: List<
+        UnemploymentForms,
+        (unemployment_forms::State, unemployment_forms::StateWithheld),
+    >,
 ) -> Eval<Money> {
     let new_york = |state| state == State::NY;
     let wages = wages.only(states::State, new_york).sum(states::Withheld)?;
     let retirement = retirement
         .only(retirement_forms::states::State, new_york)
         .sum(retirement_forms::states::Withheld)?;
-    let total = wages + retirement;
+    let unemployment = unemployment
+        .only(unemployment_forms::State, new_york)
+        .sum(unemployment_forms::StateWithheld)?;
+    let total = wages + retirement + unemployment;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 

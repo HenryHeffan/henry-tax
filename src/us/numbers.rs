@@ -5,6 +5,12 @@ use crate::facts::FilingStatus;
 
 params! {
     us, from = "params/us", years = 2023..=2025 {
+        /// The most student loan interest that can be deducted.
+        student_loan_limit: Money,
+        /// Income over this lowers the deduction.
+        student_loan_start: Money by FilingStatus,
+        /// The deduction is gone when income is over it by this much.
+        student_loan_step: Money by FilingStatus,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

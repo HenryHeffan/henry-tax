@@ -7,9 +7,9 @@ mod dividends;
 mod filing;
 mod interest;
 mod itemized;
+mod loans;
 mod ny;
 mod retirement;
-mod student_loans;
 mod unemployment;
 mod w2;
 
@@ -20,9 +20,9 @@ pub use dividends::*;
 pub use filing::*;
 pub use interest::*;
 pub use itemized::*;
+pub use loans::*;
 pub use ny::*;
 pub use retirement::*;
-pub use student_loans::*;
 pub use unemployment::*;
 pub use w2::*;
 

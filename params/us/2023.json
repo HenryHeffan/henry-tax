@@ -251,5 +251,27 @@
   "benefits_second_rate": {
     "source": "Instructions for Form 1040 (2023), \"Social Security Benefits Worksheet\", lines 15 and 17",
     "value": "0.85"
+  },
+  "student_loan_limit": {
+    "source": "Instructions for Form 1040 (2023), \"Student Loan Interest Deduction Worksheet\", line 1",
+    "value": 2500
+  },
+  "student_loan_start": {
+    "source": "Instructions for Form 1040 (2023), \"Student Loan Interest Deduction Worksheet\", line 5",
+    "note": "A couple filing separately can't take the deduction, so their amount is never used.",
+    "single": 75000,
+    "married_joint": 155000,
+    "married_separate": 75000,
+    "head_of_household": 75000,
+    "surviving_spouse": 75000
+  },
+  "student_loan_step": {
+    "source": "Instructions for Form 1040 (2023), \"Student Loan Interest Deduction Worksheet\", line 7",
+    "note": "A couple filing separately can't take the deduction, so their amount is never used.",
+    "single": 15000,
+    "married_joint": 30000,
+    "married_separate": 15000,
+    "head_of_household": 15000,
+    "surviving_spouse": 15000
   }
 }

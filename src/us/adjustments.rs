@@ -1,9 +1,7 @@
 //! Schedule 1: unemployment compensation, and the adjustments to income that we can handle.
 
 use super::numbers::{StudentLoanLimit, StudentLoanStart, StudentLoanStep};
-use super::unhandled::{
-    LimitedStudentLoan, OtherStatus, SpecialInterest, UnusualUnemployment,
-};
+use super::unhandled::{LimitedStudentLoan, OtherStatus, SpecialInterest, UnusualUnemployment};
 use super::{
     Adjustments, EarlyWithdrawalPenalty, StudentLoanDeduction, StudentLoanInterest,
     TotalAdjustments, TotalIncome, Unemployment, found,
@@ -91,7 +89,10 @@ fn student_loan_interest(
     years = 2023..,
     cite = "Instructions for Form 1040, \"Student Loan Interest Deduction Worksheet\", lines 2 to 9",
 )]
-#[expect(clippy::too_many_arguments, reason = "one for each number on the worksheet")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each number on the worksheet"
+)]
 fn student_loan_deduction(
     start: Param<StudentLoanStart>,
     step: Param<StudentLoanStep>,
@@ -106,8 +107,15 @@ fn student_loan_deduction(
     if interest == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (start, step, status, _, income, adjustments, penalty) =
-        read_all!(start, step, status, other_status, income, adjustments, penalty)?;
+    let (start, step, status, _, income, adjustments, penalty) = read_all!(
+        start,
+        step,
+        status,
+        other_status,
+        income,
+        adjustments,
+        penalty
+    )?;
     let over = (income - adjustments - penalty - start(status)).max(Money::ZERO);
     let step = step(status);
     if over >= step {

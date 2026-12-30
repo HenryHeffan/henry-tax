@@ -67,6 +67,18 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "benefit_forms", kind: "SSA-1099, for Social Security benefits", one: "SSA-1099", add: "Add an SSA-1099" },
   },
   {
+    id: "unemployment",
+    title: "Your 1099-Gs",
+    intro: "Add the 1099-G that your state sent, or put online, for unemployment. If it shows only a state tax refund in box 2, leave it out.",
+    list: { name: "unemployment_forms", kind: "1099-G, for unemployment", one: "1099-G", add: "Add a 1099-G" },
+  },
+  {
+    id: "student-loans",
+    title: "Your 1098-Es",
+    intro: "Add a 1098-E for each lender that you paid student loan interest to. If one didn’t send you a form, add one anyway with the interest you paid.",
+    list: { name: "student_loans", kind: "1098-E, for interest on a student loan", one: "1098-E", add: "Add a 1098-E" },
+  },
+  {
     id: "mortgages",
     title: "Your 1098s",
     intro: "Add a 1098 for each mortgage on your main home or a second home. A co-op may send you one for your share of its mortgage. If it shows property tax in box 10, add that on the next screen.",

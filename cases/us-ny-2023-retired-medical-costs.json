@@ -113,6 +113,14 @@
         }
       ]
     },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
     "benefit_forms": {
       "complete": true,
       "items": []

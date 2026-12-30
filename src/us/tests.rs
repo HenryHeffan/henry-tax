@@ -6,7 +6,7 @@ use crate::facts::w2s::{coded, other};
 use crate::facts::{
     self, Box14Kind, DeductionKind, FilingStatus, RetirementCode, RetirementSource, W2Code,
     benefit_forms, deductions, dividend_forms, interest_forms, mortgages, person, retirement_forms,
-    w2s,
+    student_loans, unemployment_forms, w2s,
 };
 use crate::scenario::Scenario;
 
@@ -37,6 +37,8 @@ pub fn filer(year: u16) -> Scenario {
         .set::<dividend_forms::Complete>(true)
         .set::<retirement_forms::Complete>(true)
         .set::<benefit_forms::Complete>(true)
+        .set::<unemployment_forms::Complete>(true)
+        .set::<student_loans::Complete>(true)
         .set::<mortgages::Complete>(true)
         .set::<deductions::Complete>(true)
         .with_ordinary_person("person/p1")
@@ -164,6 +166,29 @@ pub fn with_benefits(scenario: Scenario, name: &str, benefits: Money) -> Scenari
         .set_on::<benefit_forms::Owner>(about, id("p1"))
         .set_on::<benefit_forms::Benefits>(about, benefits)
         .set_on::<benefit_forms::FederalWithheld>(about, Money::ZERO)
+}
+
+/// Adds a 1099-G for unemployment paid by New York, with nothing withheld.
+pub fn with_unemployment(scenario: Scenario, name: &str, compensation: Money) -> Scenario {
+    let about = &format!("unemployment_forms/{name}");
+    scenario
+        .add(about)
+        .set_on::<unemployment_forms::Owner>(about, id("p1"))
+        .set_on::<unemployment_forms::Compensation>(about, compensation)
+        .set_on::<unemployment_forms::FederalWithheld>(about, Money::ZERO)
+        .set_on::<unemployment_forms::State>(about, facts::State::NY)
+        .set_on::<unemployment_forms::StateWithheld>(about, Money::ZERO)
+        .set_on::<unemployment_forms::Adjusted>(about, false)
+}
+
+/// Adds a 1098-E.
+pub fn with_student_loan(scenario: Scenario, name: &str, interest: Money) -> Scenario {
+    let about = &format!("student_loans/{name}");
+    scenario
+        .add(about)
+        .set_on::<student_loans::Owner>(about, id("p1"))
+        .set_on::<student_loans::Interest>(about, interest)
+        .set_on::<student_loans::Limited>(about, false)
 }
 
 /// Adds a 1098 for a mortgage of $300,000 from 2020, and every other box blank.
@@ -781,7 +806,6 @@ fn interest_that_stops_the_return() {
             "unhandled.special_interest",
         );
     }
-    check::<interest_forms::EarlyWithdrawalPenalty>();
     check::<interest_forms::InvestmentExpenses>();
     check::<interest_forms::ForeignTax>();
     check::<interest_forms::TaxExemptInterest>();

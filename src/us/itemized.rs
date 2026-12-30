@@ -20,7 +20,8 @@ use crate::facts::deductions::{Amount, Kind};
 use crate::facts::mortgages::{Interest, Limited, Points, Principal, Started};
 use crate::facts::{
     self, Box14Kind, DeductionKind, Deductions, DividendForms, InterestForms, Mortgages,
-    dividend_forms, interest_forms, mortgages, retirement_forms, w2s,
+    UnemploymentForms, dividend_forms, interest_forms, mortgages, retirement_forms,
+    unemployment_forms, w2s,
 };
 
 fn dollars(amount: Money) -> Money {

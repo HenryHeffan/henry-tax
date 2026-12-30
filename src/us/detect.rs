@@ -13,7 +13,7 @@ use super::numbers::{
 };
 use super::{
     Agi, CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits,
-    TaxableInterest, Wages, born_before_january_2, person,
+    TaxableInterest, Unemployment, Wages, born_before_january_2, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
@@ -366,8 +366,8 @@ fn child_with_investment_income(
         .map(|(interest, dividends, gains)| interest + dividends + gains);
     let payments = read_all!(iras, pensions, benefits, unemployment)
         .map(|(iras, pensions, benefits, unemployment)| iras + pensions + benefits + unemployment);
-    let low = join(investments, payments)
-        .map(|(investments, payments)| investments + payments <= limit);
+    let low =
+        join(investments, payments).map(|(investments, payments)| investments + payments <= limit);
     // A child who files jointly with a spouse is left out.
     let joint = status.get().map(|s| s == FilingStatus::MarriedJoint);
     any_known([joint, grown, low]).map(|safe| !safe)
