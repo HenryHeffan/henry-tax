@@ -326,7 +326,10 @@ test("every blank on a form is a question, and only the forms that someone has a
 
 test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("radio", { name: "2026 (not ready yet)" })).toBeDisabled();
+  const coming = page.getByRole("radio", { name: "2026 (not ready yet)" });
+  await expect(coming).toBeDisabled();
+  await expect(coming).toHaveAccessibleDescription(/IRS hasn’t finished its instructions/);
+  await expect(page.getByText(/hope to add 2026 in early February/)).toBeVisible();
   await begin(page);
   await expect(page.getByLabel("Tax year")).toHaveValue("2025");
   await expect(page.getByRole("option", { name: "2026 (not ready yet)" })).toBeDisabled();

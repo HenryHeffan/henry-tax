@@ -7,8 +7,13 @@ export const EngineDownload = () => (
   <Download of={engineDownload} what="Downloading the tax engine" then="Starting the tax engine" />
 );
 
-/** Years that we know people want, but that the engine can't work out yet. */
-export const comingYears = (years: readonly number[]) => [2026].filter((year) => !years.includes(year));
+/** Years that we know people want, but that the engine can't work out yet, and why. */
+const COMING: Readonly<Record<number, string>> = {
+  // The dates are our own guess. The instructions for 2023 and 2024 came out between December 27 and January 7.
+  2026: "2026 isn’t ready because the IRS hasn’t finished its instructions for 2026 returns. We expect them in January 2027, and hope to add 2026 in early February.",
+};
+
+export const comingYears = (years: readonly number[]) => Object.keys(COMING).map(Number).filter((year) => !years.includes(year));
 
 /** `years` is empty until the tax engine has loaded. */
 export function Welcome({ years, onStart }: { years: readonly number[]; onStart: (year: number) => void }) {
@@ -35,7 +40,7 @@ export function Welcome({ years, onStart }: { years: readonly number[]; onStart:
           <div className="choices side-by-side">
             {comingYears(years).map((choice) => (
               <label key={choice} className="coming">
-                <input type="radio" name="year" value={choice} disabled />
+                <input type="radio" name="year" value={choice} disabled aria-describedby={`coming-${choice}`} />
                 {choice} (not ready yet)
               </label>
             ))}
@@ -46,6 +51,9 @@ export function Welcome({ years, onStart }: { years: readonly number[]; onStart:
               </label>
             ))}
           </div>
+          {comingYears(years).map((choice) => (
+            <p key={choice} className="intro" id={`coming-${choice}`}>{COMING[choice]}</p>
+          ))}
         </fieldset>
       )}
       <button type="button" disabled={year === undefined} onClick={() => year !== undefined && onStart(year)}>
