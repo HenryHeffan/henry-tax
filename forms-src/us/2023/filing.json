@@ -1,0 +1,89 @@
+{
+  "steps": [
+    {
+      "title": "Print it",
+      "what": "Print every page on standard size paper. Don’t cut the pages.",
+      "cite": "2023 Form 1040 instructions, “Assemble Your Return”"
+    },
+    {
+      "title": "Sign it",
+      "what": "On page 2 of Form 1040, sign and date by hand. If you file jointly, your spouse must do the same. A typed or digital signature isn’t valid on paper. If the IRS gave either of you an Identity Protection PIN, check that all six digits are beside that person’s occupation, and that it is the newest one, even for an earlier year.",
+      "cite": "2023 Form 1040 instructions, “Sign Your Return”, “Identity Protection PIN” and “Requirements for a Paper Return”"
+    },
+    {
+      "title": "Keep the pages in this order",
+      "what": "The download is already in the order that the IRS asks for, which is the “Attachment Sequence No.” at the top of each form.",
+      "cite": "2023 Form 1040 instructions, “Assemble Your Return”"
+    },
+    {
+      "title": "Attach your W-2s",
+      "what": "Attach a copy of each W-2 to Form 1040. If you got a corrected one (Form W-2c), attach both.",
+      "cite": "2023 Form 1040 instructions, “Assemble Your Return”",
+      "with": "w2s"
+    },
+    {
+      "title": "Attach some 1099-Rs",
+      "what": "Attach a copy of each 1099-R that shows federal income tax withheld, in box 4.",
+      "cite": "2023 Form 1040 instructions, “Assemble Your Return”",
+      "with": "retirement_forms"
+    },
+    {
+      "title": "Pay what you owe",
+      "what": "You can pay online at irs.gov/payments. Then there is nothing more to put in the envelope. Or make out a check or money order to “United States Treasury” for the amount on line 37 of Form 1040. On it, write “2023 Form 1040”, your name, address, daytime phone number and Social Security number (the first one on the return, if you file jointly). Fill in Form 1040-V, and put it and the check loose in the envelope. Don’t staple them, and don’t send cash. If you enclose a check, use the U.S. Postal Service, because no other company can deliver to a P.O. box.",
+      "cite": "2023 Form 1040-V, “How To Prepare Your Payment” and “How To Send in Your 2023 Tax Return, Payment, and Form 1040-V”, and the IRS’s list of addresses",
+      "owed": true,
+      "link": {
+        "what": "Form 1040-V for 2023",
+        "url": "https://www.irs.gov/pub/irs-prior/f1040v--2023.pdf"
+      }
+    },
+    {
+      "title": "Keep a copy",
+      "what": "Keep a copy of the return, and of the forms it is based on, usually until 3 years after you file or the return was due, or 2 years after you pay the tax, whichever is later.",
+      "cite": "2023 Form 1040 instructions, “How Long Should Records Be Kept?”"
+    },
+    {
+      "title": "Mail it",
+      "what": "Write your return address on the envelope, and check the postage: more than five pages may need extra. The return was due on April 15, 2024 (April 17 in Maine and Massachusetts). If you are late, there may be penalties and interest, which we don’t work out.",
+      "cite": "2023 Form 1040 instructions, “Where Do You File?” and “When and Where Should You File?”"
+    }
+  ],
+  "addresses": [
+    {
+      "states": ["AK", "CA", "CO", "HI", "ID", "KS", "MI", "MT", "ND", "NE", "NV", "OH", "OR", "SD", "UT", "WA", "WY"],
+      "without_payment": ["Department of the Treasury", "Internal Revenue Service", "Ogden, UT 84201-0002"]
+    },
+    {
+      "states": ["AL", "FL", "GA", "LA", "MS", "NC", "SC", "TN", "TX"],
+      "without_payment": ["Department of the Treasury", "Internal Revenue Service", "Austin, TX 73301-0002"],
+      "with_payment": ["Internal Revenue Service", "P.O. Box 1214", "Charlotte, NC 28201-1214"]
+    },
+    {
+      "states": ["AR", "OK"],
+      "without_payment": ["Department of the Treasury", "Internal Revenue Service", "Austin, TX 73301-0002"],
+      "with_payment": ["Internal Revenue Service", "P.O. Box 931000", "Louisville, KY 40293-1000"]
+    },
+    {
+      "states": ["AZ", "NM"],
+      "without_payment": ["Department of the Treasury", "Internal Revenue Service", "Austin, TX 73301-0002"]
+    },
+    {
+      "states": ["CT", "DC", "DE", "IA", "KY", "MA", "MD", "ME", "MO", "NH", "NJ", "NY", "RI", "VA", "VT", "WV"],
+      "without_payment": ["Department of the Treasury", "Internal Revenue Service", "Kansas City, MO 64999-0002"],
+      "with_payment": ["Internal Revenue Service", "P.O. Box 931000", "Louisville, KY 40293-1000"]
+    },
+    {
+      "states": ["IL", "IN", "MN", "WI"],
+      "with_payment": ["Internal Revenue Service", "P.O. Box 931000", "Louisville, KY 40293-1000"]
+    },
+    {
+      "states": ["PA"],
+      "without_payment": ["Department of the Treasury", "Internal Revenue Service", "Kansas City, MO 64999-0002"]
+    }
+  ],
+  "address_cite": "2023 Form 1040 instructions, “Where Do You File?”, where the IRS’s own page gave the same address on December 30, 2026",
+  "check": {
+    "what": "the IRS’s list of addresses",
+    "url": "https://www.irs.gov/filing/where-to-file-addresses-for-taxpayers-and-tax-professionals-filing-form-1040"
+  }
+}

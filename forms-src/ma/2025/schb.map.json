@@ -15,10 +15,15 @@
     {"label": "35", "fact": "ma.interest_and_dividends", "field": "Line 35", "format": "dollars"},
     {"label": "36", "fact": "ma.exemptions_on_interest", "field": "Line 36", "format": "dollars", "blank_if_zero": true},
     {"label": "37", "fact": "ma.taxed_interest_and_dividends", "field": "Line 37", "format": "dollars"},
-    {"label": "38", "fact": "ma.taxed_interest_and_dividends", "field": "Line 38", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of the form", "what": "The name and Social Security number of the first person on Form 1"},
-    {"label": "6a, statement", "what": "If there is an amount on line 6a, enclose a sheet that says it is interest on US savings bonds or Treasury bonds, and who paid it"}
+    {"label": "38", "fact": "ma.taxed_interest_and_dividends", "field": "Line 38", "format": "dollars"},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "First Name", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "Middle Initial", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "Last Name", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Social Security Number", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "6a statement, name", "fact": "facts.identity.last_name", "field": {"page": 3, "x": 72, "y": 720}, "format": "names", "blank_unless": "ma.us_bond_interest", "optional": true},
+    {"label": "6a statement, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 3, "x": 72, "y": 704}, "format": "ssn", "blank_unless": "ma.us_bond_interest", "optional": true},
+    {"label": "6a statement, heading", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 72, "y": 680}, "format": "text", "says": "Massachusetts Schedule B, 2025, statement for line 6a", "blank_unless": "ma.us_bond_interest"},
+    {"label": "6a statement, source", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 72, "y": 656}, "format": "text", "says": "Interest on US savings bonds and Treasury bills, notes and bonds", "blank_unless": "ma.us_bond_interest"},
+    {"label": "6a statement, amount", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 400, "y": 656}, "format": "dollars", "blank_unless": "ma.us_bond_interest"}
   ]
 }

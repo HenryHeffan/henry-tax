@@ -24,10 +24,10 @@
     {"label": "4g 1, name", "fact": "ma.person.insurer", "person": 2, "field": "4g Line 1. Name of private insurance company, administrator or other government program for spouse (from box 1 of form ma 1099-hc)", "format": "text", "longest": 36},
     {"label": "4g 1, subscriber number", "fact": "ma.person.subscriber_number", "person": 2, "field": "4g Line 1a. Subscriber number (from form ma 1099-hc) note: if you were not issued form ma 1099-hc, enter the identification number from your health insurance card", "format": "text", "longest": 17},
     {"label": "4g 2, name", "fact": "ma.person.second_insurer", "person": 2, "field": "4g Line 2. Name of second private insurance company, administrator or other government program if necessary for spouse (from box 1 of form ma 1099-hc)", "format": "text", "longest": 17},
-    {"label": "4g 2, subscriber number", "fact": "ma.person.second_subscriber_number", "person": 2, "field": "4g line 2a. subscriber number (from form ma 1099-hc) note: if you were not issued form ma 1099-hc, enter the identification number from your health insurance card", "format": "text", "longest": 17}
-  ],
-  "by_hand": [
-    {"label": "Top of the form", "what": "The name and Social Security number of the first person on Form 1"},
-    {"label": "4f and 4g", "what": "If you got a Form MA 1099-HC, attach it"}
+    {"label": "4g 2, subscriber number", "fact": "ma.person.second_subscriber_number", "person": 2, "field": "4g line 2a. subscriber number (from form ma 1099-hc) note: if you were not issued form ma 1099-hc, enter the identification number from your health insurance card", "format": "text", "longest": 17},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "Taxpayer's First Name", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "Taxpayer's Middle Initial", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "Taxpayer's Last Name", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Taxpayer's Social Security Number", "format": "digits", "exactly": 9, "optional": true}
   ]
 }

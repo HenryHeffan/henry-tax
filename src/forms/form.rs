@@ -11,6 +11,9 @@ use crate::engine::{FactKey, FactRef, Subject};
 /// Where each PDF came from.
 const SOURCES: &str = include_str!("../../forms-src/sources.json");
 
+/// What every page of a draft says.
+const DRAFT: &str = "Draft, do not file";
+
 /// One form for one year.
 #[derive(Clone, Debug)]
 pub struct Form {
@@ -94,6 +97,11 @@ impl Form {
     /// The filled PDF. A final one is refused unless everything on it is known. A draft leaves out
     /// what isn't, and says that it is a draft on every page.
     pub fn fill(&self, blank: &[u8], placed: &Placed, draft: bool) -> Result<Vec<u8>, String> {
+        self.check(blank, placed, draft)?;
+        pdf::fill(blank, &placed.copies, draft.then_some(DRAFT))
+    }
+
+    fn check(&self, blank: &[u8], placed: &Placed, draft: bool) -> Result<(), String> {
         let Some(official) = &self.sha256 else {
             return Err(format!("we can't fill in {} yet", self.title()));
         };
@@ -116,6 +124,17 @@ impl Form {
                 self.title()
             ));
         }
-        pdf::fill(blank, &placed.copies, draft.then_some("Draft, do not file"))
+        Ok(())
     }
+}
+
+/// Several forms as one PDF to print, in this order, which nobody can edit. Each comes with its
+/// official PDF. The same rules decide whether it can be final.
+pub fn bind(forms: &[(&Form, &Placed, &[u8])], draft: bool) -> Result<Vec<u8>, String> {
+    let mut filled = Vec::new();
+    for (form, placed, blank) in forms {
+        form.check(blank, placed, draft)?;
+        filled.push((*blank, placed.copies.as_slice()));
+    }
+    pdf::bind(&filled, draft.then_some(DRAFT))
 }

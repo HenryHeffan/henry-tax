@@ -1,10 +1,9 @@
 // A return as one file, to keep or to move to another browser. The browser's own cryptography
 // does the work, and nothing leaves the device.
-import type { Saved } from "./saved";
-import { type Residency, residencyFrom } from "./states";
-
-/** What a file holds. `states` are the ones that someone was a resident of, if they have said. */
-export type Copy = { saved: Saved; states: Residency | undefined };
+import type { Description } from "./engine/generated/types";
+import { upToDate } from "./older";
+import type { Holder, Items, Saved } from "./saved";
+import { PRIVATE } from "./screens";
 
 /** An encrypted file. Everything needed to open it is here but the passphrase. */
 type Locked = { henry_tax: "encrypted"; version: 1; rounds: number; salt: string; nonce: string; data: string };
@@ -25,11 +24,11 @@ async function keyFrom(passphrase: string, salt: BufferSource, rounds: number): 
   return crypto.subtle.deriveKey(how, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
-export async function lock(copy: Copy, passphrase: string): Promise<string> {
+export async function lock(saved: Saved, passphrase: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const key = await keyFrom(passphrase, salt, ROUNDS);
-  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, new TextEncoder().encode(JSON.stringify(copy)));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, new TextEncoder().encode(JSON.stringify({ saved })));
   const file: Locked = {
     henry_tax: "encrypted",
     version: 1,
@@ -41,8 +40,20 @@ export async function lock(copy: Copy, passphrase: string): Promise<string> {
   return JSON.stringify(file, undefined, 2);
 }
 
-/** The same JSON that the engine reads, for scripts and assistants. */
-export const plain = ({ saved }: Copy) => JSON.stringify(saved, undefined, 2);
+/**
+ * The same JSON that the engine reads, for scripts and assistants. It leaves out names, addresses and
+ * the numbers of people and bank accounts, which nobody needs to work out a tax.
+ */
+export function plain(saved: Saved, description: Description): string {
+  const copy = structuredClone(saved);
+  for (const { fact, name, of } of description.facts) {
+    if (!PRIVATE.has(fact)) continue;
+    const list = description.lists.find((list) => list.list === of);
+    const holders = list ? (copy.household[list.name] as Items | undefined)?.items : copy.household[of === "return" ? "returns" : "people"];
+    for (const holder of (holders ?? []) as Holder[]) delete holder[name];
+  }
+  return JSON.stringify(copy, undefined, 2);
+}
 
 const NOT_OURS = "This isn’t a file that henry-tax made.";
 
@@ -60,9 +71,9 @@ function parse(text: string): Record<string, unknown> {
 export const isLocked = (text: string) => parse(text).henry_tax === "encrypted";
 
 /** Opens either kind of file. The engine still has to check what is in it. */
-export async function unlock(text: string, passphrase: string): Promise<Copy> {
+export async function unlock(text: string, passphrase: string): Promise<Saved> {
   const file = parse(text);
-  if (file.henry_tax !== "encrypted") return { saved: savedFrom(file), states: undefined };
+  if (file.henry_tax !== "encrypted") return upToDate(savedFrom(file), undefined);
   const { version, rounds, salt, nonce, data } = file as unknown as Locked;
   if (version !== 1) throw new Error("A newer version of henry-tax made this file. Reload the page and try again.");
   if (!Number.isInteger(rounds) || rounds < 1 || rounds > MOST_ROUNDS) throw new Error(NOT_OURS);
@@ -74,7 +85,7 @@ export async function unlock(text: string, passphrase: string): Promise<Copy> {
     throw new Error("That passphrase doesn’t open this file, or the file is damaged.");
   }
   const copy = parse(new TextDecoder().decode(opened));
-  return { saved: savedFrom(copy.saved), states: residencyFrom(copy.states) };
+  return upToDate(savedFrom(copy.saved), copy.states);
 }
 
 function savedFrom(value: unknown): Saved {

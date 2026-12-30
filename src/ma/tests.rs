@@ -24,7 +24,7 @@ fn resident(scenario: Scenario) -> Scenario {
         .set::<massachusetts::HasOtherDeductions>(false)
         .set::<massachusetts::HasOtherCredits>(false)
         .set::<massachusetts::OwesUseTax>(false)
-        .set::<massachusetts_person::ResidentAllYear>(true)
+        .set::<facts::person::HomeState>(facts::HomeState::MA)
         .set::<massachusetts_person::HealthInsurance>(HealthInsurance::MassHealth)
 }
 
@@ -32,7 +32,7 @@ fn resident(scenario: Scenario) -> Scenario {
 fn couple(scenario: Scenario) -> Scenario {
     let spouse = "person/p2";
     married(scenario)
-        .set_on::<massachusetts_person::ResidentAllYear>(spouse, true)
+        .set_on::<facts::person::HomeState>(spouse, facts::HomeState::MA)
         .set_on::<massachusetts_person::HealthInsurance>(spouse, HealthInsurance::MassHealth)
 }
 
@@ -117,7 +117,7 @@ fn what_is_missing_is_asked() {
     let scenario = with_state(scenario, "w1/s1", State::MA, 60_000, Money::ZERO);
     let missing = scenario.blocked::<AmountOwed>();
     for fact in [
-        "facts.massachusetts_person.resident_all_year of person/p1",
+        "facts.person.home_state of person/p1",
         "facts.massachusetts_person.health_insurance of person/p1",
         "facts.massachusetts.rent of return/r1",
         "facts.massachusetts.has_other_deductions of return/r1",
@@ -559,7 +559,7 @@ fn what_we_cannot_handle_stops_the_return() {
         let base = || commuter(year);
         let person = "person/p1";
         stops(
-            &base().set_on::<massachusetts_person::ResidentAllYear>(person, false),
+            &base().set_on::<facts::person::HomeState>(person, facts::HomeState::MoreThanOne),
             "not_resident_all_year",
         );
         stops(

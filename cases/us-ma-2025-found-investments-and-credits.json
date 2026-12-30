@@ -1,0 +1,328 @@
+{
+  "format": 1,
+  "id": "us-ma-2025-found-investments-and-credits",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2025 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2025 Schedule 62-WH and its instructions; 2025 Form 1040",
+  "worked_by": "case-writer-ma-1",
+  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, a bond fund, Massachusetts tax withheld from an investment, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits.",
+  "pending": true,
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.gave_other_things": true,
+        "massachusetts.has_bond_fund_dividends": true,
+        "massachusetts.has_other_deductions": true,
+        "massachusetts.has_other_credits": true,
+        "massachusetts.owes_use_tax": true,
+        "massachusetts.got_digital_asset_form": false,
+        "had_digital_assets": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1955-05-05",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Medicare",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": []
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Bond Account",
+          "interest": "900.00",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": "400.00",
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": "12.00",
+          "massachusetts_bank": false
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "owner": "p1",
+          "payer": "Invented Bond Fund",
+          "ordinary": "700.00",
+          "qualified": null,
+          "capital_gain": null,
+          "section_1250_gain": null,
+          "section_1202_gain": null,
+          "collectibles_gain": null,
+          "nondividend": null,
+          "federal_withheld": null,
+          "section_199a": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "cash_liquidation": null,
+          "noncash_liquidation": null,
+          "exempt_interest": null,
+          "private_activity": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "r1x",
+          "owner": "p1",
+          "payer": "Invented Insurance Company",
+          "payer_id": "00-0000031",
+          "gross": "16000.00",
+          "taxable": "16000.00",
+          "taxable_not_determined": false,
+          "capital_gain": null,
+          "federal_withheld": null,
+          "unrealized_appreciation": null,
+          "code": "Normal7",
+          "ira": false,
+          "other": null,
+          "roth_rollover": null,
+          "local_withheld": null,
+          "moved_or_given": false,
+          "massachusetts_source": "SomethingElse",
+          "states": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": [
+        {
+          "id": "k1",
+          "owner": "p1",
+          "kind": "GiftOfThings",
+          "paid_to": "Invented Museum",
+          "amount": "300.00"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "ma.person.is_over_65",
+      "of": "person/p1",
+      "value": true,
+      "working": "2025 Form 1 instructions, \"Line 2c\": born 1955-05-05, before January 1, 1961"
+    },
+    {
+      "fact": "ma.found.unclear_retirement",
+      "value": true,
+      "working": "2025 Form 1 instructions, \"Line 4\": contributions that Massachusetts taxed before must be taken off, and the amount is not known"
+    },
+    {
+      "fact": "ma.found.tax_exempt_interest",
+      "value": true,
+      "working": "2025 Schedule B lines 1 and 6a: Form 1099-INT box 8 of 400.00 counts unless it is from Massachusetts bonds"
+    },
+    {
+      "fact": "ma.found.bond_fund_dividends",
+      "value": true,
+      "working": "2025 Schedule B instructions, line 6a: the exempt part of a fund's dividends is taken off, and the amount is not known"
+    },
+    {
+      "fact": "ma.found.withheld_on_investments",
+      "value": true,
+      "working": "2025 Form 1 instructions, \"Line 38b\": Form 1099-INT box 17 has 12.00"
+    },
+    {
+      "fact": "ma.found.gave_other_things",
+      "value": true,
+      "working": "2025 Form 1 instructions, Schedule Y line 9c: only household goods and used clothing are left out, and something else was given"
+    },
+    {
+      "fact": "ma.found.senior_credit",
+      "value": true,
+      "working": "2025 Schedule CB instructions: 65 or older, with property tax and half of water and sewer bills, or a quarter of rent, over 10% of income"
+    },
+    {
+      "fact": "ma.found.not_resident_all_year",
+      "value": false,
+      "working": "2025 Form 1 instructions, who must file: every person was a Massachusetts resident all year"
+    },
+    {
+      "fact": "ma.found.other_state",
+      "value": false,
+      "working": "Every state named on a form is MA, or no form names a state"
+    },
+    {
+      "fact": "ma.found.unclear_wages",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 3: W-2 box 16 is box 1 plus the pension contribution in box 14 on every W-2, or there is no W-2"
+    },
+    {
+      "fact": "ma.found.unclear_age",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 2c: nobody was born on January 1, 1961. p1 born 1955-05-05"
+    },
+    {
+      "fact": "ma.found.young_filer",
+      "value": false,
+      "working": "2025 Schedule HC instructions, Turning 18: nobody was under 18 in 2025"
+    },
+    {
+      "fact": "ma.found.not_insured_all_year",
+      "value": false,
+      "working": "2025 Schedule HC line 3: everybody had full-year minimum creditable coverage"
+    },
+    {
+      "fact": "ma.found.mixed_insurance",
+      "value": false,
+      "working": "2025 Schedule HC line 4: nobody had more than one kind of insurance"
+    },
+    {
+      "fact": "ma.found.overpaid_family_leave",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 49: for each person, amounts withheld for family and medical leave aren't over 810.06"
+    },
+    {
+      "fact": "ma.unhandled.unclear_retirement",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.unclear_retirement"
+        }
+      ],
+      "working": "2025 Form 1 instructions, \"Line 4\": contributions that Massachusetts taxed before must be taken off, and the amount is not known. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.tax_exempt_interest",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.tax_exempt_interest"
+        }
+      ],
+      "working": "2025 Schedule B lines 1 and 6a: Form 1099-INT box 8 of 400.00 counts unless it is from Massachusetts bonds. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.bond_fund_dividends",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.bond_fund_dividends"
+        }
+      ],
+      "working": "2025 Schedule B instructions, line 6a: the exempt part of a fund's dividends is taken off, and the amount is not known. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.withheld_on_investments",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.withheld_on_investments"
+        }
+      ],
+      "working": "2025 Form 1 instructions, \"Line 38b\": Form 1099-INT box 17 has 12.00. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.gave_other_things",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.gave_other_things"
+        }
+      ],
+      "working": "2025 Form 1 instructions, Schedule Y line 9c: only household goods and used clothing are left out, and something else was given. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.senior_credit",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.senior_credit"
+        }
+      ],
+      "working": "2025 Schedule CB instructions: 65 or older, with property tax and half of water and sewer bills, or a quarter of rent, over 10% of income. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.other_deductions",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.other_deductions"
+        }
+      ],
+      "working": "2025 Form 1 instructions, Schedule Y lines 11 to 18: another deduction is claimed. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.other_credits",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.other_credits"
+        }
+      ],
+      "working": "2025 Form 1 instructions, lines 30 and 31: another credit is claimed. The return stops"
+    },
+    {
+      "fact": "ma.unhandled.use_tax",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.use_tax"
+        }
+      ],
+      "working": "2025 Form 1 instructions, line 34: use tax is due. The return stops"
+    }
+  ]
+}

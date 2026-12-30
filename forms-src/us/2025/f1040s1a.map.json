@@ -2,6 +2,8 @@
   "title": "Schedule 1-A (Form 1040)",
   "needed_if": "us.needs.schedule_1a",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "form1[0].Page1[0].f1_01[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "form1[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "1", "fact": "us.agi", "field": "form1[0].Page1[0].f1_03[0]", "format": "dollars"},
     {"label": "3", "fact": "us.agi", "field": "form1[0].Page1[0].f1_09[0]", "format": "dollars"},
     {"label": "31", "fact": "us.agi", "field": "form1[0].Page2[0].f2_15[0]", "format": "dollars"},
@@ -16,8 +18,5 @@
   ],
   "unplaced": [
     {"fact": "us.temporary_deductions", "why": "It mixes lines 13, 21 and 30. Each needs a fact of its own.", "must_be_zero": true}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"}
   ]
 }

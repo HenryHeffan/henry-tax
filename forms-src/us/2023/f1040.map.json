@@ -1,6 +1,24 @@
 {
   "title": "Form 1040",
   "lines": [
+    {"label": "Your first name and middle initial", "fact": "facts.identity.first_name", "person": 1, "field": "topmostSubform[0].Page1[0].f1_04[0]", "format": "first_and_middle", "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "topmostSubform[0].Page1[0].f1_05[0]", "format": "text", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_06[0]", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "Spouse’s first name and middle initial", "fact": "facts.identity.first_name", "person": 2, "field": "topmostSubform[0].Page1[0].f1_07[0]", "format": "first_and_middle", "optional": true},
+    {"label": "Spouse’s last name", "fact": "facts.identity.last_name", "person": 2, "field": "topmostSubform[0].Page1[0].f1_08[0]", "format": "text", "optional": true},
+    {"label": "Spouse’s social security number", "fact": "facts.identity.social_security_number", "person": 2, "field": "topmostSubform[0].Page1[0].f1_09[0]", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "Home address", "fact": "facts.contact.street", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_10[0]", "format": "text", "optional": true},
+    {"label": "Apt. no.", "fact": "facts.contact.apartment", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_11[0]", "format": "text", "optional": true, "may_be_blank": true},
+    {"label": "City", "fact": "facts.contact.city", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_12[0]", "format": "text", "optional": true},
+    {"label": "State", "fact": "facts.contact.state", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_13[0]", "format": "text", "optional": true},
+    {"label": "ZIP code", "fact": "facts.contact.zip_code", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_14[0]", "format": "text", "optional": true},
+    {"label": "35b", "fact": "facts.refund.routing_number", "field": "topmostSubform[0].Page2[0].RoutingNo[0].f2_25[0]", "format": "digits", "exactly": 9, "blank_unless": "us.refund", "optional": true, "only": {"fact": "facts.refund.account_kind", "codes": ["personal_checking", "personal_savings"]}},
+    {"label": "35c, Checking", "fact": "facts.refund.account_kind", "field": "topmostSubform[0].Page2[0].c2_5[0]", "format": "check", "when": "personal_checking", "box": "1", "blank_unless": "us.refund", "optional": true},
+    {"label": "35c, Savings", "fact": "facts.refund.account_kind", "field": "topmostSubform[0].Page2[0].c2_5[1]", "format": "check", "when": "personal_savings", "box": "2", "blank_unless": "us.refund", "optional": true},
+    {"label": "35d", "fact": "facts.refund.account_number", "field": "topmostSubform[0].Page2[0].AccountNo[0].f2_26[0]", "format": "text", "longest": 17, "blank_unless": "us.refund", "optional": true, "only": {"fact": "facts.refund.account_kind", "codes": ["personal_checking", "personal_savings"]}},
+    {"label": "Your occupation", "fact": "facts.identity.occupation", "person": 1, "field": "topmostSubform[0].Page2[0].f2_33[0]", "format": "text", "optional": true},
+    {"label": "Spouse’s occupation", "fact": "facts.identity.occupation", "person": 2, "field": "topmostSubform[0].Page2[0].f2_35[0]", "format": "text", "optional": true},
+    {"label": "Phone no.", "fact": "facts.contact.phone", "field": "topmostSubform[0].Page2[0].f2_37[0]", "format": "text", "optional": true},
     {"label": "Filing Status, Single", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].c1_3[0]", "format": "check", "when": "single", "box": "1"},
     {"label": "Filing Status, Married filing jointly", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].c1_3[2]", "format": "check", "when": "married_joint", "box": "3"},
     {"label": "Filing Status, Married filing separately", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].c1_3[3]", "format": "check", "when": "married_separate", "box": "4"},
@@ -18,9 +36,9 @@
     {"label": "3a", "fact": "us.qualified_dividends", "field": "topmostSubform[0].Page1[0].f1_43[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "3b", "fact": "us.ordinary_dividends", "field": "topmostSubform[0].Page1[0].f1_44[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "4a", "fact": "us.ira_payments_shown", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_45[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "4b", "fact": "us.ira_distributions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_46[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "4b", "fact": "us.ira_distributions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_46[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.ira_payments_shown"},
     {"label": "5a", "fact": "us.pension_payments_shown", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_47[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "5b", "fact": "us.pensions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_48[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "5b", "fact": "us.pensions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_48[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.pension_payments_shown"},
     {"label": "6a", "fact": "us.benefits", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_49[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "6b", "fact": "us.taxable_benefits", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_50[0]", "format": "dollars", "blank_unless": "us.benefits"},
     {"label": "7", "fact": "us.capital_gain_distributions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_51[0]", "format": "dollars", "blank_if_zero": true},
@@ -51,7 +69,22 @@
     {"label": "33", "fact": "us.total_payments", "field": "topmostSubform[0].Page2[0].f2_22[0]", "format": "dollars"},
     {"label": "34", "fact": "us.refund", "field": "topmostSubform[0].Page2[0].f2_23[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "35a", "fact": "us.refund", "field": "topmostSubform[0].Page2[0].f2_24[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "37", "fact": "us.amount_owed", "field": "topmostSubform[0].Page2[0].f2_28[0]", "format": "dollars", "blank_if_zero": true}
+    {"label": "37", "fact": "us.amount_owed", "field": "topmostSubform[0].Page2[0].f2_28[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "Digital Assets, Yes", "fact": "facts.had_digital_assets", "field": "topmostSubform[0].Page1[0].c1_4[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "Digital Assets, No", "fact": "facts.had_digital_assets", "field": "topmostSubform[0].Page1[0].c1_4[1]", "format": "check", "when": false, "box": "2"},
+    {"label": "Presidential Election Campaign, You", "fact": "facts.identity.gives_to_campaign_fund", "person": 1, "field": "topmostSubform[0].Page1[0].c1_1[0]", "format": "check", "when": true, "box": "1", "optional": true},
+    {"label": "Presidential Election Campaign, Spouse", "fact": "facts.identity.gives_to_campaign_fund", "person": 2, "field": "topmostSubform[0].Page1[0].c1_2[0]", "format": "check", "when": true, "box": "1", "optional": true},
+    {"label": "4b, Rollover", "fact": "us.ira_rollover", "field": {"page": 1, "x": 448, "y": 236}, "format": "text", "says": "Rollover"},
+    {"label": "5b, Rollover", "fact": "us.pension_rollover", "field": {"page": 1, "x": 448, "y": 224}, "format": "text", "says": "Rollover"},
+    {"label": "35b, crossed out", "fact": "facts.refund.account_kind", "field": {"page": 2, "x": 173, "y": 463}, "format": "text", "says": "_____________________________", "blank_unless": "us.refund", "only": {"fact": "facts.refund.account_kind", "codes": ["paper_check"]}, "optional": true},
+    {"label": "35d, crossed out", "fact": "facts.refund.account_kind", "field": {"page": 2, "x": 173, "y": 450}, "format": "text", "says": "_______________________________________________________", "blank_unless": "us.refund", "only": {"fact": "facts.refund.account_kind", "codes": ["paper_check"]}, "optional": true},
+    {"label": "Third Party Designee, Yes", "fact": "facts.designee.allowed", "field": "topmostSubform[0].Page2[0].c2_6[0]", "format": "check", "when": true, "box": "1", "optional": true},
+    {"label": "Third Party Designee, No", "fact": "facts.designee.allowed", "field": "topmostSubform[0].Page2[0].c2_6[1]", "format": "check", "when": false, "box": "2", "optional": true},
+    {"label": "Designee’s name", "fact": "facts.designee.name", "field": "topmostSubform[0].Page2[0].f2_30[0]", "format": "text", "blank_unless": "facts.designee.allowed", "optional": true},
+    {"label": "Designee’s phone", "fact": "facts.designee.phone", "field": "topmostSubform[0].Page2[0].f2_31[0]", "format": "digits", "exactly": 10, "blank_unless": "facts.designee.allowed", "optional": true},
+    {"label": "Designee’s PIN", "fact": "facts.designee.pin", "field": "topmostSubform[0].Page2[0].f2_32[0]", "format": "digits", "exactly": 5, "blank_unless": "facts.designee.allowed", "optional": true},
+    {"label": "Your Identity Protection PIN", "fact": "facts.identity.protection_pin", "person": 1, "field": "topmostSubform[0].Page2[0].f2_34[0]", "format": "digits", "exactly": 6, "may_be_blank": true, "optional": true},
+    {"label": "Spouse’s Identity Protection PIN", "fact": "facts.identity.protection_pin", "person": 2, "field": "topmostSubform[0].Page2[0].f2_36[0]", "format": "digits", "exactly": 6, "may_be_blank": true, "optional": true}
   ],
   "unplaced": [
     {"fact": "us.other_income", "why": "It mixes lines 1b to 1h and 8 with amounts that lines 3 to 7 leave out.", "must_be_zero": true},
@@ -63,13 +96,6 @@
     {"fact": "us.standard_deduction", "why": "It is for line 12, which shows the larger deduction."}
   ],
   "by_hand": [
-    {"label": "26", "what": "Only if you made estimated payments. If you divorced during the year and made them jointly with your former spouse, their Social Security number, in the space on the front of the form, or beside line 26 with “DIV” if you remarried that year. If you made them under a former name, attach a statement that explains it."},
-    {"label": "Top of page 1", "what": "Names, Social Security numbers and address"},
-    {"label": "Digital Assets", "what": "Yes or No. Everyone must answer it."},
-    {"label": "Presidential Election Campaign", "what": "Optional"},
-    {"label": "4b and 5b", "what": "Write \"Rollover\" beside the line if a payment on it was moved straight to another plan"},
-    {"label": "35b to 35d", "what": "For a refund by direct deposit, the bank's routing number, the kind of account and its number"},
-    {"label": "Third Party Designee", "what": "Yes or No"},
-    {"label": "Sign Here", "what": "Signature, date, occupation, phone number and email address"}
+    {"label": "Sign Here", "what": "Signature and date, for each of you"}
   ]
 }

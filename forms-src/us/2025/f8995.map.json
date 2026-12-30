@@ -2,6 +2,8 @@
   "title": "Form 8995",
   "needed_if": "us.needs.form_8995",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_01[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "6", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page1[0].Line6_ReadOrder[0].f1_22[0]", "format": "dollars"},
     {"label": "8", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page1[0].f1_24[0]", "format": "dollars"},
     {"label": "9", "fact": "us.reit_deduction", "field": "topmostSubform[0].Page1[0].f1_25[0]", "format": "dollars"},
@@ -10,10 +12,8 @@
     {"label": "12", "fact": "us.lower_rate_income", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars"},
     {"label": "13", "fact": "us.income_without_lower_rates", "field": "topmostSubform[0].Page1[0].f1_29[0]", "format": "dollars"},
     {"label": "14", "fact": "us.business_deduction_limit", "field": "topmostSubform[0].Page1[0].f1_30[0]", "format": "dollars"},
-    {"label": "15", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"},
-    {"label": "16 and 17", "what": "0, because there are no losses to carry forward"}
+    {"label": "15", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"},
+    {"label": "16", "fact": "facts.has_partnership_loss", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "zero_if_no"},
+    {"label": "17", "fact": "facts.has_partnership_loss", "field": "topmostSubform[0].Page1[0].f1_33[0]", "format": "zero_if_no"}
   ]
 }

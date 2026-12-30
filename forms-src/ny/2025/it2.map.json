@@ -6,6 +6,7 @@
     "list": "w2s",
     "per_copy": 2,
     "lines": [
+      {"label": "a", "fact": "facts.identity.social_security_number", "field": ["Box_a", "2_Box_a"], "format": "digits", "exactly": 9, "whose": true, "again": true, "optional": true},
       {"label": "b", "fact": "facts.w2s.employer_ein", "field": ["Box_b", "2_Box_b"], "format": "digits", "longest": 9, "again": true},
       {"label": "1", "fact": "ny.w2.wages", "field": ["Box_1", "2_Box_1"], "format": "dollars", "blank_if_zero": true},
       {"label": "12, amount", "fact": "ny.w2_coded.amount", "field": [["Box_12a", "Box_12b", "Box_12c", "Box_12d"], ["2_Box_12a", "2_Box_12b", "2_Box_12c", "2_Box_12d"]], "format": "dollars", "goes_on": true},
@@ -22,13 +23,18 @@
       {"label": "17b", "fact": "ny.w2_state.withheld", "field": [["Box_17b"], ["2_Box_17b"]], "format": "dollars", "except": {"fact": "facts.w2s.states.state", "codes": ["NY"]}},
       {"label": "18", "fact": "ny.w2_locality.wages", "field": [["Box_18a", "Box_18b"], ["2_Box_18a", "2_Box_18b"]], "format": "dollars", "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
       {"label": "19", "fact": "ny.w2_locality.withheld", "field": [["Box_19a", "Box_19b"], ["2_Box_19a", "2_Box_19b"]], "format": "dollars", "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
-      {"label": "20", "fact": "facts.w2s.localities.place", "field": [["Box_20a", "Box_20b"], ["2_Box_20a", "2_Box_20b"]], "format": "text", "words": {"NewYorkCity": "NYC", "Yonkers": "Yonkers"}, "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}}
+      {"label": "20", "fact": "facts.w2s.localities.place", "field": [["Box_20a", "Box_20b"], ["2_Box_20a", "2_Box_20b"]], "format": "text", "words": {"NewYorkCity": "NYC", "Yonkers": "Yonkers"}, "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
+      {"label": "c, name", "fact": "facts.w2s.employer_name", "field": ["Box_c1", "2_Box_c1"], "format": "text", "longest": 60, "again": true, "optional": true},
+      {"label": "c, address", "fact": "facts.w2s.employer_street", "field": ["Box_c2", "2_Box_c2"], "format": "text", "longest": 60, "again": true, "optional": true},
+      {"label": "c, city", "fact": "facts.w2s.employer_city", "field": ["Box_c3_city", "2_Box_c3_city"], "format": "text", "longest": 30, "again": true, "optional": true},
+      {"label": "c, state", "fact": "facts.w2s.employer_state", "field": ["Box_c3_state", "2_Box_c3_state"], "format": "text", "longest": 2, "again": true, "optional": true},
+      {"label": "c, ZIP code", "fact": "facts.w2s.employer_zip_code", "field": ["Box_c3_zip", "2_Box_c3_zip"], "format": "text", "longest": 10, "again": true, "optional": true},
+      {"label": "Corrected (W-2c)", "fact": "facts.w2s.corrected", "field": ["Corrected_box", "2_Corrected_box"], "format": "check", "when": true, "box": "Yes", "again": true, "optional": true}
     ],
     "unplaced": [
       {"fact": "facts.w2s.allocated_tips", "why": "An amount in box 8 stops the return.", "must_be_zero": true},
       {"fact": "facts.w2s.dependent_care_benefits", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.w2s.nonqualified_plans", "why": "An amount in box 11 stops the return.", "must_be_zero": true}
-    ],
-    "by_hand": "Box a, the Social Security number of {whose}. Box c, the employer\u2019s name and address. If this is from a Form W-2c, mark the Corrected box"
+    ]
   }
 }

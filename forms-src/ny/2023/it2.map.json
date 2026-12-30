@@ -6,6 +6,7 @@
     "list": "w2s",
     "per_copy": 2,
     "lines": [
+      {"label": "a", "fact": "facts.identity.social_security_number", "field": ["Page 1 Zone 7", "Page 1 Zone 125"], "format": "digits", "exactly": 9, "whose": true, "again": true, "optional": true},
       {"label": "b", "fact": "facts.w2s.employer_ein", "field": ["Page 1 Zone 9", "Page 1 Zone 127"], "format": "digits", "longest": 9, "again": true},
       {"label": "1", "fact": "ny.w2.wages", "field": ["Page 1 Zone 24", "Page 1 Zone 142"], "format": "dollars", "blank_if_zero": true},
       {"label": "12, amount", "fact": "ny.w2_coded.amount", "field": [["Page 1 Zone 36", "Page 1 Zone 41", "Page 1 Zone 44", "Page 1 Zone 47"], ["Page 1 Zone 154", "Page 1 Zone 159", "Page 1 Zone 164", "Page 1 Zone 169"]], "format": "dollars", "goes_on": true},
@@ -22,13 +23,19 @@
       {"label": "17b", "fact": "ny.w2_state.withheld", "field": [["Page 1 Zone 99"], ["Page 1 Zone 217"]], "format": "dollars", "except": {"fact": "facts.w2s.states.state", "codes": ["NY"]}},
       {"label": "18", "fact": "ny.w2_locality.wages", "field": [["Page 1 Zone 104", "Page 1 Zone 107"], ["Page 1 Zone 222", "Page 1 Zone 225"]], "format": "dollars", "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
       {"label": "19", "fact": "ny.w2_locality.withheld", "field": [["Page 1 Zone 111", "Page 1 Zone 114"], ["Page 1 Zone 229", "Page 1 Zone 232"]], "format": "dollars", "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
-      {"label": "20", "fact": "facts.w2s.localities.place", "field": [["Page 1 Zone 118", "Page 1 Zone 120"], ["Page 1 Zone 236", "Page 1 Zone 238"]], "format": "text", "words": {"NewYorkCity": "NYC", "Yonkers": "Yonkers"}, "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}}
+      {"label": "20", "fact": "facts.w2s.localities.place", "field": [["Page 1 Zone 118", "Page 1 Zone 120"], ["Page 1 Zone 236", "Page 1 Zone 238"]], "format": "text", "words": {"NewYorkCity": "NYC", "Yonkers": "Yonkers"}, "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
+      {"label": "c, name", "fact": "facts.w2s.employer_name", "field": ["Page 1 Zone 12", "Page 1 Zone 130"], "format": "text", "longest": 60, "again": true, "optional": true},
+      {"label": "c, address", "fact": "facts.w2s.employer_street", "field": ["Page 1 Zone 14", "Page 1 Zone 132"], "format": "text", "longest": 60, "again": true, "optional": true},
+      {"label": "c, city", "fact": "facts.w2s.employer_city", "field": ["Page 1 Zone 16", "Page 1 Zone 134"], "format": "text", "longest": 30, "again": true, "optional": true},
+      {"label": "c, state", "fact": "facts.w2s.employer_state", "field": ["Page 1 Zone 18", "Page 1 Zone 136"], "format": "text", "longest": 2, "again": true, "optional": true},
+      {"label": "c, ZIP code", "fact": "facts.w2s.employer_zip_code", "field": ["Page 1 Zone 20", "Page 1 Zone 138"], "format": "text", "longest": 10, "again": true, "optional": true},
+      {"label": "Corrected (W-2c), first", "fact": "facts.w2s.corrected", "field": ["Page 1 Zone 82", ""], "format": "text", "says": "X", "again": true, "optional": true},
+      {"label": "Corrected (W-2c), second", "fact": "facts.w2s.corrected", "field": ["", "Page 1 Zone 200"], "format": "check", "when": true, "box": "Yes", "again": true, "optional": true}
     ],
     "unplaced": [
       {"fact": "facts.w2s.allocated_tips", "why": "An amount in box 8 stops the return.", "must_be_zero": true},
       {"fact": "facts.w2s.dependent_care_benefits", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.w2s.nonqualified_plans", "why": "An amount in box 11 stops the return.", "must_be_zero": true}
-    ],
-    "by_hand": "Box a, the Social Security number of {whose}. Box c, the employer\u2019s name and address. If this is from a Form W-2c, mark the Corrected box"
+    ]
   }
 }

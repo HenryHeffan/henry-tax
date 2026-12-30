@@ -5,9 +5,10 @@
     {"label": "2", "fact": "us.early_withdrawal_penalty", "field": "Line 2", "format": "dollars", "blank_if_zero": true},
     {"label": "9c", "fact": "ma.charitable_gifts", "field": "Line 9c", "format": "dollars", "blank_if_zero": true},
     {"label": "10", "fact": "us.student_loan_deduction", "field": "Line 10", "format": "dollars", "blank_if_zero": true},
-    {"label": "19", "fact": "ma.other_deductions", "field": "Line 19", "format": "dollars", "blank_if_zero": true}
-  ],
-  "by_hand": [
-    {"label": "Top of the form", "what": "The name and Social Security number of the first person on Form 1"}
+    {"label": "19", "fact": "ma.other_deductions", "field": "Line 19", "format": "dollars", "blank_if_zero": true},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "First Name", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "Middle Initial", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "Last Name", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Social Security Number", "format": "digits", "exactly": 9, "optional": true}
   ]
 }

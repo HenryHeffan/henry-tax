@@ -2,10 +2,11 @@
 
 use super::*;
 use crate::engine::Fact;
+use crate::facts::person::HomeState;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
-    self, Box14Kind, FilingStatus, State, TaxPlace, dividend_forms, interest_forms, new_york,
-    new_york_person, unemployment_forms,
+    self, Box14Kind, CityResidence, FilingStatus, State, TaxPlace, dividend_forms, interest_forms,
+    new_york, new_york_person, unemployment_forms,
 };
 use crate::scenario::Scenario;
 use crate::us;
@@ -22,11 +23,14 @@ fn new_yorker(scenario: Scenario, city: bool) -> Scenario {
         .set::<new_york::HasOtherChanges>(false)
         .set::<new_york::HasOtherCredits>(false)
         .set::<new_york::OwesUseTax>(false)
-        .set::<new_york_person::StateResidentAllYear>(true)
-        .set::<new_york_person::CityResidentAllYear>(city)
-        .set::<new_york_person::CityResidentPartOfYear>(false)
-        .set::<new_york_person::CityHomeFor184Days>(city)
-        .set::<new_york_person::LivedOrWorkedInYonkers>(false)
+        .set::<HomeState>(facts::HomeState::NY)
+        .set::<new_york_person::CityResidence>(if city {
+            CityResidence::AllYear
+        } else {
+            CityResidence::No
+        })
+        .set::<new_york_person::HasCityLivingQuarters>(false)
+        .set::<new_york_person::HadYonkersTies>(false)
 }
 
 fn with_state(scenario: Scenario, row: &str, state: State, withheld: Money) -> Scenario {
@@ -262,15 +266,11 @@ fn answers_that_stop_the_return() {
     );
     stops(|s| s.set::<new_york::OwesUseTax>(true), "use_tax");
     stops(
-        |s| s.set::<new_york_person::StateResidentAllYear>(false),
-        "unhandled.not_resident_all_year",
-    );
-    stops(
-        |s| s.set::<new_york_person::CityResidentPartOfYear>(true),
+        |s| s.set::<new_york_person::CityResidence>(CityResidence::PartOfYear),
         "unhandled.part_year_city_resident",
     );
     stops(
-        |s| s.set::<new_york_person::LivedOrWorkedInYonkers>(true),
+        |s| s.set::<new_york_person::HadYonkersTies>(true),
         "unhandled.yonkers",
     );
 }
@@ -280,15 +280,70 @@ fn a_city_home_can_make_someone_a_resident() {
     for year in YEARS {
         let outside = new_yorker(worker(year), false);
         assert!(outside.blocked::<Refund>().is_empty());
-        let home = outside.set::<new_york_person::CityHomeFor184Days>(true);
+        let home = outside.set::<new_york_person::HasCityLivingQuarters>(true);
         assert_eq!(
             home.blocked::<Refund>(),
-            [gap("unhandled.possible_city_resident")]
+            ["facts.new_york_person.days_in_city of person/p1"]
+        );
+        let days = |days| {
+            home.clone()
+                .set::<new_york_person::DaysInCity>(days)
+                .blocked::<Refund>()
+        };
+        assert!(days(183).is_empty());
+        let resident = [gap("unhandled.possible_city_resident")];
+        assert_eq!(days(184), resident);
+        assert_eq!(days(185), resident);
+    }
+    // It counts whichever of a couple has the home, so both are asked.
+    let about = "person/p2";
+    let couple = city_couple(2025)
+        .set::<new_york_person::CityResidence>(CityResidence::No)
+        .set::<new_york_person::HasCityLivingQuarters>(true)
+        .set::<new_york_person::DaysInCity>(100)
+        .set_on::<new_york_person::CityResidence>(about, CityResidence::No)
+        .set_on::<new_york_person::HasCityLivingQuarters>(about, false);
+    assert_eq!(
+        couple.blocked::<Refund>(),
+        ["facts.new_york_person.days_in_city of person/p2"]
+    );
+    let days = |days| {
+        couple
+            .clone()
+            .set_on::<new_york_person::DaysInCity>(about, days)
+    };
+    assert_eq!(days(90).eval::<DaysInCity>(), Ok(100));
+    assert!(days(183).blocked::<Refund>().is_empty());
+    assert_eq!(
+        days(184).blocked::<Refund>(),
+        [gap("unhandled.possible_city_resident")]
+    );
+    // A resident all year is taxed whether or not they count days.
+    let resident = city_worker(2025)
+        .set::<new_york_person::HasCityLivingQuarters>(true)
+        .set::<new_york_person::DaysInCity>(300);
+    assert!(resident.blocked::<Refund>().is_empty());
+    // They leave this out of the form.
+    assert_eq!(resident.eval::<HasCityLivingQuarters>(), Ok(false));
+}
+
+#[test]
+fn only_new_yorkers_get_this_return() {
+    for state in [
+        facts::HomeState::NJ,
+        facts::HomeState::MoreThanOne,
+        facts::HomeState::NoState,
+    ] {
+        stops(
+            |s| s.set::<HomeState>(state),
+            "unhandled.not_resident_all_year",
         );
     }
-    // A resident all year is taxed whether or not they count days.
-    let resident = city_worker(2025).set::<new_york_person::CityHomeFor184Days>(false);
-    assert!(resident.blocked::<Refund>().is_empty());
+    let spouse = city_couple(2025).set_on::<HomeState>("person/p2", facts::HomeState::NJ);
+    assert_eq!(
+        spouse.blocked::<Refund>(),
+        [gap("unhandled.not_resident_all_year")]
+    );
 }
 
 #[test]
@@ -389,11 +444,9 @@ pub fn city_couple(year: u16) -> Scenario {
     let couple = married(city_worker(year));
     let about = "person/p2";
     couple
-        .set_on::<new_york_person::StateResidentAllYear>(about, true)
-        .set_on::<new_york_person::CityResidentAllYear>(about, true)
-        .set_on::<new_york_person::CityResidentPartOfYear>(about, false)
-        .set_on::<new_york_person::CityHomeFor184Days>(about, true)
-        .set_on::<new_york_person::LivedOrWorkedInYonkers>(about, false)
+        .set_on::<HomeState>(about, facts::HomeState::NY)
+        .set_on::<new_york_person::CityResidence>(about, CityResidence::AllYear)
+        .set_on::<new_york_person::HadYonkersTies>(about, false)
 }
 
 // Each is worked line by line from tax computation worksheets 1 to 6.
@@ -498,8 +551,8 @@ fn couples_have_their_own_credits() {
 #[test]
 fn a_couple_with_one_city_resident() {
     let mixed = city_couple(2025)
-        .set_on::<new_york_person::CityResidentAllYear>("person/p2", false)
-        .set_on::<new_york_person::CityHomeFor184Days>("person/p2", false);
+        .set_on::<new_york_person::CityResidence>("person/p2", CityResidence::No)
+        .set_on::<new_york_person::HasCityLivingQuarters>("person/p2", false);
     assert_eq!(
         mixed.blocked::<Refund>(),
         [gap("unhandled.mixed_city_residence")]
@@ -580,8 +633,8 @@ fn nothing_is_assumed() {
     let blocked = worker(2025).blocked::<Refund>();
     for fact in [
         "facts.new_york.owes_use_tax of return/r1",
-        "facts.new_york_person.state_resident_all_year of person/p1",
-        "facts.new_york_person.city_resident_all_year of person/p1",
+        "facts.person.home_state of person/p1",
+        "facts.new_york_person.city_residence of person/p1",
     ] {
         assert!(
             blocked.iter().any(|line| line == fact),

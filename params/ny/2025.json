@@ -30,6 +30,11 @@
     "source": "Instructions for Form IT-201 (2025), line 40, household credit table 1",
     "value": [[0, 75, 0], [5000, 60, 0], [6000, 50, 0], [7000, 45, 0], [20000, 40, 0], [25000, 20, 0], [28000, 0, 0]]
   },
+  "city_resident_days": {
+    "source": "Instructions for Form IT-201 (2025), Item E",
+    "note": "184 days or more, where any part of a day is a day.",
+    "value": 184
+  },
   "city_tax_rates": {
     "source": "Instructions for Form IT-201 (2025), New York City tax rate schedule",
     "single": [[0, 0, "0.03078"], [12000, 369, "0.03762"], [25000, 858, "0.03819"], [50000, 1813, "0.03876"]],

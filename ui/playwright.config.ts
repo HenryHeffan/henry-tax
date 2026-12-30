@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: "tests",
   // Every test has a browser profile of its own, so they can't see each other's returns.
   fullyParallel: true,
-  workers: 2,
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:4173" },

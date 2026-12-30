@@ -9,7 +9,7 @@ use crate::save::Json;
 
 /// The replies about PDF forms, which are only there with the `pdf` feature.
 #[cfg(feature = "pdf")]
-pub use forms::{ByHand, FormStatus, Forms};
+pub use forms::{Address, ByHand, Filing, FormStatus, Forms, Link, Step};
 
 /// Declares structs that become both JSON and TypeScript.
 macro_rules! replies {
@@ -188,12 +188,54 @@ mod forms {
     #[cfg(feature = "types")]
     use ts_rs::TS;
 
-    use super::Blocker;
+    use super::{About, Blocker};
 
     replies! {
         pub struct Forms {
             /// In the order they are filed.
             pub forms: Vec<FormStatus>,
+            /// One for each agency that a return goes to.
+            pub filings: Vec<Filing>,
+        }
+
+        /// Everything that is mailed to one agency.
+        pub struct Filing {
+            /// As in `FormStatus`.
+            pub agency: &'static str,
+            pub of: String,
+            /// What the agency is called.
+            pub name: &'static str,
+            /// Whether the return is finished, so that all of it can be printed and mailed.
+            pub ready: bool,
+            /// Whether there is tax to pay. `null` if that isn't known yet.
+            pub owed: Option<bool>,
+            /// How to print, sign and mail it. Empty until it is ready.
+            pub steps: Vec<Step>,
+            pub addresses: Vec<Address>,
+            pub address_cite: String,
+            /// Where to look for an address that isn't here.
+            pub check: Link,
+        }
+
+        pub struct Step {
+            pub title: String,
+            pub what: String,
+            /// The official source.
+            pub cite: String,
+            pub link: Option<Link>,
+        }
+
+        pub struct Link {
+            pub what: String,
+            pub url: String,
+        }
+
+        /// Where to mail a return. An address is `null` if official sources disagree about it.
+        pub struct Address {
+            /// For people who live in one of these states. Empty if it is for everyone.
+            pub states: Vec<String>,
+            pub with_payment: Option<Vec<String>>,
+            pub without_payment: Option<Vec<String>>,
         }
 
         /// One official form for one return.
@@ -218,7 +260,11 @@ mod forms {
             pub blocked: Blocker,
             /// Results that the form can't show.
             pub problems: Vec<String>,
-            /// What the PDF leaves blank for the user to fill in, even when it is final.
+            /// Answers that only fill in the form. No result depends on them.
+            pub details: Vec<About>,
+            /// The ones among them that nobody has given, so that the PDF leaves them blank.
+            pub blank: Vec<About>,
+            /// What the PDF leaves for the user to fill in, even when it is final.
             pub by_hand: Vec<ByHand>,
         }
 

@@ -27,9 +27,10 @@ facts! {
         /// Whether sales or use tax is due.
         #[ask("Did you buy anything for use in Massachusetts without paying sales tax, such as online or in another state, that Massachusetts would have taxed?")]
         owes_use_tax: bool,
-        /// Whether the return has to say that there were digital assets.
-        #[ask("Did you receive a digital asset, such as cryptocurrency, as a reward or payment, sell, exchange, give away or otherwise dispose of one, or get a Form 1099-DA?")]
-        had_digital_assets: bool,
+        /// Whether a broker reported digital assets. The form for 2025 counts that by itself, and
+        /// anything else about digital assets already stops the federal return.
+        #[ask("Did anyone send you a Form 1099-DA, for digital assets?")]
+        got_digital_asset_form: bool,
         /// Last year's refund that was applied to this year. Only matters if anything was paid directly.
         #[ask("How much of last year's Massachusetts refund did you apply to this year's tax, instead of getting it (0 if none)?")]
         refund_applied: Money,
@@ -44,9 +45,6 @@ facts! {
 
 facts! {
     facts.massachusetts_person, scope = Person {
-        /// Whether they were a Massachusetts resident for all of the year.
-        #[ask("Were you a Massachusetts resident for the whole year?")]
-        resident_all_year: bool,
         /// The health insurance they had.
         #[ask("What health insurance did you have for the whole year that met Massachusetts's standard (your Form MA 1099-HC says so with \"Full-year minimum creditable coverage\")?")]
         health_insurance: HealthInsurance,

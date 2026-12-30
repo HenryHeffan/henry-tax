@@ -15,7 +15,7 @@ use crate::engine::{Basis, By, Evaluation, FactRef, Kind, Ruleset, Scope, Step, 
 use crate::rulebook::{self, RESULTS};
 use crate::save::{self, FORMAT, Saved, layout};
 #[cfg(feature = "pdf")]
-pub use forms::{forms, pdf};
+pub use forms::{forms, package, pdf};
 use reply::{
     About, Blocker, Description, Evaluated, Explained, ExplainedStep, FactDescription, Failed,
     ListDescription, Outcome, Problem, Return, Source,

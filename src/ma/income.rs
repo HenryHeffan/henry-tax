@@ -7,8 +7,8 @@ use super::unhandled::{
     UnclearWages,
 };
 use super::{
-    AllInterestAndDividends, BankInterest, BankInterestExemption, Income, InterestAndDividends,
-    IraDistributions, Pensions, TaxedBankInterest, UsBondInterest, Wages,
+    AllInterestAndDividends, BankInterest, BankInterestExemption, ExemptPensions, Income,
+    InterestAndDividends, IraDistributions, Pensions, TaxedBankInterest, UsBondInterest, Wages,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, outcomes, read_all, rule,
@@ -66,6 +66,28 @@ fn pensions(
         .only(Code, is_taxed)
         .only(Ira, |yes| !yes)
         .only(Source, |source| source == MassachusettsSource::NeverTaxed)
+        .sum(Taxable)?;
+    Ok(dollars(total))
+}
+
+// Only the form needs this: "enter 0 in line 4 and note the source on the dotted line to the left."
+#[rule(
+    fact = ExemptPensions,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 4, Exempt Pensions",
+)]
+fn exempt_pensions(
+    forms: List<RetirementForms, (Code, Ira, Source, Taxable)>,
+    unclear: In<UnclearRetirement>,
+) -> Eval<Money> {
+    unclear.get()?;
+    let total = forms
+        .only(Code, is_taxed)
+        .only(Ira, |yes| !yes)
+        .only(Source, |source| {
+            source == MassachusettsSource::GovernmentPension
+        })
         .sum(Taxable)?;
     Ok(dollars(total))
 }
@@ -233,6 +255,7 @@ outcomes! {
 pub const RULES: &[Rule] = &[
     WAGES,
     PENSIONS,
+    EXEMPT_PENSIONS,
     IRA_DISTRIBUTIONS,
     BANK_INTEREST,
     BANK_INTEREST_EXEMPTION,

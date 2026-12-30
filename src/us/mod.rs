@@ -331,6 +331,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
+        /// Digital assets that someone got or disposed of.
+        digital_assets: bool,
+        /// Estimated payments that need a former spouse's number, or a statement about a former name.
+        payments_under_another_name: bool,
         /// Unemployment compensation of which some may not be taxable.
         unusual_unemployment: bool,
         /// A student loan whose interest may not count.

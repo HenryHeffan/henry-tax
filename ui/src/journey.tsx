@@ -11,6 +11,7 @@ import { engine } from "./engine/direct";
 import type { Description } from "./engine/generated/types";
 import { type Item, type Items, listIn, nameOf, type Saved } from "./saved";
 import { SCREENS } from "./screens";
+import { HOME } from "./states";
 
 vi.mock("./engine/client", () => import("./engine/direct"));
 const kept = vi.hoisted(() => new Map<unknown, unknown>());
@@ -20,8 +21,6 @@ vi.mock("./store", () => ({
     save: async (saved: { year: number }) => void kept.set(saved.year, structuredClone(saved)),
     place: async () => kept.get("place"),
     setPlace: async (place: unknown) => void kept.set("place", place),
-    states: async (year: number) => kept.get(`states ${year}`),
-    setStates: async (year: number, states: unknown) => void kept.set(`states ${year}`, states),
     deleteEverything: async () => kept.clear(),
   },
 }));
@@ -115,7 +114,9 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
   const { household } = wanted;
   const people = household.people as Item[];
   const notAsked: string[] = [];
-  for (const { title, facts = [], list, tick, forms, state, onlyIf } of SCREENS) {
+  for (const { title, facts = [], list, tick, forms, state, onlyIf, details } of SCREENS) {
+    // No case has these, because they only go on the forms and change no result.
+    if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
     const items = about ? listIn(description, wanted, about, "household").items : [];
     if ((list && items.length === 0) || (state && !(newYork && state === "NY"))) continue;
@@ -129,15 +130,12 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
           ? [["return/r1", (household.returns as Item[])[0]!]]
           : people.map((person) => [`person/${person.id}`, person]);
       for (const [of, holder] of holders) {
-        const value = holder[fact.name];
+        const value = name === HOME && !newYork ? "NJ" : holder[fact.name];
         if (value === undefined || (tick && value === false)) continue;
         await settled();
         if (document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) await put(user, question(name, of), value);
         else notAsked.push(`${name} of ${of}`);
       }
-    }
-    if (title === "About you") {
-      await user.selectOptions(screen.getByLabelText("State"), newYork ? "New York" : "New Jersey");
     }
     if (forms) {
       for (const kind of description.lists.filter((kind) => kind.inside === "household")) {

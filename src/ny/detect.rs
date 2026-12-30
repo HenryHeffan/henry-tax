@@ -4,14 +4,15 @@ use super::found::{
     AddedBack, BondFundDividends, MixedCityResidence, NotResidentAllYear, OtherState,
     PartYearCityResident, PossibleCityResident, WithheldOn1099s, Yonkers,
 };
+use super::numbers::CityResidentDays;
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
+use super::{DaysInCity, HasCityLivingQuarters};
 use crate::engine::{
-    Eval, In, List, Money, Person, Return, Rule, all_known, any_known, outcomes, rule,
+    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
+    rule,
 };
-use crate::facts::new_york_person::{
-    CityHomeFor184Days, CityResidentAllYear, CityResidentPartOfYear, LivedOrWorkedInYonkers,
-    StateResidentAllYear,
-};
+use crate::facts::new_york_person::{CityResidence, HadYonkersTies};
+use crate::facts::person::HomeState;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
     self, Box14Kind, DividendForms, InterestForms, RetirementForms, State, TaxPlace,
@@ -24,8 +25,8 @@ use crate::facts::{
     years = 2023..,
     cite = "Instructions for Form IT-201, Who must file",
 )]
-fn not_resident_all_year(people: List<Person, StateResidentAllYear>) -> Eval<bool> {
-    people.any(StateResidentAllYear, |yes| !yes)
+fn not_resident_all_year(people: List<Person, HomeState>) -> Eval<bool> {
+    people.any(HomeState, |state| state != facts::HomeState::NY)
 }
 
 #[rule(
@@ -34,12 +35,14 @@ fn not_resident_all_year(people: List<Person, StateResidentAllYear>) -> Eval<boo
     years = 2023..,
     cite = "Instructions for Form IT-201, line 50",
 )]
-fn part_year_city_resident(people: List<Person, CityResidentPartOfYear>) -> Eval<bool> {
-    people.any(CityResidentPartOfYear, |yes| yes)
+fn part_year_city_resident(people: List<Person, CityResidence>) -> Eval<bool> {
+    people.any(CityResidence, |city| {
+        city == facts::CityResidence::PartOfYear
+    })
 }
 
-// It takes a permanent place of abode for substantially all of the year, and 184 days in the city.
-// We stop for any living quarters, without asking more.
+// It takes a permanent place of abode for substantially all of the year, and enough days in the
+// city. We stop for any living quarters, without asking more.
 #[rule(
     fact = PossibleCityResident,
     scope = Return,
@@ -47,12 +50,13 @@ fn part_year_city_resident(people: List<Person, CityResidentPartOfYear>) -> Eval
     cite = "Instructions for Form IT-201, Item E and the definition of Resident",
 )]
 fn possible_city_resident(
-    people: List<Person, (CityResidentAllYear, CityHomeFor184Days)>,
+    quarters: In<HasCityLivingQuarters>,
+    days: In<DaysInCity>,
+    enough: Param<CityResidentDays>,
 ) -> Eval<bool> {
-    // Both must be true of the same person.
-    people
-        .only(CityHomeFor184Days, |yes| yes)
-        .any(CityResidentAllYear, |yes| !yes)
+    // A home that their spouse has counts too, so it doesn't matter whose it was.
+    let (quarters, days, enough) = read_all!(quarters, days, enough)?;
+    Ok(quarters && days >= enough)
 }
 
 // The city resident then works out their share on another form.
@@ -63,12 +67,12 @@ fn possible_city_resident(
     cite = "Instructions for Form IT-201, line 47a, Joint returns",
 )]
 fn mixed_city_residence(
-    residents: List<Person, CityResidentAllYear>,
-    others: List<Person, CityResidentAllYear>,
+    residents: List<Person, CityResidence>,
+    others: List<Person, CityResidence>,
 ) -> Eval<bool> {
     all_known([
-        residents.any(CityResidentAllYear, |yes| yes),
-        others.any(CityResidentAllYear, |yes| !yes),
+        residents.any(CityResidence, |city| city == facts::CityResidence::AllYear),
+        others.any(CityResidence, |city| city != facts::CityResidence::AllYear),
     ])
 }
 
@@ -79,11 +83,11 @@ fn mixed_city_residence(
     cite = "Instructions for Form IT-201, lines 55 to 57 and 74",
 )]
 fn yonkers(
-    people: List<Person, LivedOrWorkedInYonkers>,
+    people: List<Person, HadYonkersTies>,
     rows: List<w2s::Localities, localities::Place>,
 ) -> Eval<bool> {
     any_known([
-        people.any(LivedOrWorkedInYonkers, |yes| yes),
+        people.any(HadYonkersTies, |yes| yes),
         rows.any(localities::Place, |place| place == TaxPlace::Yonkers),
     ])
 }
@@ -158,6 +162,72 @@ fn withheld_on_1099s(
         dividends.any(dividend_forms::StateWithheld, filled),
         retirement.any(retirement_forms::LocalWithheld, filled),
     ])
+}
+
+outcomes! {
+    facts::HomeState {
+        NY => "This is the state whose return the rules here prepare.",
+        AL => NOT_RESIDENT_ALL_YEAR,
+        AK => NOT_RESIDENT_ALL_YEAR,
+        AZ => NOT_RESIDENT_ALL_YEAR,
+        AR => NOT_RESIDENT_ALL_YEAR,
+        CA => NOT_RESIDENT_ALL_YEAR,
+        CO => NOT_RESIDENT_ALL_YEAR,
+        CT => NOT_RESIDENT_ALL_YEAR,
+        DE => NOT_RESIDENT_ALL_YEAR,
+        DC => NOT_RESIDENT_ALL_YEAR,
+        FL => NOT_RESIDENT_ALL_YEAR,
+        GA => NOT_RESIDENT_ALL_YEAR,
+        HI => NOT_RESIDENT_ALL_YEAR,
+        ID => NOT_RESIDENT_ALL_YEAR,
+        IL => NOT_RESIDENT_ALL_YEAR,
+        IN => NOT_RESIDENT_ALL_YEAR,
+        IA => NOT_RESIDENT_ALL_YEAR,
+        KS => NOT_RESIDENT_ALL_YEAR,
+        KY => NOT_RESIDENT_ALL_YEAR,
+        LA => NOT_RESIDENT_ALL_YEAR,
+        ME => NOT_RESIDENT_ALL_YEAR,
+        MD => NOT_RESIDENT_ALL_YEAR,
+        MA => NOT_RESIDENT_ALL_YEAR,
+        MI => NOT_RESIDENT_ALL_YEAR,
+        MN => NOT_RESIDENT_ALL_YEAR,
+        MS => NOT_RESIDENT_ALL_YEAR,
+        MO => NOT_RESIDENT_ALL_YEAR,
+        MT => NOT_RESIDENT_ALL_YEAR,
+        NE => NOT_RESIDENT_ALL_YEAR,
+        NV => NOT_RESIDENT_ALL_YEAR,
+        NH => NOT_RESIDENT_ALL_YEAR,
+        NJ => NOT_RESIDENT_ALL_YEAR,
+        NM => NOT_RESIDENT_ALL_YEAR,
+        NC => NOT_RESIDENT_ALL_YEAR,
+        ND => NOT_RESIDENT_ALL_YEAR,
+        OH => NOT_RESIDENT_ALL_YEAR,
+        OK => NOT_RESIDENT_ALL_YEAR,
+        OR => NOT_RESIDENT_ALL_YEAR,
+        PA => NOT_RESIDENT_ALL_YEAR,
+        RI => NOT_RESIDENT_ALL_YEAR,
+        SC => NOT_RESIDENT_ALL_YEAR,
+        SD => NOT_RESIDENT_ALL_YEAR,
+        TN => NOT_RESIDENT_ALL_YEAR,
+        TX => NOT_RESIDENT_ALL_YEAR,
+        UT => NOT_RESIDENT_ALL_YEAR,
+        VT => NOT_RESIDENT_ALL_YEAR,
+        VA => NOT_RESIDENT_ALL_YEAR,
+        WA => NOT_RESIDENT_ALL_YEAR,
+        WV => NOT_RESIDENT_ALL_YEAR,
+        WI => NOT_RESIDENT_ALL_YEAR,
+        WY => NOT_RESIDENT_ALL_YEAR,
+        MoreThanOne => NOT_RESIDENT_ALL_YEAR,
+        NoState => NOT_RESIDENT_ALL_YEAR,
+    }
+}
+
+outcomes! {
+    facts::CityResidence {
+        AllYear => "The city's tax and credits are worked out for them.",
+        PartOfYear => PART_YEAR_CITY_RESIDENT,
+        No => "They may be one anyway. That depends on living quarters and days in the city, which are asked about next.",
+    }
 }
 
 outcomes! {

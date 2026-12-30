@@ -9,6 +9,8 @@
 #[cfg(all(test, feature = "pdf"))]
 mod check;
 #[cfg(feature = "pdf")]
+mod filing;
+#[cfg(feature = "pdf")]
 mod form;
 #[cfg_attr(
     not(feature = "pdf"),
@@ -23,13 +25,15 @@ mod place;
 #[cfg(all(test, feature = "pdf"))]
 pub use check::unshown;
 #[cfg(feature = "pdf")]
-pub use form::{Form, for_year};
+pub use filing::{Link, filing};
+#[cfg(feature = "pdf")]
+pub use form::{Form, bind, for_year};
 #[cfg(all(test, feature = "pdf"))]
 pub use map::FormMap;
 #[cfg(all(test, feature = "pdf"))]
-pub use pdf::{Put, fields, title};
+pub use pdf::{Put, fields, fill as fill_pdf, pages, title};
 #[cfg(feature = "pdf")]
-pub use place::{Filer, Placed};
+pub use place::{Detail, Filer, Placed};
 
 macro_rules! maps {
     ($($path:literal)+) => {

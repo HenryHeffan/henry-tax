@@ -11,9 +11,10 @@
     {"label": "19", "fact": "us.capital_gain_distributions", "field": "Line 19. Subtotal. Subtract line 18 from line 17. Not less than 0", "format": "dollars"},
     {"label": "20", "fact": "ma.exemptions_on_gains", "field": "Line 20. Excess exemptions (from worksheet), only if single, head of household or married filing jointly", "format": "dollars", "blank_if_zero": true},
     {"label": "21", "fact": "ma.taxed_gains", "field": "Line 21. Taxable long-term capital gains. Subtract line 20 from line 19. Not less than 0", "format": "dollars"},
-    {"label": "22", "fact": "ma.gains_tax", "field": "Line 22. Tax on long-term capital gains. Multiply line 21 by .05 and enter the result here and in Form 1, line 24 or Form 1-NR/PY, line 28. Note: If choosing the optional 5.85% tax rate, multiply line 21 by .0585", "format": "dollars"}
-  ],
-  "by_hand": [
-    {"label": "Top of the form", "what": "The name and Social Security number of the first person on Form 1"}
+    {"label": "22", "fact": "ma.gains_tax", "field": "Line 22. Tax on long-term capital gains. Multiply line 21 by .05 and enter the result here and in Form 1, line 24 or Form 1-NR/PY, line 28. Note: If choosing the optional 5.85% tax rate, multiply line 21 by .0585", "format": "dollars"},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "First Name", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "Middle Initial", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "Last Name", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Social Security Number", "format": "digits", "exactly": 9, "optional": true}
   ]
 }

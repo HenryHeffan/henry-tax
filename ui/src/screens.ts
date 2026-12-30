@@ -1,6 +1,6 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
-import type { State } from "./states";
+import { HOME_NAMES, type State, STATE_NAMES } from "./states";
 
 export type Screen = {
   id: string;
@@ -10,6 +10,12 @@ export type Screen = {
   facts?: readonly AnswerFact[];
   /** Shows the questions as one list to tick, for things that don't apply to most people. */
   tick?: true;
+  /** Details that no result depends on, which only go on the forms. The engine says which ones someone’s own forms show. */
+  details?: true;
+  /** Also shows what only a form needs, such as the name of an insurer. */
+  formsNeed?: true;
+  /** Only when a return on the screen has a refund. */
+  onlyRefund?: true;
   /** Asks which kinds of form there are. */
   forms?: true;
   /** Only for people who were residents of this state. */
@@ -26,6 +32,7 @@ export const SCREENS: readonly Screen[] = [
     title: "About you",
     facts: [
       "facts.filing_status",
+      "facts.person.home_state",
       "facts.person.birth_date",
       "facts.person.blind",
       "facts.person.can_be_claimed",
@@ -96,6 +103,7 @@ export const SCREENS: readonly Screen[] = [
     facts: [
       "facts.person.nonresident_alien",
       "facts.has_other_income",
+      "facts.had_digital_assets",
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_unusual_benefits",
@@ -121,18 +129,17 @@ export const SCREENS: readonly Screen[] = [
     title: "Tax you paid yourself",
     intro: "Enter 0 for anything that you didn’t pay. Tax taken from your pay or on a 1099 is already counted. If you itemize, also add the state tax that you paid during the year under “Other deductions”.",
     onlyIf: "facts.made_other_payments",
-    facts: ["facts.estimated_payments", "facts.extension_payment"],
+    facts: ["facts.estimated_payments", "facts.paid_under_another_name", "facts.extension_payment"],
   },
   {
     id: "new-york",
     title: "New York",
     state: "NY",
     facts: [
-      "facts.new_york_person.state_resident_all_year",
-      "facts.new_york_person.city_resident_all_year",
-      "facts.new_york_person.city_resident_part_of_year",
-      "facts.new_york_person.city_home_for_184_days",
-      "facts.new_york_person.lived_or_worked_in_yonkers",
+      "facts.new_york_person.city_residence",
+      "facts.new_york_person.has_city_living_quarters",
+      "facts.new_york_person.days_in_city",
+      "facts.new_york_person.had_yonkers_ties",
       "facts.new_york.has_bond_fund_dividends",
       "facts.new_york.has_other_changes",
       "facts.new_york.has_other_credits",
@@ -144,8 +151,8 @@ export const SCREENS: readonly Screen[] = [
     id: "massachusetts",
     title: "Massachusetts",
     state: "MA",
+    formsNeed: true,
     facts: [
-      "facts.massachusetts_person.resident_all_year",
       "facts.massachusetts_person.health_insurance",
       "facts.massachusetts_person.insurer",
       "facts.massachusetts_person.insurer_id",
@@ -153,9 +160,6 @@ export const SCREENS: readonly Screen[] = [
       "facts.massachusetts_person.second_insurer",
       "facts.massachusetts_person.second_insurer_id",
       "facts.massachusetts_person.second_subscriber_number",
-      "facts.massachusetts_person.gives_to_campaign_fund",
-      "facts.massachusetts_person.recent_veteran",
-      "facts.massachusetts_person.changed_name",
       "facts.massachusetts.rent",
       "facts.massachusetts.gave_other_things",
       "facts.massachusetts.has_bond_fund_dividends",
@@ -163,23 +167,117 @@ export const SCREENS: readonly Screen[] = [
       "facts.massachusetts.has_other_credits",
       "facts.massachusetts.has_high_housing_costs",
       "facts.massachusetts.owes_use_tax",
-      "facts.massachusetts.had_digital_assets",
       "facts.massachusetts.refund_applied",
       "facts.massachusetts.estimated_payments",
       "facts.massachusetts.extension_payment",
     ],
   },
+  {
+    id: "details",
+    title: "Details for your forms",
+    intro: "These only go on your forms, and don’t change your result. Without them the forms have blanks. Like all your answers, they are kept in this browser, unencrypted, and never sent anywhere. Don’t enter them on a computer that others use.",
+    details: true,
+    facts: [
+      "facts.identity.first_name",
+      "facts.identity.middle_initial",
+      "facts.identity.last_name",
+      "facts.identity.social_security_number",
+      "facts.identity.occupation",
+      "facts.identity.protection_pin",
+      "facts.identity.gives_to_campaign_fund",
+      "facts.contact.street",
+      "facts.contact.apartment",
+      "facts.contact.city",
+      "facts.contact.state",
+      "facts.contact.zip_code",
+      "facts.contact.phone",
+      "facts.contact.main_home_in_us",
+      "facts.new_york.lived_elsewhere",
+      "facts.new_york.home_street",
+      "facts.new_york.home_apartment",
+      "facts.new_york.home_city",
+      "facts.new_york.home_zip_code",
+      "facts.new_york.county",
+      "facts.new_york.school_district",
+      "facts.new_york.school_district_code",
+      "facts.massachusetts_person.changed_name",
+      "facts.massachusetts_person.recent_veteran",
+      "facts.massachusetts_person.gives_to_campaign_fund",
+      "facts.massachusetts.got_digital_asset_form",
+      "facts.designee.allowed",
+      "facts.designee.name",
+      "facts.designee.phone",
+      "facts.designee.email",
+      "facts.designee.pin",
+    ],
+  },
+  {
+    id: "refund",
+    title: "Your refund",
+    intro: "An account must be in the United States and in your own name, and a personal one. Check each number with your bank. New York mails checks, but since October 2025 the IRS mostly doesn’t. These are kept in this browser, unencrypted.",
+    details: true,
+    onlyRefund: true,
+    facts: ["facts.refund.account_kind", "facts.refund.routing_number", "facts.refund.account_number"],
+  },
 ];
 
-/** Questions on a form that only matter to one state's return. */
-export const STATE_FACTS: { readonly [fact: string]: State } = {
-  "facts.retirement_forms.source": "NY",
-  "facts.retirement_forms.massachusetts_source": "MA",
-  "facts.retirement_forms.payer_id": "MA",
-  "facts.unemployment_forms.payer": "MA",
-  "facts.unemployment_forms.payer_id": "MA",
-  "facts.interest_forms.massachusetts_bank": "MA",
+/** What identifies someone or their bank account. It stays out of files that aren't encrypted. */
+export const PRIVATE: ReadonlySet<string> = new Set([
+  ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []),
+  "facts.retirement_forms.account_number",
+  "facts.massachusetts_person.subscriber_number",
+  "facts.massachusetts_person.second_subscriber_number",
+]);
+
+/** Details that can only be written one way, and what to say about any other. */
+export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = {
+  "facts.identity.middle_initial": [/^\p{L}$/u, "Enter one letter."],
+  "facts.identity.social_security_number": [/^\d{3}[- ]?\d{2}[- ]?\d{4}$/, "Enter all 9 digits, such as 123-45-6789."],
+  "facts.contact.zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
+  "facts.contact.phone": [/^\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/, "Enter 10 digits, such as 212-555-0100."],
+  "facts.identity.protection_pin": [/^\d{6}$/, "Enter all 6 digits."],
+  "facts.new_york.home_zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
+  "facts.designee.phone": [/^\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/, "Enter 10 digits, such as 212-555-0100."],
+  "facts.designee.pin": [/^\d{5}$/, "Enter 5 digits."],
+  "facts.w2s.employer_state": [/^[A-Za-z]{2}$/, "Enter two letters, such as NY."],
+  "facts.w2s.employer_zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
+  "facts.retirement_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
+  "facts.retirement_forms.percentage": [/^\d{1,3}$/, "Enter a whole number, without the % sign."],
+  "facts.retirement_forms.roth_year": [/^\d{4}$/, "Enter a year, such as 2015."],
+  "facts.new_york.school_district_code": [/^\d{3}$/, "Enter 3 digits."],
+  // The first two digits are in the instructions for line 35b of Form 1040.
+  "facts.refund.routing_number": [/^(0[1-9]|1[0-2]|2[1-9]|3[0-2])\d{7}$/, "Enter 9 digits. The first two are 01 to 12, or 21 to 32."],
+  "facts.refund.account_number": [/^[A-Za-z0-9-]{1,17}$/, "Enter up to 17 letters, digits and hyphens, without spaces."],
 };
+
+/** Questions that only matter to one state's return, on a screen that others see. */
+export const STATE_FACTS: { readonly [fact: string]: readonly State[] } = {
+  "facts.retirement_forms.source": ["NY"],
+  "facts.w2s.employer_name": ["NY"],
+  "facts.w2s.employer_street": ["NY"],
+  "facts.w2s.employer_city": ["NY"],
+  "facts.w2s.employer_state": ["NY"],
+  "facts.w2s.employer_zip_code": ["NY"],
+  "facts.w2s.corrected": ["NY"],
+  "facts.retirement_forms.payer_address": ["NY"],
+  "facts.retirement_forms.payer_id": ["NY", "MA"],
+  "facts.retirement_forms.account_number": ["NY"],
+  "facts.retirement_forms.corrected": ["NY"],
+  "facts.retirement_forms.total_distribution": ["NY"],
+  "facts.retirement_forms.percentage": ["NY"],
+  "facts.retirement_forms.employee_contributions": ["NY"],
+  "facts.retirement_forms.roth_year": ["NY"],
+  "facts.retirement_forms.states.distribution": ["NY"],
+  "facts.retirement_forms.massachusetts_source": ["MA"],
+  "facts.unemployment_forms.payer": ["MA"],
+  "facts.unemployment_forms.payer_id": ["MA"],
+  "facts.interest_forms.massachusetts_bank": ["MA"],
+};
+
+/** What a state only wants to see of a 1099-R that has its row in boxes 14 to 16. */
+export const ON_STATE_FORM: ReadonlySet<string> = new Set(
+  Object.keys(STATE_FACTS).filter((fact) => fact.startsWith("facts.retirement_forms.") && !/source$/.test(fact)),
+);
 
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {
@@ -197,7 +295,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.retirement_forms.massachusetts_source" | "facts.massachusetts_person.health_insurance" | "facts.deductions.kind"
+  "facts.filing_status" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -205,6 +303,12 @@ const CODES: Pick<
     married_separate: "Married filing separately",
     head_of_household: "Head of household",
     surviving_spouse: "Qualifying surviving spouse",
+  },
+  "facts.person.home_state": HOME_NAMES,
+  "facts.new_york_person.city_residence": {
+    AllYear: "Yes, for the whole year",
+    PartOfYear: "For only part of the year",
+    No: "No",
   },
   "facts.w2s.other.kind": {
     PublicPension414h: "Public employee pension, 414(h)",
@@ -258,6 +362,8 @@ const CODES: Pick<
     SomethingElse:
       "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",
   },
+  "facts.contact.state": STATE_NAMES,
+  "facts.refund.account_kind": { personal_checking: "My personal checking account", personal_savings: "My personal savings account", paper_check: "A check by mail" },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",
     Yonkers: "Yonkers",

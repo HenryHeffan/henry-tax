@@ -35,6 +35,8 @@ params! {
         household_credit_single: Schedule,
         /// The household credit for a couple with no dependents, by federal AGI.
         household_credit_joint: Schedule,
+        /// With living quarters in the city, this many days there can make someone a resident.
+        city_resident_days: u32,
         /// The city's printed rate schedule.
         city_tax_rates: Schedule by FilingStatus,
         /// The city household credit for a single filer, by federal AGI.

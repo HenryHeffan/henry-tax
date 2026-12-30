@@ -161,3 +161,58 @@ fn text_is_made_to_fit_when_the_form_does_not_say_how_large_it_is() {
     let error = drawn(&"A LABEL THAT GOES ON ".repeat(3)).unwrap_err();
     assert!(error.contains("doesn't fit"), "{error}");
 }
+
+/// Everything drawn on a page, in the order it is drawn, with the drawings inside it.
+fn drawn_on(pdf: &[u8], page: u32) -> String {
+    let document = load(pdf).unwrap();
+    let page = document.get_pages()[&page];
+    let resources = inherited(&document, page, b"Resources").unwrap();
+    let looks = resources.as_dict().unwrap().get(b"XObject").unwrap();
+    let looks = resolve(&document, looks).as_dict().unwrap();
+    let ours = looks
+        .iter()
+        .filter(|(name, _)| name.starts_with(b"HenryTax"));
+    ours.map(|(_, look)| {
+        let look = resolve(&document, look).as_stream().unwrap();
+        let content = look.get_plain_content().unwrap();
+        String::from_utf8_lossy(&content).into_owned()
+    })
+    .collect()
+}
+
+#[test]
+fn a_file_to_print_has_no_fields() {
+    let hex = |text: &str| -> String { text.bytes().map(|byte| format!("{byte:02x}")).collect() };
+    let first = [vec![put(WAGES, "51234"), mark(SINGLE, "1")]];
+    let it_2 = include_bytes!("../../../forms-src/ny/2023/it2.pdf").as_slice();
+    let label = "Page 1 Zone 65";
+    let second = [vec![put(label, "DUES")], vec![put(label, "OTHER")]];
+    let pdf = bind(&[(FORM_1040, &first), (it_2, &second)], None).unwrap();
+
+    let document = load(&pdf).unwrap();
+    let catalog = document.catalog().unwrap();
+    assert!(form_id(&document).is_err());
+    let count = |pdf: &[u8]| load(pdf).unwrap().get_pages().len();
+    let own = u32::try_from(count(FORM_1040)).unwrap();
+    assert_eq!(
+        document.get_pages().len(),
+        count(FORM_1040) + 2 * count(it_2)
+    );
+    for page in document.page_iter() {
+        let about = document.get_dictionary(page).unwrap();
+        for id in references(&document, about, b"Annots") {
+            let about = document.get_dictionary(id).unwrap();
+            assert_ne!(name_of(about, b"Subtype").as_deref(), Some("Widget"));
+        }
+    }
+    assert!(drawn_on(&pdf, 1).contains(&hex("51234")));
+    assert!(drawn_on(&pdf, own + 1).contains(&hex("DUES")));
+    assert!(drawn_on(&pdf, own + 3).contains(&hex("OTHER")));
+
+    // This form has a layer that doesn't show. Each copy still says so.
+    let layers = resolve(&document, catalog.get(b"OCProperties").unwrap());
+    let shown = resolve(&document, layers.as_dict().unwrap().get(b"D").unwrap());
+    let hidden = references(&document, shown.as_dict().unwrap(), b"OFF");
+    assert_eq!(hidden.len(), 2);
+    assert!(bind(&[], None).is_err());
+}

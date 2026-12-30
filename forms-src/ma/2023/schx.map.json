@@ -3,9 +3,10 @@
   "needed_if": "ma.needs.schedule_x",
   "lines": [
     {"label": "2", "fact": "ma.ira_distributions", "field": "Line 2. Taxable IRA/Keogh and Roth IRA conversion distributions (from worksheet)", "format": "dollars", "blank_if_zero": true},
-    {"label": "7", "fact": "ma.ira_distributions", "field": "Line 7. Total other 5.0% income. Add lines 1 through 6. Not less than 0. Enter here and on Form 1, line 9 or Form 1-NR/PY, line 11", "format": "dollars", "blank_if_zero": true}
-  ],
-  "by_hand": [
-    {"label": "Top of the form", "what": "The name and Social Security number of the first person on Form 1"}
+    {"label": "7", "fact": "ma.ira_distributions", "field": "Line 7. Total other 5.0% income. Add lines 1 through 6. Not less than 0. Enter here and on Form 1, line 9 or Form 1-NR/PY, line 11", "format": "dollars", "blank_if_zero": true},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "First Name", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "M.I", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "Last Name", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "SSN", "format": "digits", "exactly": 9, "optional": true}
   ]
 }

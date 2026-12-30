@@ -1,26 +1,34 @@
 {
   "title": "Form IT-1099-R",
   "needed_if": "ny.needs.it1099r",
-  "lines": [],
+  "lines": [
+    {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Page 1 Zone 6", "format": "names", "each_copy": true, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Page 1 Zone 8", "format": "digits", "exactly": 9, "each_copy": true, "optional": true}
+  ],
   "records": {
     "list": "retirement_forms",
     "having": {"row": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}, "amount": "facts.retirement_forms.states.withheld"},
     "per_copy": 3,
     "lines": [
-      {"label": "A", "fact": "facts.retirement_forms.payer", "field": ["Page 1 Zone 15", "Page 1 Zone 81", "Page 2 Zone 8"], "format": "text", "longest": 65},
+      {"label": "Recipient’s number", "fact": "facts.identity.social_security_number", "field": ["Page 1 Zone 13", "Page 1 Zone 79", "Page 2 Zone 6"], "format": "digits", "exactly": 9, "whose": true, "again": true, "optional": true},
+      {"label": "A", "fact": "facts.retirement_forms.payer", "and": "facts.retirement_forms.payer_address", "field": ["Page 1 Zone 15", "Page 1 Zone 81", "Page 2 Zone 8"], "format": "text"},
       {"label": "1", "fact": "ny.retirement_form.gross", "field": ["Page 1 Zone 19", "Page 1 Zone 85", "Page 2 Zone 12"], "format": "dollars", "blank_if_zero": true},
       {"label": "2a", "fact": "ny.retirement_form.taxable", "field": ["Page 1 Zone 22", "Page 1 Zone 88", "Page 2 Zone 15"], "format": "dollars", "blank_if_zero": true},
       {"label": "7", "fact": "facts.retirement_forms.code", "field": ["Page 1 Zone 32", "Page 1 Zone 98", "Page 2 Zone 27"], "format": "text", "words": {"Early1": "1", "EarlyWithException2": "2", "Normal7": "7", "DirectRolloverG": "G", "RothQ": "Q"}},
-      {"label": "14", "fact": "ny.retirement_form_state.withheld", "field": [["Page 1 Zone 48"], ["Page 1 Zone 114"], ["Page 2 Zone 41"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}}
+      {"label": "14", "fact": "ny.retirement_form_state.withheld", "field": [["Page 1 Zone 48"], ["Page 1 Zone 114"], ["Page 2 Zone 41"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}},
+      {"label": "B", "fact": "facts.retirement_forms.payer_id", "field": ["Page 1 Zone 17", "Page 1 Zone 83", "Page 2 Zone 10"], "format": "text", "longest": 11, "optional": true},
+      {"label": "C", "fact": "facts.retirement_forms.account_number", "field": ["Page 1 Zone 43", "Page 1 Zone 109", "Page 2 Zone 22"], "format": "text", "optional": true},
+      {"label": "2b, Total distribution", "fact": "facts.retirement_forms.total_distribution", "field": ["Page 1 Zone 27", "Page 1 Zone 93", "Page 2 Zone 20"], "format": "text", "says": "X", "optional": true},
+      {"label": "9a", "fact": "facts.retirement_forms.percentage", "field": ["Page 1 Zone 34", "Page 1 Zone 100", "Page 2 Zone 29"], "format": "text", "longest": 3, "optional": true},
+      {"label": "9b", "fact": "ny.retirement_form.employee_contributions", "field": ["Page 1 Zone 37", "Page 1 Zone 103", "Page 2 Zone 32"], "format": "dollars", "blank_if_zero": true},
+      {"label": "11", "fact": "facts.retirement_forms.roth_year", "field": ["Page 1 Zone 45", "Page 1 Zone 111", "Page 2 Zone 38"], "format": "text", "longest": 4, "optional": true},
+      {"label": "16", "fact": "ny.retirement_form_state.distribution", "field": [["Page 1 Zone 53"], ["Page 1 Zone 118"], ["Page 2 Zone 45"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}},
+      {"label": "Corrected (1099-R)", "fact": "facts.retirement_forms.corrected", "field": ["Page 1 Zone 11", "Page 1 Zone 77", "Page 2 Zone 4"], "format": "text", "says": "X", "optional": true}
     ],
     "unplaced": [
       {"fact": "facts.retirement_forms.capital_gain", "why": "An amount in box 3 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.roth_rollover", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
-    ],
-    "by_hand": "The recipient\u2019s number, which is the Social Security number of {whose}. The payer\u2019s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11, 16, 18 and 19, if they aren\u2019t blank on the 1099-R. Mark the box in 2b if the taxable amount wasn\u2019t determined, and the ones for a total distribution or a corrected form if they are marked on it"
-  },
-  "by_hand": [
-    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy"}
-  ]
+    ]
+  }
 }

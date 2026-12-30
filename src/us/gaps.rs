@@ -17,6 +17,24 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::DigitalAssets,
+    years = 2023..,
+    applies_if = facts::HadDigitalAssets,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "We can't work out the tax yet when you got, sold, traded or gave away a digital asset, such as crypto.",
+}
+
+unsupported! {
+    fact = unhandled::PaymentsUnderAnotherName,
+    years = 2023..,
+    applies_if = facts::PaidUnderAnotherName,
+    otherwise = false,
+    effect = Unclear,
+    reason = "The IRS needs a former spouse's Social Security number, or a statement about your former name, to find these payments. We can't add that to your return yet.",
+}
+
+unsupported! {
     fact = Adjustments,
     years = 2023..,
     applies_if = facts::HasAdjustments,
@@ -352,6 +370,8 @@ unsupported! {
 
 pub const RULES: &[Rule] = &[
     OTHER_INCOME,
+    DIGITAL_ASSETS,
+    PAYMENTS_UNDER_ANOTHER_NAME,
     ADJUSTMENTS,
     TEMPORARY_DEDUCTIONS,
     NONREFUNDABLE_CREDITS,

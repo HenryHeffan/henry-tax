@@ -1,0 +1,69 @@
+{
+  "steps": [
+    {
+      "title": "Print it",
+      "what": "Print every page in black. Sign it in black ink too.",
+      "cite": "2024 Form IT-201 instructions, “How to fill in the forms”"
+    },
+    {
+      "title": "Sign it",
+      "what": "At the bottom of page 4 of Form IT-201, sign and date in the space provided. If you file jointly, your spouse must sign too.",
+      "cite": "2024 Form IT-201 instructions, “Sign and date your return”"
+    },
+    {
+      "title": "Don’t staple anything",
+      "what": "Keep the pages loose, in the order of the download.",
+      "cite": "2024 Form IT-201 instructions, “Finish your return”"
+    },
+    {
+      "title": "Leave out your W-2s",
+      "what": "Don’t send them. Form IT-2, which is in the download, has what New York needs.",
+      "cite": "2024 Form IT-201 instructions, “Finish your return”",
+      "with": "w2s"
+    },
+    {
+      "title": "Leave out your 1099-Rs",
+      "what": "Don’t send them. If any of them shows New York State, New York City or Yonkers tax withheld, the download has Form IT-1099-R, which lists it.",
+      "cite": "2024 Form IT-201 instructions, “Finish your return”",
+      "with": "retirement_forms"
+    },
+    {
+      "title": "Add some 1099-Gs",
+      "what": "Put in each federal Form 1099-G that shows New York tax withheld.",
+      "cite": "2024 Form IT-201 instructions, lines 72 to 74, and “Finish your return”",
+      "with": "unemployment_forms"
+    },
+    {
+      "title": "Pay what you owe",
+      "what": "You must pay if you owe more than one dollar. You can pay online with an Individual Online Services account at www.tax.ny.gov. Then there is nothing more to put in the envelope. Or make out a check or money order to “New York State Income Tax” for the amount on line 80 of Form IT-201. On it, write the last four digits of your Social Security number and “2024 Income Tax”. Fill in Form IT-201-V, with 2024 as the tax year and your whole Social Security number, and put it and the check loose in the envelope. Don’t send cash. If you ask New York to take the money from your bank account, on lines 83 and 84, don’t also send a check.",
+      "cite": "2024 Form IT-201 instructions, “Payment options” and “Line 84: Electronic funds withdrawal”, and Form IT-201-V",
+      "owed": true,
+      "link": {
+        "what": "Form IT-201-V",
+        "url": "https://www.tax.ny.gov/pdf/current_forms/it/it201v_fill_in.pdf"
+      }
+    },
+    {
+      "title": "Keep a copy",
+      "what": "Keep a copy of the return and of everything you send with it.",
+      "cite": "2024 Form IT-201 instructions, “Finish your return”"
+    },
+    {
+      "title": "Mail it",
+      "what": "Write your return address on the envelope, and check the postage, because some returns need extra. Use U.S. Mail: other delivery companies need a different address, which is in New York’s Publication 55. The return was due on April 15, 2025. If you are late, there may be penalties and interest, which we don’t work out.",
+      "cite": "2024 Form IT-201 instructions, “Finish your return”"
+    }
+  ],
+  "addresses": [
+    {
+      "states": [],
+      "without_payment": ["STATE PROCESSING CENTER", "PO BOX 61000", "ALBANY NY 12261-0001"],
+      "with_payment": ["STATE PROCESSING CENTER", "PO BOX 15555", "ALBANY NY 12212-5555"]
+    }
+  ],
+  "address_cite": "2024 Form IT-201 instructions, “Finish your return”",
+  "check": {
+    "what": "New York’s website",
+    "url": "https://www.tax.ny.gov"
+  }
+}

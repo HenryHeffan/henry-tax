@@ -1,29 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Copies } from "./Copies";
-import type { Copy } from "./copies";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
 import { Forms, Kinds } from "./Forms";
-import { Pdfs } from "./Pdfs";
+import { detailsOn, FormsDownload, missingOn, Pdfs, useForms } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
-import { AskResidency, NoReturnFor, NotResidentOf, RESIDENCY, residencyQuestion } from "./Residency";
+import { NoReturnFor, NotResidentOf } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
-import { SCREENS, type Screen, screensFor } from "./screens";
-import { type Residency, type State, STATES, statesOnForms } from "./states";
+import { SCREENS, type Screen, screensFor, STATE_FACTS } from "./screens";
+import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
-import { EngineDownload, Welcome } from "./Welcome";
+import { comingYears, EngineDownload, Welcome } from "./Welcome";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
 const PDFS: Screen = {
   id: "pdfs",
   title: "Official forms",
-  intro: "These are the forms you would send, filled in as far as we can. Names, addresses and Social Security numbers are always left for you.",
+  intro: "One file to print for each return, with every form it needs, and how to mail it.",
 };
 
-/** Everything about the year on the screen. The three always belong together. */
-type Open = { description: Description; saved: Saved; states: Residency | undefined };
+/** Everything about the year on the screen. The two always belong together. */
+type Open = { description: Description; saved: Saved };
 
 /** Which state each of the engine's returns is for. The federal one is for everybody. */
 const STATE_OF: { [name: string]: State } = { "New York State and City": "NY", "Massachusetts": "MA" };
@@ -44,10 +43,10 @@ export function App() {
   const fail = useCallback((error: unknown) => setFailure(error instanceof Error ? error.message : String(error)), []);
 
   const openYear = useCallback(async (year: number) => {
-    const [description, saved, states] = await Promise.all([engine.describe(year), store.saved(year), store.states(year)]);
+    const [description, saved] = await Promise.all([engine.describe(year), store.saved(year)]);
     setEvaluated(undefined);
     setProblems([]);
-    setOpen({ description, saved: saved ?? empty(year, description.format), states });
+    setOpen({ description, saved: saved ?? empty(year, description.format) });
   }, []);
 
   useEffect(() => {
@@ -90,6 +89,10 @@ export function App() {
     };
   }, [saved, fail]);
 
+  // The screens that only fill in forms need to know what is on them.
+  const forForms = screen === PDFS.id || SCREENS.some(({ id, details, formsNeed }) => (details || formsNeed) && id === screen);
+  const forms = useForms(saved, forForms);
+
   const year = saved?.year;
   useEffect(() => {
     if (year !== undefined && isNew === false) store.setPlace({ year, screen }).catch(fail);
@@ -121,28 +124,37 @@ export function App() {
     );
   }
 
-  const { description, states } = open;
+  const { description } = open;
+  const residency = residencyOf(saved);
+  const { states } = residency;
   const all = screensFor(description);
-  const residentOf = (state: State) => states?.includes(state) === true;
+  const residentOf = (state: State) => states.includes(state);
   const listed = (name: string) =>
     ((saved.household[description.lists.find((list) => list.list === name)?.name ?? ""] as Items | undefined)?.items ?? []).length > 0;
   const saidYes = (name: string) =>
     description.facts.some((fact) => fact.fact === name && answerTo(description, saved, fact, "return/r1") === true);
-  const screens = [
-    ...all.filter(
-      ({ list, state, onlyIf }) => (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)),
-    ),
-    REVIEW,
-    PDFS,
-  ];
   const returns = description.returns.filter(({ name }) => {
     const state = STATE_OF[name];
     return state === undefined || residentOf(state);
   });
-  const livedIn = (states: Residency | undefined) => {
-    store.setStates(saved.year, states).catch(fail);
-    setOpen((open) => open && { ...open, states });
+  const agencies = ["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])];
+  // Someone isn't asked for what only another state's return shows.
+  const described = {
+    ...description,
+    facts: description.facts.filter(({ fact }) => {
+      const states = STATE_FACTS[fact];
+      return states === undefined || states.some(residentOf);
+    }),
   };
+  const refund = evaluated !== undefined && returns.some((about) => finalOf(evaluated.reply, about).state === "refund");
+  const screens = [
+    ...all.filter(
+      ({ list, state, onlyIf, onlyRefund }) =>
+        (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyRefund || refund),
+    ),
+    REVIEW,
+    PDFS,
+  ];
   const at = Math.max(0, screens.findIndex(({ id }) => id === screen));
   const now = screens[at] ?? REVIEW;
   const go = (to: string, place?: string) => {
@@ -159,7 +171,7 @@ export function App() {
       return { ...open, saved };
     });
   };
-  const openCopy = async ({ saved: copy, states }: Copy) => {
+  const openCopy = async (copy: Saved) => {
     if (!years.includes(copy.year)) throw new Error(`We can’t prepare a return for ${copy.year}.`);
     const reply = await engine.evaluate(JSON.stringify(copy));
     if ("problems" in reply) throw new Error(`This file can’t be used. ${reply.problems[0]?.at ?? ""}: ${reply.problems[0]?.what ?? ""}`);
@@ -168,11 +180,22 @@ export function App() {
       throw new Error("Nothing was changed.");
     }
     await store.save(copy);
-    await store.setStates(copy.year, states);
     await openYear(copy.year);
   };
   const busy = problems.length === 0 && evaluated?.of !== saved;
   const next = screens[at + 1];
+  // Each kind of paper form sits under the screen where it was chosen.
+  const linkTo = (about: About) => (
+    <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
+      {wordsFor(description, saved, about)}
+    </button>
+  );
+  const papers = screens.filter(({ list }) => list);
+  const link = ({ id, title }: Screen) => (
+    <button type="button" aria-current={id === now.id ? "step" : undefined} onClick={() => go(id)}>
+      {title}
+    </button>
+  );
   const previous = screens[at - 1];
 
   return (
@@ -189,6 +212,11 @@ export function App() {
             {years.map((year) => (
               <option key={year}>{year}</option>
             ))}
+            {comingYears(years).map((year) => (
+              <option key={year} disabled>
+                {year} (not ready yet)
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -196,13 +224,20 @@ export function App() {
       <div className="layout">
         <nav aria-label="Sections">
           <ol>
-            {screens.map(({ id, title }) => (
-              <li key={id}>
-                <button type="button" aria-current={id === now.id ? "step" : undefined} onClick={() => go(id)}>
-                  {title}
-                </button>
-              </li>
-            ))}
+            {screens
+              .filter(({ list }) => !list)
+              .map((top) => (
+                <li key={top.id}>
+                  {link(top)}
+                  {top.forms && papers.length > 0 && (
+                    <ol>
+                      {papers.map((paper) => (
+                        <li key={paper.id}>{link(paper)}</li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
           </ol>
         </nav>
         <main key={saved.year}>
@@ -210,26 +245,27 @@ export function App() {
             {now.title}
           </h1>
           {now.intro && <p className="intro">{now.intro}</p>}
-          {now.id === "you" && (
-            <AskResidency year={saved.year} couple={peopleOn(saved).length > 1} states={states} onChange={livedIn} />
-          )}
-          {now.facts && evaluated && (
+          {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
+          {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions
               description={description}
               saved={saved}
               evaluated={evaluated.reply}
               facts={now.facts}
               tick={now.tick}
+              also={now.formsNeed && forms.found && missingOn(forms.found, agencies)}
+              details={now.details && forms.found && detailsOn(forms.found, agencies)}
               onChange={change}
             />
           )}
+          {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
-          {now.list && <Forms description={description} saved={saved} onChange={change} states={states ?? []} list={now.list} />}
+          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
-            <Review description={description} states={states} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
+            <Review description={description} residency={residencyOf(evaluated.of)} returns={returns} saved={evaluated.of} evaluated={evaluated.reply} link={linkTo} />
           )}
-          {now.id === PDFS.id && problems.length === 0 && (
-            <Pdfs saved={saved} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
+          {now.id === PDFS.id && problems.length === 0 && !forms.problem && forms.found && (
+            <Pdfs found={forms.found} link={linkTo} home={homeState(saved) ?? (states.length === 1 ? states[0] : undefined)} agencies={agencies} />
           )}
           <div className="steps">
             {previous && (
@@ -262,7 +298,7 @@ export function App() {
             evaluated && <Summary returns={returns} evaluated={evaluated.reply} busy={busy} />
           )}
           <p className="private">Your answers are saved in this browser, unencrypted, and are never sent anywhere.</p>
-          <Copies copy={{ saved, states }} onOpen={openCopy} />
+          <Copies description={description} saved={saved} onOpen={openCopy} />
           <button
             type="button"
             className="quiet"
@@ -281,40 +317,33 @@ export function App() {
 
 type ReviewProps = {
   description: Description;
-  states: Residency | undefined;
+  residency: Residency;
   returns: readonly Return[];
-  screens: readonly Screen[];
   saved: Saved;
   evaluated: Evaluated;
-  go: (screen: string, place?: string) => void;
+  /** Goes to a question. */
+  link: (about: About) => ReactNode;
 };
 
-function Review({ description, states, returns, screens, saved, evaluated, go }: ReviewProps) {
+function Review({ description, residency, returns, saved, evaluated, link }: ReviewProps) {
   // What only another state's return needs isn't asked for.
   const missing = returns.flatMap((about) => {
     const final = finalOf(evaluated, about);
     return final.state === "blocked" ? final.missing.map(({ fact, of }) => placeOf(fact, of)) : [];
   });
-  const needed = evaluated.needed.filter(({ fact, of }) => missing.includes(placeOf(fact, of)));
+  // Where each person lived decides which returns there are, so no return can say that it is missing.
+  const homes = residency.unknown.map((id): About => ({ fact: HOME, of: `person/${id}` }));
+  const needed = [...homes, ...evaluated.needed.filter(({ fact, of }) => fact !== HOME && missing.includes(placeOf(fact, of)))];
+  // Someone who moved may well have been a resident of a state on their forms.
+  const settled = !residency.moved && residency.unknown.length === 0;
   return (
     <>
-      {(needed.length > 0 || !states) && (
+      {needed.length > 0 && (
         <section>
           <h2>Still needed</h2>
           <ul className="needed">
-            {!states && (
-              <li>
-                <button type="button" className="link" onClick={() => go("you", RESIDENCY)}>
-                  {residencyQuestion(saved.year)}
-                </button>
-              </li>
-            )}
             {needed.map((about) => (
-              <li key={placeOf(about.fact, about.of)}>
-                <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
-                  {wordsFor(description, saved, about)}
-                </button>
-              </li>
+              <li key={placeOf(about.fact, about.of)}>{link(about)}</li>
             ))}
           </ul>
         </section>
@@ -336,8 +365,8 @@ function Review({ description, states, returns, screens, saved, evaluated, go }:
           </section>
         );
       })}
-      {states && <NoReturnFor states={states} />}
-      {states && <NotResidentOf states={statesOnForms(description, saved).filter((state) => !states.includes(state))} />}
+      <NoReturnFor residency={residency} />
+      {settled && <NotResidentOf states={statesOnForms(description, saved).filter((state) => !residency.states.includes(state))} />}
     </>
   );
 }

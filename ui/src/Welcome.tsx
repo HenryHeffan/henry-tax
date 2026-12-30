@@ -7,6 +7,9 @@ export const EngineDownload = () => (
   <Download of={engineDownload} what="Downloading the tax engine" then="Starting the tax engine" />
 );
 
+/** Years that we know people want, but that the engine can't work out yet. */
+export const comingYears = (years: readonly number[]) => [2026].filter((year) => !years.includes(year));
+
 /** `years` is empty until the tax engine has loaded. */
 export function Welcome({ years, onStart }: { years: readonly number[]; onStart: (year: number) => void }) {
   const [year, setYear] = useState<number>();
@@ -30,6 +33,12 @@ export function Welcome({ years, onStart }: { years: readonly number[]; onStart:
         <fieldset className="question">
           <legend>Which year’s taxes do you want to prepare?</legend>
           <div className="choices side-by-side">
+            {comingYears(years).map((choice) => (
+              <label key={choice} className="coming">
+                <input type="radio" name="year" value={choice} disabled />
+                {choice} (not ready yet)
+              </label>
+            ))}
             {years.toReversed().map((choice) => (
               <label key={choice}>
                 <input type="radio" name="year" value={choice} checked={year === choice} onChange={() => setYear(choice)} />

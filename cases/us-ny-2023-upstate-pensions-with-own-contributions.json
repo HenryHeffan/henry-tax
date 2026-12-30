@@ -1,0 +1,401 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-upstate-pensions-with-own-contributions",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (Item E, definitions of residency, lines 29 to 80, and the New York State and City tax rate schedules); 2023 Form IT-1099-R and the instructions on its back",
+  "worked_by": "case-writer-e",
+  "note": "Someone upstate with a job and two pensions that they paid into with taxed money. Box 9b and box 16 of both Forms 1099-R are filled in, with cents at .49 and .50. No living quarters in New York City. New York excludes both pensions.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1961-02-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.has_city_living_quarters": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "75240.40",
+          "federal_withheld": "8400.00",
+          "social_security_wages": "75240.40",
+          "social_security_withheld": "4664.90",
+          "medicare_wages": "75240.40",
+          "medicare_withheld": "1090.99",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "75240.40",
+                "withheld": "3700.30"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "r1x",
+          "owner": "p1",
+          "payer": "Invented Bakers Pension Fund",
+          "gross": "9420.50",
+          "taxable": "8910.25",
+          "taxable_not_determined": false,
+          "capital_gain": null,
+          "federal_withheld": "890.10",
+          "unrealized_appreciation": null,
+          "code": "Normal7",
+          "ira": false,
+          "other": null,
+          "employee_contributions": "14250.49",
+          "roth_rollover": null,
+          "local_withheld": null,
+          "moved_or_given": false,
+          "source": "IraOrRegularPayments",
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "r1xs1",
+                "withheld": "230.20",
+                "state": "NY",
+                "distribution": "9420.50"
+              }
+            ]
+          }
+        },
+        {
+          "id": "r2x",
+          "owner": "p1",
+          "payer": "Invented Weavers Pension Fund",
+          "gross": "6105.49",
+          "taxable": "5880.40",
+          "taxable_not_determined": false,
+          "capital_gain": null,
+          "federal_withheld": "588.30",
+          "unrealized_appreciation": null,
+          "code": "Normal7",
+          "ira": false,
+          "other": null,
+          "employee_contributions": "3800.50",
+          "roth_rollover": null,
+          "local_withheld": null,
+          "moved_or_given": false,
+          "source": "IraOrRegularPayments",
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "r2xs1",
+                "withheld": "140.10",
+                "state": "NY",
+                "distribution": "6105.49"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "ny.has_city_living_quarters",
+      "of": "return/r1",
+      "value": false,
+      "working": "IT-201 (2023) and its instructions, Item E: no living quarters in New York City: No"
+    },
+    {
+      "fact": "ny.days_in_city",
+      "of": "return/r1",
+      "value": 0,
+      "working": "IT-201 (2023) and its instructions, Item E: the number of days is entered with a Yes on line E(1). There is no Yes, so line E(2) is left blank"
+    },
+    {
+      "fact": "us.wages",
+      "value": "75240",
+      "working": "Form 1040 line 1a, W-2 box 1: 75,240.40, rounded to 75,240"
+    },
+    {
+      "fact": "us.pension_payments_shown",
+      "value": "15526",
+      "working": "Form 1040 line 5a: both pensions are partly taxable, so the total of Form 1099-R box 1: 9,420.50 + 6,105.49 = 15,525.99, rounded to 15,526"
+    },
+    {
+      "fact": "us.pensions",
+      "value": "14791",
+      "working": "Form 1040 line 5b, Form 1099-R box 2a: 8,910.25 + 5,880.40 = 14,790.65, rounded to 14,791"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "90031",
+      "working": "Form 1040 line 9: 75,240 + 14,791"
+    },
+    {
+      "fact": "us.agi",
+      "value": "90031",
+      "working": "Form 1040 line 11: 90,031 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "13850",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: single, 13,850. Not born before January 2, 1959"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "76181",
+      "working": "Form 1040 line 15: 90,031 - 13,850"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "12066",
+      "working": "Form 1040 line 16, 2023 Tax Table (Form 1040 instructions) row 76,150 to 76,200, single column: 12,066"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "12066",
+      "working": "Form 1040 line 24: 12,066, with no credits and no other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "8400",
+      "working": "Form 1040 line 25a, W-2 box 2: 8,400.00, rounded to 8,400"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "1478",
+      "working": "Form 1040 line 25b, Form 1099-R box 4: 890.10 + 588.30 = 1,478.40, rounded to 1,478"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "9878",
+      "working": "Form 1040 line 33: 8,400 (line 25a) + 1,478 (line 25b) + 0 (line 26) + 0 (line 31, from Schedule 3 line 15)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: 9,878 - 12,066, which is not more than 0, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "2188",
+      "working": "Form 1040 line 37: 12,066 - 9,878"
+    },
+    {
+      "fact": "ny.pension_exclusion",
+      "value": "14791",
+      "working": "IT-201 line 29: 59 1/2 on 2020-08-17, before January 1, 2023. 14,791 of pension income is not over 20,000"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "75240",
+      "working": "IT-201 line 33: 90,031 + 0 additions - 14,791"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "67240",
+      "working": "IT-201 lines 35 to 38: 75,240 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3534",
+      "working": "IT-201 line 39: New York AGI is not over 107,650 and taxable income is 65,000 or more, so the New York State tax rate schedule for 2023, single: 600 + 0.055 x (67,240 - 13,900) = 3,533.7, rounded to 3,534"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1: federal AGI of 90,031 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "New York City was not a permanent home of anyone on the return, and nobody spent 184 days or more there"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "3534",
+      "working": "IT-201 line 61: 3,534 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "4070",
+      "working": "IT-201 line 72, Form IT-2 box 17a and Form IT-1099-R box 14, each in whole dollars: 3,700 + 230 + 140 = 4,070"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "4070",
+      "working": "IT-201 line 76: 0 (line 69) + 0 (line 69a) + 4,070 (line 72) + 0 (line 73) + 0 (line 75)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "536",
+      "working": "IT-201 lines 77 and 78: 4,070 - 3,534"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: 3,534 - 4,070, which is not more than 0, so 0"
+    },
+    {
+      "fact": "ny.retirement_form.gross",
+      "of": "retirement_forms/r1x",
+      "value": "9421",
+      "working": "Form IT-1099-R box 1: 9,420.50, rounded to 9,421. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.taxable",
+      "of": "retirement_forms/r1x",
+      "value": "8910",
+      "working": "Form IT-1099-R box 2a: 8,910.25, rounded to 8,910. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.employee_contributions",
+      "of": "retirement_forms/r1x",
+      "value": "14250",
+      "working": "Form IT-1099-R box 9b: 14,250.49, rounded to 14,250. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form_state.withheld",
+      "of": "retirement_forms.states/r1x/r1xs1",
+      "value": "230",
+      "working": "Form IT-1099-R box 14: 230.20, rounded to 230. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form_state.distribution",
+      "of": "retirement_forms.states/r1x/r1xs1",
+      "value": "9421",
+      "working": "Form IT-1099-R box 16: 9,420.50, rounded to 9,421. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.gross",
+      "of": "retirement_forms/r2x",
+      "value": "6105",
+      "working": "Form IT-1099-R box 1: 6,105.49, rounded to 6,105. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.taxable",
+      "of": "retirement_forms/r2x",
+      "value": "5880",
+      "working": "Form IT-1099-R box 2a: 5,880.40, rounded to 5,880. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.employee_contributions",
+      "of": "retirement_forms/r2x",
+      "value": "3801",
+      "working": "Form IT-1099-R box 9b: 3,800.50, rounded to 3,801. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form_state.withheld",
+      "of": "retirement_forms.states/r2x/r2xs1",
+      "value": "140",
+      "working": "Form IT-1099-R box 14: 140.10, rounded to 140. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form_state.distribution",
+      "of": "retirement_forms.states/r2x/r2xs1",
+      "value": "6105",
+      "working": "Form IT-1099-R box 16: 6,105.49, rounded to 6,105. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    }
+  ]
+}

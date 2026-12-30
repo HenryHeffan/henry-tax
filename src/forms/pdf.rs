@@ -13,6 +13,13 @@ pub enum Put {
     Text(String),
     /// Mark the box that has this name in the PDF. Fields with several boxes give each one a name.
     Check(String),
+    /// Text where there is no field, in points from the bottom left corner of a page.
+    Drawn {
+        page: usize,
+        x: i64,
+        y: i64,
+        text: String,
+    },
 }
 
 /// A field that the form has.
@@ -46,6 +53,11 @@ pub fn fields(pdf: &[u8]) -> Result<BTreeMap<String, Field>, String> {
         .collect())
 }
 
+#[cfg(test)]
+pub fn pages(pdf: &[u8]) -> Result<usize, String> {
+    Ok(load(pdf)?.page_iter().count())
+}
+
 /// What the PDF says it is called, and how many pages it has.
 #[cfg(test)]
 pub fn title(pdf: &[u8]) -> Result<(String, usize), String> {
@@ -69,11 +81,30 @@ pub fn fill(
     copies: &[Vec<(String, Put)>],
     stamp: Option<&str>,
 ) -> Result<Vec<u8>, String> {
-    let (first, others) = copies.split_first().ok_or("there is nothing to fill in")?;
-    let mut document = filled(pdf, first)?;
-    for (number, values) in (2..).zip(others) {
-        add_copy(&mut document, filled(pdf, values)?, number)?;
+    finish(filled_copies(pdf, copies)?, stamp)
+}
+
+/// What to put in one copy of a form, by the name of each field.
+type Values = Vec<(String, Put)>;
+
+/// Several filled forms as one file to print, in this order. Everything we filled in becomes part of
+/// the page, so there is nothing left to edit.
+pub fn bind(forms: &[(&[u8], &[Values])], stamp: Option<&str>) -> Result<Vec<u8>, String> {
+    let mut all: Option<Document> = None;
+    for (pdf, copies) in forms {
+        let mut document = filled_copies(pdf, copies)?;
+        flatten(&mut document)?;
+        match &mut all {
+            Some(all) => {
+                add_pages(all, document)?;
+            }
+            None => all = Some(document),
+        }
     }
+    finish(all.ok_or("there are no forms to print")?, stamp)
+}
+
+fn finish(mut document: Document, stamp: Option<&str>) -> Result<Vec<u8>, String> {
     if let Some(stamp) = stamp {
         stamp_pages(&mut document, stamp)?;
     }
@@ -91,16 +122,30 @@ pub fn fill(
     Ok(saved)
 }
 
+fn filled_copies(pdf: &[u8], copies: &[Vec<(String, Put)>]) -> Result<Document, String> {
+    let (first, others) = copies.split_first().ok_or("there is nothing to fill in")?;
+    let mut document = filled(pdf, first)?;
+    for (number, values) in (2..).zip(others) {
+        add_copy(&mut document, filled(pdf, values)?, number)?;
+    }
+    Ok(document)
+}
+
 fn filled(pdf: &[u8], values: &[(String, Put)]) -> Result<Document, String> {
     let mut document = load(pdf)?;
     let mut raw = raw_fields(&document)?;
     for (name, put) in values {
+        if let Put::Drawn { page, x, y, text } = put {
+            write_at(&mut document, *page, (*x, *y), text)?;
+            continue;
+        }
         let field = raw
             .remove(name)
             .ok_or_else(|| format!("the PDF has no field `{name}`, or it was filled twice"))?;
         let filled = match put {
             Put::Text(text) => write_text(&mut document, &field, text),
             Put::Check(state) => check(&mut document, &field, state),
+            Put::Drawn { .. } => Ok(()),
         };
         filled.map_err(|error| format!("field `{name}`: {error}"))?;
     }
@@ -108,34 +153,8 @@ fn filled(pdf: &[u8], values: &[(String, Put)]) -> Result<Document, String> {
 }
 
 /// Adds the pages and fields of another copy of the same form to the end of a file.
-fn add_copy(document: &mut Document, mut copy: Document, number: usize) -> Result<(), String> {
-    copy.renumber_objects_with(document.max_id + 1);
-    let pages: Vec<ObjectId> = copy.page_iter().collect();
-    let form = copy.get_dictionary(form_id(&copy)?).map_err(text)?;
-    let fields = references(&copy, form, b"Fields");
-
-    let tree = document
-        .catalog()
-        .and_then(|catalog| catalog.get(b"Pages")?.as_reference());
-    let tree = tree.map_err(text)?;
-    for page in &pages {
-        // What a page inherits stays behind with the pages it was inside.
-        for key in [&b"Resources"[..], b"MediaBox", b"CropBox", b"Rotate"] {
-            if let Some(value) = inherited(&copy, *page, key) {
-                dictionary_mut(&mut copy, *page)?.set(key, value);
-            }
-        }
-        let page = dictionary_mut(&mut copy, *page)?;
-        page.set("Parent", tree);
-        // Its place in the outline for screen readers, which the copy doesn't bring along.
-        page.remove(b"StructParents");
-    }
-    document.max_id = copy.max_id;
-    document.objects.extend(copy.objects);
-    append(document, tree, "Kids", &pages)?;
-    let count = document.get_pages().len();
-    let count = i64::try_from(count).map_err(text)?;
-    dictionary_mut(document, tree)?.set("Count", count);
+fn add_copy(document: &mut Document, copy: Document, number: usize) -> Result<(), String> {
+    let fields = add_pages(document, copy)?;
 
     // The copy's fields have the same names as the first one's, so they go inside another.
     let kids = fields.iter().copied().map(Object::Reference).collect();
@@ -148,6 +167,195 @@ fn add_copy(document: &mut Document, mut copy: Document, number: usize) -> Resul
     }
     let form = form_id(document)?;
     append(document, form, "Fields", &[holder])
+}
+
+/// Adds the pages of another file to the end of this one. Returns the other's outermost fields, which
+/// aren't among this one's yet.
+fn add_pages(document: &mut Document, mut other: Document) -> Result<Vec<ObjectId>, String> {
+    other.renumber_objects_with(document.max_id + 1);
+    let pages: Vec<ObjectId> = other.page_iter().collect();
+    let fields = form_id(&other).and_then(|form| {
+        let form = other.get_dictionary(form).map_err(text)?;
+        Ok(references(&other, form, b"Fields"))
+    });
+    let layers = layers(&other);
+
+    let tree = document
+        .catalog()
+        .and_then(|catalog| catalog.get(b"Pages")?.as_reference());
+    let tree = tree.map_err(text)?;
+    for page in &pages {
+        // What a page inherits stays behind with the pages it was inside.
+        for key in [&b"Resources"[..], b"MediaBox", b"CropBox", b"Rotate"] {
+            if let Some(value) = inherited(&other, *page, key) {
+                dictionary_mut(&mut other, *page)?.set(key, value);
+            }
+        }
+        let page = dictionary_mut(&mut other, *page)?;
+        page.set("Parent", tree);
+        // Its place in the outline for screen readers, which doesn't come along.
+        page.remove(b"StructParents");
+    }
+    document.max_id = other.max_id;
+    document.objects.extend(other.objects);
+    append(document, tree, "Kids", &pages)?;
+    let count = document.get_pages().len();
+    let count = i64::try_from(count).map_err(text)?;
+    dictionary_mut(document, tree)?.set("Count", count);
+    if let Some(layers) = layers {
+        add_layers(document, layers)?;
+    }
+    Ok(fields.unwrap_or_default())
+}
+
+/// The file's list of layers, and which are hidden. Without it, every layer shows.
+fn layers(document: &Document) -> Option<Dictionary> {
+    let all = document.catalog().ok()?.get(b"OCProperties").ok()?;
+    let mut all = resolve(document, all).as_dict().ok()?.clone();
+    for (key, inside) in [(&b"OCGs"[..], false), (b"D", true)] {
+        let found = resolve(document, all.get(key).ok()?).clone();
+        debug_assert_eq!(found.as_dict().is_ok(), inside);
+        all.set(key, found);
+    }
+    Some(all)
+}
+
+fn add_layers(document: &mut Document, more: Dictionary) -> Result<(), String> {
+    let joined = match layers(document) {
+        None => more,
+        Some(mut all) => {
+            join(document, &mut all, &more, b"OCGs");
+            let mut shown = all
+                .get(b"D")
+                .and_then(Object::as_dict)
+                .map_err(text)?
+                .clone();
+            let others = more.get(b"D").and_then(Object::as_dict).map_err(text)?;
+            // Which are hidden, which show, and which depend on whether it is printed.
+            for key in [&b"OFF"[..], b"ON", b"AS"] {
+                join(document, &mut shown, others, key);
+            }
+            all.set("D", shown);
+            all
+        }
+    };
+    let catalog = document.catalog_mut().map_err(text)?;
+    catalog.set("OCProperties", joined);
+    Ok(())
+}
+
+/// Adds everything in one dictionary's array to the same array in another.
+fn join(document: &Document, to: &mut Dictionary, from: &Dictionary, key: &[u8]) {
+    let list = |holder: &Dictionary| {
+        let list = holder.get(key).map(|list| resolve(document, list));
+        list.and_then(Object::as_array).cloned().unwrap_or_default()
+    };
+    let mut all = list(to);
+    all.extend(list(from));
+    if !all.is_empty() {
+        to.set(key, all);
+    }
+}
+
+/// Makes what is in the fields part of each page, and removes the fields.
+fn flatten(document: &mut Document) -> Result<(), String> {
+    let pages: Vec<ObjectId> = document.page_iter().collect();
+    for page in pages {
+        let about = document.get_dictionary(page).map_err(text)?;
+        let (widgets, others): (Vec<_>, Vec<_>) = references(document, about, b"Annots")
+            .into_iter()
+            .partition(|id| {
+                let about = document.get_dictionary(*id);
+                about.is_ok_and(|about| name_of(about, b"Subtype").as_deref() == Some("Widget"))
+            });
+        let mut drawing = String::from("Q\n");
+        let mut looks = Dictionary::new();
+        for (number, widget) in widgets.into_iter().enumerate() {
+            if let Some(look) = shown_look(document, widget)? {
+                let name = format!("HenryTax{number}");
+                drawing.push_str(&placed_look(document, widget, look, &name)?);
+                let about = document
+                    .get_object_mut(look)
+                    .and_then(Object::as_stream_mut);
+                let about = &mut about.map_err(text)?.dict;
+                about.set("Type", Object::from("XObject"));
+                about.set("Subtype", Object::from("Form"));
+                looks.set(name, look);
+            }
+        }
+        let others = others.into_iter().map(Object::Reference).collect();
+        dictionary_mut(document, page)?.set("Annots", Object::Array(others));
+        draw_over(document, page, drawing, b"XObject", &looks)?;
+    }
+    let catalog = document.catalog_mut().map_err(text)?;
+    // The outline for screen readers still has the fields in it.
+    for key in ["AcroForm", "StructTreeRoot", "MarkInfo"] {
+        catalog.remove(key.as_bytes());
+    }
+    Ok(())
+}
+
+/// How a field looks now, unless it is hidden or empty.
+fn shown_look(document: &Document, widget: ObjectId) -> Result<Option<ObjectId>, String> {
+    const HIDDEN: i64 = 1 << 1;
+
+    let about = document.get_dictionary(widget).map_err(text)?;
+    let flags = about.get(b"F").and_then(Object::as_i64).unwrap_or(0);
+    let looks = about.get(b"AP").map(|looks| resolve(document, looks));
+    let Ok(looks) = looks.and_then(Object::as_dict) else {
+        return Ok(None);
+    };
+    let Ok(look) = looks.get(b"N") else {
+        return Ok(None);
+    };
+    if flags & HIDDEN != 0 {
+        return Ok(None);
+    }
+    // A box to mark has a look for each state.
+    let look = match resolve(document, look) {
+        Object::Dictionary(states) => {
+            let state = name_of(about, b"AS").filter(|state| state != "Off");
+            let Some(state) = state else {
+                return Ok(None);
+            };
+            states.get(&to_name(&state)?).map_err(text)?
+        }
+        _ => look,
+    };
+    let id = look.as_reference();
+    Ok(Some(id.map_err(|_| "a field's look isn't on its own")?))
+}
+
+/// The drawing commands that put a field's look where the field is.
+fn placed_look(
+    document: &Document,
+    widget: ObjectId,
+    look: ObjectId,
+    name: &str,
+) -> Result<String, String> {
+    let to = corners(document, widget, b"Rect")?;
+    let from = corners(document, look, b"BBox")?;
+    let turned = document.get_object(look).and_then(Object::as_stream);
+    let turned = turned.map_err(text)?.dict.get(b"Matrix");
+    let turned = turned.and_then(Object::as_array).ok();
+    let plain = [100, 0, 0, 100, 0, 0].map(Some);
+    if turned.is_some_and(|turned| !turned.iter().map(points).eq(plain)) {
+        return Err("a field's look is turned".into());
+    }
+    let (width, height) = (from[2] - from[0], from[3] - from[1]);
+    // In millionths, so that every number is whole.
+    let across = (to[2] - to[0]) * 1_000_000 / width;
+    let up = (to[3] - to[1]) * 1_000_000 / height;
+    let x = to[0] * 10_000 - from[0] * across / 100;
+    let y = to[1] * 10_000 - from[1] * up / 100;
+    let [across, up, x, y] = [across, up, x, y].map(millionths);
+    Ok(format!("q {across} 0 0 {up} {x} {y} cm /{name} Do Q\n"))
+}
+
+fn millionths(number: i64) -> String {
+    let sign = if number < 0 { "-" } else { "" };
+    let number = number.unsigned_abs();
+    format!("{sign}{}.{:06}", number / 1_000_000, number % 1_000_000)
 }
 
 /// Adds references to the end of an array.
@@ -179,10 +387,12 @@ fn load(pdf: &[u8]) -> Result<Document, String> {
 /// - The usage rights signature no longer matches, and some viewers then refuse the file.
 /// - Scripts reformat fields, and on IRS forms offer to fetch updates from Adobe.
 fn remove_active_parts(document: &mut Document) -> Result<(), String> {
-    let form = form_id(document)?;
-    let form = dictionary_mut(document, form)?;
-    for key in ["XFA", "SigFlags", "CO", "NeedAppearances"] {
-        form.remove(key.as_bytes());
+    // A form that was made part of its pages has none of these.
+    if let Ok(form) = form_id(document) {
+        let form = dictionary_mut(document, form)?;
+        for key in ["XFA", "SigFlags", "CO", "NeedAppearances"] {
+            form.remove(key.as_bytes());
+        }
     }
     let catalog = document.catalog_mut().map_err(text)?;
     for key in ["Perms", "OpenAction", "AA"] {
@@ -429,6 +639,26 @@ const LARGEST: i64 = 1_000;
 /// Text that is too wide is made smaller, but not smaller than this.
 const SMALLEST: i64 = 400;
 
+/// How wide Helvetica's characters are, from the space to the last of Latin-1. These are the widths
+/// that New York's forms give for Arial.
+#[rustfmt::skip]
+const HELVETICA: [i64; 224] = [
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 350,
+    556, 350, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 350, 611, 350,
+    350, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 350, 500, 667,
+    278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 552,
+    400, 549, 333, 333, 333, 576, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611,
+    667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278,
+    722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611,
+    556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 549, 611, 556, 556, 556, 556, 500, 556, 500,
+];
+
 impl Style {
     /// The look that the form's designer chose for the field.
     fn of(document: &Document, field: &RawField) -> Result<Self, String> {
@@ -466,6 +696,16 @@ impl Style {
             Some(arial) => (arial, resolve(document, arial).as_dict().map_err(text)?),
             None => (font, about),
         };
+        if is_helvetica && !about.has(b"Widths") {
+            return Ok(Self {
+                font: font.clone(),
+                widths: HELVETICA.iter().map(|width| width * 100).collect(),
+                first: 32,
+                size,
+                color,
+                align: field.whole(b"Q").unwrap_or(0),
+            });
+        }
         let widths = about.get(b"Widths").map(|widths| resolve(document, widths));
         let widths = widths
             .and_then(Object::as_array)
@@ -554,48 +794,109 @@ impl Style {
     }
 }
 
-/// Writes large outlined words up the page, and again along its bottom edge.
-fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
-    let hex: String = (to_latin_1(words)?.iter())
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    let font = document.add_object(Dictionary::from_iter([
+/// Writes on a page where there is no field.
+fn write_at(
+    document: &mut Document,
+    page: usize,
+    (x, y): (i64, i64),
+    words: &str,
+) -> Result<(), String> {
+    let hex = hex(words)?;
+    if page == document.page_iter().count() + 1 {
+        add_blank_page(document)?;
+    }
+    let page = document.page_iter().nth(page.saturating_sub(1));
+    let page = page.ok_or("the PDF has no such page")?;
+    let font = helvetica(document, "Helvetica");
+    let fonts = Dictionary::from_iter([("HenryTaxText", Object::Reference(font))]);
+    let after = format!("Q q BT 0 0 0.5 rg /HenryTaxText 8 Tf 1 0 0 1 {x} {y} Tm <{hex}> Tj ET Q");
+    draw_over(document, page, after, b"Font", &fonts)
+}
+
+/// Adds an empty page at the end, for a form that asks for a separate sheet.
+fn add_blank_page(document: &mut Document) -> Result<(), String> {
+    let tree = document
+        .catalog()
+        .and_then(|catalog| catalog.get(b"Pages")?.as_reference());
+    let tree = tree.map_err(text)?;
+    let size = [0, 0, 612, 792].map(Object::Integer).to_vec();
+    let page = document.add_object(Dictionary::from_iter([
+        ("Type", Object::from("Page")),
+        ("Parent", Object::Reference(tree)),
+        ("MediaBox", Object::Array(size)),
+        ("Resources", Object::Dictionary(Dictionary::new())),
+    ]));
+    append(document, tree, "Kids", &[page])?;
+    let count = i64::try_from(document.get_pages().len()).map_err(text)?;
+    dictionary_mut(document, tree)?.set("Count", count);
+    Ok(())
+}
+
+fn hex(words: &str) -> Result<String, String> {
+    let bytes = to_latin_1(words)?;
+    Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
+}
+
+/// One of the fonts that every PDF viewer has.
+fn helvetica(document: &mut Document, name: &str) -> ObjectId {
+    document.add_object(Dictionary::from_iter([
         ("Type", Object::from("Font")),
         ("Subtype", "Type1".into()),
-        ("BaseFont", "Helvetica-Bold".into()),
+        ("BaseFont", name.into()),
         ("Encoding", "WinAnsiEncoding".into()),
-    ]));
-    let before = document.add_object(Stream::new(Dictionary::new(), b"q".to_vec()));
+    ]))
+}
+
+/// Writes large outlined words up the page, and again along its bottom edge.
+fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
+    let hex = hex(words)?;
+    let font = helvetica(document, "Helvetica-Bold");
     let after = format!(
         "Q q BT 1 Tr 1 w 0.8 0.3 0.3 RG /HenryTaxStamp 64 Tf 0.6 0.8 -0.8 0.6 150 170 Tm <{hex}> Tj\n\
          0 Tr 0.8 0 0 rg /HenryTaxStamp 11 Tf 1 0 0 1 250 8 Tm <{hex}> Tj ET Q"
     );
-    let after = document.add_object(Stream::new(Dictionary::new(), after.into_bytes()));
-
+    let fonts = Dictionary::from_iter([("HenryTaxStamp", Object::Reference(font))]);
     let pages: Vec<ObjectId> = document.page_iter().collect();
     for page in pages {
-        let resources = inherited(document, page, b"Resources");
-        let resources = resources.as_ref().and_then(|found| found.as_dict().ok());
-        let mut resources = resources.cloned().unwrap_or_default();
-        let fonts = resources.get(b"Font");
-        let fonts = fonts.and_then(|fonts| resolve(document, fonts).as_dict());
-        let mut fonts = fonts.cloned().unwrap_or_default();
-        fonts.set("HenryTaxStamp", font);
-        resources.set("Font", fonts);
-
-        // A page may leave the drawing state changed, so ours goes outside a saved one.
-        let mut contents = vec![Object::Reference(before)];
-        contents.extend(
-            document
-                .get_page_contents(page)
-                .into_iter()
-                .map(Object::Reference),
-        );
-        contents.push(Object::Reference(after));
-        let page = dictionary_mut(document, page)?;
-        page.set("Resources", resources);
-        page.set("Contents", contents);
+        draw_over(document, page, after.clone(), b"Font", &fonts)?;
     }
+    Ok(())
+}
+
+/// Draws on top of a page. `after` must start with `Q`, because a page may leave the drawing state
+/// changed, so ours goes outside a saved one. It can use these resources of one kind.
+fn draw_over(
+    document: &mut Document,
+    page: ObjectId,
+    after: String,
+    kind: &[u8],
+    needs: &Dictionary,
+) -> Result<(), String> {
+    let before = document.add_object(Stream::new(Dictionary::new(), b"q".to_vec()));
+    let after = document.add_object(Stream::new(Dictionary::new(), after.into_bytes()));
+    let resources = inherited(document, page, b"Resources");
+    let resources = resources.as_ref().and_then(|found| found.as_dict().ok());
+    let mut resources = resources.cloned().unwrap_or_default();
+    let known = resources.get(kind);
+    let known = known.and_then(|known| resolve(document, known).as_dict());
+    let mut known = known.cloned().unwrap_or_default();
+    // `extend` would make a list of two that have the same name, such as our font for a second line.
+    for (name, need) in needs {
+        known.set(name.clone(), need.clone());
+    }
+    resources.set(kind, known);
+
+    let mut contents = vec![Object::Reference(before)];
+    contents.extend(
+        document
+            .get_page_contents(page)
+            .into_iter()
+            .map(Object::Reference),
+    );
+    contents.push(Object::Reference(after));
+    let page = dictionary_mut(document, page)?;
+    page.set("Resources", resources);
+    page.set("Contents", contents);
     Ok(())
 }
 
@@ -621,15 +922,24 @@ fn form_id(document: &Document) -> Result<ObjectId, String> {
 
 /// The width and height of a widget, in hundredths of a point.
 fn size(document: &Document, widget: ObjectId) -> Result<(i64, i64), String> {
-    let widget = document.get_dictionary(widget).map_err(text)?;
-    let corners = widget
-        .get(b"Rect")
-        .map(|corners| resolve(document, corners));
+    let [left, bottom, right, top] = corners(document, widget, b"Rect")?;
+    Ok((right - left, top - bottom))
+}
+
+/// The left, bottom, right and top of a rectangle, in hundredths of a point.
+fn corners(document: &Document, holder: ObjectId, key: &[u8]) -> Result<[i64; 4], String> {
+    let holder = match document.get_object(holder).map_err(text)? {
+        Object::Stream(stream) => &stream.dict,
+        other => other.as_dict().map_err(text)?,
+    };
+    let corners = holder.get(key).map(|corners| resolve(document, corners));
     let corners = corners.and_then(Object::as_array).map_err(text)?;
     let corners: Option<Vec<i64>> = corners.iter().map(points).collect();
     match corners.as_deref() {
         // Either corner can come first.
-        Some([x1, y1, x2, y2]) if x1 != x2 && y1 != y2 => Ok(((x2 - x1).abs(), (y2 - y1).abs())),
+        Some(&[x1, y1, x2, y2]) if x1 != x2 && y1 != y2 => {
+            Ok([x1.min(x2), y1.min(y2), x1.max(x2), y1.max(y2)])
+        }
         _ => Err("has no size".into()),
     }
 }

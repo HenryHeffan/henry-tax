@@ -75,6 +75,8 @@ facts! {
         exemptions_on_interest: Money,
         /// Exemptions that neither used up, and that lower capital gains.
         exemptions_on_gains: Money,
+        /// Pensions that Massachusetts leaves out, because of which government paid them.
+        exempt_pensions: Money,
         /// Whether there are any such exemptions.
         uses_excess_exemptions: bool,
         /// Interest and dividends after exemptions.
