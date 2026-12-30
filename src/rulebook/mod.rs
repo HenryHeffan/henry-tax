@@ -2,7 +2,7 @@
 
 use std::ops::RangeInclusive;
 
-use crate::engine::{Module, Ruleset};
+use crate::engine::{Fact, FactKey, Module, Ruleset};
 use crate::facts;
 use crate::ny;
 use crate::us;
@@ -12,6 +12,28 @@ pub const YEARS: RangeInclusive<u16> = 2023..=2025;
 
 /// Every namespace's facts and rules. Each arrives with its own task.
 pub const MODULES: &[Module] = &[facts::MODULE, us::MODULE, ny::MODULE];
+
+/// A return we prepare, and the two facts that say how it ends.
+#[derive(Clone, Copy, Debug)]
+pub struct FinalResult {
+    pub name: &'static str,
+    pub refund: FactKey,
+    pub owed: FactKey,
+}
+
+/// What everything else is worked out for. These decide which questions matter.
+pub const RESULTS: &[FinalResult] = &[
+    FinalResult {
+        name: "Federal",
+        refund: us::Refund::KEY,
+        owed: us::AmountOwed::KEY,
+    },
+    FinalResult {
+        name: "New York State and City",
+        refund: ny::Refund::KEY,
+        owed: ny::AmountOwed::KEY,
+    },
+];
 
 /// The rules for a year, or why there are none.
 pub fn for_year(year: u16) -> Result<Ruleset, String> {

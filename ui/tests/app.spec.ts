@@ -1,0 +1,84 @@
+// What only a real browser can show: WebAssembly in a worker, saving, privacy and accessibility.
+// Whole returns are tested in src/journey.test.tsx.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+const go = (page: Page, title: string) =>
+  page.getByRole("navigation").getByRole("button", { name: title }).click();
+
+const choose = (page: Page, fact: string, value: string) =>
+  page.locator(`[data-fact="${fact}"] input[value="${value}"]`).check();
+
+test("answers reach the engine, stay on the device and survive a refresh", async ({ page, context, baseURL }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  const mistakes: string[] = [];
+  page.on("pageerror", (error) => mistakes.push(error.message));
+  page.on("console", (message) => message.type() === "error" && mistakes.push(message.text()));
+
+  await page.goto("/");
+  await expect(page.getByText(/answers still needed/).first()).toBeVisible();
+
+  // Everything after this happens with the network off.
+  await context.setOffline(true);
+  const loaded = requests.length;
+  await choose(page, "facts.filing_status", "married_joint");
+  await expect(page.getByText("We only handle single filers so far.").first()).toBeVisible();
+  await choose(page, "facts.filing_status", "single");
+  await expect(page.getByText("We only handle single filers so far.")).toHaveCount(0);
+  await go(page, "Your W-2s");
+  await page.getByRole("button", { name: "Add a W-2" }).click();
+  await page.getByLabel(/^Box 1: /).fill("60,000");
+  await go(page, "Review");
+  await expect(page.getByRole("heading", { name: "Still needed" })).toBeVisible();
+  expect(requests.slice(loaded)).toEqual([]);
+
+  await context.setOffline(false);
+  await go(page, "Your W-2s");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Your W-2s" })).toBeVisible();
+  await expect(page.getByLabel(/^Box 1: /)).toHaveValue("60000");
+  expect(requests.every((url) => url.startsWith(baseURL!))).toBe(true);
+  expect(requests.some((url) => url.includes("60000"))).toBe(false);
+  expect(mistakes).toEqual([]);
+});
+
+test("the page can't connect to anyone else", async ({ page }) => {
+  await page.goto("/");
+  const sent = await page.evaluate(() => fetch("https://example.com/").then(() => "sent", () => "refused"));
+  expect(sent).toBe("refused");
+  const blocked = page.locator('meta[http-equiv="Content-Security-Policy"]');
+  await expect(blocked).toHaveAttribute("content", /connect-src 'self'/);
+});
+
+test("every screen is accessible, on a wide and a narrow page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/answers still needed/).first()).toBeVisible();
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const title of ["About you", "Your W-2s", "Your interest", "What else applies", "New York", "Review"]) {
+      await go(page, title);
+      if (width === 1280 && title === "Your W-2s") await page.getByRole("button", { name: "Add a W-2" }).click();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html]), title).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${title} at ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test("only one tab can change a return", async ({ page, context }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "About you" })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/");
+  await expect(other.getByRole("heading", { name: "henry-tax is open in another tab" })).toBeVisible();
+});
+
+test("deleting everything deletes it", async ({ page }) => {
+  await page.goto("/");
+  await choose(page, "facts.filing_status", "single");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete everything" }).click();
+  await expect(page.locator('[data-fact="facts.filing_status"] input:checked')).toHaveCount(0);
+});

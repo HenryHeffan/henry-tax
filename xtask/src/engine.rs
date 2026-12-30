@@ -1,0 +1,59 @@
+//! Builds the engine for the web app: the WebAssembly, and the TypeScript types that match it.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use crate::ROOT;
+
+const OUTPUT: &str = "ui/src/engine/generated";
+
+pub fn build() -> Result<(), String> {
+    run(cargo().args([
+        "build",
+        "--locked",
+        "--release",
+        "-p",
+        "henry-tax-wasm",
+        "--target=wasm32-unknown-unknown",
+    ]))?;
+    let output = Path::new(ROOT).join(OUTPUT);
+    let module = target_folder()?.join("wasm32-unknown-unknown/release/henry_tax_wasm.wasm");
+    run(Command::new("wasm-bindgen")
+        .args(["--target=web", "--out-dir"])
+        .arg(&output)
+        .arg(&module))?;
+    let types = read(cargo().args(["run", "--locked", "--quiet", "-p", "henry-tax-cli", "types"]))?;
+    fs::write(output.join("types.ts"), types).map_err(|error| format!("types.ts: {error}"))
+}
+
+/// It can be moved with a setting or an environment variable, so cargo has to say.
+fn target_folder() -> Result<PathBuf, String> {
+    let about = read(cargo().args(["metadata", "--locked", "--no-deps", "--format-version=1"]))?;
+    let folder = about
+        .split_once(r#""target_directory":""#)
+        .and_then(|(_, rest)| rest.split_once('"'));
+    let (folder, _) = folder.ok_or("cargo didn't say where its target folder is")?;
+    Ok(folder.replace(r"\\", r"\").into())
+}
+
+fn cargo() -> Command {
+    Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
+}
+
+fn run(command: &mut Command) -> Result<(), String> {
+    read(command.stdout(Stdio::inherit())).map(|_| ())
+}
+
+fn read(command: &mut Command) -> Result<String, String> {
+    let name = command.get_program().to_string_lossy().into_owned();
+    let output = command
+        .current_dir(ROOT)
+        .stderr(Stdio::inherit())
+        .output()
+        .map_err(|error| format!("could not start {name}: {error}"))?;
+    if !output.status.success() {
+        return Err(format!("{name} failed"));
+    }
+    String::from_utf8(output.stdout).map_err(|error| error.to_string())
+}

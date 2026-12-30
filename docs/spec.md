@@ -583,6 +583,9 @@ People design the screens. The engine doesn’t decide wording, order or groupin
 | `explain(fact)` | The rules, inputs and citations behind a value |
 
 - Start with who is in the household, where people lived and worked, and a “which of these apply to you?” checklist. These switch on topics and states, and detect unsupported situations early.
+- **The engine describes itself, and the interface never keeps its own copy.** Questions, box labels, codes, lists and results come from `describe(year)` in `src/api`. The TypeScript types, including the name of every fact, list and code, are generated from the Rust code each time the app is built, and aren’t committed. So a screen that names a fact that no longer exists doesn’t compile.
+- A question that no screen has placed appears on a “More questions” screen, and a test fails until it gets a proper place.
+- Tests enter whole hand-worked cases from `cases/` through the real screens, and compare the results.
 - Each screen lists the facts it collects. Common topics get designed, batched screens. Uncommon ones stay hidden until relevant.
 - A state can add fields to an existing screen, such as the source state of tax-exempt interest. Anything left over goes on that state’s own screen.
 - Every world fact also has a plain fallback question. Before the review page, ask for anything still in `needed_now`.

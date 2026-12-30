@@ -5,7 +5,7 @@ use std::fmt;
 
 use super::fact::{EntityId, FactInfo, FactKey, FactRef, ItemRef, Scope, Subject};
 use super::param::ParamInfo;
-use super::rule::{Read, Rule};
+use super::rule::{Read, Rule, Years};
 use super::value::Kind;
 
 /// What one part of the library declares, such as a tax topic or a state.
@@ -53,6 +53,18 @@ pub struct ListInfo {
     /// The fact that holds the owner's id. `None` if the items belong to the whole household, or
     /// are inside another item.
     pub belongs_to: Option<FactKey>,
+    /// What one item is, in a sentence.
+    pub about: &'static str,
+    /// The box or line it is copied from, which can change from year to year.
+    pub paper: &'static [(Years, &'static str)],
+}
+
+impl ListInfo {
+    /// The box or line it is copied from in this year.
+    pub fn label(&self, year: u16) -> Option<&'static str> {
+        let (_, label) = self.paper.iter().find(|(years, _)| years.contain(year))?;
+        Some(label)
+    }
 }
 
 /// The facts and rules that apply in one tax year. Making one checks that they fit together.

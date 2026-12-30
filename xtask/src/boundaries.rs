@@ -20,6 +20,8 @@ const ALLOWED: &[(&str, &[&str])] = &[
     ("ny", &["engine", "facts", "scenario", "us"]),
     ("save", &["engine"]),
     ("rulebook", &["engine", "facts", "us", "ga", "ma", "ny"]),
+    // The public interface. It turns the rest into JSON, and has no tax logic.
+    ("api", &["engine", "rulebook", "save"]),
     ("optimizer", &["engine", "facts"]),
     ("forms", &["engine", "facts"]),
     // For developing this repository, and never part of a release.

@@ -15,11 +15,14 @@ autoexamples = false
 lint = ["cases"]
 # The test case runner, used by the developer command line tool.
 cases = []
+# TypeScript types for the replies in `api`, used to build the web app.
+types = ["dep:ts-rs"]
 
 [dependencies]
 henry-tax-macros.workspace = true
-serde = "1.0.230"
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+ts-rs = { version = "12.0.1", optional = true, default-features = false, features = ["serde-compat"] }
 
 [dev-dependencies]
 jsonschema = { version = "0.68.0", default-features = false }

@@ -12,6 +12,8 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 henry-tax.workspace = true
+# The same version as the `wasm-bindgen` program, which refuses to work with any other.
+wasm-bindgen = "=0.2.131"
 
 [lints]
 workspace = true

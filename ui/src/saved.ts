@@ -1,0 +1,149 @@
+// Changes a saved return. Its format belongs to the engine, which checks it every time. This file
+// only knows how things are nested, and learns every name from the engine's description.
+import type { Description, FactDescription, ListDescription } from "./engine/generated/types";
+
+export type Value = string | number | boolean | null;
+/** A return, a person or an item in a list: its id, its answers and the lists inside it. */
+export type Holder = { [name: string]: unknown };
+export type Item = Holder & { id: string };
+export type Items = { complete?: boolean; items: Item[] };
+export type Saved = { format: number; year: number; household: Holder };
+
+/** One person filing one return, with nothing answered. More people aren't supported yet. */
+export function empty(year: number, format: number): Saved {
+  return {
+    format,
+    year,
+    household: {
+      returns: [{ id: "r1", people: ["p1"], dependents: [] }],
+      people: [{ id: "p1" }],
+    },
+  };
+}
+
+function descend(description: Description, holder: Holder, list: string, ids: string[]): Item | undefined {
+  const about = description.lists.find((found) => found.list === list);
+  if (!about) return undefined;
+  const outer = about.inside === "household" ? holder : descend(description, holder, about.inside, ids.slice(0, -1));
+  const items = outer?.[about.name] as Items | undefined;
+  return items?.items.find((item) => item.id === ids.at(-1));
+}
+
+/** What `of` names, such as `person/p1` or `w2s.states/w1/s1`. */
+export function find(description: Description, saved: Saved, of: string): Holder | undefined {
+  const [kind = "", ...ids] = of.split("/");
+  const { household } = saved;
+  if (kind === "household") return household;
+  if (kind === "return" || kind === "person") {
+    const all = household[kind === "return" ? "returns" : "people"] as Item[];
+    return all.find((item) => item.id === ids[0]);
+  }
+  return descend(description, household, kind, ids);
+}
+
+export function answerTo(description: Description, saved: Saved, fact: FactDescription, of: string): Value | undefined {
+  return find(description, saved, of)?.[fact.name] as Value | undefined;
+}
+
+type Change = (saved: Saved) => void;
+
+function changed(saved: Saved, change: Change): Saved {
+  const copy = structuredClone(saved);
+  change(copy);
+  return copy;
+}
+
+function held(description: Description, saved: Saved, of: string): Holder {
+  const holder = find(description, saved, of);
+  if (!holder) throw new Error(`there is no ${of}`);
+  return holder;
+}
+
+/** `undefined` means nobody has answered it, which is never the same as zero or no. */
+export function answer(
+  description: Description,
+  saved: Saved,
+  fact: FactDescription,
+  of: string,
+  value: Value | undefined,
+): Saved {
+  return changed(saved, (copy) => {
+    const holder = held(description, copy, of);
+    if (value === undefined) delete holder[fact.name];
+    else holder[fact.name] = value;
+  });
+}
+
+export function listIn(description: Description, saved: Saved, list: ListDescription, of: string): Items {
+  return (find(description, saved, of)?.[list.name] as Items | undefined) ?? { items: [] };
+}
+
+/** The name of an item: `w2s/w1` in the household, or `w2s.states/w1/s1` in that W-2. */
+export function nameOf(list: ListDescription, of: string, id: string): string {
+  const [, ...ids] = of === "household" ? [] : of.split("/");
+  return [list.list, ...ids, id].join("/");
+}
+
+export function addItem(description: Description, saved: Saved, list: ListDescription, of: string): Saved {
+  return changed(saved, (copy) => {
+    const holder = held(description, copy, of);
+    const items = (holder[list.name] ??= { items: [] }) as Items;
+    const used = items.items.map((item) => Number(item.id.slice(1)));
+    const item: Item = { id: `${list.name[0]}${Math.max(0, ...used) + 1}` };
+    // With one person there is nobody else it could belong to. With more, it is a question.
+    const owner = description.facts.find((fact) => fact.fact === list.owner);
+    const people = copy.household.people as Item[];
+    if (owner && people.length === 1) item[owner.name] = people[0]?.id;
+    items.items.push(item);
+  });
+}
+
+export function removeItem(description: Description, saved: Saved, list: ListDescription, of: string, id: string): Saved {
+  return changed(saved, (copy) => {
+    const items = held(description, copy, of)[list.name] as Items;
+    items.items = items.items.filter((item) => item.id !== id);
+  });
+}
+
+export function setComplete(
+  description: Description,
+  saved: Saved,
+  list: ListDescription,
+  of: string,
+  complete: boolean,
+): Saved {
+  return changed(saved, (copy) => {
+    const holder = held(description, copy, of);
+    const items = (holder[list.name] ??= { items: [] }) as Items;
+    items.complete = complete;
+  });
+}
+
+/** Everything directly in an item that the paper could still show: its boxes and its lists. */
+export function isCopied(description: Description, item: Holder, list: string): boolean {
+  const boxes = description.facts.filter((fact) => fact.of === list && fact.can_be_blank);
+  const lists = description.lists.filter((inner) => inner.inside === list);
+  return (
+    boxes.every((box) => item[box.name] !== undefined) &&
+    lists.every((inner) => {
+      const items = item[inner.name] as Items | undefined;
+      return items?.complete === true && items.items.every((row) => isCopied(description, row, inner.list));
+    })
+  );
+}
+
+/** The user says that a form is copied in full, so what is still empty is blank on the paper. */
+export function copied(description: Description, saved: Saved, list: ListDescription, of: string): Saved {
+  const fill = (item: Holder, name: string) => {
+    for (const fact of description.facts) {
+      if (fact.of === name && fact.can_be_blank) item[fact.name] ??= null;
+    }
+    for (const inner of description.lists) {
+      if (inner.inside !== name) continue;
+      const items = (item[inner.name] ??= { items: [] }) as Items;
+      items.complete = true;
+      for (const row of items.items) fill(row, inner.list);
+    }
+  };
+  return changed(saved, (copy) => fill(held(description, copy, of), list.list));
+}

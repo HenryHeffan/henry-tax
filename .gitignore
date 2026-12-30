@@ -16,7 +16,7 @@ mutants.out*/
 node_modules/
 dist/
 *.tsbuildinfo
-/crates/wasm/pkg/
+/ui/src/engine/generated/
 
 # Playwright
 playwright-report/

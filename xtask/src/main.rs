@@ -1,6 +1,8 @@
-//! Repository tasks. `cargo xtask check` runs everything GitHub requires.
+//! Repository tasks. `cargo xtask check` runs everything GitHub requires, and
+//! `cargo xtask engine` builds the engine for the web app.
 
 mod boundaries;
+mod engine;
 
 use std::path::Path;
 use std::process::{Command, ExitCode};
@@ -82,13 +84,33 @@ const CHECKS: &[(&str, &[&str])] = &[
     ("licenses and advisories", &["deny", "--locked", "check"]),
 ];
 
+/// The web app's checks, which are npm commands. They need the engine to be built first.
+const WEB_CHECKS: &[(&str, &[&str])] = &[
+    ("web app packages", &["ci", "--no-audit", "--no-fund"]),
+    ("web app types, tests and build", &["run", "check"]),
+    ("web app in a browser", &["run", "browser"]),
+];
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args != ["check"] {
-        eprintln!("usage: cargo xtask check");
-        return ExitCode::from(2);
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    match args.as_slice() {
+        ["check"] => check(),
+        ["engine"] => match engine::build() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        },
+        _ => {
+            eprintln!("usage: cargo xtask <check or engine>");
+            ExitCode::from(2)
+        }
     }
+}
 
+fn check() -> ExitCode {
     let mut failed = failures(CHECKS, run_cargo);
     println!("\n== namespaces");
     let problems = boundaries::check(&Path::new(ROOT).join("src"));
@@ -98,8 +120,15 @@ fn main() -> ExitCode {
     if !problems.is_empty() {
         failed.push("namespaces");
     }
+    println!("\n== web app engine");
+    if let Err(error) = engine::build() {
+        eprintln!("{error}");
+        failed.push("web app engine");
+    }
+    failed.extend(failures(WEB_CHECKS, run_npm));
     if failed.is_empty() {
-        println!("\nAll {} checks passed.", CHECKS.len() + 1);
+        let count = CHECKS.len() + WEB_CHECKS.len() + 2;
+        println!("\nAll {count} checks passed.");
         ExitCode::SUCCESS
     } else {
         eprintln!("\nFailed: {}", failed.join("; "));
@@ -114,7 +143,7 @@ fn failures<'a>(
 ) -> Vec<&'a str> {
     let mut failed = Vec::new();
     for (name, args) in checks {
-        println!("\n== {name}: cargo {}", args.join(" "));
+        println!("\n== {name}: {}", args.join(" "));
         if !run(args) {
             failed.push(*name);
         }
@@ -125,10 +154,20 @@ fn failures<'a>(
 fn run_cargo(args: &[&str]) -> bool {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     // From the workspace root, so that running this in a crate's folder still checks everything.
-    match Command::new(cargo).args(args).current_dir(ROOT).status() {
+    succeeds(Command::new(cargo).args(args).current_dir(ROOT))
+}
+
+fn run_npm(args: &[&str]) -> bool {
+    let folder = Path::new(ROOT).join("ui");
+    succeeds(Command::new("npm").args(args).current_dir(folder))
+}
+
+fn succeeds(command: &mut Command) -> bool {
+    match command.status() {
         Ok(status) => status.success(),
         Err(error) => {
-            eprintln!("could not start cargo: {error}");
+            let name = command.get_program().to_string_lossy();
+            eprintln!("could not start {name}: {error}");
             false
         }
     }

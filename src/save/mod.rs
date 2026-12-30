@@ -4,7 +4,7 @@
 //! answers, choices and results worked out elsewhere. Everything else is worked out again.
 
 mod json;
-mod layout;
+pub mod layout;
 mod read;
 mod schema;
 #[cfg(test)]

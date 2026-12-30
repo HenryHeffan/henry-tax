@@ -292,6 +292,8 @@ impl Nested {
                 scope: #scope,
                 complete: <super::#inside Complete as crate::engine::Fact>::KEY,
                 belongs_to: #owner,
+                about: #about,
+                paper: super::#inside PAPER,
             }
         });
         for field in &self.fields.facts {

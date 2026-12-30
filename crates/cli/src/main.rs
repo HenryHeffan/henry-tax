@@ -5,13 +5,14 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use henry_tax::{cases, lint};
+use henry_tax::{api, cases, lint};
 
 const USAGE: &str = "usage:
   henry-tax-cli cases [file or folder]...  run test cases, from cases/ if none are named
   henry-tax-cli compare <year> <file>      list what differs if a case were for another year
   henry-tax-cli schema <year>              print the JSON Schema for a saved return
-  henry-tax-cli lint                       check the rules for every year";
+  henry-tax-cli lint                       check the rules for every year
+  henry-tax-cli types                      print the TypeScript types for the web app";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,6 +41,10 @@ fn main() -> ExitCode {
             Ok(Ok(schema)) => finish(&[schema.trim_end().to_owned()]),
             Ok(Err(problem)) => fail(&[problem]),
             Err(_) => fail(&[format!("`{year}` isn't a year")]),
+        },
+        ["types"] => match api::typescript() {
+            Ok(types) => finish(&[types.trim_end().to_owned()]),
+            Err(problem) => fail(&[problem]),
         },
         ["lint"] => run_lint(),
         _ => {

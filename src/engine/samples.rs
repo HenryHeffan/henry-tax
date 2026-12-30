@@ -133,6 +133,8 @@ pub mod sale {
                 scope: Scope::Dependent,
                 complete: dependents::Complete::KEY,
                 belongs_to: None,
+                about: "Someone who helps at the sale.",
+                paper: &[],
             }],
         ],
         ..Module::EMPTY

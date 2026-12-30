@@ -3,6 +3,7 @@
 //! Each module below is a namespace. Which ones it may use is listed in
 //! `xtask/src/boundaries.rs` and checked by `cargo xtask check`.
 
+pub mod api;
 #[cfg(feature = "cases")]
 pub mod cases;
 #[allow(
