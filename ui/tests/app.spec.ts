@@ -56,7 +56,7 @@ test("every screen is accessible, on a wide and a narrow page", async ({ page })
   await expect(page.getByText(/answers still needed/).first()).toBeVisible();
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const title of ["About you", "Your W-2s", "Your interest", "What else applies", "New York", "Review"]) {
+    for (const title of ["About you", "Your W-2s", "Your 1099-INTs", "What else applies", "New York", "Review"]) {
       await go(page, title);
       if (width === 1280 && title === "Your W-2s") await page.getByRole("button", { name: "Add a W-2" }).click();
       const { violations } = await new AxeBuilder({ page }).analyze();

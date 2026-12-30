@@ -5,7 +5,7 @@ import { Forms } from "./Forms";
 import { placeOf, Question } from "./Question";
 import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answer, answerTo, empty, type Saved } from "./saved";
-import { type Screen, screensFor } from "./screens";
+import { SCREENS, type Screen, screensFor } from "./screens";
 import { store } from "./store";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
@@ -166,7 +166,7 @@ export function App() {
               </button>
             )}
             {next && (
-              <button type="button" onClick={() => go(next.id)}>
+              <button type="button" className="next" onClick={() => go(next.id)}>
                 Next: {next.title}
               </button>
             )}
@@ -269,5 +269,6 @@ function wordsFor(description: Description, saved: Saved, { fact, of }: About): 
   const items = (saved.household[outer.name] as { items: { id: string }[] } | undefined)?.items ?? [];
   const form = items.findIndex((item) => item.id === id) + 1;
   const box = known?.paper ? `box ${known.paper}, ` : "";
-  return `${outer.name === "w2s" ? "W-2" : "Interest"} ${form}: ${box}${words}`;
+  const one = SCREENS.find((screen) => screen.list?.name === outer.list)?.list?.one ?? outer.about;
+  return `${one} ${form}: ${box}${words}`;
 }

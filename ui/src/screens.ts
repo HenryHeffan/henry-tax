@@ -32,9 +32,9 @@ export const SCREENS: readonly Screen[] = [
   },
   {
     id: "interest",
-    title: "Your interest",
-    intro: "Add interest from each bank or other payer, even if they didn’t send a Form 1099-INT.",
-    list: { name: "interest_forms", one: "Interest", add: "Add interest" },
+    title: "Your 1099-INTs",
+    intro: "Add a 1099-INT for each bank or other payer that paid you interest. If one didn’t send you a form, add one anyway and put the interest in box 1, or in box 3 if it came from US savings bonds or Treasury bonds.",
+    list: { name: "interest_forms", one: "1099-INT", add: "Add a 1099-INT" },
   },
   {
     id: "else",

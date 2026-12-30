@@ -49,7 +49,8 @@ button { font: inherit; font-weight: 600; padding: 0.55rem 1rem; border: 1px sol
 button.secondary { background: var(--card); color: var(--accent); }
 button.quiet, button.link { background: none; border-color: transparent; color: var(--accent); padding: 0.25rem 0; text-decoration: underline; text-underline-offset: 0.2em; font-weight: 500; text-align: left; }
 button.small { padding: 0.35rem 0.75rem; font-size: 0.925rem; }
-.steps { display: flex; justify-content: space-between; flex-direction: row-reverse; gap: 1rem; margin-top: 2rem; }
+.steps { display: flex; gap: 1rem; margin-top: 2rem; }
+.steps .next { margin-left: auto; }
 
 .question { margin-bottom: 1rem; padding: 1.1rem 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
