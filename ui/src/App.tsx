@@ -26,9 +26,9 @@ const PDFS: Screen = {
 type Open = { description: Description; saved: Saved; states: Residency | undefined };
 
 /** Which state each of the engine's returns is for. The federal one is for everybody. */
-const STATE_OF: { [name: string]: State } = { "New York State and City": "NY" };
+const STATE_OF: { [name: string]: State } = { "New York State and City": "NY", "Massachusetts": "MA" };
 /** What the engine calls each state's tax agency. */
-const AGENCIES: { [Name in State]: string } = { NY: "ny" };
+const AGENCIES: { [Name in State]: string } = { NY: "ny", MA: "ma" };
 
 export function App() {
   const [years, setYears] = useState<number[]>([]);

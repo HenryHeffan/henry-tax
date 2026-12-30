@@ -149,6 +149,30 @@ test("the states someone lived in decide whose returns they get", async () => {
   expect(card("New York State and City")).toBeUndefined();
 });
 
+test("a Massachusetts resident gets its questions, and nobody else does", async () => {
+  const user = await open(2025);
+  const asked = (fact: string, of: string) => document.querySelector(`[data-fact="${fact}"][data-of="${of}"]`);
+  await go(user, "Your forms");
+  await user.click(screen.getByLabelText(/^1099-INT/));
+  await go(user, "Your 1099-INTs");
+  const bank = () => asked("facts.interest_forms.massachusetts_bank", "interest_forms/i1");
+  expect(bank()).toBeNull();
+  expect(screen.queryByRole("button", { name: "Massachusetts" })).toBeNull();
+
+  await go(user, "About you");
+  await user.selectOptions(screen.getByLabelText("State"), "Massachusetts");
+  await waitFor(() => expect(card("Massachusetts")).toBeTruthy());
+  expect(card("New York State and City")).toBeUndefined();
+  await go(user, "Massachusetts");
+  await waitFor(() => expect(asked("facts.massachusetts.rent", "return/r1")).toBeTruthy());
+  // These wait until something shows that they matter.
+  expect(asked("facts.massachusetts.has_high_housing_costs", "return/r1")).toBeNull();
+  expect(asked("facts.massachusetts.has_bond_fund_dividends", "return/r1")).toBeNull();
+  expect(asked("facts.massachusetts.refund_applied", "return/r1")).toBeNull();
+  await go(user, "Your 1099-INTs");
+  await waitFor(() => expect(bank()).toBeTruthy());
+});
+
 test("removing a form only asks first when something would be lost", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   const user = await open(2025);

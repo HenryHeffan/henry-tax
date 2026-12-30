@@ -140,10 +140,46 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york.payments",
     ],
   },
+  {
+    id: "massachusetts",
+    title: "Massachusetts",
+    state: "MA",
+    facts: [
+      "facts.massachusetts_person.resident_all_year",
+      "facts.massachusetts_person.health_insurance",
+      "facts.massachusetts_person.insurer",
+      "facts.massachusetts_person.insurer_id",
+      "facts.massachusetts_person.subscriber_number",
+      "facts.massachusetts_person.second_insurer",
+      "facts.massachusetts_person.second_insurer_id",
+      "facts.massachusetts_person.second_subscriber_number",
+      "facts.massachusetts_person.gives_to_campaign_fund",
+      "facts.massachusetts_person.recent_veteran",
+      "facts.massachusetts_person.changed_name",
+      "facts.massachusetts.rent",
+      "facts.massachusetts.gave_other_things",
+      "facts.massachusetts.has_bond_fund_dividends",
+      "facts.massachusetts.has_other_deductions",
+      "facts.massachusetts.has_other_credits",
+      "facts.massachusetts.has_high_housing_costs",
+      "facts.massachusetts.owes_use_tax",
+      "facts.massachusetts.had_digital_assets",
+      "facts.massachusetts.refund_applied",
+      "facts.massachusetts.estimated_payments",
+      "facts.massachusetts.extension_payment",
+    ],
+  },
 ];
 
 /** Questions on a form that only matter to one state's return. */
-export const STATE_FACTS: { readonly [fact: string]: State } = { "facts.retirement_forms.source": "NY" };
+export const STATE_FACTS: { readonly [fact: string]: State } = {
+  "facts.retirement_forms.source": "NY",
+  "facts.retirement_forms.massachusetts_source": "MA",
+  "facts.retirement_forms.payer_id": "MA",
+  "facts.unemployment_forms.payer": "MA",
+  "facts.unemployment_forms.payer_id": "MA",
+  "facts.interest_forms.massachusetts_bank": "MA",
+};
 
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {
@@ -161,7 +197,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind"
+  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.retirement_forms.massachusetts_source" | "facts.massachusetts_person.health_insurance" | "facts.deductions.kind"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -193,6 +229,24 @@ const CODES: Pick<
       "An IRA of your own, or regular payments from any other pension, 401(k), 403(b) or 457 plan, even if you worked for a government",
     SomethingElse:
       "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a former spouse’s private plan, the Thrift Savings Plan, or money you put in after retiring",
+  },
+  "facts.retirement_forms.massachusetts_source": {
+    GovernmentPension:
+      "A pension from the US government or military, or one that you paid into from Massachusetts or a city, town or county in it, including as a survivor. Not an IRA, the Thrift Savings Plan, or a 403(b) or 457 plan",
+    NeverTaxed:
+      "An IRA, 401(k) or other pension or plan, if everything paid into it was left out of your Massachusetts income. Massachusetts doesn’t leave out what you pay into an IRA yourself, even if your federal return did",
+    SomethingElse:
+      "Something else, such as a plan with money that Massachusetts already taxed, a pension from another state, the Thrift Savings Plan, or I don’t know",
+  },
+  "facts.massachusetts_person.health_insurance": {
+    Private: "Private insurance from one company, such as through a job or ConnectorCare, even if the employer is a government",
+    TwoPrivate: "Private insurance from two companies, one after the other",
+    MassHealth: "MassHealth, but not MassHealth Limited",
+    Medicare: "Medicare, with or without a plan that replaces or adds to it",
+    Military: "Military insurance, including Tricare and the VA",
+    OtherProgram: "Another government program",
+    Several: "More than one of these kinds, or more than two companies",
+    NotAllYear: "I didn’t have insurance that meets the standard for the whole year",
   },
   "facts.deductions.kind": {
     PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",

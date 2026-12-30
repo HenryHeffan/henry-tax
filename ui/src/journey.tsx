@@ -107,6 +107,8 @@ const noneOfTheRest = async (user: UserEvent) => {
   }
 };
 
+const RETURNS = ["Federal", "New York State and City"];
+
 /** Answers what is asked, and returns the questions that never came up. */
 export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Promise<string[]> {
   const description = await engine.describe(wanted.year);
@@ -116,7 +118,7 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
   for (const { title, facts = [], list, tick, forms, state, onlyIf } of SCREENS) {
     const about = description.lists.find((found) => found.list === list?.name);
     const items = about ? listIn(description, wanted, about, "household").items : [];
-    if ((list && items.length === 0) || (state && !newYork)) continue;
+    if ((list && items.length === 0) || (state && !(newYork && state === "NY"))) continue;
     const answers = (household.returns as Item[])[0]!;
     if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
     await go(user, title);
@@ -184,7 +186,8 @@ export function testReturns(ids: readonly string[]) {
       const user = await open(wanted.year);
       await fillIn(user, wanted);
       await go(user, "New York");
-      const { returns } = await engine.describe(wanted.year);
+      const returns = (await engine.describe(wanted.year)).returns.filter(({ name }) => RETURNS.includes(name));
+      expect(returns.length).toBe(RETURNS.length);
       for (const about of returns) {
         await waitFor(() => expect(card(about.name)).toBe(about.name + finalLine(wanted, about)));
       }
