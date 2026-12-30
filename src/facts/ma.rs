@@ -5,7 +5,7 @@ use crate::engine::{Money, Person, Return, codes, facts};
 facts! {
     facts.massachusetts, scope = Return {
         /// Rent paid for a main home in Massachusetts.
-        #[ask("How much rent did you (and your spouse, if you file jointly) pay during the year for your main home in Massachusetts (0 if none), leaving out a security deposit, separate charges such as utilities or parking, what a roommate or anyone else paid, and a place you kept while your main home was elsewhere?")]
+        #[ask("How much rent did you (and your spouse, if you file jointly) pay during the year for your main home in Massachusetts (0 if none), leaving out a security deposit or last month's rent paid ahead, fees to a condominium association or a co-op, separate charges such as utilities or parking, what a roommate or anyone else paid, and a place you kept while your main home was elsewhere?")]
         rent: Money,
         /// Whether things given to charity count for more than nothing. Massachusetts leaves out
         /// household goods and used clothing. Only matters if things were given.
@@ -16,13 +16,13 @@ facts! {
         #[ask("Did any of your dividends come from a fund that says part of them is from US government or Massachusetts bonds and isn't taxed by Massachusetts?")]
         has_bond_fund_dividends: bool,
         /// Whether there are Massachusetts deductions that we can't handle.
-        #[ask("Do you want to take any other Massachusetts deduction: more than $150 for commuting (E-ZPass tolls, transit fares or a bicycle), college tuition, interest on an undergraduate student loan that your federal return doesn't deduct, money put into a Massachusetts 529 plan, fees to an adoption agency, gambling losses, or student loan payments that your employer made and that were taxed?")]
+        #[ask("Do you want to take any other Massachusetts deduction: more than $150 for commuting (E-ZPass tolls, transit fares or a bicycle), college tuition, interest on an undergraduate student loan that your federal return doesn't deduct, money put into a Massachusetts 529 plan, fees to an adoption agency, gambling losses, student loan payments that your employer made and that were taxed, costs of donating an organ, income taxed in an earlier year that you had to pay back, pay for an injury as a police officer or firefighter, or anything else on Massachusetts Schedule Y?")]
         has_other_deductions: bool,
         /// Whether there are Massachusetts credits that we can't handle.
         #[ask("Do you want to claim a Massachusetts credit, such as for a spouse who can't look after themselves, tax paid to another state or country, removing lead paint, fixing a septic system, or solar or wind energy?")]
         has_other_credits: bool,
         /// Whether the credit for housing costs might apply. Only matters if someone is 65 or older.
-        #[ask("Did your property tax plus half of your water and sewer bills, or a quarter of your rent if you had no rent subsidy, come to more than a tenth of your income, counting Social Security and pensions that aren't taxed?")]
+        #[ask("Did your property tax plus half of your water and sewer bills, or a quarter of your rent if you had no rent subsidy, come to more than a tenth of your income after your Massachusetts exemptions, counting Social Security and pensions that aren't taxed?")]
         has_high_housing_costs: bool,
         /// Whether sales or use tax is due.
         #[ask("Did you buy anything for use in Massachusetts without paying sales tax, such as online or in another state, that Massachusetts would have taxed?")]
@@ -58,7 +58,7 @@ facts! {
         #[ask("What is your subscriber number (on Form MA 1099-HC, or the identification number on your insurance card)?")]
         subscriber_number: String,
         /// The other insurer, for someone who changed.
-        #[ask("What is the name of the other insurance company (box 1 of its Form MA 1099-HC), in 36 characters or fewer?")]
+        #[ask("What is the name of the other insurance company (box 1 of its Form MA 1099-HC), in 17 characters or fewer?")]
         second_insurer: String,
         /// Its federal identification number. Only the form for 2023 asks for it.
         #[ask("What is the other insurance company's federal identification number (box 2 of its Form MA 1099-HC)?")]
@@ -72,6 +72,9 @@ facts! {
         /// Whether the state should tell its office for veterans about them.
         #[ask("Are you a veteran of active service in Operation Enduring Freedom, Iraqi Freedom, Noble Eagle or Sinai Peninsula, who was discharged under honorable conditions and lived in Massachusetts for the six months before you joined?")]
         recent_veteran: bool,
+        /// Whether they have a minor child who lives elsewhere. Only the form asks.
+        #[ask("Do you have a minor child who doesn't live with you (answer no if your rights as a parent were ended)?")]
+        is_noncustodial_parent: bool,
         /// Whether they have a new legal name.
         #[ask("Did you legally change your name since your last Massachusetts tax return?")]
         changed_name: bool,

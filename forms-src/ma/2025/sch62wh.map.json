@@ -6,8 +6,8 @@
     {"label": "Part 1, 3 and 4, a", "fact": "ma.unemployment_form.payer", "field": ["Part 1, line 3a Payer name", "Part 1, line 4a Payer name"], "format": "text", "longest": 40},
     {"label": "Part 1, 3 and 4, b", "fact": "ma.unemployment_form.payer_id", "field": ["Part 1, line 3b Payer ID number", "Part 1, line 4b Payer ID number"], "format": "digits"},
     {"label": "Part 1, 3 and 4, c", "fact": "ma.unemployment_form.withheld", "field": ["Part 1, line 3c Massachusetts personal income tax withheld", "Part 1, line 4c Massachusetts personal income tax withheld"], "format": "dollars", "blank_if_zero": true},
-    {"label": "Names", "fact": "facts.identity.last_name", "field": "Name(s) as shown on return", "format": "names", "optional": true},
-    {"label": "Identification number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Identification number", "format": "ssn", "optional": true}
+    {"label": "Names", "fact": "facts.identity.last_name", "field": "Name(s) as shown on return", "format": "names", "each_copy": true, "optional": true},
+    {"label": "Identification number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Identification number", "format": "ssn", "each_copy": true, "optional": true}
   ],
   "records": {
     "list": "retirement_forms",

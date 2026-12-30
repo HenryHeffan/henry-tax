@@ -57,6 +57,8 @@
     {"label": "State Election Campaign Fund, Total", "fact": "ma.campaign_fund_gifts", "field": "state election campaign fund contributuion total", "format": "text", "blank_unless": "ma.campaign_fund_gifts"},
     {"label": "Veterans, You", "fact": "facts.massachusetts_person.recent_veteran", "person": 1, "field": "taxpayer", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Veterans, Spouse", "fact": "facts.massachusetts_person.recent_veteran", "person": 2, "field": "spouse", "format": "check", "when": true, "box": "Yes", "optional": true},
+    {"label": "Noncustodial parent, You", "fact": "facts.massachusetts_person.is_noncustodial_parent", "person": 1, "field": "noncustodial parent", "format": "check", "when": true, "box": "Yes", "optional": true},
+    {"label": "Noncustodial parent, Spouse", "fact": "facts.massachusetts_person.is_noncustodial_parent", "person": 2, "field": "noncustodial parent", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Name change, You", "fact": "facts.massachusetts_person.changed_name", "person": 1, "field": "taxpayer name change", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Name change, Spouse", "fact": "facts.massachusetts_person.changed_name", "person": 2, "field": "spouse name change", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Digital assets", "fact": "facts.massachusetts.got_digital_asset_form", "field": "reporting digital assets (see instructions)", "format": "check", "when": true, "box": "Yes", "optional": true},

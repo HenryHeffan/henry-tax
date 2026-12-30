@@ -45,6 +45,12 @@
       "owed": true
     },
     {
+      "title": "If you paid too little during the year",
+      "what": "If you owe more than $400, and your withholding and estimated payments came to less than 80% of your tax, Massachusetts usually adds an amount for underpaying. We don’t work it out. Fill in Form M-2210, which also has the exceptions, add the amount to line 54, and put the form in with your return.",
+      "cite": "2024 Form 1 instructions, “Addition for underpayment of estimated tax”",
+      "owed": true
+    },
+    {
       "title": "Keep a copy",
       "what": "Keep a copy of the return and of everything you send with it.",
       "cite": "General advice, not from the instructions"

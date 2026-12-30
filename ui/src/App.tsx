@@ -245,6 +245,7 @@ export function App() {
             {now.title}
           </h1>
           {now.intro && <p className="intro">{now.intro}</p>}
+          {STATES.filter(residentOf).map((state) => now.also?.[state] && <p className="intro" key={state}>{now.also[state]}</p>)}
           {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
           {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions

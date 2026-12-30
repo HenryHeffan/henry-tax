@@ -12,6 +12,8 @@ export type Screen = {
   tick?: true;
   /** Details that no result depends on, which only go on the forms. The engine says which ones someone’s own forms show. */
   details?: true;
+  /** What to add to the intro for residents of a state. */
+  also?: Partial<Record<State, string>>;
   /** Also shows what only a form needs, such as the name of an insurer. */
   formsNeed?: true;
   /** Only when a return on the screen has a refund. */
@@ -93,6 +95,7 @@ export const SCREENS: readonly Screen[] = [
     id: "deductions",
     title: "Other deductions",
     intro: "Add what you paid during the year. We’ll use these only if they come to more than the standard deduction, and we already count state tax taken from your pay.",
+    also: { MA: "Massachusetts takes off gifts to charity either way, so add those even if they are small." },
     list: { name: "deductions", kind: "Property tax, gifts to charity, large medical bills or other things to deduct", one: "deduction", add: "Add another deduction" },
   },
   {
@@ -201,6 +204,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york.school_district",
       "facts.new_york.school_district_code",
       "facts.massachusetts_person.changed_name",
+      "facts.massachusetts_person.is_noncustodial_parent",
       "facts.massachusetts_person.recent_veteran",
       "facts.massachusetts_person.gives_to_campaign_fund",
       "facts.massachusetts.got_digital_asset_form",
@@ -315,7 +319,7 @@ const CODES: Pick<
     PublicPension414h: "Public employee pension, 414(h)",
     FlexibleBenefits125: "Flexible benefits, IRC 125",
     DisabilityInsurance: "Disability insurance (such as SDI)",
-    FamilyLeaveInsurance: "Paid family leave insurance",
+    FamilyLeaveInsurance: "Paid family or medical leave insurance",
     UnionDues: "Union dues",
     SomethingElse: "Something else, or I don’t know",
   },
@@ -349,7 +353,7 @@ const CODES: Pick<
     MassHealth: "MassHealth, but not MassHealth Limited",
     Medicare: "Medicare, with or without a plan that replaces or adds to it",
     Military: "Military insurance, including Tricare and the VA",
-    OtherProgram: "Another government program",
+    OtherProgram: "Another government program, such as the Indian Health Service (but not the Health Safety Net, which isn’t insurance)",
     Several: "More than one of these kinds, or more than two companies",
     NotAllYear: "I didn’t have insurance that meets the standard for the whole year",
   },
