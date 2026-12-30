@@ -1,6 +1,6 @@
 //! What only a New York return needs to know.
 
-use crate::engine::{Person, Return, facts};
+use crate::engine::{Money, Person, Return, facts};
 
 facts! {
     facts.new_york, scope = Return {
@@ -16,6 +16,9 @@ facts! {
         /// Whether sales or use tax is due.
         #[ask("Did you buy anything for use in New York without paying New York sales tax, such as online or in another state?")]
         owes_use_tax: bool,
+        /// Everything paid directly for the year. Only matters if anything was paid directly.
+        #[ask("How much New York State, New York City and Yonkers income tax did you pay directly for this year, counting estimated payments, any of last year's New York refund that you applied to this year, and anything you paid when asking for more time to file?")]
+        payments: Money,
     }
 }
 

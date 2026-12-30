@@ -1,13 +1,13 @@
 //! Total New York tax, payments, and the refund or amount owed.
 
-use super::unhandled::{EarnedIncomeCredit, OtherPayments, WithheldOn1099s, Yonkers};
+use super::unhandled::{EarnedIncomeCredit, WithheldOn1099s, Yonkers};
 use super::{
-    AmountOwed, Refund, RefundableCredits, StateWithheld, TaxAfterCredits, TotalLocalTax,
-    TotalPayments, TotalStateTax, TotalTax, UseTax, city,
+    AmountOwed, EstimatedPayments, Refund, RefundableCredits, StateWithheld, TaxAfterCredits,
+    TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax, city,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::w2s::{localities, states};
-use crate::facts::{State, TaxPlace, retirement_forms, w2s};
+use crate::facts::{self, State, TaxPlace, retirement_forms, w2s};
 
 // The other state taxes on line 45 stop the return.
 #[rule(
@@ -87,6 +87,23 @@ pub fn city_withheld(
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
+// The amount is only asked for once someone says that they paid something directly.
+#[rule(
+    fact = EstimatedPayments,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 75",
+)]
+fn estimated_payments(
+    any: In<facts::MadeOtherPayments>,
+    paid: In<facts::new_york::Payments>,
+) -> Eval<Money> {
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    Ok(paid.get()?.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
 #[rule(
     fact = TotalPayments,
     scope = Return,
@@ -101,20 +118,20 @@ fn total_payments(
     school_rate: In<city::SchoolCreditRateReduction>,
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
-    other: In<OtherPayments>,
+    estimated: In<EstimatedPayments>,
     interest: In<WithheldOn1099s>,
 ) -> Eval<Money> {
-    let (state, city, school, school_rate, credits, ..) = read_all!(
+    let (state, city, school, school_rate, credits, _, estimated, _) = read_all!(
         state,
         city,
         school,
         school_rate,
         credits,
         earned_income,
-        other,
+        estimated,
         interest
     )?;
-    Ok(state + city + school + school_rate + credits)
+    Ok(state + city + school + school_rate + credits + estimated)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form IT-201, lines 77 and 78")]
@@ -134,6 +151,7 @@ pub const RULES: &[Rule] = &[
     TOTAL_LOCAL_TAX,
     TOTAL_TAX,
     STATE_WITHHELD,
+    ESTIMATED_PAYMENTS,
     CITY_WITHHELD,
     TOTAL_PAYMENTS,
     REFUND,

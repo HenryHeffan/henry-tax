@@ -54,6 +54,7 @@
     {"label": "69a", "fact": "ny.city.school_credit_rate_reduction", "field": "Line69a", "format": "dollars", "blank_if_zero": true},
     {"label": "72", "fact": "ny.state_withheld", "field": "Line72", "format": "dollars", "blank_if_zero": true},
     {"label": "73", "fact": "ny.city.withheld", "field": "Line73", "format": "dollars", "blank_if_zero": true},
+    {"label": "75", "fact": "ny.estimated_payments", "field": "Line75", "format": "dollars", "blank_if_zero": true},
     {"label": "76", "fact": "ny.total_payments", "field": "Line76", "format": "dollars"},
     {"label": "77", "fact": "ny.refund", "field": "Line77", "format": "dollars", "blank_if_zero": true},
     {"label": "78", "fact": "ny.refund", "field": "Line78", "format": "dollars", "blank_if_zero": true},

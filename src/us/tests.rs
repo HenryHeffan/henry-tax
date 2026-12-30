@@ -298,9 +298,42 @@ fn credits_and_other_taxes() {
     assert_eq!(dollars::<TotalIncome>(&adjusted), Money::dollars(60_150));
     assert_eq!(dollars::<Agi>(&adjusted), Money::dollars(60_145));
     let paid = worker(2025)
-        .set::<OtherPayments>(Money::dollars(3))
+        .set::<EstimatedPayments>(Money::dollars(3))
+        .set::<ExtensionPayment>(Money::dollars(20))
         .set::<RefundableCredits>(Money::dollars(4));
-    assert_eq!(dollars::<TotalPayments>(&paid), Money::dollars(7_007));
+    assert_eq!(dollars::<TotalPayments>(&paid), Money::dollars(7_027));
+}
+
+#[test]
+fn payments_made_directly() {
+    for year in YEARS {
+        // Nobody is asked for an amount unless they paid something.
+        let paid = |estimated, extension| {
+            worker(year)
+                .set::<facts::MadeOtherPayments>(true)
+                .set::<facts::EstimatedPayments>(Money::cents(estimated))
+                .set::<facts::ExtensionPayment>(Money::cents(extension))
+        };
+        assert_eq!(dollars::<EstimatedPayments>(&worker(year)), Money::ZERO);
+        assert_eq!(dollars::<ExtensionPayment>(&worker(year)), Money::ZERO);
+        assert_eq!(worker(year).eval::<needs::Schedule3>(), Ok(false));
+        let both = paid(100_049, 30_050);
+        assert_eq!(dollars::<EstimatedPayments>(&both), Money::dollars(1_000));
+        assert_eq!(dollars::<ExtensionPayment>(&both), Money::dollars(301));
+        assert_eq!(dollars::<TotalPayments>(&both), Money::dollars(8_301));
+        assert_eq!(both.eval::<needs::Schedule3>(), Ok(true));
+        assert_eq!(paid(100_000, 0).eval::<needs::Schedule3>(), Ok(false));
+        let asked = worker(year)
+            .set::<facts::MadeOtherPayments>(true)
+            .blocked::<Refund>();
+        assert_eq!(
+            asked,
+            [
+                "facts.estimated_payments of return/r1",
+                "facts.extension_payment of return/r1"
+            ]
+        );
+    }
 }
 
 /// Checks that a change to an ordinary return stops the refund, for one reason only.
@@ -320,10 +353,6 @@ fn answers_that_stop_the_return() {
     stops(|s| s.set::<facts::HasOtherIncome>(true), "other_income");
     stops(|s| s.set::<facts::HasAdjustments>(true), "adjustments");
     stops(|s| s.set::<facts::OwesOtherTaxes>(true), "other_taxes");
-    stops(
-        |s| s.set::<facts::MadeOtherPayments>(true),
-        "other_payments",
-    );
     stops(
         |s| s.set::<facts::HasForeignAccounts>(true),
         "unhandled.foreign_accounts",

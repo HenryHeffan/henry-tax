@@ -62,7 +62,7 @@ fn state_income_tax_paid(
         dividends.sum(dividend_forms::StateWithheld)?,
         retirement.sum(retirement_forms::states::Withheld)?,
         retirement_local.sum(retirement_forms::LocalWithheld)?,
-        total(earlier, DeductionKind::EarlierStateTax)?,
+        total(earlier, DeductionKind::StateTaxPaidDirectly)?,
     ];
     Ok(dollars(parts.into_iter().sum()))
 }
@@ -387,7 +387,7 @@ outcomes! {
         GiftOfMoney => GIFTS_OF_MONEY,
         GiftOfThings => GIFTS_OF_THINGS,
         Medical => MEDICAL_EXPENSES,
-        EarlierStateTax => STATE_INCOME_TAX_PAID,
+        StateTaxPaidDirectly => STATE_INCOME_TAX_PAID,
         UnionDues => "Only New York lets people deduct them.",
         SomethingElse => OTHER_DEDUCTIONS,
     }

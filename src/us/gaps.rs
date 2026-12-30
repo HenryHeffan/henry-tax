@@ -1,7 +1,7 @@
 //! Federal law that we don't handle yet, and what detects it.
 
 use super::{
-    Adjustments, NonrefundableCredits, OtherIncome, OtherPayments, OtherTaxes, RefundableCredits,
+    Adjustments, NonrefundableCredits, OtherIncome, OtherTaxes, RefundableCredits,
     TemporaryDeductions, found, unhandled,
 };
 use crate::engine::{Money, Rule, unsupported};
@@ -60,15 +60,6 @@ unsupported! {
     otherwise = Money::ZERO,
     effect = MayOverpay,
     reason = "We can't work out tax credits yet.",
-}
-
-unsupported! {
-    fact = OtherPayments,
-    years = 2023..,
-    applies_if = facts::MadeOtherPayments,
-    otherwise = Money::ZERO,
-    effect = MayOverpay,
-    reason = "We only count tax that was withheld so far.",
 }
 
 unsupported! {
@@ -348,7 +339,6 @@ pub const RULES: &[Rule] = &[
     NONREFUNDABLE_CREDITS,
     OTHER_TAXES,
     REFUNDABLE_CREDITS,
-    OTHER_PAYMENTS,
     OTHER_STATUS,
     DEPENDENTS,
     CLAIMED_BY_SOMEONE,

@@ -1,6 +1,6 @@
 //! How a return is filed, who is on it, and what else is going on.
 
-use crate::engine::{Date, Person, Return, choice, facts};
+use crate::engine::{Date, Money, Person, Return, choice, facts};
 
 choice! {
     /// How the return is filed.
@@ -71,6 +71,13 @@ facts! {
         /// Whether anything was paid other than through withholding.
         #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
         made_other_payments: bool,
+        /// Estimated federal tax paid for the year. Only matters if anything was paid directly.
+        // Line 26 includes a refund that was applied to the year.
+        #[ask("How much estimated federal tax did you pay for this year, counting any payment made the next January and any of last year's federal refund that you applied to this year, but only your share of payments made jointly with a former spouse?")]
+        estimated_payments: Money,
+        /// What was paid when asking for more time to file. Only matters if anything was paid directly.
+        #[ask("How much did you pay the IRS when you asked for more time to file this return, without any card fee?")]
+        extension_payment: Money,
         /// Whether anyone had money or a trust abroad.
         #[ask("Did you have a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]
         has_foreign_accounts: bool,

@@ -3,7 +3,9 @@
   "needed_if": "us.needs.schedule_3",
   "lines": [
     {"label": "1", "fact": "us.foreign_tax_credit", "field": "topmostSubform[0].Page1[0].f1_03[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "8", "fact": "us.total_nonrefundable_credits", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"}
+    {"label": "8", "fact": "us.total_nonrefundable_credits", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"},
+    {"label": "10", "fact": "us.extension_payment", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "15", "fact": "us.extension_payment", "field": "topmostSubform[0].Page1[0].f1_39[0]", "format": "dollars", "blank_if_zero": true}
   ],
   "unplaced": [
     {"fact": "us.nonrefundable_credits", "why": "It mixes lines 2 to 7. Each needs a fact of its own.", "must_be_zero": true}

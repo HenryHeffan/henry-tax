@@ -4,12 +4,12 @@ use super::unhandled::{
     EarnedIncomeCredit, ExcessSocialSecurity, SpecialDividends, SpecialInterest,
 };
 use super::{
-    AdditionalMedicareWithheld, AmountOwed, OtherPayments, Refund, RefundableCredits,
-    TotalPayments, TotalTax, TotalWithheld, WithheldFromWages, WithheldOn1099s,
+    AdditionalMedicareWithheld, AmountOwed, EstimatedPayments, ExtensionPayment, Refund,
+    RefundableCredits, TotalPayments, TotalTax, TotalWithheld, WithheldFromWages, WithheldOn1099s,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::{
-    BenefitForms, DividendForms, InterestForms, RetirementForms, W2s, benefit_forms,
+    self, BenefitForms, DividendForms, InterestForms, RetirementForms, W2s, benefit_forms,
     dividend_forms, interest_forms, retirement_forms, w2s,
 };
 
@@ -61,6 +61,39 @@ fn total_withheld(
     Ok(wages + other_forms + medicare)
 }
 
+// The amounts are only asked for once someone says that they paid something directly.
+#[rule(
+    fact = EstimatedPayments,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 26",
+)]
+fn estimated_payments(
+    any: In<facts::MadeOtherPayments>,
+    paid: In<facts::EstimatedPayments>,
+) -> Eval<Money> {
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    Ok(paid.get()?.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = ExtensionPayment,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule 3 (Form 1040), line 10",
+)]
+fn extension_payment(
+    any: In<facts::MadeOtherPayments>,
+    paid: In<facts::ExtensionPayment>,
+) -> Eval<Money> {
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    Ok(paid.get()?.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
 #[rule(
     fact = TotalPayments,
     scope = Return,
@@ -69,14 +102,21 @@ fn total_withheld(
 )]
 fn total_payments(
     withheld: In<TotalWithheld>,
-    other: In<OtherPayments>,
+    estimated: In<EstimatedPayments>,
+    extension: In<ExtensionPayment>,
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
     social_security: In<ExcessSocialSecurity>,
 ) -> Eval<Money> {
-    let (withheld, other, credits, ..) =
-        read_all!(withheld, other, credits, earned_income, social_security)?;
-    Ok(withheld + other + credits)
+    let (withheld, estimated, extension, credits, ..) = read_all!(
+        withheld,
+        estimated,
+        extension,
+        credits,
+        earned_income,
+        social_security
+    )?;
+    Ok(withheld + estimated + extension + credits)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form 1040, lines 34 and 35a")]
@@ -95,6 +135,8 @@ pub const RULES: &[Rule] = &[
     WITHHELD_FROM_WAGES,
     WITHHELD_ON_1099S,
     TOTAL_WITHHELD,
+    ESTIMATED_PAYMENTS,
+    EXTENSION_PAYMENT,
     TOTAL_PAYMENTS,
     REFUND,
     AMOUNT_OWED,

@@ -216,7 +216,7 @@
         {
           "id": "k2",
           "owner": "p2",
-          "kind": "EarlierStateTax",
+          "kind": "StateTaxPaidDirectly",
           "paid_to": "New York State",
           "amount": "742.50"
         },

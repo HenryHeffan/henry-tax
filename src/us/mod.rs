@@ -183,8 +183,10 @@ facts! {
         regular_medicare_tax: Money,
         /// The extra Medicare tax that employers withheld.
         additional_medicare_withheld: Money,
-        /// Estimated tax and other payments made directly.
-        other_payments: Money,
+        /// Estimated tax paid, with any refund applied from the year before.
+        estimated_payments: Money,
+        /// What was paid when asking for more time to file.
+        extension_payment: Money,
         /// Credits that are paid out even when there is no tax.
         refundable_credits: Money,
         /// All the tax withheld.

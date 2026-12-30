@@ -131,15 +131,6 @@ unsupported! {
     reason = "We can't work out the state and city earned income credits yet.",
 }
 
-unsupported! {
-    fact = unhandled::OtherPayments,
-    years = 2023..,
-    applies_if = facts::MadeOtherPayments,
-    otherwise = false,
-    effect = MayOverpay,
-    reason = "We only count tax that was withheld so far.",
-}
-
 pub const RULES: &[Rule] = &[
     OTHER_CHANGES,
     USE_TAX,
@@ -155,5 +146,4 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_PENSION,
     WITHHELD_ON1099S,
     EARNED_INCOME_CREDIT,
-    OTHER_PAYMENTS,
 ];

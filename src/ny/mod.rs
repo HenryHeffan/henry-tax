@@ -94,6 +94,8 @@ facts! {
         total_tax: Money,
         /// New York State tax withheld on every W-2.
         state_withheld: Money,
+        /// Estimated tax and extension payments, for the state and the city.
+        estimated_payments: Money,
         /// Credits that are paid out even when there is no tax, other than the city's.
         refundable_credits: Money,
         /// Total payments.
@@ -201,8 +203,6 @@ facts! {
         withheld_on_1099s: bool,
         /// The state and city earned income credits.
         earned_income_credit: bool,
-        /// Payments other than withholding.
-        other_payments: bool,
     }
 }
 

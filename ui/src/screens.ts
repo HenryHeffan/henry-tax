@@ -101,6 +101,8 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.had_foreign_government_pay",
       "facts.owes_other_taxes",
       "facts.made_other_payments",
+      "facts.estimated_payments",
+      "facts.extension_payment",
       "facts.someone_died",
     ],
   },
@@ -118,6 +120,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york.has_other_changes",
       "facts.new_york.has_other_credits",
       "facts.new_york.owes_use_tax",
+      "facts.new_york.payments",
     ],
   },
 ];
@@ -179,7 +182,7 @@ const CODES: Pick<
     GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
     Medical: "Medical or dental costs that you paid yourself, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
-    EarlierStateTax: "State or city income tax paid with last year’s return or an older one, without penalties or interest",
+    StateTaxPaidDirectly: "State or city income tax that you paid yourself during the year: with last year’s return or an older one, as estimated tax, or with a refund that you applied. Leave out penalties and interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:
       "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",

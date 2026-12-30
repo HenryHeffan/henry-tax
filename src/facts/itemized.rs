@@ -5,7 +5,7 @@ use crate::engine::{Date, EntityId, Money, codes, list};
 codes! {
     /// What a deduction is for.
     DeductionKind {
-        PropertyTax, GiftOfMoney, GiftOfThings, Medical, EarlierStateTax, UnionDues,
+        PropertyTax, GiftOfMoney, GiftOfThings, Medical, StateTaxPaidDirectly, UnionDues,
         SomethingElse,
     }
 }
