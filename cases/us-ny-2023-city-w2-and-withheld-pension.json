@@ -1,0 +1,669 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-city-w2-and-withheld-pension",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form W-2, Instructions for Employee (box 12); 2023 Form IT-2 and the instructions on its back; 2023 Form IT-1099-R and its instructions; 2023 Form IT-201 and its instructions (lines 26 to 80), and the 2023 New York State and City tax tables",
+  "worked_by": "case-writer-2",
+  "pending": true,
+  "note": "A New York City resident of 62 with a job and a private pension, with New York tax withheld from both. The W-2 is Record 1 on one sheet of Form IT-2, and Record 2 stays blank. It has one item in box 12 (12a) and two in box 14 (14a and 14b), so it needs no additional W-2 Record. The pension is Record 1 on one sheet of Form IT-1099-R, and Records 2 and 3 stay blank. New York excludes the whole pension.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1961-02-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": true,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": true,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "41260.50",
+          "federal_withheld": "3900.49",
+          "social_security_wages": "41260.50",
+          "social_security_withheld": "2558.15",
+          "medicare_wages": "41260.50",
+          "medicare_withheld": "598.28",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "DD",
+                "amount": "5210.49"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1o1",
+                "label": "NYSDI",
+                "kind": "DisabilityInsurance",
+                "amount": "31.20"
+              },
+              {
+                "id": "w1o2",
+                "label": "NYPFL",
+                "kind": "FamilyLeaveInsurance",
+                "amount": "187.50"
+              }
+            ]
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "41260.50",
+                "withheld": "1780.50"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "41260.50",
+                "withheld": "1190.49"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "r1x",
+          "owner": "p1",
+          "payer": "Invented Bakers Pension Fund",
+          "gross": "9420.50",
+          "taxable": "9420.50",
+          "taxable_not_determined": false,
+          "capital_gain": null,
+          "federal_withheld": "942.50",
+          "unrealized_appreciation": null,
+          "code": "Normal7",
+          "ira": false,
+          "other": null,
+          "roth_rollover": null,
+          "local_withheld": null,
+          "moved_or_given": false,
+          "source": "IraOrRegularPayments",
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "r1xs1",
+                "withheld": "230.49",
+                "state": "NY"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "41261",
+      "working": "Form 1040 line 1a, W-2 box 1: 41,260.50, rounded to 41,261"
+    },
+    {
+      "fact": "us.total_wages",
+      "value": "41261",
+      "working": "Form 1040 line 1z: 41,261 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.ira_distributions",
+      "value": "0",
+      "working": "Form 1040 line 4b: no taxed IRA payment, 0"
+    },
+    {
+      "fact": "us.pensions",
+      "value": "9421",
+      "working": "Form 1040 line 5b, Form 1099-R box 2a, not an IRA: 9,420.50, rounded to 9,421"
+    },
+    {
+      "fact": "us.pension_payments_shown",
+      "value": "0",
+      "working": "Form 1040 lines 5a and 5b: the only plan payment is fully taxable, so there is no entry on line 5a"
+    },
+    {
+      "fact": "us.early_withdrawal_tax",
+      "value": "0",
+      "working": "Schedule 2 line 8: no Form 1099-R has code 1 in box 7, so 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "50682",
+      "working": "Form 1040 line 9: 41,261 + 9,421"
+    },
+    {
+      "fact": "us.agi",
+      "value": "50682",
+      "working": "Form 1040 line 11: 50,682 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "13850",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: single, 13,850"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "13850",
+      "working": "Form 1040 line 14: 13,850 (line 12) + 0 (line 13)"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "36832",
+      "working": "Form 1040 line 15: 50,682 - 13,850"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "4199",
+      "working": "Form 1040 line 16, 2023 Tax Table row 36,800 to 36,850, single column: 4,199"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 50,682 is not over 578,150, so 81,300; line 6: 0, so lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 41,260.50, rounded to 41,261. Not over 200,000 for single, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 50,682 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "4199",
+      "working": "Form 1040 line 18: 4,199 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "4199",
+      "working": "Form 1040 line 22: 4,199 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "0",
+      "working": "Form 1040 line 23, Schedule 2 line 21: no other taxes, 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "4199",
+      "working": "Form 1040 line 24: 4,199 (line 22) + 0 (line 23)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "3900",
+      "working": "Form 1040 line 25a, W-2 box 2: 3,900.49, rounded to 3,900"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "943",
+      "working": "Form 1040 line 25b, Form 1099-R box 4: 942.50, rounded to 943"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "4843",
+      "working": "Form 1040 line 25d: 3,900 (line 25a) + 943 (line 25b) + 0 (line 25c)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "4843",
+      "working": "Form 1040 line 33: 4,843 (line 25d)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "644",
+      "working": "Form 1040 line 34: 4,843 - 4,199"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 4,199 is not more than payments of 4,843, so 0"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.government_pensions",
+      "value": "0",
+      "working": "IT-201 line 26: no government pension, 0"
+    },
+    {
+      "fact": "ny.person.other_retirement_income",
+      "of": "person/p1",
+      "value": "9421",
+      "working": "IT-201 line 29, taxed IRA and regular plan payments: 9,420.50, rounded to 9,421"
+    },
+    {
+      "fact": "ny.person.turned_59_and_a_half",
+      "of": "person/p1",
+      "value": false,
+      "working": "IT-201 line 29: 59 1/2 on 2020-08-17, which is not in 2023"
+    },
+    {
+      "fact": "ny.person.pension_exclusion",
+      "of": "person/p1",
+      "value": "9421",
+      "working": "IT-201 line 29: 59 1/2 on 2020-08-17, before January 1, 2023. 9,421 is not over 20,000"
+    },
+    {
+      "fact": "ny.pension_exclusion",
+      "value": "9421",
+      "working": "IT-201 line 29: 9,421"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "50682",
+      "working": "IT-201 line 24: 50,682 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "9421",
+      "working": "IT-201 line 32: 0 (line 26) + 0 (line 28) + 9,421 (line 29)"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "41261",
+      "working": "IT-201 line 33: 50,682 - 9,421"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "33261",
+      "working": "IT-201 lines 35 to 38: 41,261 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "1666",
+      "working": "IT-201 line 39: 2023 New York State Tax Table. Table row 33,250 to 33,300, single column: 1,666"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 41,261 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 50,682 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "1666",
+      "working": "IT-201 lines 44 and 46: 1,666 - 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.taxable_income",
+      "value": "33261",
+      "working": "IT-201 line 47: no gift to the Charitable Gifts Trust Fund, so line 38, 33,261"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "1174",
+      "working": "IT-201 line 47a: 2023 New York City Tax Table. Table row 33,250 to 33,300, single column: 1,174"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 4 (single): federal AGI of 50,682 is over 12,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "1174",
+      "working": "IT-201 lines 49 and 54: 1,174 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "2840",
+      "working": "IT-201 line 61: 1,666 state + 1,174 city + 0 use tax"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 50,682 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "69",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (33,261 - 12,000) = 69.47508, rounded to 69"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: New York State tax was withheld from a pension"
+    },
+    {
+      "fact": "ny.w2.wages",
+      "of": "w2s/w1",
+      "value": "41261",
+      "working": "Form IT-2 box 1: 41,260.50, rounded to 41,261. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_coded.amount",
+      "of": "w2s.coded/w1/w1c1",
+      "value": "5210",
+      "working": "Form IT-2 box 12a, code DD: 5,210.49, rounded to 5,210. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_other.amount",
+      "of": "w2s.other/w1/w1o1",
+      "value": "31",
+      "working": "Form IT-2 box 14a, NYSDI: 31.20, rounded to 31. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_other.amount",
+      "of": "w2s.other/w1/w1o2",
+      "value": "188",
+      "working": "Form IT-2 box 14b, NYPFL: 187.50, rounded to 188. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_state.wages",
+      "of": "w2s.states/w1/w1s1",
+      "value": "41261",
+      "working": "Form IT-2 box 16a: 41,260.50, rounded to 41,261. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_state.withheld",
+      "of": "w2s.states/w1/w1s1",
+      "value": "1781",
+      "working": "Form IT-2 box 17a: 1,780.50, rounded to 1,781. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_locality.wages",
+      "of": "w2s.localities/w1/w1l1",
+      "value": "41261",
+      "working": "Form IT-2 box 18, locality a: 41,260.50, rounded to 41,261. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.w2_locality.withheld",
+      "of": "w2s.localities/w1/w1l1",
+      "value": "1190",
+      "working": "Form IT-2 box 19, locality a: 1,190.49, rounded to 1,190. Form IT-2 (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.gross",
+      "of": "retirement_forms/r1x",
+      "value": "9421",
+      "working": "Form IT-1099-R box 1: 9,420.50, rounded to 9,421. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form.taxable",
+      "of": "retirement_forms/r1x",
+      "value": "9421",
+      "working": "Form IT-1099-R box 2a: 9,420.50, rounded to 9,421. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.retirement_form_state.withheld",
+      "of": "retirement_forms.states/r1x/r1xs1",
+      "value": "230",
+      "working": "Form IT-1099-R box 14: 230.49, rounded to 230. Form IT-1099-R (2023) instructions, Entering whole dollar amounts: drop amounts below 50 cents and increase amounts from 50 to 99 cents to the next dollar"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "2011",
+      "working": "IT-201 line 72, W-2 box 17 and Form 1099-R box 14: 1,780.50 + 230.49 = 2,010.99, rounded to 2,011. Adding the rounded amounts on Forms IT-2 and IT-1099-R gives the same: 1,781 + 230 = 2,011"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "1190",
+      "working": "IT-201 line 73, W-2 box 19: 1,190.49, rounded to 1,190"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "3333",
+      "working": "IT-201 line 76: 63 (line 69) + 69 (line 69a) + 2,011 (line 72) + 1,190 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "493",
+      "working": "IT-201 lines 77 and 78: 3,333 - 2,840"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 2,840 is not more than payments of 3,333, so 0"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2023), Instructions for Employee, box 12: the amount with code DD is not taxable, and it needs no other form or line"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 50,682 is not less than 17,640 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it. 2,558.15"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "us.found.special_retirement",
+      "value": false,
+      "working": "Every Form 1099-R has one ordinary code, a clear taxable amount, nothing in boxes 3, 6, 8 or 10, and no money moved or given away"
+    },
+    {
+      "fact": "us.found.taxed_ira_money",
+      "value": false,
+      "working": "No one took a payment from an IRA that holds already taxed money"
+    },
+    {
+      "fact": "us.found.early_withdrawal_exception",
+      "value": false,
+      "working": "No Form 1099-R has code 1"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-R box 17 is blank, and there is no Form 1099-INT or 1099-DIV"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "ny.found.unclear_pension",
+      "value": false,
+      "working": "No one with such payments turned 59 1/2 during the year, and every taxed payment is a government pension, an IRA payment or a regular plan payment"
+    }
+  ]
+}
