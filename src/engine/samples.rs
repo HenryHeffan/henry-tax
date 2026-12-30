@@ -334,7 +334,7 @@ pub mod town {
 
     pub const MODULE: Module = Module {
         facts: &[FACTS, person::FACTS, dependent::FACTS],
-        rules: RULES,
+        rules: &[RULES],
         params: &[PARAMS],
         outcomes: &[STICKER_OUTCOMES],
         ..Module::EMPTY
@@ -382,7 +382,7 @@ pub mod club {
 
     pub const MODULE: Module = Module {
         facts: &[tray::FACTS],
-        rules: RULES,
+        rules: &[RULES],
         outcomes: &[DAY_OUTCOMES],
         ..Module::EMPTY
     };
@@ -689,6 +689,7 @@ mod tests {
             let ruleset = sample.ruleset();
             let evaluation = Evaluation::new(&ruleset, &sample.answers).unwrap();
             let rules = town::MODULE.rules.iter().chain(club::MODULE.rules);
+            let rules = rules.copied().flatten();
             let rules: Vec<_> = rules.filter(|rule| rule.years.contain(year)).collect();
             assert_eq!(rules.len(), 12);
             for rule in rules {
@@ -832,6 +833,8 @@ mod tests {
             town::MODULE
                 .rules
                 .iter()
+                .copied()
+                .flatten()
                 .find(|rule| rule.name == name)
                 .unwrap()
         };

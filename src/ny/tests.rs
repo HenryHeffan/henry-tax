@@ -1,0 +1,328 @@
+//! Tests of the New York rules together. Every person and form here is invented.
+
+use super::*;
+use crate::engine::Fact;
+use crate::facts::w2s::{localities, other, states};
+use crate::facts::{
+    self, Box14Kind, FilingStatus, State, TaxPlace, interest_forms, new_york, new_york_person,
+};
+use crate::scenario::Scenario;
+use crate::us;
+use crate::us::tests::{filer, with_interest, with_w2, worker};
+
+const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
+
+/// Adds the answers that only New York needs.
+fn new_yorker(scenario: Scenario, city: bool) -> Scenario {
+    scenario
+        .set::<new_york::HasOtherChanges>(false)
+        .set::<new_york::HasOtherCredits>(false)
+        .set::<new_york::OwesUseTax>(false)
+        .set::<new_york_person::StateResidentAllYear>(true)
+        .set::<new_york_person::CityResidentAllYear>(city)
+        .set::<new_york_person::CityResidentPartOfYear>(false)
+        .set::<new_york_person::LivedOrWorkedInYonkers>(false)
+}
+
+fn with_state(scenario: Scenario, row: &str, state: State, withheld: Money) -> Scenario {
+    let about = &format!("w2s.states/w1/{row}");
+    scenario
+        .add(about)
+        .set_on::<states::State>(about, state)
+        .set_on::<states::Withheld>(about, withheld)
+}
+
+fn with_place(scenario: Scenario, row: &str, place: TaxPlace, withheld: Money) -> Scenario {
+    let about = &format!("w2s.localities/w1/{row}");
+    scenario
+        .add(about)
+        .set_on::<localities::Place>(about, place)
+        .set_on::<localities::Withheld>(about, withheld)
+}
+
+/// A city resident with wages of $60,000 and interest of $120, with $2,900 withheld for the state
+/// and $2,000 for the city.
+fn city_worker(year: u16) -> Scenario {
+    let scenario = new_yorker(worker(year), true);
+    let scenario = with_state(scenario, "s1", State::NY, Money::dollars(2_900));
+    with_place(scenario, "l1", TaxPlace::NewYorkCity, Money::dollars(2_000))
+}
+
+fn dollars<F: Fact<Value = Money>>(scenario: &Scenario) -> Money {
+    scenario.eval::<F>().unwrap()
+}
+
+fn gap(name: &str) -> String {
+    format!("unsupported ny.{name} of return/r1")
+}
+
+#[test]
+fn a_whole_return() {
+    for year in YEARS {
+        let worker = city_worker(year);
+        // 60,120 - 8,000 = 52,120. Both printed tables have a row from 52,100 to 52,150.
+        assert_eq!(dollars::<TaxableIncome>(&worker), Money::dollars(52_120));
+        assert_eq!(dollars::<IncomeTax>(&worker), Money::dollars(2_702));
+        assert_eq!(dollars::<city::IncomeTax>(&worker), Money::dollars(1_895));
+        assert_eq!(dollars::<HouseholdCredit>(&worker), Money::ZERO);
+        assert_eq!(dollars::<TotalTax>(&worker), Money::dollars(4_597));
+        // 21 + 0.228% of 40,120, which is 91.47, makes 112.47.
+        assert_eq!(dollars::<city::SchoolCredit>(&worker), Money::dollars(63));
+        assert_eq!(
+            dollars::<city::SchoolCreditRateReduction>(&worker),
+            Money::dollars(112)
+        );
+        assert_eq!(dollars::<TotalPayments>(&worker), Money::dollars(5_075));
+        assert_eq!(dollars::<Refund>(&worker), Money::dollars(478));
+        assert_eq!(dollars::<AmountOwed>(&worker), Money::ZERO);
+    }
+}
+
+#[test]
+fn outside_the_city() {
+    let scenario = new_yorker(worker(2025), false);
+    let scenario = with_state(scenario, "s1", State::NY, Money::dollars(2_700));
+    // Tax that was withheld by mistake still comes back.
+    let scenario = with_place(scenario, "l1", TaxPlace::NewYorkCity, Money::dollars(1));
+    let scenario = with_place(scenario, "l2", TaxPlace::SomewhereElse, Money::dollars(50));
+    assert_eq!(dollars::<city::IncomeTax>(&scenario), Money::ZERO);
+    assert_eq!(dollars::<city::HouseholdCredit>(&scenario), Money::ZERO);
+    assert_eq!(dollars::<city::SchoolCredit>(&scenario), Money::ZERO);
+    assert_eq!(
+        dollars::<city::SchoolCreditRateReduction>(&scenario),
+        Money::ZERO
+    );
+    assert_eq!(dollars::<TotalTax>(&scenario), Money::dollars(2_702));
+    assert_eq!(dollars::<TotalPayments>(&scenario), Money::dollars(2_701));
+    assert_eq!(dollars::<AmountOwed>(&scenario), Money::dollars(1));
+    assert_eq!(dollars::<Refund>(&scenario), Money::ZERO);
+}
+
+#[test]
+fn us_bonds_are_not_taxed() {
+    let scenario = with_interest(filer(2025), "i1", Money::ZERO, Money::cents(50_050));
+    let scenario = with_w2(scenario, "w1", Money::dollars(50_000), Money::ZERO);
+    let scenario = new_yorker(scenario, true);
+    assert_eq!(dollars::<us::Agi>(&scenario), Money::dollars(50_501));
+    assert_eq!(dollars::<UsBondInterest>(&scenario), Money::dollars(501));
+    assert_eq!(dollars::<Agi>(&scenario), Money::dollars(50_000));
+    let changed = scenario.set::<OtherChanges>(Money::dollars(-10));
+    assert_eq!(dollars::<Agi>(&changed), Money::dollars(49_990));
+}
+
+#[test]
+fn deductions_never_make_income_negative() {
+    for (agi, taxable) in [(-5, 0), (7_999, 0), (8_000, 0), (8_001, 1)] {
+        let scenario = city_worker(2025).set::<Agi>(Money::dollars(agi));
+        assert_eq!(dollars::<TaxableIncome>(&scenario), Money::dollars(taxable));
+    }
+}
+
+#[test]
+fn household_credits() {
+    for year in YEARS {
+        // Tables 1 and 4: "over" one amount "but not over" the next.
+        for (agi, state, city) in [
+            (-100, 75, 15),
+            (0, 75, 15),
+            (5_000, 75, 15),
+            (5_001, 60, 15),
+            (6_000, 60, 15),
+            (6_001, 50, 15),
+            (7_000, 50, 15),
+            (7_001, 45, 15),
+            (10_000, 45, 15),
+            (10_001, 45, 10),
+            (12_500, 45, 10),
+            (12_501, 45, 0),
+            (20_000, 45, 0),
+            (20_001, 40, 0),
+            (25_000, 40, 0),
+            (25_001, 20, 0),
+            (28_000, 20, 0),
+            (28_001, 0, 0),
+        ] {
+            let scenario = city_worker(year).set::<us::Agi>(Money::dollars(agi));
+            assert_eq!(
+                dollars::<HouseholdCredit>(&scenario),
+                Money::dollars(state),
+                "{agi}"
+            );
+            assert_eq!(
+                dollars::<city::HouseholdCredit>(&scenario),
+                Money::dollars(city),
+                "{agi}"
+            );
+        }
+    }
+    // Neither can go below zero.
+    let scenario = city_worker(2025)
+        .set::<IncomeTax>(Money::dollars(100))
+        .set::<HouseholdCredit>(Money::dollars(75))
+        .set::<city::IncomeTax>(Money::dollars(10))
+        .set::<city::HouseholdCredit>(Money::dollars(15))
+        .set::<UseTax>(Money::dollars(3));
+    assert_eq!(dollars::<TaxAfterCredits>(&scenario), Money::dollars(25));
+    assert_eq!(dollars::<city::TaxAfterCredits>(&scenario), Money::ZERO);
+    assert_eq!(dollars::<TotalTax>(&scenario), Money::dollars(28));
+    let scenario = scenario.set::<HouseholdCredit>(Money::dollars(101));
+    assert_eq!(dollars::<TaxAfterCredits>(&scenario), Money::ZERO);
+}
+
+#[test]
+fn school_tax_credits() {
+    let taxable = |amount| city_worker(2025).set::<TaxableIncome>(Money::dollars(amount));
+    // 0.171% up to 12,000, then 21 plus 0.228% of the rest.
+    for (amount, credit) in [
+        (0, 0),
+        (292, 0),
+        (293, 1),
+        (12_000, 21),
+        (12_001, 21),
+        (13_000, 23),
+    ] {
+        let found = dollars::<city::SchoolCreditRateReduction>(&taxable(amount));
+        assert_eq!(found, Money::dollars(credit), "{amount}");
+    }
+    let income = |amount| {
+        city_worker(2025)
+            .set::<us::Agi>(Money::dollars(amount))
+            .set::<TaxableIncome>(Money::dollars(12_000))
+    };
+    for (amount, fixed, rate) in [
+        (249_999, 63, 21),
+        (250_000, 63, 21),
+        (250_001, 0, 21),
+        (499_999, 0, 21),
+        (500_000, 0, 21),
+        (500_001, 0, 0),
+    ] {
+        let scenario = income(amount);
+        assert_eq!(
+            dollars::<city::SchoolCredit>(&scenario),
+            Money::dollars(fixed)
+        );
+        assert_eq!(
+            dollars::<city::SchoolCreditRateReduction>(&scenario),
+            Money::dollars(rate)
+        );
+    }
+}
+
+#[test]
+fn cents_are_added_before_rounding() {
+    let scenario = with_state(city_worker(2025), "s2", State::NY, Money::cents(30));
+    let scenario = with_state(scenario, "s3", State::NY, Money::cents(20));
+    let scenario = with_place(scenario, "l2", TaxPlace::NewYorkCity, Money::cents(49));
+    assert_eq!(dollars::<StateWithheld>(&scenario), Money::dollars(2_901));
+    assert_eq!(dollars::<city::Withheld>(&scenario), Money::dollars(2_000));
+}
+
+/// Checks that a change to an ordinary return stops the New York refund, for one reason only, and
+/// leaves the federal one alone.
+fn stops(change: impl Fn(Scenario) -> Scenario, name: &str) {
+    for year in YEARS {
+        let changed = change(city_worker(year));
+        assert_eq!(changed.blocked::<Refund>(), [gap(name)], "{year}");
+        assert!(changed.blocked::<us::Refund>().is_empty());
+    }
+}
+
+#[test]
+fn answers_that_stop_the_return() {
+    stops(
+        |s| s.set::<new_york::HasOtherChanges>(true),
+        "other_changes",
+    );
+    stops(
+        |s| s.set::<new_york::HasOtherCredits>(true),
+        "refundable_credits",
+    );
+    stops(|s| s.set::<new_york::OwesUseTax>(true), "use_tax");
+    stops(
+        |s| s.set::<new_york_person::StateResidentAllYear>(false),
+        "unhandled.not_resident_all_year",
+    );
+    stops(
+        |s| s.set::<new_york_person::CityResidentPartOfYear>(true),
+        "unhandled.part_year_city_resident",
+    );
+    stops(
+        |s| s.set::<new_york_person::LivedOrWorkedInYonkers>(true),
+        "unhandled.yonkers",
+    );
+}
+
+#[test]
+fn forms_that_stop_the_return() {
+    let dollar = Money::dollars(1);
+    stops(
+        |s| with_place(s, "l2", TaxPlace::Yonkers, dollar),
+        "unhandled.yonkers",
+    );
+    stops(
+        |s| with_state(s, "s2", State::NJ, dollar),
+        "unhandled.other_state",
+    );
+    stops(
+        |s| s.set_on::<interest_forms::StateWithheld>("interest_forms/i1", dollar),
+        "unhandled.withheld_from_interest",
+    );
+    let with = |scenario: Scenario, kind| {
+        let about = "w2s.other/w1/o1";
+        scenario.add(about).set_on::<other::Kind>(about, kind)
+    };
+    for kind in [Box14Kind::PublicPension414h, Box14Kind::FlexibleBenefits125] {
+        stops(|s| with(s, kind), "unhandled.added_back");
+    }
+    let dues = with(city_worker(2025), Box14Kind::UnionDues);
+    assert!(dues.blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn the_recapture_threshold() {
+    for year in YEARS {
+        for (agi, over) in [(107_649, false), (107_650, false), (107_651, true)] {
+            let scenario = city_worker(year).set::<Agi>(Money::dollars(agi));
+            assert_eq!(scenario.eval::<found::HighIncome>(), Ok(over));
+            let expected: &[String] = if over {
+                &[gap("unhandled.high_income")]
+            } else {
+                &[]
+            };
+            assert_eq!(scenario.blocked::<Refund>(), expected);
+        }
+    }
+}
+
+#[test]
+fn what_stops_the_federal_return_stops_this_one() {
+    for change in [
+        city_worker(2025).set::<facts::HasOtherIncome>(true),
+        city_worker(2025).set::<facts::Itemizes>(true),
+        city_worker(2025).set::<facts::HasDependents>(true),
+        city_worker(2025).set::<FilingStatus>(FilingStatus::HeadOfHousehold),
+        city_worker(2025).set::<facts::person::CanBeClaimed>(true),
+        city_worker(2025).set::<facts::person::NonresidentAlien>(true),
+        city_worker(2025).set::<facts::MadeOtherPayments>(true),
+        city_worker(2025).set::<us::Agi>(Money::dollars(15_000)),
+    ] {
+        assert!(!change.blocked::<us::Refund>().is_empty());
+        assert!(!change.blocked::<Refund>().is_empty());
+    }
+}
+
+#[test]
+fn nothing_is_assumed() {
+    let blocked = worker(2025).blocked::<Refund>();
+    for fact in [
+        "facts.new_york.owes_use_tax of return/r1",
+        "facts.new_york_person.state_resident_all_year of person/p1",
+        "facts.new_york_person.city_resident_all_year of person/p1",
+    ] {
+        assert!(
+            blocked.iter().any(|line| line == fact),
+            "{fact}: {blocked:?}"
+        );
+    }
+}

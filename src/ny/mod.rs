@@ -1,1 +1,128 @@
 //! New York and New York City rules. May read federal facts.
+//!
+//! So far this covers a single person who lived in New York State all year, and either all year
+//! or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
+//! for it. What stops the federal return stops this one too.
+
+mod detect;
+mod gaps;
+mod local;
+mod numbers;
+mod payments;
+mod state;
+
+use crate::engine::{Module, Money, Return, facts};
+
+facts! {
+    ny, scope = Return {
+        /// Interest on US government bonds, which New York doesn't tax.
+        us_bond_interest: Money,
+        /// Other changes that New York makes to federal income.
+        other_changes: Money,
+        /// New York adjusted gross income.
+        agi: Money,
+        /// The New York standard deduction.
+        standard_deduction: Money,
+        /// New York taxable income.
+        taxable_income: Money,
+        /// New York State income tax, before credits.
+        income_tax: Money,
+        /// The household credit.
+        household_credit: Money,
+        /// New York State income tax, after credits.
+        tax_after_credits: Money,
+        /// Sales and use tax.
+        use_tax: Money,
+        /// All New York State and local tax.
+        total_tax: Money,
+        /// New York State tax withheld on every W-2.
+        state_withheld: Money,
+        /// Credits that are paid out even when there is no tax, other than the city's.
+        refundable_credits: Money,
+        /// Total payments.
+        total_payments: Money,
+        /// The amount overpaid, all of which is refunded.
+        refund: Money,
+        /// The amount owed, before any penalty for paying late.
+        amount_owed: Money,
+    }
+}
+
+facts! {
+    ny.city, scope = Return {
+        /// Whether the filer was a New York City resident all year.
+        resident: bool,
+        /// New York City income tax, before credits.
+        income_tax: Money,
+        /// The New York City household credit.
+        household_credit: Money,
+        /// New York City income tax, after credits.
+        tax_after_credits: Money,
+        /// The fixed amount of the school tax credit.
+        school_credit: Money,
+        /// The rate reduction amount of the school tax credit.
+        school_credit_rate_reduction: Money,
+        /// New York City tax withheld on every W-2.
+        withheld: Money,
+    }
+}
+
+facts! {
+    ny.found, scope = Return {
+        /// Whether the filer lived outside New York State at any time.
+        not_resident_all_year: bool,
+        /// Whether the filer was a city resident for part of the year.
+        part_year_city_resident: bool,
+        /// Whether a Yonkers tax might apply.
+        yonkers: bool,
+        /// Whether a W-2 is from another state.
+        other_state: bool,
+        /// Whether a W-2 has an amount that New York adds back to income.
+        added_back: bool,
+        /// Whether a state withheld tax from interest.
+        withheld_from_interest: bool,
+        /// Whether income is high enough for the tax computation worksheets.
+        high_income: bool,
+    }
+}
+
+facts! {
+    // Each is always false. When it can't be, the return stops.
+    ny.unhandled, scope = Return {
+        /// Someone who wasn't a state resident all year.
+        not_resident_all_year: bool,
+        /// Someone who was a city resident for part of the year.
+        part_year_city_resident: bool,
+        /// Yonkers taxes.
+        yonkers: bool,
+        /// Income from another state.
+        other_state: bool,
+        /// Amounts that New York adds back to income.
+        added_back: bool,
+        /// State tax withheld from interest.
+        withheld_from_interest: bool,
+        /// The tax computation worksheets.
+        high_income: bool,
+        /// The state and city earned income credits.
+        earned_income_credit: bool,
+        /// Payments other than withholding.
+        other_payments: bool,
+    }
+}
+
+pub const MODULE: Module = Module {
+    facts: &[FACTS, city::FACTS, found::FACTS, unhandled::FACTS],
+    rules: &[
+        state::RULES,
+        local::RULES,
+        payments::RULES,
+        detect::RULES,
+        gaps::RULES,
+    ],
+    params: &[numbers::PARAMS],
+    outcomes: &[detect::STATE_OUTCOMES, detect::TAX_PLACE_OUTCOMES],
+    ..Module::EMPTY
+};
+
+#[cfg(test)]
+mod tests;

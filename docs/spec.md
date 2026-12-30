@@ -465,7 +465,7 @@ params! {
 }
 ```
 
-A rule reads one with `Param<StandardDeduction>`, like any other input. The files are read while compiling, so a mistake in one stops the build, including a filing status with no number. A number is `Money`, `Rate`, `u32` or `Brackets`.
+A rule reads one with `Param<StandardDeduction>`, like any other input. The files are read while compiling, so a mistake in one stops the build, including a filing status with no number. A number is `Money`, `Rate`, `u32`, `Brackets` or `Schedule`. `Brackets` adds up the slices exactly. A `Schedule` starts each row from the amount printed, as in “$340 plus 4.5% of the excess over $8,500”. New York rounds those amounts, so its tax only matches when we do the same.
 
 Write rates and amounts with cents in quotes, such as `"0.0765"`. Most programs read an unquoted `0.0765` as floating point, so it is rejected. Amounts in whole dollars need no quotes. JSON has no comments, so an entry can have a `note`. Giving the same key twice is an error.
 
@@ -493,6 +493,7 @@ Create one when another rule, a form line, a choice or an explanation needs the 
 - **Losses round by size,** so -10.50 becomes -11. No source we found says this directly: the regulation’s examples are all positive. It only matters for a loss ending in exactly 50 cents. See *Decisions for the project owner*.
 - **Follow the worksheet when it says something else.** Schedule 8812 rounds up to the next $1,000. The student loan worksheet wants a decimal with “at least three places”, so the rule must say how many it keeps.
 - Below the income limit where the IRS requires its tax table, results must match the printed table, which differs slightly from the bracket formula. Test every row.
+- **New York’s printed tables follow its printed schedule,** whose starting amounts are rounded. Working from exact brackets gives a different answer in 510 of the 1,302 rows for a single filer’s state tax, and in 353 for city tax. In the joint column, 22 rows of the state table are $1 away from the printed schedule. Settle that before supporting joint New York returns.
 
 ### Circular definitions
 

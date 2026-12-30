@@ -3,12 +3,15 @@
 use std::ops::RangeInclusive;
 
 use crate::engine::{Module, Ruleset};
+use crate::facts;
+use crate::ny;
+use crate::us;
 
 /// The years we have rules for.
 pub const YEARS: RangeInclusive<u16> = 2023..=2025;
 
 /// Every namespace's facts and rules. Each arrives with its own task.
-pub const MODULES: &[Module] = &[];
+pub const MODULES: &[Module] = &[facts::MODULE, us::MODULE, ny::MODULE];
 
 /// The rules for a year, or why there are none.
 pub fn for_year(year: u16) -> Result<Ruleset, String> {

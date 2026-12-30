@@ -177,7 +177,7 @@ fn a_result_worked_out_elsewhere_replaces_the_rule() {
 #[test]
 fn nobody_is_asked_for_something_they_cannot_answer() {
     let sample = Sample::complete();
-    let gap = |year: u16, rules: &'static [Rule], goal: FactRef| {
+    let gap = |year: u16, rules: &'static [&'static [Rule]], goal: FactRef| {
         let mut modules = MODULES;
         modules[1].rules = rules;
         let ruleset = Ruleset::new(year, &modules, &[]).unwrap();
@@ -202,7 +202,7 @@ fn nobody_is_asked_for_something_they_cannot_answer() {
         gap(2025, all, fact("town.town_share", "p1")),
         ["that fact isn't about this"]
     );
-    let old: &[Rule] = const { &[town::COSTS_V2023] };
+    let old: &[&[Rule]] = const { &[&[town::COSTS_V2023]] };
     assert_eq!(
         gap(2025, old, fact("town.costs", "r")),
         ["no rule works this out for this year"]

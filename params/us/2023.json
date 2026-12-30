@@ -1,0 +1,68 @@
+{
+  "basic_standard_deduction": {
+    "source": "Form 1040 (2023), page 2, standard deduction amounts",
+    "single": 13850,
+    "married_joint": 27700,
+    "married_separate": 13850,
+    "head_of_household": 20800,
+    "surviving_spouse": 27700
+  },
+  "tax_rates": {
+    "source": "Instructions for Form 1040 (2023), Tax Rate Schedules",
+    "single": [[0, "0.10"], [11000, "0.12"], [44725, "0.22"], [95375, "0.24"], [182100, "0.32"], [231250, "0.35"], [578125, "0.37"]],
+    "married_joint": [[0, "0.10"], [22000, "0.12"], [89450, "0.22"], [190750, "0.24"], [364200, "0.32"], [462500, "0.35"], [693750, "0.37"]],
+    "married_separate": [[0, "0.10"], [11000, "0.12"], [44725, "0.22"], [95375, "0.24"], [182100, "0.32"], [231250, "0.35"], [346875, "0.37"]],
+    "head_of_household": [[0, "0.10"], [15700, "0.12"], [59850, "0.22"], [95350, "0.24"], [182100, "0.32"], [231250, "0.35"], [578100, "0.37"]],
+    "surviving_spouse": [[0, "0.10"], [22000, "0.12"], [89450, "0.22"], [190750, "0.24"], [364200, "0.32"], [462500, "0.35"], [693750, "0.37"]]
+  },
+  "tax_table_limit": {
+    "source": "Instructions for Form 1040 (2023), line 16, \"Tax Table or Tax Computation Worksheet\"",
+    "value": 100000
+  },
+  "born_before_for_65": {
+    "source": "Instructions for Form 1040 (2023), line 12, Standard Deduction Chart",
+    "note": "A birthday on January 1 of this year still counts.",
+    "value": 1959
+  },
+  "born_after_for_under_24": {
+    "source": "Instructions for Form 1040 (2023), line 16, \"Form 8615\"",
+    "note": "Someone born on January 1 of this year counts as 24.",
+    "value": 2000
+  },
+  "child_investment_income_limit": {
+    "source": "Instructions for Form 1040 (2023), line 16, \"Form 8615\"",
+    "value": 2500
+  },
+  "born_before_for_25": {
+    "source": "Instructions for Form 1040 (2023), line 27, step for filers without a qualifying child, question 2",
+    "note": "A birthday on January 1 of this year still counts.",
+    "value": 1999
+  },
+  "earned_income_credit_limit": {
+    "source": "Instructions for Form 1040 (2023), line 27, Step 1",
+    "note": "For a single filer with no qualifying children.",
+    "value": 17640
+  },
+  "social_security_tax_limit": {
+    "source": "Instructions for Form 1040 (2023), Schedule 3, line 11",
+    "value": "9932.4"
+  },
+  "elective_deferral_limit": {
+    "source": "Form W-2 (2023), Instructions for Employee, box 12",
+    "value": 22500
+  },
+  "simple_deferral_limit": {
+    "source": "Form W-2 (2023), Instructions for Employee, box 12",
+    "value": 15500
+  },
+  "additional_medicare_tax_threshold": {
+    "source": "Instructions for Form 1040 (2023), Schedule 2, line 11",
+    "note": "For a single filer.",
+    "value": 200000
+  },
+  "net_investment_income_tax_threshold": {
+    "source": "Instructions for Form 1040 (2023), Schedule 2, line 12",
+    "note": "For a single filer.",
+    "value": 200000
+  }
+}

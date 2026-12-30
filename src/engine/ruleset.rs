@@ -13,7 +13,7 @@ use super::value::Kind;
 pub struct Module {
     pub facts: &'static [&'static [FactInfo]],
     pub lists: &'static [&'static [ListInfo]],
-    pub rules: &'static [Rule],
+    pub rules: &'static [&'static [Rule]],
     pub params: &'static [&'static [ParamInfo]],
     pub outcomes: &'static [CodeOutcomes],
 }
@@ -142,7 +142,11 @@ impl Ruleset {
             }
         }
 
-        let all_rules = || modules.iter().flat_map(|module| module.rules);
+        let all_rules = || {
+            modules
+                .iter()
+                .flat_map(|module| module.rules.iter().copied().flatten())
+        };
         let mut rules: BTreeMap<FactKey, Rule> = BTreeMap::new();
         for rule in all_rules().filter(|rule| rule.years.contain(year)) {
             if let Some(other) = rules.insert(rule.fact, *rule) {

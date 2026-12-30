@@ -1,0 +1,68 @@
+{
+  "basic_standard_deduction": {
+    "source": "Form 1040 (2024), page 2, standard deduction amounts",
+    "single": 14600,
+    "married_joint": 29200,
+    "married_separate": 14600,
+    "head_of_household": 21900,
+    "surviving_spouse": 29200
+  },
+  "tax_rates": {
+    "source": "Instructions for Form 1040 (2024), Tax Rate Schedules",
+    "single": [[0, "0.10"], [11600, "0.12"], [47150, "0.22"], [100525, "0.24"], [191950, "0.32"], [243725, "0.35"], [609350, "0.37"]],
+    "married_joint": [[0, "0.10"], [23200, "0.12"], [94300, "0.22"], [201050, "0.24"], [383900, "0.32"], [487450, "0.35"], [731200, "0.37"]],
+    "married_separate": [[0, "0.10"], [11600, "0.12"], [47150, "0.22"], [100525, "0.24"], [191950, "0.32"], [243725, "0.35"], [365600, "0.37"]],
+    "head_of_household": [[0, "0.10"], [16550, "0.12"], [63100, "0.22"], [100500, "0.24"], [191950, "0.32"], [243700, "0.35"], [609350, "0.37"]],
+    "surviving_spouse": [[0, "0.10"], [23200, "0.12"], [94300, "0.22"], [201050, "0.24"], [383900, "0.32"], [487450, "0.35"], [731200, "0.37"]]
+  },
+  "tax_table_limit": {
+    "source": "Instructions for Form 1040 (2024), line 16, \"Tax Table or Tax Computation Worksheet\"",
+    "value": 100000
+  },
+  "born_before_for_65": {
+    "source": "Instructions for Form 1040 (2024), line 12, Standard Deduction Chart",
+    "note": "A birthday on January 1 of this year still counts.",
+    "value": 1960
+  },
+  "born_after_for_under_24": {
+    "source": "Instructions for Form 1040 (2024), line 16, \"Form 8615\"",
+    "note": "Someone born on January 1 of this year counts as 24.",
+    "value": 2001
+  },
+  "child_investment_income_limit": {
+    "source": "Instructions for Form 1040 (2024), line 16, \"Form 8615\"",
+    "value": 2600
+  },
+  "born_before_for_25": {
+    "source": "Instructions for Form 1040 (2024), line 27, step for filers without a qualifying child, question 2",
+    "note": "A birthday on January 1 of this year still counts.",
+    "value": 2000
+  },
+  "earned_income_credit_limit": {
+    "source": "Instructions for Form 1040 (2024), line 27, Step 1",
+    "note": "For a single filer with no qualifying children.",
+    "value": 18591
+  },
+  "social_security_tax_limit": {
+    "source": "Instructions for Form 1040 (2024), Schedule 3, line 11",
+    "value": "10453.2"
+  },
+  "elective_deferral_limit": {
+    "source": "Form W-2 (2024), Instructions for Employee, box 12",
+    "value": 23000
+  },
+  "simple_deferral_limit": {
+    "source": "Form W-2 (2024), Instructions for Employee, box 12",
+    "value": 16000
+  },
+  "additional_medicare_tax_threshold": {
+    "source": "Instructions for Form 1040 (2024), Schedule 2, line 11",
+    "note": "For a single filer.",
+    "value": 200000
+  },
+  "net_investment_income_tax_threshold": {
+    "source": "Instructions for Form 1040 (2024), Schedule 2, line 12",
+    "note": "For a single filer.",
+    "value": 200000
+  }
+}

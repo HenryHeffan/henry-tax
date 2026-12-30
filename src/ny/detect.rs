@@ -1,0 +1,177 @@
+//! Notices situations that the other rules can't handle. `gaps` then stops the return.
+
+use super::Agi;
+use super::found::{
+    AddedBack, HighIncome, NotResidentAllYear, OtherState, PartYearCityResident,
+    WithheldFromInterest, Yonkers,
+};
+use super::numbers::RecaptureThreshold;
+use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
+use crate::engine::{
+    Eval, In, List, Money, Param, Person, Return, Rule, any_known, outcomes, read_all, rule,
+};
+use crate::facts::new_york_person::{
+    CityResidentPartOfYear, LivedOrWorkedInYonkers, StateResidentAllYear,
+};
+use crate::facts::w2s::{localities, other, states};
+use crate::facts::{self, Box14Kind, InterestForms, State, TaxPlace, interest_forms, w2s};
+
+#[rule(
+    fact = NotResidentAllYear,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, Who must file",
+)]
+fn not_resident_all_year(people: List<Person, StateResidentAllYear>) -> Eval<bool> {
+    people.any(StateResidentAllYear, |yes| !yes)
+}
+
+#[rule(
+    fact = PartYearCityResident,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 50",
+)]
+fn part_year_city_resident(people: List<Person, CityResidentPartOfYear>) -> Eval<bool> {
+    people.any(CityResidentPartOfYear, |yes| yes)
+}
+
+#[rule(
+    fact = Yonkers,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, lines 55 to 57 and 74",
+)]
+fn yonkers(
+    people: List<Person, LivedOrWorkedInYonkers>,
+    rows: List<w2s::Localities, localities::Place>,
+) -> Eval<bool> {
+    any_known([
+        people.any(LivedOrWorkedInYonkers, |yes| yes),
+        rows.any(localities::Place, |place| place == TaxPlace::Yonkers),
+    ])
+}
+
+// Tax paid to another state can be a credit here.
+#[rule(
+    fact = OtherState,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 41",
+)]
+fn other_state(rows: List<w2s::States, states::State>) -> Eval<bool> {
+    rows.any(states::State, |state| state != State::NY)
+}
+
+#[rule(
+    fact = AddedBack,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 21; \
+            Instructions for Form IT-225, A-101",
+)]
+fn added_back(rows: List<w2s::Other, other::Kind>) -> Eval<bool> {
+    rows.any(other::Kind, |kind| {
+        matches!(
+            kind,
+            Box14Kind::PublicPension414h | Box14Kind::FlexibleBenefits125
+        )
+    })
+}
+
+#[rule(
+    fact = WithheldFromInterest,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, lines 72 to 74",
+)]
+fn withheld_from_interest(forms: List<InterestForms, interest_forms::StateWithheld>) -> Eval<bool> {
+    forms.any(interest_forms::StateWithheld, |amount| {
+        amount != Money::ZERO
+    })
+}
+
+#[rule(
+    fact = HighIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 39",
+)]
+fn high_income(limit: Param<RecaptureThreshold>, agi: In<Agi>) -> Eval<bool> {
+    let (limit, agi) = read_all!(limit, agi)?;
+    Ok(agi > limit)
+}
+
+outcomes! {
+    facts::State {
+        NY => STATE_WITHHELD,
+        AL => OTHER_STATE,
+        AK => OTHER_STATE,
+        AZ => OTHER_STATE,
+        AR => OTHER_STATE,
+        CA => OTHER_STATE,
+        CO => OTHER_STATE,
+        CT => OTHER_STATE,
+        DE => OTHER_STATE,
+        DC => OTHER_STATE,
+        FL => OTHER_STATE,
+        GA => OTHER_STATE,
+        HI => OTHER_STATE,
+        ID => OTHER_STATE,
+        IL => OTHER_STATE,
+        IN => OTHER_STATE,
+        IA => OTHER_STATE,
+        KS => OTHER_STATE,
+        KY => OTHER_STATE,
+        LA => OTHER_STATE,
+        ME => OTHER_STATE,
+        MD => OTHER_STATE,
+        MA => OTHER_STATE,
+        MI => OTHER_STATE,
+        MN => OTHER_STATE,
+        MS => OTHER_STATE,
+        MO => OTHER_STATE,
+        MT => OTHER_STATE,
+        NE => OTHER_STATE,
+        NV => OTHER_STATE,
+        NH => OTHER_STATE,
+        NJ => OTHER_STATE,
+        NM => OTHER_STATE,
+        NC => OTHER_STATE,
+        ND => OTHER_STATE,
+        OH => OTHER_STATE,
+        OK => OTHER_STATE,
+        OR => OTHER_STATE,
+        PA => OTHER_STATE,
+        RI => OTHER_STATE,
+        SC => OTHER_STATE,
+        SD => OTHER_STATE,
+        TN => OTHER_STATE,
+        TX => OTHER_STATE,
+        UT => OTHER_STATE,
+        VT => OTHER_STATE,
+        VA => OTHER_STATE,
+        WA => OTHER_STATE,
+        WV => OTHER_STATE,
+        WI => OTHER_STATE,
+        WY => OTHER_STATE,
+    }
+}
+
+outcomes! {
+    facts::TaxPlace {
+        NewYorkCity => CITY_WITHHELD,
+        Yonkers => YONKERS,
+        SomewhereElse => "New York has no part in it. If it is in another state, that state's row stops the return.",
+    }
+}
+
+pub const RULES: &[Rule] = &[
+    NOT_RESIDENT_ALL_YEAR,
+    PART_YEAR_CITY_RESIDENT,
+    YONKERS,
+    OTHER_STATE,
+    ADDED_BACK,
+    WITHHELD_FROM_INTEREST,
+    HIGH_INCOME,
+];

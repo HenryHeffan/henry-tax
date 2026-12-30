@@ -124,7 +124,7 @@ fn facts_and_rules_that_clash() {
     let found = problems(
         2025,
         &with(Module {
-            rules: &[town::TOWN_SHARE],
+            rules: &[&[town::TOWN_SHARE]],
             ..Module::EMPTY
         }),
     );
@@ -152,7 +152,7 @@ fn facts_and_rules_that_clash() {
 #[test]
 fn rules_that_cannot_run() {
     let old = [Module {
-        rules: &[broken::OLD, broken::READS_OLD],
+        rules: &[&[broken::OLD, broken::READS_OLD]],
         ..BROKEN
     }];
     assert_eq!(problems(2024, &old), [""; 0]);
@@ -162,7 +162,7 @@ fn rules_that_cannot_run() {
     );
 
     let number = [Module {
-        rules: &[broken::READS_NUMBER],
+        rules: &[&[broken::READS_NUMBER]],
         ..BROKEN
     }];
     assert_eq!(problems(2025, &number), [""; 0]);
@@ -175,7 +175,7 @@ fn rules_that_cannot_run() {
 #[test]
 fn lists_that_cannot_be_read() {
     let ownerless = Module {
-        rules: &[broken::READS_OWNERLESS],
+        rules: &[&[broken::READS_OWNERLESS]],
         ..BROKEN
     };
     let found = problems(2025, &[ownerless]);
@@ -201,7 +201,7 @@ fn a_loop_is_refused() {
     let found = problems(
         2025,
         &[Module {
-            rules: &[broken::CHICKEN, broken::EGG],
+            rules: &[&[broken::CHICKEN, broken::EGG]],
             ..BROKEN
         }],
     );
@@ -225,7 +225,7 @@ mod circular {
 #[test]
 fn a_loop_through_a_list_is_refused() {
     let modules = [Module {
-        rules: &[circular::FINISHED],
+        rules: &[&[circular::FINISHED]],
         ..sale::MODULE
     }];
     assert_eq!(

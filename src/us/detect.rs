@@ -1,0 +1,317 @@
+//! Notices situations that the other rules can't handle. `gaps` then stops the return.
+
+use super::found::{
+    ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals, ExcessSocialSecurity, HighIncome,
+    LowEarnedIncome, Nonresident, OlderOrBlind, OtherStatus, SpecialInterest, SpecialW2Box,
+    SpecialW2Code, UnexplainedW2Amount,
+};
+use super::numbers::{
+    AdditionalMedicareTaxThreshold, BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65,
+    ChildInvestmentIncomeLimit, EarnedIncomeCreditLimit, ElectiveDeferralLimit,
+    NetInvestmentIncomeTaxThreshold, SimpleDeferralLimit, SocialSecurityTaxLimit,
+};
+use super::{Agi, TaxableInterest, Wages, born_before_january_2};
+use crate::engine::{
+    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
+    rule,
+};
+use crate::facts::person::{BirthDate, Blind, CanBeClaimed, NonresidentAlien};
+use crate::facts::w2s::coded::{Amount, Code};
+use crate::facts::w2s::other::Kind;
+use crate::facts::{
+    self, Box14Kind, FilingStatus, InterestForms, W2Code, W2s, interest_forms, w2s,
+};
+
+#[rule(
+    fact = OtherStatus,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Filing Status",
+)]
+fn other_status(status: In<FilingStatus>, people: List<Person, BirthDate>) -> Eval<bool> {
+    let several = people.count().map(|count| count != 1);
+    any_known([status.get().map(|s| s != FilingStatus::Single), several])
+}
+
+#[rule(
+    fact = ClaimedBySomeone,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, \"Someone can claim\"",
+)]
+fn claimed_by_someone(people: List<Person, CanBeClaimed>) -> Eval<bool> {
+    people.any(CanBeClaimed, |yes| yes)
+}
+
+#[rule(
+    fact = OlderOrBlind,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 12, Standard Deduction Chart",
+)]
+fn older_or_blind(
+    year: Param<BornBeforeFor65>,
+    births: List<Person, BirthDate>,
+    blind: List<Person, Blind>,
+) -> Eval<bool> {
+    let year = year.get()?;
+    any_known([
+        births.any(BirthDate, |born| born_before_january_2(born, year)),
+        blind.any(Blind, |yes| yes),
+    ])
+}
+
+#[rule(
+    fact = Nonresident,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Dual-Status Aliens",
+)]
+fn nonresident(people: List<Person, NonresidentAlien>) -> Eval<bool> {
+    people.any(NonresidentAlien, |yes| yes)
+}
+
+// Box 8 needs Form 4137, box 10 Form 2441 and a statutory employee Schedule C. Box 11 can mean
+// that part of box 1 belongs on a different line.
+#[rule(
+    fact = SpecialW2Box,
+    scope = Return,
+    years = 2023..,
+    cite = "Form W-2, Instructions for Employee, boxes 8, 10, 11 and 13; \
+            Instructions for Form 1040, line 1a",
+)]
+fn special_w2_box(
+    tips: List<W2s, w2s::AllocatedTips>,
+    care: List<W2s, w2s::DependentCareBenefits>,
+    plans: List<W2s, w2s::NonqualifiedPlans>,
+    statutory: List<W2s, w2s::StatutoryEmployee>,
+) -> Eval<bool> {
+    any_known([
+        tips.any(w2s::AllocatedTips, filled),
+        care.any(w2s::DependentCareBenefits, filled),
+        plans.any(w2s::NonqualifiedPlans, filled),
+        statutory.any(w2s::StatutoryEmployee, |yes| yes),
+    ])
+}
+
+fn filled(amount: Money) -> bool {
+    amount != Money::ZERO
+}
+
+#[rule(
+    fact = SpecialW2Code,
+    scope = Return,
+    years = 2023..,
+    cite = "Form W-2, Instructions for Employee, box 12",
+)]
+fn special_w2_code(coded: List<w2s::Coded, Code>) -> Eval<bool> {
+    use W2Code::{A, B, H, II, K, M, N, Q, R, T, W, Z};
+    coded.any(Code, |code| {
+        matches!(code, A | B | H | II | K | M | N | Q | R | T | W | Z)
+    })
+}
+
+#[rule(
+    fact = UnexplainedW2Amount,
+    scope = Return,
+    years = 2023..,
+    cite = "General Instructions for Forms W-2 and W-3, box 14",
+)]
+fn unexplained_w2_amount(other: List<w2s::Other, Kind>) -> Eval<bool> {
+    other.any(Kind, |kind| kind == Box14Kind::SomethingElse)
+}
+
+// People over 50 may have a higher limit, which we don't work out. It stops them too.
+#[rule(
+    fact = ExcessDeferrals,
+    scope = Return,
+    years = 2023..,
+    cite = "Form W-2, Instructions for Employee, box 12",
+)]
+fn excess_deferrals(
+    limit: Param<ElectiveDeferralLimit>,
+    simple_limit: Param<SimpleDeferralLimit>,
+    most: List<w2s::Coded, (Code, Amount)>,
+    simple: List<w2s::Coded, (Code, Amount)>,
+    governmental: List<w2s::Coded, (Code, Amount)>,
+) -> Eval<bool> {
+    use W2Code::{AA, BB, D, E, EE, F, G, S};
+    let (limit, simple_limit) = read_all!(limit, simple_limit)?;
+    let most = most.only(Code, |code| matches!(code, D | E | F | S | AA | BB | EE));
+    let simple = simple.only(Code, |code| code == S);
+    let governmental = governmental.only(Code, |code| code == G);
+    any_known([
+        most.sum(Amount).map(|total| total > limit),
+        simple.sum(Amount).map(|total| total > simple_limit),
+        governmental.sum(Amount).map(|total| total > limit),
+    ])
+}
+
+outcomes! {
+    facts::W2Code {
+        A => SPECIAL_W2_CODE,
+        B => SPECIAL_W2_CODE,
+        C => "It is already in box 1.",
+        D => EXCESS_DEFERRALS,
+        E => EXCESS_DEFERRALS,
+        F => EXCESS_DEFERRALS,
+        G => EXCESS_DEFERRALS,
+        H => SPECIAL_W2_CODE,
+        J => "The form says it is for information only.",
+        K => SPECIAL_W2_CODE,
+        L => "The form says it isn't taxable.",
+        M => SPECIAL_W2_CODE,
+        N => SPECIAL_W2_CODE,
+        P => "It is excluded from income, and isn't in box 1.",
+        Q => SPECIAL_W2_CODE,
+        R => SPECIAL_W2_CODE,
+        S => EXCESS_DEFERRALS,
+        T => SPECIAL_W2_CODE,
+        V => "It is already in box 1.",
+        W => SPECIAL_W2_CODE,
+        Y => "It isn't income until it is paid.",
+        Z => SPECIAL_W2_CODE,
+        AA => EXCESS_DEFERRALS,
+        BB => EXCESS_DEFERRALS,
+        DD => "The form says it isn't taxable.",
+        EE => EXCESS_DEFERRALS,
+        FF => "It only affects the credit for Marketplace insurance, which stops the return.",
+        GG => "It is already in box 1.",
+        HH => "It isn't income until the deferral ends.",
+        II => SPECIAL_W2_CODE,
+    }
+}
+
+outcomes! {
+    facts::Box14Kind {
+        PublicPension414h => "It is left out of box 1. New York adds it back.",
+        FlexibleBenefits125 => "It is left out of box 1. New York adds it back.",
+        DisabilityInsurance => "It could only matter when itemizing, which stops the return.",
+        FamilyLeaveInsurance => "It could only matter when itemizing, which stops the return.",
+        UnionDues => "It could only matter when itemizing, which stops the return.",
+        SomethingElse => UNEXPLAINED_W2_AMOUNT,
+    }
+}
+
+#[rule(
+    fact = SpecialInterest,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1099-INT, Instructions for Recipient, boxes 2, 5, 6 and 8 to 13",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each box")]
+fn special_interest(
+    penalty: List<InterestForms, interest_forms::EarlyWithdrawalPenalty>,
+    expenses: List<InterestForms, interest_forms::InvestmentExpenses>,
+    foreign_tax: List<InterestForms, interest_forms::ForeignTax>,
+    exempt: List<InterestForms, interest_forms::TaxExemptInterest>,
+    private: List<InterestForms, interest_forms::PrivateActivityInterest>,
+    discount: List<InterestForms, interest_forms::MarketDiscount>,
+    premium: List<InterestForms, interest_forms::BondPremium>,
+    treasury_premium: List<InterestForms, interest_forms::TreasuryBondPremium>,
+    exempt_premium: List<InterestForms, interest_forms::TaxExemptBondPremium>,
+) -> Eval<bool> {
+    any_known([
+        penalty.any(interest_forms::EarlyWithdrawalPenalty, filled),
+        expenses.any(interest_forms::InvestmentExpenses, filled),
+        foreign_tax.any(interest_forms::ForeignTax, filled),
+        exempt.any(interest_forms::TaxExemptInterest, filled),
+        private.any(interest_forms::PrivateActivityInterest, filled),
+        discount.any(interest_forms::MarketDiscount, filled),
+        premium.any(interest_forms::BondPremium, filled),
+        treasury_premium.any(interest_forms::TreasuryBondPremium, filled),
+        exempt_premium.any(interest_forms::TaxExemptBondPremium, filled),
+    ])
+}
+
+// The tax also depends on school, support and living parents. We stop without asking.
+#[rule(
+    fact = ChildWithInvestmentIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 16, \"Form 8615\"",
+)]
+fn child_with_investment_income(
+    year: Param<BornAfterForUnder24>,
+    limit: Param<ChildInvestmentIncomeLimit>,
+    interest: In<TaxableInterest>,
+    births: List<Person, BirthDate>,
+) -> Eval<bool> {
+    let (year, limit) = read_all!(year, limit)?;
+    let grown = births.all(BirthDate, |born| born_before_january_2(born, year));
+    let low = interest.get().map(|interest| interest <= limit);
+    any_known([grown, low]).map(|safe| !safe)
+}
+
+#[rule(
+    fact = HighIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 2, lines 11 and 12",
+)]
+fn high_income(
+    medicare_limit: Param<AdditionalMedicareTaxThreshold>,
+    investment_limit: Param<NetInvestmentIncomeTaxThreshold>,
+    medicare_wages: List<W2s, w2s::MedicareWages>,
+    agi: In<Agi>,
+) -> Eval<bool> {
+    let (medicare_limit, investment_limit) = read_all!(medicare_limit, investment_limit)?;
+    let medicare_wages = medicare_wages.sum(w2s::MedicareWages);
+    any_known([
+        medicare_wages.map(|wages| wages > medicare_limit),
+        agi.get().map(|agi| agi > investment_limit),
+    ])
+}
+
+// There are more tests, such as having little investment income. We stop without asking.
+#[rule(
+    fact = LowEarnedIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025)",
+)]
+fn low_earned_income(
+    limit: Param<EarnedIncomeCreditLimit>,
+    year: Param<BornBeforeFor25>,
+    agi: In<Agi>,
+    wages: In<Wages>,
+    births: List<Person, BirthDate>,
+) -> Eval<bool> {
+    let (limit, year) = read_all!(limit, year)?;
+    all_known([
+        agi.get().map(|agi| agi < limit),
+        wages.get().map(|wages| wages > Money::ZERO),
+        births.any(BirthDate, |born| born_before_january_2(born, year)),
+    ])
+}
+
+#[rule(
+    fact = ExcessSocialSecurity,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 11",
+)]
+fn excess_social_security(
+    limit: Param<SocialSecurityTaxLimit>,
+    withheld: List<W2s, w2s::SocialSecurityWithheld>,
+) -> Eval<bool> {
+    let limit = limit.get()?;
+    let withheld = withheld.sum(w2s::SocialSecurityWithheld)?;
+    Ok(withheld > limit)
+}
+
+pub const RULES: &[Rule] = &[
+    OTHER_STATUS,
+    CLAIMED_BY_SOMEONE,
+    OLDER_OR_BLIND,
+    NONRESIDENT,
+    SPECIAL_W2_BOX,
+    SPECIAL_W2_CODE,
+    UNEXPLAINED_W2_AMOUNT,
+    EXCESS_DEFERRALS,
+    SPECIAL_INTEREST,
+    CHILD_WITH_INVESTMENT_INCOME,
+    HIGH_INCOME,
+    LOW_EARNED_INCOME,
+    EXCESS_SOCIAL_SECURITY,
+];

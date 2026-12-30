@@ -1,0 +1,129 @@
+//! New York law that we don't handle yet, and what detects it.
+
+use super::{OtherChanges, RefundableCredits, UseTax, found, unhandled};
+use crate::engine::{Money, Rule, unsupported};
+use crate::facts;
+use crate::us;
+
+unsupported! {
+    fact = OtherChanges,
+    years = 2023..,
+    applies_if = facts::new_york::HasOtherChanges,
+    otherwise = Money::ZERO,
+    effect = Unclear,
+    reason = "We can't work out other New York additions and subtractions yet.",
+}
+
+unsupported! {
+    fact = UseTax,
+    years = 2023..,
+    applies_if = facts::new_york::OwesUseTax,
+    otherwise = Money::ZERO,
+    effect = MayUnderpay,
+    reason = "We can't work out sales and use tax yet.",
+}
+
+unsupported! {
+    fact = RefundableCredits,
+    years = 2023..,
+    applies_if = facts::new_york::HasOtherCredits,
+    otherwise = Money::ZERO,
+    effect = MayOverpay,
+    reason = "We can't work out other New York credits yet.",
+}
+
+unsupported! {
+    fact = unhandled::NotResidentAllYear,
+    years = 2023..,
+    applies_if = found::NotResidentAllYear,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We only handle people who were New York State residents all year.",
+}
+
+unsupported! {
+    fact = unhandled::PartYearCityResident,
+    years = 2023..,
+    applies_if = found::PartYearCityResident,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We only handle people who were New York City residents all year, or not at all.",
+}
+
+unsupported! {
+    fact = unhandled::Yonkers,
+    years = 2023..,
+    applies_if = found::Yonkers,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "We can't work out the Yonkers taxes yet.",
+}
+
+unsupported! {
+    fact = unhandled::OtherState,
+    years = 2023..,
+    applies_if = found::OtherState,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't work out the credit for tax paid to another state yet.",
+}
+
+unsupported! {
+    fact = unhandled::AddedBack,
+    years = 2023..,
+    applies_if = found::AddedBack,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "New York taxes an amount in box 14 of a W-2 that the federal return leaves out.",
+}
+
+unsupported! {
+    fact = unhandled::WithheldFromInterest,
+    years = 2023..,
+    applies_if = found::WithheldFromInterest,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't count state tax withheld from interest yet.",
+}
+
+unsupported! {
+    fact = unhandled::HighIncome,
+    years = 2023..,
+    applies_if = found::HighIncome,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "We can't yet work out New York tax when New York income is over $107,650.",
+}
+
+unsupported! {
+    fact = unhandled::EarnedIncomeCredit,
+    years = 2023..,
+    applies_if = us::found::LowEarnedIncome,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't work out the state and city earned income credits yet.",
+}
+
+unsupported! {
+    fact = unhandled::OtherPayments,
+    years = 2023..,
+    applies_if = facts::MadeOtherPayments,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We only count tax that was withheld so far.",
+}
+
+pub const RULES: &[Rule] = &[
+    OTHER_CHANGES,
+    USE_TAX,
+    REFUNDABLE_CREDITS,
+    NOT_RESIDENT_ALL_YEAR,
+    PART_YEAR_CITY_RESIDENT,
+    YONKERS,
+    OTHER_STATE,
+    ADDED_BACK,
+    WITHHELD_FROM_INTEREST,
+    HIGH_INCOME,
+    EARNED_INCOME_CREDIT,
+    OTHER_PAYMENTS,
+];

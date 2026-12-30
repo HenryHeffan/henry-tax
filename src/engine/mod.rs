@@ -28,10 +28,10 @@ pub use fact::{
 };
 pub use list::{Groups, List};
 pub use money::{ExactAmount, Money, Rate, RoundTo};
-pub use param::{Brackets, Param, ParamInfo, Parameter};
+pub use param::{Brackets, Param, ParamInfo, Parameter, Schedule};
 pub use rule::{
-    Basis, Found, In, Input, Read, Rule, Source, Years, all_known, check_reads, check_scope, join,
-    unsupported as run_unsupported,
+    Basis, Found, In, Input, Read, Rule, Source, Years, all_known, any_known, check_reads,
+    check_scope, join, unsupported as run_unsupported,
 };
 pub(crate) use rule::{all_of, read_all};
 pub use ruleset::{CodeOutcomes, ListInfo, Module, Outcome, Ruleset, RulesetProblem};

@@ -26,6 +26,7 @@ enum Kind {
     Rate,
     Count,
     Brackets,
+    Schedule,
 }
 
 struct Params {
@@ -78,8 +79,9 @@ fn parse(input: ParseStream) -> Result<Params> {
             "Rate" => Kind::Rate,
             "u32" => Kind::Count,
             "Brackets" => Kind::Brackets,
+            "Schedule" => Kind::Schedule,
             _ => {
-                let message = "a yearly number is Money, Rate, u32 or Brackets";
+                let message = "a yearly number is Money, Rate, u32, Brackets or Schedule";
                 return Err(Error::new(kind.span(), message));
             }
         };
@@ -275,6 +277,7 @@ impl Kind {
             Self::Rate => quote!(crate::engine::Rate),
             Self::Count => quote!(u32),
             Self::Brackets => quote!(crate::engine::Brackets),
+            Self::Schedule => quote!(crate::engine::Schedule),
         }
     }
 
@@ -296,6 +299,7 @@ impl Kind {
                 Ok(quote!(#count))
             }
             Self::Brackets => brackets(value),
+            Self::Schedule => schedule(value),
         }
     }
 }
@@ -304,35 +308,64 @@ impl Kind {
 fn brackets(value: &Value) -> std::result::Result<TokenStream, String> {
     let shape = "must be a list like [[0, \"0.10\"], [11600, \"0.12\"]]";
     let mut slices = TokenStream::new();
-    let mut before = None;
-    let Value::List(list) = value else {
-        return Err(shape.into());
-    };
-    for slice in list {
-        let Value::List(slice) = slice else {
-            return Err(shape.into());
-        };
-        let [over, rate] = slice.as_slice() else {
-            return Err(shape.into());
-        };
-        let over = decimal(over, 2)?;
-        match before {
-            None if over != 0 => return Err("must start at 0".into()),
-            Some(before) if over <= before => return Err("must go up".into()),
-            _ => before = Some(over),
-        }
-        let rate = decimal(rate, 9)?;
+    for [over, rate] in rows(value, shape)? {
+        let (over, rate) = (decimal(over, 2)?, decimal(rate, 9)?);
         slices.extend(quote! {
             (crate::engine::Money::cents(#over), crate::engine::Rate::billionths(#rate)),
         });
-    }
-    if before.is_none() {
-        return Err(shape.into());
     }
     Ok(quote!({
         const SLICES: &[(crate::engine::Money, crate::engine::Rate)] = &[#slices];
         crate::engine::Brackets::new(SLICES)
     }))
+}
+
+/// `[[0, 0, "0.04"], [8500, 340, "0.045"]]`: where each row starts, its amount, and its rate.
+fn schedule(value: &Value) -> std::result::Result<TokenStream, String> {
+    let shape = "must be a list like [[0, 0, \"0.04\"], [8500, 340, \"0.045\"]]";
+    let mut printed = TokenStream::new();
+    for [over, base, rate] in rows(value, shape)? {
+        let (over, base, rate) = (decimal(over, 2)?, decimal(base, 2)?, decimal(rate, 9)?);
+        printed.extend(quote! {(
+            crate::engine::Money::cents(#over),
+            crate::engine::Money::cents(#base),
+            crate::engine::Rate::billionths(#rate),
+        ),});
+    }
+    Ok(quote!({
+        const ROWS: &[(crate::engine::Money, crate::engine::Money, crate::engine::Rate)] =
+            &[#printed];
+        crate::engine::Schedule::new(ROWS)
+    }))
+}
+
+/// Rows of numbers. The first number in each says where it starts, from zero and going up.
+fn rows<'a, const N: usize>(
+    value: &'a Value,
+    shape: &str,
+) -> std::result::Result<Vec<&'a [Value; N]>, String> {
+    let Value::List(list) = value else {
+        return Err(shape.into());
+    };
+    let mut rows = Vec::new();
+    let mut before = None;
+    for row in list {
+        let Value::List(row) = row else {
+            return Err(shape.into());
+        };
+        let row: &[Value; N] = row.as_slice().try_into().map_err(|_| shape)?;
+        let over = decimal(row.first().ok_or(shape)?, 2)?;
+        match before {
+            None if over != 0 => return Err("must start at 0".into()),
+            Some(before) if over <= before => return Err("must go up".into()),
+            _ => before = Some(over),
+        }
+        rows.push(row);
+    }
+    if rows.is_empty() {
+        return Err(shape.into());
+    }
+    Ok(rows)
 }
 
 /// An exact number, in units of `places` digits after the point.
@@ -404,6 +437,12 @@ mod tests {
                 "Brackets",
                 r#""value": [[0, "0.1"], [5, "0.2"]]"#,
                 "(crate::engine::Money::cents(500i64),crate::engine::Rate::billionths(200000000i64))",
+            ),
+            (
+                "Schedule",
+                r#""value": [[0, 0, "0.1"], [5, "0.5", "0.2"]]"#,
+                "(crate::engine::Money::cents(500i64),crate::engine::Money::cents(50i64),\
+                 crate::engine::Rate::billionths(200000000i64),)",
             ),
         ];
         for (kind, lines, expected) in good {
@@ -496,9 +535,19 @@ mod tests {
                 "must go up",
             ),
             (
+                "Schedule",
+                r#""source": "S", "value": [[0, "0.1"]]"#,
+                "must be a list like [[0, 0,",
+            ),
+            (
+                "Schedule",
+                r#""source": "S", "value": [[0, 0, "0.1"], [0, 5, "0.2"]]"#,
+                "must go up",
+            ),
+            (
                 "f64",
                 r#""source": "S", "value": 1"#,
-                "Money, Rate, u32 or Brackets",
+                "Money, Rate, u32, Brackets or Schedule",
             ),
         ];
         for (kind, lines, expected) in bad {

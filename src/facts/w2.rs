@@ -1,0 +1,139 @@
+//! Form W-2, copied as printed.
+
+use crate::engine::{EntityId, Money, codes, list};
+
+codes! {
+    /// The codes in box 12 of Form W-2.
+    W2Code {
+        A, B, C, D, E, F, G, H, J, K, L, M, N, P, Q, R, S, T, V, W, Y, Z,
+        AA, BB, DD, EE, FF, GG, HH, II: 2024..,
+    }
+}
+
+codes! {
+    /// What an amount in box 14 is for. Employers write their own labels, so the user picks.
+    Box14Kind {
+        PublicPension414h, FlexibleBenefits125, DisabilityInsurance, FamilyLeaveInsurance,
+        UnionDues, SomethingElse,
+    }
+}
+
+codes! {
+    /// The states and the District of Columbia.
+    State {
+        AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY,
+    }
+}
+
+codes! {
+    /// The place a local tax is for, as far as our states need to know.
+    TaxPlace { NewYorkCity, Yonkers, SomewhereElse }
+}
+
+list! {
+    /// One Form W-2, copied as printed.
+    #[ask("Have you listed every W-2?")]
+    facts.w2s, belongs_to = owner {
+        /// Whose W-2 it is.
+        #[paper("a")]
+        owner: EntityId,
+        /// The employer's identification number.
+        #[paper("b")]
+        employer_ein: String,
+        /// Wages, tips and other compensation.
+        #[paper("1")]
+        wages: Money,
+        /// Federal income tax withheld.
+        #[paper("2")]
+        federal_withheld: Money,
+        /// Social Security wages.
+        #[paper("3")]
+        social_security_wages: Money,
+        /// Social Security tax withheld.
+        #[paper("4")]
+        social_security_withheld: Money,
+        /// Medicare wages and tips.
+        #[paper("5")]
+        medicare_wages: Money,
+        /// Medicare tax withheld.
+        #[paper("6")]
+        medicare_withheld: Money,
+        /// Social Security tips.
+        #[paper("7")]
+        social_security_tips: Money,
+        /// Allocated tips.
+        #[paper("8")]
+        allocated_tips: Money,
+        /// Dependent care benefits.
+        #[paper("10")]
+        dependent_care_benefits: Money,
+        /// Payments from, or deferrals in, nonqualified plans.
+        #[paper("11")]
+        nonqualified_plans: Money,
+        /// Whether the statutory employee box is checked.
+        #[paper("13")]
+        statutory_employee: bool,
+        /// Whether the retirement plan box is checked.
+        #[paper("13")]
+        retirement_plan: bool,
+        /// Whether the third-party sick pay box is checked.
+        #[paper("13")]
+        third_party_sick_pay: bool,
+        /// One amount with a code.
+        #[paper("12")]
+        #[ask("Have you listed every code in box 12 of this W-2?")]
+        coded: {
+            /// The code, which gives the amount its meaning.
+            #[ask("What is the code?")]
+            code: W2Code,
+            /// The amount beside the code.
+            #[ask("What amount is beside the code?")]
+            amount: Money,
+        },
+        /// Something the employer chose to report.
+        #[paper("14")]
+        #[ask("Have you listed everything in box 14 of this W-2?")]
+        other: {
+            /// What it is for.
+            #[ask("What is this amount for?")]
+            kind: Box14Kind,
+            /// The label the employer printed.
+            #[ask("What label is printed beside it?")]
+            label: String,
+            /// The amount beside the label.
+            #[ask("What amount is beside the label?")]
+            amount: Money,
+        },
+        /// One state's wages and tax.
+        #[paper("15 to 17")]
+        #[ask("Have you listed every state on this W-2?")]
+        states: {
+            /// The state.
+            #[paper("15")]
+            state: State,
+            /// State wages, tips and other compensation.
+            #[paper("16")]
+            wages: Money,
+            /// State income tax withheld.
+            #[paper("17")]
+            withheld: Money,
+        },
+        /// One locality's wages and tax.
+        #[paper("18 to 20")]
+        #[ask("Have you listed every locality on this W-2?")]
+        localities: {
+            /// The place that the locality's name stands for.
+            #[ask("Which place is this local tax for?")]
+            place: TaxPlace,
+            /// Local wages, tips and other compensation.
+            #[paper("18")]
+            wages: Money,
+            /// Local income tax withheld.
+            #[paper("19")]
+            withheld: Money,
+            /// The locality's name, as printed.
+            #[paper("20")]
+            name: String,
+        },
+    }
+}

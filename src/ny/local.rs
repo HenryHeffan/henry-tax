@@ -1,0 +1,182 @@
+//! New York City tax and credits, which only apply to city residents.
+
+use std::num::NonZeroU32;
+
+use super::TaxableIncome;
+use super::city::{
+    HouseholdCredit, IncomeTax, Resident, SchoolCredit, SchoolCreditRateReduction, TaxAfterCredits,
+};
+use super::numbers::{
+    CityHouseholdCreditSingle, CitySchoolCredit, CitySchoolCreditIncomeLimit,
+    CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit, CityTaxRates, TaxTableLimit,
+};
+use super::unhandled::PartYearCityResident;
+use crate::engine::{
+    Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
+    read_all, rule,
+};
+use crate::facts::FilingStatus;
+use crate::facts::new_york_person::CityResidentAllYear;
+use crate::us;
+use crate::us::unhandled::{ClaimedBySomeone, OtherStatus};
+
+#[rule(
+    fact = Resident,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 47",
+)]
+fn resident(
+    people: List<Person, CityResidentAllYear>,
+    part_year: In<PartYearCityResident>,
+) -> Eval<bool> {
+    let all_year = people.any(CityResidentAllYear, |yes| yes);
+    join(all_year, part_year.get()).map(|(all_year, _)| all_year)
+}
+
+// Line 47 is New York taxable income, except for some people who itemize.
+#[rule(
+    fact = IncomeTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, lines 47 and 47a",
+)]
+fn income_tax(
+    rates: Param<CityTaxRates>,
+    table_limit: Param<TaxTableLimit>,
+    resident: In<Resident>,
+    taxable: In<TaxableIncome>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    if !resident.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (rates, table_limit, taxable, status) = read_all!(rates, table_limit, taxable, status)?;
+    Ok(tax_on(taxable, rates(status), table_limit))
+}
+
+/// Below the limit this is what the printed table shows: the tax on the middle of its row. It
+/// comes from the printed schedule, whose amounts are rounded.
+fn tax_on(taxable: Money, rates: Schedule, table_limit: Money) -> Money {
+    let amount = if taxable < table_limit {
+        middle_of_row(taxable)
+    } else {
+        taxable
+    };
+    rates.at(amount).round(RoundTo::Dollar, Rounding::HalfUp)
+}
+
+/// The middle of a row in the city's table. Rows are $50 wide, but the first is split at $18 and
+/// $25.
+fn middle_of_row(taxable: Money) -> Money {
+    const FIFTY: RoundTo = RoundTo::Dollars(NonZeroU32::MIN.saturating_add(49));
+    if taxable < Money::dollars(18) {
+        Money::dollars(9)
+    } else if taxable < Money::dollars(25) {
+        Money::cents(2_150)
+    } else if taxable < Money::dollars(50) {
+        Money::cents(3_750)
+    } else {
+        taxable.round(FIFTY, Rounding::Down) + Money::dollars(25)
+    }
+}
+
+#[rule(
+    fact = HouseholdCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 48, table 4",
+)]
+fn household_credit(
+    table: Param<CityHouseholdCreditSingle>,
+    resident: In<Resident>,
+    federal_agi: In<us::Agi>,
+    other_status: In<OtherStatus>,
+    claimed: In<ClaimedBySomeone>,
+) -> Eval<Money> {
+    if !resident.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (table, federal_agi, ..) = read_all!(table, federal_agi, other_status, claimed)?;
+    Ok(table
+        .at(federal_agi)
+        .round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = TaxAfterCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-201, lines 49 to 54",
+)]
+fn tax_after_credits(tax: In<IncomeTax>, credit: In<HouseholdCredit>) -> Eval<Money> {
+    let (tax, credit) = read_all!(tax, credit)?;
+    Ok((tax - credit).max(Money::ZERO))
+}
+
+// Income here leaves out IRA payments, which stop the return anyway.
+#[rule(
+    fact = SchoolCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 69, table 1",
+)]
+fn school_credit(
+    amount: Param<CitySchoolCredit>,
+    limit: Param<CitySchoolCreditIncomeLimit>,
+    resident: In<Resident>,
+    status: In<FilingStatus>,
+    income: In<us::Agi>,
+    claimed: In<ClaimedBySomeone>,
+) -> Eval<Money> {
+    if !resident.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (amount, limit, status, income, _) = read_all!(amount, limit, status, income, claimed)?;
+    Ok(if income > limit {
+        Money::ZERO
+    } else {
+        amount(status)
+    })
+}
+
+#[rule(
+    fact = SchoolCreditRateReduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 69a",
+)]
+fn school_credit_rate_reduction(
+    rates: Param<CitySchoolCreditRates>,
+    limit: Param<CitySchoolCreditRatesIncomeLimit>,
+    resident: In<Resident>,
+    status: In<FilingStatus>,
+    income: In<us::Agi>,
+    taxable: In<TaxableIncome>,
+    claimed: In<ClaimedBySomeone>,
+) -> Eval<Money> {
+    if !resident.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (rates, limit, status, income, taxable, _) =
+        read_all!(rates, limit, status, income, taxable, claimed)?;
+    Ok(if income > limit {
+        Money::ZERO
+    } else {
+        rates(status)
+            .at(taxable)
+            .round(RoundTo::Dollar, Rounding::HalfUp)
+    })
+}
+
+pub const RULES: &[Rule] = &[
+    RESIDENT,
+    INCOME_TAX,
+    HOUSEHOLD_CREDIT,
+    TAX_AFTER_CREDITS,
+    SCHOOL_CREDIT,
+    SCHOOL_CREDIT_RATE_REDUCTION,
+];
+
+#[cfg(test)]
+mod tests;

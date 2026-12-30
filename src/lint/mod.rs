@@ -142,7 +142,9 @@ type Report<'a> = &'a mut dyn FnMut(Check, &str, String);
 
 fn rules<'a>(input: &Input<'a>) -> impl Iterator<Item = &'a Rule> + use<'a> {
     let modules = input.modules;
-    modules.iter().flat_map(|module| module.rules)
+    modules
+        .iter()
+        .flat_map(|module| module.rules.iter().copied().flatten())
 }
 
 fn facts<'a>(input: &Input<'a>) -> impl Iterator<Item = &'a crate::engine::FactInfo> + use<'a> {
@@ -353,8 +355,9 @@ fn rules_have_cases(input: &Input, report: Report) {
         let tested = (input.expected.iter())
             .any(|(year, fact)| fact == rule.fact.as_str() && rule.years.contain(*year));
         if !tested {
-            let what = "has no finished test case that expects its result";
-            report(Check::EveryRuleHasACase, rule.name, what.into());
+            // The fact is named too, because two states can have rules with the same name.
+            let what = format!("has no finished test case that expects `{}`", rule.fact);
+            report(Check::EveryRuleHasACase, rule.name, what);
         }
     }
 }

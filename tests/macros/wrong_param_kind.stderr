@@ -1,4 +1,4 @@
-error: a yearly number is Money, Rate, u32 or Brackets
+error: a yearly number is Money, Rate, u32, Brackets or Schedule
   --> tests/macros/wrong_param_kind.rs:13:16
    |
 13 |         limit: f64,

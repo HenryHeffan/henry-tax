@@ -1,0 +1,68 @@
+{
+  "basic_standard_deduction": {
+    "source": "Form 1040 (2025), page 2, standard deduction amounts",
+    "single": 15750,
+    "married_joint": 31500,
+    "married_separate": 15750,
+    "head_of_household": 23625,
+    "surviving_spouse": 31500
+  },
+  "tax_rates": {
+    "source": "Instructions for Form 1040 (2025), Tax Table and Tax Computation Worksheet",
+    "single": [[0, "0.10"], [11925, "0.12"], [48475, "0.22"], [103350, "0.24"], [197300, "0.32"], [250525, "0.35"], [626350, "0.37"]],
+    "married_joint": [[0, "0.10"], [23850, "0.12"], [96950, "0.22"], [206700, "0.24"], [394600, "0.32"], [501050, "0.35"], [751600, "0.37"]],
+    "married_separate": [[0, "0.10"], [11925, "0.12"], [48475, "0.22"], [103350, "0.24"], [197300, "0.32"], [250525, "0.35"], [375800, "0.37"]],
+    "head_of_household": [[0, "0.10"], [17000, "0.12"], [64850, "0.22"], [103350, "0.24"], [197300, "0.32"], [250500, "0.35"], [626350, "0.37"]],
+    "surviving_spouse": [[0, "0.10"], [23850, "0.12"], [96950, "0.22"], [206700, "0.24"], [394600, "0.32"], [501050, "0.35"], [751600, "0.37"]]
+  },
+  "tax_table_limit": {
+    "source": "Instructions for Form 1040 (2025), line 16, \"Tax Table or Tax Computation Worksheet\"",
+    "value": 100000
+  },
+  "born_before_for_65": {
+    "source": "Instructions for Form 1040 (2025), line 12, Standard Deduction Chart",
+    "note": "A birthday on January 1 of this year still counts.",
+    "value": 1961
+  },
+  "born_after_for_under_24": {
+    "source": "Instructions for Form 1040 (2025), line 16, \"Form 8615\"",
+    "note": "Someone born on January 1 of this year counts as 24.",
+    "value": 2002
+  },
+  "child_investment_income_limit": {
+    "source": "Instructions for Form 1040 (2025), line 16, \"Form 8615\"",
+    "value": 2700
+  },
+  "born_before_for_25": {
+    "source": "Instructions for Form 1040 (2025), line 27, step for filers without a qualifying child, question 2",
+    "note": "A birthday on January 1 of this year still counts.",
+    "value": 2001
+  },
+  "earned_income_credit_limit": {
+    "source": "Instructions for Form 1040 (2025), line 27, Step 1",
+    "note": "For a single filer with no qualifying children.",
+    "value": 19104
+  },
+  "social_security_tax_limit": {
+    "source": "Instructions for Form 1040 (2025), Schedule 3, line 11",
+    "value": "10918.2"
+  },
+  "elective_deferral_limit": {
+    "source": "Form W-2 (2025), Instructions for Employee, box 12",
+    "value": 23500
+  },
+  "simple_deferral_limit": {
+    "source": "Form W-2 (2025), Instructions for Employee, box 12",
+    "value": 16500
+  },
+  "additional_medicare_tax_threshold": {
+    "source": "Instructions for Form 1040 (2025), Schedule 2, line 11",
+    "note": "For a single filer.",
+    "value": 200000
+  },
+  "net_investment_income_tax_threshold": {
+    "source": "Instructions for Form 1040 (2025), Schedule 2, line 12",
+    "note": "For a single filer.",
+    "value": 200000
+  }
+}

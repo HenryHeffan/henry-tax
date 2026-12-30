@@ -78,8 +78,9 @@ fn keep<T>(list: Vec<T>) -> &'static [T] {
 }
 
 /// The town's rules, with one changed or left out.
-fn town_rules(change: impl Fn(&Rule) -> Option<Rule>) -> &'static [Rule] {
-    keep(town::MODULE.rules.iter().filter_map(change).collect())
+fn town_rules(change: impl Fn(&Rule) -> Option<Rule>) -> &'static [&'static [Rule]] {
+    let rules = town::MODULE.rules.iter().copied().flatten();
+    keep(vec![keep(rules.filter_map(change).collect())])
 }
 
 #[test]
@@ -88,8 +89,11 @@ fn good_rules_have_no_problems() {
 }
 
 #[test]
-fn the_real_rules_have_no_problems() {
-    assert_eq!(run(&[]), []);
+fn the_real_rules_only_lack_cases() {
+    // The `lint` command reads the real cases, and this can't.
+    let mut problems = run(&[]);
+    problems.retain(|problem| problem.check != Check::EveryRuleHasACase);
+    assert_eq!(problems, []);
 }
 
 #[test]
@@ -140,7 +144,7 @@ fn a_fact_without_a_rule() {
     let told = changed(|modules| {
         let mut rule = town::TOWN_SHARE;
         rule.fact = sale::SoldByPost::KEY;
-        modules[0].rules = keep(vec![rule]);
+        modules[0].rules = keep(vec![keep(vec![rule])]);
     });
     assert_has(
         &told,
@@ -155,7 +159,7 @@ fn a_rule_that_reads_the_wrong_namespace() {
         modules[1].rules = town_rules(|rule| {
             let mut rule = *rule;
             if rule.name == "nut_charges" {
-                rule.inputs = club::MODULE.rules[1].inputs;
+                rule.inputs = club::MODULE.rules[0][1].inputs;
             }
             Some(rule)
         });
@@ -248,17 +252,19 @@ fn a_code_without_an_outcome() {
         ["EveryCodeHasAnOutcome: `town_share` should read the code `Sat`, but reads no such codes"]
     );
     let years = changed(|modules| {
-        modules[2].rules = keep(
-            (club::MODULE.rules.iter())
-                .map(|rule| Rule {
-                    years: Years {
-                        first: 2025,
-                        last: None,
-                    },
-                    ..*rule
-                })
-                .collect(),
-        );
+        let rules = club::MODULE
+            .rules
+            .iter()
+            .copied()
+            .flatten()
+            .map(|rule| Rule {
+                years: Years {
+                    first: 2025,
+                    last: None,
+                },
+                ..*rule
+            });
+        modules[2].rules = keep(vec![keep(rules.collect())]);
     });
     assert_eq!(
         years,
@@ -276,7 +282,7 @@ fn a_rule_without_a_case() {
     input.expected.remove(&(2024, "town.costs".to_owned()));
     assert_eq!(
         found(&input),
-        ["EveryRuleHasACase: `costs_v2023` has no finished test case that expects its result"]
+        ["EveryRuleHasACase: `costs_v2023` has no finished test case that expects `town.costs`"]
     );
     // Neither does a pending case.
     let pending = CASE.replacen("\"year\"", "\"pending\": true, \"year\"", 1);

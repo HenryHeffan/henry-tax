@@ -81,9 +81,58 @@ impl Brackets {
     }
 }
 
+/// A printed table of amounts, such as "over $8,500, $340 plus 4.5% of the excess".
+///
+/// Unlike [`Brackets`], each row starts from the amount that is printed. States round those, so
+/// adding up the slices exactly would give a different answer. A rate of zero makes a plain table
+/// of amounts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Schedule(&'static [(Money, Money, Rate)]);
+
+impl Schedule {
+    /// Each row holds the amount it starts just over, the printed amount, and the rate on the
+    /// excess. `params!` checks that the first starts at zero and that they go up.
+    pub const fn new(rows: &'static [(Money, Money, Rate)]) -> Self {
+        Self(rows)
+    }
+
+    /// The table's answer, exactly. An amount of zero or less uses the first row, without a rate.
+    pub fn at(self, amount: Money) -> ExactAmount {
+        let mut rows = self.0.iter();
+        let first = rows.next();
+        let row = rows.rev().find(|(over, ..)| amount > *over).or(first);
+        row.map_or(ExactAmount::ZERO, |(over, base, rate)| {
+            ExactAmount::from(*base) + (amount - *over).max(Money::ZERO) * *rate
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn schedules() {
+        const TENTH: Rate = Rate::billionths(100_000_000);
+        const ROWS: &[(Money, Money, Rate)] = &[
+            (Money::ZERO, Money::dollars(5), Rate::ZERO),
+            (Money::dollars(100), Money::dollars(7), TENTH),
+            (Money::dollars(200), Money::dollars(18), TENTH),
+        ];
+        let schedule = Schedule::new(ROWS);
+        for (amount, answer) in [
+            (Money::dollars(-50), Money::dollars(5)),
+            (Money::ZERO, Money::dollars(5)),
+            (Money::dollars(100), Money::dollars(5)),
+            (Money::dollars(101), Money::cents(710)),
+            (Money::dollars(200), Money::dollars(17)),
+            // The printed amount, not what the row before adds up to.
+            (Money::dollars(201), Money::cents(1_810)),
+        ] {
+            assert_eq!(schedule.at(amount), ExactAmount::from(answer), "{amount}");
+        }
+        assert_eq!(Schedule::new(&[]).at(Money::dollars(5)), ExactAmount::ZERO);
+    }
 
     #[test]
     fn brackets() {

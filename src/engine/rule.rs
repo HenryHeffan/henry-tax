@@ -241,6 +241,13 @@ pub fn all_known(tests: impl IntoIterator<Item = Eval<bool>>) -> Eval<bool> {
     blocked.map_or(Ok(true), Err)
 }
 
+/// True as soon as one test is known to pass, even if others are blocked. False only when every
+/// test is known to fail.
+pub fn any_known(tests: impl IntoIterator<Item = Eval<bool>>) -> Eval<bool> {
+    let fails = tests.into_iter().map(|test| test.map(|passes| !passes));
+    all_known(fails).map(|none| !none)
+}
+
 pub(super) fn and(blocked: Option<Blocked>, more: Blocked) -> Blocked {
     match blocked {
         Some(blocked) => blocked.and(more),
