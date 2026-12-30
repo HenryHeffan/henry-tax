@@ -25,7 +25,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
     // For developing this repository, and never part of a release.
     ("cases", &["engine", "save", "rulebook"]),
     ("scenario", &["engine", "rulebook"]),
-    ("lint", &["engine", "facts", "rulebook", "forms"]),
+    ("lint", &["cases", "engine", "facts", "rulebook", "forms"]),
 ];
 
 /// Every problem in the library's `src` folder. `lib.rs` only declares the namespaces, so it is

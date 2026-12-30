@@ -15,7 +15,7 @@ mod ruleset;
 pub(crate) mod samples;
 mod value;
 
-pub use henry_tax_macros::{choice, codes, facts, list, params, rule, unsupported};
+pub use henry_tax_macros::{choice, codes, facts, list, outcomes, params, rule, unsupported};
 
 pub use answers::{AnswerProblem, Answers, TaxReturn};
 pub use blocked::{Blocked, Effect, Eval, Gap};
@@ -34,5 +34,5 @@ pub use rule::{
     unsupported as run_unsupported,
 };
 pub(crate) use rule::{all_of, read_all};
-pub use ruleset::{ListInfo, Module, Ruleset, RulesetProblem};
+pub use ruleset::{CodeOutcomes, ListInfo, Module, Outcome, Ruleset, RulesetProblem};
 pub use value::{CodeInfo, FactValue, Kind, Value};

@@ -221,13 +221,16 @@ pub struct Notes {
     pub about: String,
     /// Pairs of years and a box label.
     pub paper: Vec<TokenStream>,
+    /// A plain question that gets the answer from a person.
+    pub ask: Option<LitStr>,
 }
 
 impl Notes {
-    /// Reads `/// text` and `#[paper(...)]`.
+    /// Reads `/// text`, `#[ask("...")]` and `#[paper(...)]`.
     pub fn read(attributes: &[Attribute], what: &Ident) -> Result<Self> {
         let mut lines = Vec::new();
         let mut paper = Vec::new();
+        let mut ask = None;
         for attribute in attributes {
             if attribute.path().is_ident("doc") {
                 if let Meta::NameValue(pair) = &attribute.meta
@@ -238,8 +241,16 @@ impl Notes {
                 }
             } else if attribute.path().is_ident("paper") {
                 paper = attribute.parse_args_with(paper_labels)?;
+            } else if attribute.path().is_ident("ask") {
+                let question = attribute.parse_args::<LitStr>()?;
+                if !question.value().trim_end().ends_with('?') {
+                    let message = "write a question, ending with a question mark";
+                    return Err(Error::new(question.span(), message));
+                }
+                ask = Some(question);
             } else {
-                let message = "only a `///` description and `#[paper(...)]` can go here";
+                let message =
+                    "only a `///` description, `#[ask(...)]` and `#[paper(...)]` can go here";
                 return Err(Error::new(attribute.span(), message));
             }
         }
@@ -248,7 +259,26 @@ impl Notes {
             let message = format!("say what `{what}` is, in a `///` line above it");
             return Err(Error::new(what.span(), message));
         }
-        Ok(Self { about, paper })
+        Ok(Self { about, paper, ask })
+    }
+}
+
+impl Notes {
+    /// For a kind of thing that can't have a question or a box.
+    pub fn only_about(self, what: &Ident) -> Result<Self> {
+        if self.ask.is_none() && self.paper.is_empty() {
+            return Ok(self);
+        }
+        let message = "only a `///` description can go here";
+        Err(Error::new(what.span(), message))
+    }
+
+    /// The question as an `Option<&str>`.
+    pub fn ask(&self) -> TokenStream {
+        match &self.ask {
+            Some(question) => quote!(Some(#question)),
+            None => quote!(None),
+        }
     }
 }
 

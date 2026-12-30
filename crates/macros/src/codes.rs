@@ -1,9 +1,9 @@
-//! `codes!` and `choice!`.
+//! `codes!`, `choice!` and `outcomes!`.
 
 use proc_macro2::TokenStream;
 use quote::quote;
 use syn::parse::{ParseStream, Parser};
-use syn::{Attribute, Error, Ident, Result, Token, braced};
+use syn::{Attribute, Error, Ident, LitStr, Path, Result, Token, braced};
 
 use crate::facts::scope;
 use crate::parse::{Name, Notes, Years, fact_name, type_name};
@@ -69,7 +69,7 @@ pub fn codes(input: TokenStream) -> Result<TokenStream> {
     let parse = |input: ParseStream| {
         let attributes = input.call(Attribute::parse_outer)?;
         let ty = input.parse::<Ident>()?;
-        let notes = Notes::read(&attributes, &ty)?;
+        let notes = Notes::read(&attributes, &ty)?.only_about(&ty)?;
         Ok((ty, notes, members(input)?))
     };
     let (ty, notes, codes) = parse.parse2(input)?;
@@ -92,7 +92,7 @@ pub fn choice(input: TokenStream) -> Result<TokenStream> {
         Ok((namespace.text(), name, notes, scope, codes))
     };
     let (namespace, name, notes, scope, codes) = parse.parse2(input)?;
-    let (ty, about) = (type_name(&name), &notes.about);
+    let (ty, about, ask) = (type_name(&name), &notes.about, notes.ask());
     let key = format!("{namespace}.{name}");
     let options = write(&ty, about, &codes, |option| fact_name(option).to_string());
     Ok(quote! {
@@ -108,8 +108,58 @@ pub fn choice(input: TokenStream) -> Result<TokenStream> {
                 kind: <Self as crate::engine::FactValue>::KIND,
                 about: #about,
                 paper: &[],
+                ask: #ask,
                 choice: true,
             };
         }
+    })
+}
+
+/// What becomes of each code: the rule that reads it, or why it has no effect.
+pub fn outcomes(input: TokenStream) -> Result<TokenStream> {
+    let parse = |input: ParseStream| {
+        let ty = input.parse::<Path>()?;
+        let content;
+        braced!(content in input);
+        let mut codes = Vec::new();
+        let mut outcomes = Vec::new();
+        while !content.is_empty() {
+            let code = content.parse::<Ident>()?;
+            content.parse::<Token![=>]>()?;
+            let outcome = if content.peek(LitStr) {
+                let reason = crate::parse::text(&content)?;
+                quote!(crate::engine::Outcome::NoEffect(#reason))
+            } else {
+                let rule = content.parse::<Path>()?;
+                quote!(crate::engine::Outcome::Rule(#rule))
+            };
+            let text = code.to_string();
+            outcomes.push(quote!((#text, #outcome)));
+            codes.push(code);
+            if !content.is_empty() {
+                content.parse::<Token![,]>()?;
+            }
+        }
+        Ok((ty, codes, outcomes))
+    };
+    let (ty, codes, outcomes) = parse.parse2(input)?;
+    let Some(last) = ty.segments.last() else {
+        return Err(Error::new_spanned(ty, "name a set of codes"));
+    };
+    let name = fact_name(&last.ident).to_string().to_uppercase();
+    let name = Ident::new(&format!("{name}_OUTCOMES"), last.ident.span());
+    Ok(quote! {
+        /// What becomes of each code.
+        pub const #name: crate::engine::CodeOutcomes = {
+            // The compiler names any code that is left out.
+            #[allow(dead_code)]
+            fn every_code(code: #ty) {
+                match code { #(#ty::#codes => {})* }
+            }
+            crate::engine::CodeOutcomes {
+                codes: <#ty as crate::engine::FactValue>::KIND,
+                outcomes: &[#(#outcomes),*],
+            }
+        };
     })
 }

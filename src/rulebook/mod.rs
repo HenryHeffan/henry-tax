@@ -8,7 +8,7 @@ use crate::engine::{Module, Ruleset};
 pub const YEARS: RangeInclusive<u16> = 2023..=2025;
 
 /// Every namespace's facts and rules. Each arrives with its own task.
-const MODULES: &[Module] = &[];
+pub const MODULES: &[Module] = &[];
 
 /// The rules for a year, or why there are none.
 pub fn for_year(year: u16) -> Result<Ruleset, String> {

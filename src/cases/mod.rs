@@ -38,6 +38,32 @@ pub fn compare(text: &str, other: u16) -> Result<Vec<String>, Vec<String>> {
     compare_with(text, other, rulebook::for_year)
 }
 
+/// The year and facts that a finished case expects results for. Nothing for a pending one, or a
+/// file that can't be read.
+pub fn expects(text: &str) -> Vec<(u16, String)> {
+    let Ok(Json::Table(mut table)) = Json::parse(text) else {
+        return Vec::new();
+    };
+    let mut report = Report::default();
+    let (_, mut expect) = notes(&mut table, &mut report);
+    let (Ok(year), Some(Json::List(list))) = (Reader::start(&mut table), expect.take("expect"))
+    else {
+        return Vec::new();
+    };
+    if report.pending || !report.broken.is_empty() {
+        return Vec::new();
+    }
+    // Being blocked isn't a result.
+    let fact = |entry: Json| match entry {
+        Json::Table(mut entry) if entry.get("value").is_some() => match entry.take("fact") {
+            Some(Json::Text(fact)) => Some((year, fact)),
+            _ => None,
+        },
+        _ => None,
+    };
+    list.into_iter().filter_map(fact).collect()
+}
+
 /// The JSON Schema for a year's saved returns.
 pub fn schema(year: u16) -> Result<String, String> {
     Ok(save::schema(&rulebook::for_year(year)?).write())

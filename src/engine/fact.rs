@@ -350,8 +350,27 @@ pub struct FactInfo {
     pub about: &'static str,
     /// The box or line it is copied from, which can change from year to year.
     pub paper: &'static [(Years, &'static str)],
+    /// A plain question that gets it from a person.
+    pub ask: Option<&'static str>,
     /// Whether the user picks it, rather than reporting or calculating it.
     pub choice: bool,
+}
+
+impl FactInfo {
+    /// The box or line it is copied from in this year.
+    pub fn label(&self, year: u16) -> Option<&'static str> {
+        let (_, label) = self.paper.iter().find(|(years, _)| years.contain(year))?;
+        Some(label)
+    }
+
+    /// The question that gets it from a person. `None` if it was declared without one.
+    pub fn question(&self, year: u16) -> Option<String> {
+        let ask = self.ask.map(str::to_owned);
+        ask.or_else(|| {
+            self.label(year)
+                .map(|label| format!("What is in box {label}?"))
+        })
+    }
 }
 
 #[cfg(test)]
@@ -434,6 +453,7 @@ mod tests {
                 kind: Kind::Money,
                 about: "",
                 paper: &[],
+                ask: None,
                 choice: false,
             };
         }

@@ -132,7 +132,7 @@ fn a_case_must_say_where_it_came_from() {
     let report = with(working, "");
     assert_eq!(
         report.failures,
-        ["expect[8]: needs `working`, which shows how it was worked out"]
+        ["expect[11]: needs `working`, which shows how it was worked out"]
     );
     let official = CASE
         .replace("blind-worked", "official")
@@ -146,32 +146,32 @@ fn mistakes_in_what_is_expected() {
         (
             "\"town.profit\"",
             "\"town.profits\"",
-            "expect[3]: there is no fact `town.profits`",
+            "expect[6]: there is no fact `town.profits`",
         ),
         (
             "\"value\": \"551\", ",
             "",
-            "expect[3]: needs `value`, `missing` or `unsupported`",
+            "expect[6]: needs `value`, `missing` or `unsupported`",
         ),
         (
             "\"value\": \"551\"",
             "\"value\": 551",
-            "expect[3]: must be an amount in quotes",
+            "expect[6]: must be an amount in quotes",
         ),
         (
             "\"value\": \"551\"",
             "\"value\": \"551\", \"vlaue\": 1",
-            "expect[3].vlaue: there is nothing",
+            "expect[6].vlaue: there is nothing",
         ),
         (
             "\"value\": \"551\"",
             "\"value\": \"551\", \"missing\": []",
-            "expect[3].value: there is nothing",
+            "expect[6].value: there is nothing",
         ),
         (
             "\"of\": \"trays/t2\"",
             "\"of\": \"tray/t2\"",
-            "expect[9].missing[1]: needs an `of`",
+            "expect[12].missing[1]: needs an `of`",
         ),
         ("\"of\": \"dependent/d1\", ", "", "such as `dependent/d1`"),
     ] {

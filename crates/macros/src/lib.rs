@@ -55,6 +55,9 @@ pub fn unsupported(input: TokenStream) -> TokenStream {
 /// }
 /// ```
 ///
+/// A fact that people tell us needs a question too, as in `#[ask("When were you born?")]`, unless
+/// it has a box to copy it from.
+///
 /// This makes the type `Agi`, for the fact `us.agi`. Use it inside the module for the namespace.
 /// A longer name such as `us.person` puts the types in a module of their own, here `person`.
 /// A module can hold one `facts!`, so each scope other than the main one needs a longer name.
@@ -124,6 +127,23 @@ pub fn params(input: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn codes(input: TokenStream) -> TokenStream {
     finish(codes::codes(input.into()))
+}
+
+/// Says what becomes of each code in a set: the rule that reads it, or why it has no effect.
+///
+/// ```ignore
+/// outcomes! {
+///     facts::W2Code {
+///         D => ELECTIVE_DEFERRALS,
+///         DD => "The cost of health coverage is only for information.",
+///     }
+/// }
+/// ```
+///
+/// This makes the constant `W2_CODE_OUTCOMES`. Leaving out a code stops the build.
+#[proc_macro]
+pub fn outcomes(input: TokenStream) -> TokenStream {
+    finish(codes::outcomes(input.into()))
 }
 
 /// Declares a choice the user makes, which the optimizer can compare.

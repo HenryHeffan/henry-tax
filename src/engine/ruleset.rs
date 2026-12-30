@@ -4,14 +4,44 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use super::fact::{EntityId, FactInfo, FactKey, FactRef, ItemRef, Scope, Subject};
+use super::param::ParamInfo;
 use super::rule::{Read, Rule};
+use super::value::Kind;
 
 /// What one part of the library declares, such as a tax topic or a state.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub struct Module {
     pub facts: &'static [&'static [FactInfo]],
     pub lists: &'static [&'static [ListInfo]],
     pub rules: &'static [Rule],
+    pub params: &'static [&'static [ParamInfo]],
+    pub outcomes: &'static [CodeOutcomes],
+}
+
+impl Module {
+    /// Nothing, for a module that declares only some of these.
+    pub const EMPTY: Self = Self {
+        facts: &[],
+        lists: &[],
+        rules: &[],
+        params: &[],
+        outcomes: &[],
+    };
+}
+
+/// What becomes of each code in a set. `outcomes!` makes these.
+#[derive(Clone, Copy, Debug)]
+pub struct CodeOutcomes {
+    pub codes: Kind,
+    pub outcomes: &'static [(&'static str, Outcome)],
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Outcome {
+    /// This rule reads it, even if only to say it is unsupported.
+    Rule(Rule),
+    /// Why it changes nothing.
+    NoEffect(&'static str),
 }
 
 /// How to tell that a list is finished, and whose its items are.

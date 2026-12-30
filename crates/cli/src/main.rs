@@ -5,13 +5,13 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use henry_tax::cases;
+use henry_tax::{cases, lint};
 
 const USAGE: &str = "usage:
   henry-tax-cli cases [file or folder]...  run test cases, from cases/ if none are named
   henry-tax-cli compare <year> <file>      list what differs if a case were for another year
   henry-tax-cli schema <year>              print the JSON Schema for a saved return
-  henry-tax-cli lint                       check the rules (not built yet)";
+  henry-tax-cli lint                       check the rules for every year";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -41,12 +41,36 @@ fn main() -> ExitCode {
             Ok(Err(problem)) => fail(&[problem]),
             Err(_) => fail(&[format!("`{year}` isn't a year")]),
         },
-        // Fails on purpose: a linter that checks nothing must not look like a pass.
-        ["lint"] => fail(&["lint is not built yet. It arrives with task F5.".into()]),
+        ["lint"] => run_lint(),
         _ => {
             eprintln!("{USAGE}");
             ExitCode::from(2)
         }
+    }
+}
+
+fn run_lint() -> ExitCode {
+    // Without the folder, no rule has a case yet, and the linter says so for each rule.
+    let folder = Path::new("cases");
+    let mut files = Vec::new();
+    let found = if folder.exists() {
+        json_files(folder, &mut files)
+    } else {
+        Ok(())
+    };
+    let texts = found.and_then(|()| files.iter().map(fs::read_to_string).collect());
+    let texts: Vec<String> = match texts {
+        Ok(texts) => texts,
+        Err(error) => return fail(&[format!("cases: {error}")]),
+    };
+    for (check, arrives) in lint::NOT_CHECKED_YET {
+        println!("Not checked until {arrives}: {check}");
+    }
+    let problems = lint::run(&texts);
+    if problems.is_empty() {
+        finish(&["No problems found.".into()])
+    } else {
+        fail(&problems.iter().map(ToString::to_string).collect::<Vec<_>>())
     }
 }
 

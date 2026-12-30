@@ -67,6 +67,18 @@ const CHECKS: &[(&str, &[&str])] = &[
             "cases",
         ],
     ),
+    (
+        "rules",
+        &[
+            "run",
+            "--locked",
+            "--quiet",
+            "-p",
+            "henry-tax-cli",
+            "--",
+            "lint",
+        ],
+    ),
     ("licenses and advisories", &["deny", "--locked", "check"]),
 ];
 

@@ -54,9 +54,3 @@ pub fn lists(ruleset: &Ruleset, scope: Scope) -> Vec<(&'static str, ListInfo)> {
     }
     found
 }
-
-/// The box or line a fact is copied from this year.
-pub fn paper(fact: &FactInfo, year: u16) -> Option<&'static str> {
-    let (_, label) = fact.paper.iter().find(|(years, _)| years.contain(year))?;
-    Some(label)
-}

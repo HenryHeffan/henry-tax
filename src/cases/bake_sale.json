@@ -67,6 +67,9 @@
   ],
   "expect": [
     { "fact": "town.takings_from_trays", "value": "1801", "working": "1500.50 + 300, rounded" },
+    { "fact": "town.person.most_on_one_flavor", "of": "person/p1", "value": "60", "working": "Only lemon" },
+    { "fact": "club.tray.takings", "of": "trays/t1", "value": "600", "working": "One Saturday row" },
+    { "fact": "club.tray.line", "of": "trays/t1", "value": "lemon 600.00", "working": "Flavor, then takings" },
     { "fact": "town.costs", "value": "1250", "working": "Double width pitch 1200, power 50" },
     { "fact": "town.profit", "value": "551", "working": "1801 - 1250" },
     { "fact": "town.town_share", "of": "return/r1", "value": "60", "working": "10% of 500, 20% of 51, rounded" },

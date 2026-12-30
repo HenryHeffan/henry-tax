@@ -1,0 +1,20 @@
+error[E0004]: non-exhaustive patterns: `Sticker::N` not covered
+  --> tests/macros/wrong_outcomes.rs:15:1
+   |
+15 | / outcomes! {
+16 | |     Sticker { G => "It only labels the tray." }
+17 | | }
+   | |_^ pattern `Sticker::N` not covered
+   |
+note: `Sticker` defined here
+  --> tests/macros/wrong_outcomes.rs:12:5
+   |
+12 |     Sticker { G, N }
+   |     ^^^^^^^      - not covered
+   = note: the matched value is of type `Sticker`
+   = note: this error originates in the macro `outcomes` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+17 ~ },
+18 + Sticker::N => todo!()
+   |

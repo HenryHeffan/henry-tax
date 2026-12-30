@@ -1,0 +1,11 @@
+error: write a question, ending with a question mark
+  --> tests/macros/wrong_ask.rs:14:19
+   |
+14 |             #[ask("Tell us the fee")]
+   |                   ^^^^^^^^^^^^^^^^^
+
+error: only a `///` description can go here
+  --> tests/macros/wrong_ask.rs:23:5
+   |
+23 |     Sticker { G, N }
+   |     ^^^^^^^

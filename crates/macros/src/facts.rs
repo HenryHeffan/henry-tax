@@ -29,6 +29,7 @@ impl Field {
     fn implement(&self, path: &TokenStream, prefix: &str, scope: &TokenStream) -> TokenStream {
         let ty = type_name(&self.name);
         let (about, paper, value) = (&self.notes.about, &self.notes.paper, &self.value);
+        let ask = self.notes.ask();
         let key = format!("{prefix}.{}", self.name);
         quote! {
             impl crate::engine::Fact for #path #ty {
@@ -41,6 +42,7 @@ impl Field {
                     kind: <#value as crate::engine::FactValue>::KIND,
                     about: #about,
                     paper: &[#(#paper),*],
+                    ask: #ask,
                     choice: false,
                 };
             }
@@ -267,6 +269,7 @@ impl Nested {
             notes: Notes {
                 about: format!("Whether every item is listed: {about}"),
                 paper: Vec::new(),
+                ask: self.notes.ask.clone(),
             },
             name: format_ident!("complete", span = Span::call_site()),
             value: syn::parse_quote!(bool),

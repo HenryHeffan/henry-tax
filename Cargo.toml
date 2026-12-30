@@ -12,7 +12,7 @@ autoexamples = false
 
 [features]
 # The rule graph checks, used by the developer command line tool.
-lint = []
+lint = ["cases"]
 # The test case runner, used by the developer command line tool.
 cases = []
 

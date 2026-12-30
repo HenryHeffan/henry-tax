@@ -361,7 +361,7 @@ impl<'a> Reader<'a> {
         let year = self.ruleset.year();
         match (info.kind, json) {
             // Only paper can be blank. Anything else is a question nobody has answered.
-            (kind, Json::Null) => match (kind.blank(), layout::paper(info, year)) {
+            (kind, Json::Null) => match (kind.blank(), info.label(year)) {
                 (Some(blank), Some(_)) => Ok(blank),
                 _ => Err("can't be blank. Leave it out if nobody has answered it".into()),
             },

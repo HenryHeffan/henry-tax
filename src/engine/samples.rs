@@ -21,12 +21,14 @@ pub mod sale {
     facts! {
         sale, scope = Return {
             /// Whether this stall sold anything by post.
+            #[ask("Did you sell anything by post?")]
             sold_by_post: bool,
         }
     }
 
     choice! {
         /// How big the stall is.
+        #[ask("How big is your stall?")]
         sale.stall_size, scope = Return {
             Small, DoubleWidth, Medium, Large, Corner,
         }
@@ -44,6 +46,7 @@ pub mod sale {
 
     list! {
         /// One tray, copied from its card.
+        #[ask("Have you listed every tray?")]
         sale.trays, belongs_to = owner {
             /// Who baked it.
             #[paper("1")]
@@ -62,29 +65,39 @@ pub mod sale {
             given_away: bool,
             /// One extra charge, with its sticker.
             #[paper("6")]
+            #[ask("Have you listed every sticker on this tray?")]
             extras: {
                 /// The sticker, which says what the charge is for.
-                code: Sticker,
+                #[ask("Which sticker is it?")]
+            code: Sticker,
                 /// The amount beside the sticker.
+                #[ask("How much was charged for it?")]
                 amount: Money,
             },
             /// Something the baker chose to add.
             #[paper(2023..=2025 => "7", 2026.. => "7a")]
+            #[ask("Have you listed every note the baker added on this tray?")]
             other: {
                 /// The label the baker wrote.
-                label: String,
+                #[ask("What did the baker write?")]
+            label: String,
                 /// The amount beside the label.
+                #[ask("What amount is beside it?")]
                 amount: Money,
             },
             /// One day's sales.
             #[paper("8 to 10")]
+            #[ask("Have you listed every day of sales on this tray?")]
             sales: {
                 /// The day.
-                day: Day,
+                #[ask("Which day was it?")]
+            day: Day,
                 /// What was sold that day.
+                #[ask("How much was sold that day?")]
                 takings: Money,
                 /// Tips left that day.
-                tips: Money,
+                #[ask("How much was left in tips that day?")]
+            tips: Money,
             },
         }
     }
@@ -92,6 +105,7 @@ pub mod sale {
     facts! {
         sale.person, scope = Person {
             /// When they joined the bake sale.
+            #[ask("When did you join the bake sale?")]
             joined: Date,
         }
     }
@@ -99,6 +113,7 @@ pub mod sale {
     facts! {
         sale.dependents, scope = Household {
             /// Whether every helper is listed.
+            #[ask("Have you listed every helper?")]
             complete: bool,
         }
     }
@@ -120,14 +135,16 @@ pub mod sale {
                 belongs_to: None,
             }],
         ],
-        rules: &[],
+        ..Module::EMPTY
     };
 
     facts! {
         sale.dependent, scope = Dependent {
             /// Whether they wore an apron.
+            #[ask("Did they wear an apron?")]
             wore_apron: bool,
             /// Whether they stayed all day.
+            #[ask("Did they stay all day?")]
             stayed_all_day: bool,
         }
     }
@@ -141,7 +158,7 @@ pub mod town {
     use super::sale::{self, StallSize, Sticker, Trays};
     use crate::engine::{
         Brackets, Dependent, Eval, In, List, Module, Money, Param, Person, Return, RoundTo,
-        Rounding, Rule, all_of, facts, params, read_all, rule, unsupported,
+        Rounding, Rule, all_of, facts, outcomes, params, read_all, rule, unsupported,
     };
 
     facts! {
@@ -180,7 +197,7 @@ pub mod town {
     }
 
     params! {
-        sample, from = "src/engine/samples", years = 2023..=2025 {
+        town, from = "src/engine/samples", years = 2023..=2025 {
             /// What a pitch costs.
             pitch_fee: Money by StallSize,
             /// The town's share of each slice of the profit.
@@ -305,10 +322,22 @@ pub mod town {
         POSTAGE_REFUND,
     ];
 
+    outcomes! {
+        sale::Sticker {
+            G => "It only labels the tray.",
+            N => NUT_CHARGES,
+            V => "It only labels the tray.",
+            GF => "It only labels the tray.",
+            EF => "It only labels the tray.",
+        }
+    }
+
     pub const MODULE: Module = Module {
         facts: &[FACTS, person::FACTS, dependent::FACTS],
-        lists: &[],
         rules: RULES,
+        params: &[PARAMS],
+        outcomes: &[STICKER_OUTCOMES],
+        ..Module::EMPTY
     };
 }
 
@@ -316,8 +345,8 @@ pub mod club {
     use super::sale::trays::Flavor;
     use super::sale::trays::sales;
     use super::sale::trays::sales::Takings;
-    use super::sale::{Day, Trays, trays};
-    use crate::engine::{Eval, In, List, Module, Money, Rule, facts, read_all, rule};
+    use super::sale::{self, Day, Trays, trays};
+    use crate::engine::{Eval, In, List, Module, Money, Rule, facts, outcomes, read_all, rule};
 
     facts! {
         club.tray, scope = Trays {
@@ -343,10 +372,19 @@ pub mod club {
 
     const RULES: &[Rule] = &[SATURDAY_TAKINGS, LINE];
 
+    outcomes! {
+        sale::Day {
+            Fri => "The club only looks at Saturday.",
+            Sat => SATURDAY_TAKINGS,
+            Sun => "The club only looks at Saturday.",
+        }
+    }
+
     pub const MODULE: Module = Module {
         facts: &[tray::FACTS],
-        lists: &[],
         rules: RULES,
+        outcomes: &[DAY_OUTCOMES],
+        ..Module::EMPTY
     };
 }
 
@@ -802,7 +840,7 @@ mod tests {
         assert_eq!(rule.fact.as_str(), "town.costs");
         let numbers = rule.params.concat();
         assert_eq!(numbers.len(), 1);
-        assert_eq!(numbers[0].key.as_str(), "sample.pitch_fee");
+        assert_eq!(numbers[0].key.as_str(), "town.pitch_fee");
         assert_eq!(numbers[0].source(2024), Some("Invented"));
         assert_eq!(numbers[0].source(2026), None);
         assert_eq!(town::PARAMS.len(), 3);

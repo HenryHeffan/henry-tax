@@ -80,7 +80,7 @@ fn item(ruleset: &Ruleset, scope: Scope) -> Table {
 }
 
 fn value(fact: &FactInfo, year: u16) -> Table {
-    let paper = layout::paper(fact, year);
+    let paper = fact.label(year);
     let blank = paper.is_some() && fact.kind.blank().is_some();
     let kind = match fact.kind {
         Kind::Bool => "boolean",

@@ -85,7 +85,9 @@ fn the_other_commands() {
     assert_eq!(run(&["compare", "1999", &file]).0, Some(1));
     assert_eq!(run(&["compare", "2024", "no-such-file"]).0, Some(1));
 
-    assert_eq!(run(&["lint"]).0, Some(1));
+    let (code, text) = run(&["lint"]);
+    assert_eq!(code, Some(0));
+    assert!(text.contains("Not checked until F10") && text.contains("No problems found."));
     assert_eq!(run(&[]).0, Some(2));
     assert_eq!(run(&["typo"]).0, Some(2));
 }

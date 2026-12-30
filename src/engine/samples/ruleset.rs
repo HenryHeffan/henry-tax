@@ -86,7 +86,7 @@ mod broken {
 const BROKEN: Module = Module {
     facts: &[broken::FACTS, broken::things::FACTS],
     lists: &[broken::things::LISTS],
-    rules: &[],
+    ..Module::EMPTY
 };
 
 #[test]
@@ -101,7 +101,7 @@ fn a_year_without_numbers_is_refused() {
     let problems = problems(2026, &MODULES);
     assert!(
         problems.contains(
-            &"`town_share` reads `sample.share_rates`, which has no number this year".to_owned()
+            &"`town_share` reads `town.share_rates`, which has no number this year".to_owned()
         ),
         "{problems:?}"
     );
@@ -125,7 +125,7 @@ fn facts_and_rules_that_clash() {
         2025,
         &with(Module {
             rules: &[town::TOWN_SHARE],
-            ..Module::default()
+            ..Module::EMPTY
         }),
     );
     assert_eq!(

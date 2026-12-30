@@ -249,7 +249,21 @@ choice! {
 }
 ```
 
-This makes the types `us::Agi` and `facts::FilingStatus`, for the facts `us.agi` and `facts.filing_status`. A longer name such as `us.person` puts its facts in a module, here `us::person`. Each scope needs its own module, so facts about a person or dependent are named that way.
+A fact that people tell us also needs a plain question, unless it is copied from a numbered box:
+
+```rust
+facts! {
+    facts.person, scope = Person {
+        /// The date of birth.
+        #[ask("When were you born?")]
+        birth_date: Date,
+    }
+}
+```
+
+The app, the command and the MCP server all fall back on this question when no designed screen covers the fact.
+
+`facts!` and `choice!` make the types `us::Agi` and `facts::FilingStatus`, for the facts `us.agi` and `facts.filing_status`. A longer name such as `us.person` puts its facts in a module, here `us::person`. Each scope needs its own module, so facts about a person or dependent are named that way.
 
 ### Lists and tax documents
 
@@ -315,7 +329,7 @@ This creates the facts `facts.w2s.wages`, `facts.w2s.states.withheld` and so on,
 - **Boxes are named for what they hold.** The box number is a label for the screen, and may differ by year.
 - **A blank box is an answer.** “Blank on the form” counts as zero dollars or unchecked. A box nobody has looked at is missing, and blocks the result. The screen can confirm every remaining blank, and every nested list, with one “that’s everything on this form”.
 - **Rows that share a line stay together.** A state’s wages and withholding are one item. States and localities are separate lists, because two localities can be in one state. The form doesn’t say which state a locality is in, so ask if it isn’t obvious.
-- **Every code has an outcome.** For each year, a code is read by a rule, declared to have no effect with a reason, or declared unsupported. The linter checks this. A code that isn’t valid for the year is an input error, never ignored.
+- **Every code has an outcome.** For each year, a code is read by a rule, declared to have no effect with a reason, or declared unsupported. `outcomes!` lists them together, as in `D => ELECTIVE_DEFERRALS` or `DD => "why it has no effect"`, and leaving one out stops the build. The linter checks that the rule reads these codes in every year they can appear. A code that isn’t valid for the year is an input error, never ignored.
 - **Free text never affects tax.** Rules read the category of a box 14 item, not its label. “None of these” is a category too, and raises an unsupported case.
 - **Items have a permanent id** and refer to each other by it, as in `"owner": "p1"`. Nothing refers to an item by its position.
 - **Nesting stops at two levels** until a real form needs more.
@@ -639,7 +653,9 @@ In `forms-src/us/2025/f1040.map.json`:
 
 The Rust compiler covers the rest: wrong types, unknown facts, and unhandled filing statuses. `cargo xtask check` stops federal code from using state code. Rule code also bans floating point, `unwrap` and catch-all matches on filing status.
 
-Exceptions go in one file, each with a reason. There are no inline overrides.
+Exceptions go in one file, `src/lint/exceptions.rs`, each with a reason. There are no inline overrides, and an exception that is no longer needed is an error.
+
+The checks on forms, sources and sign-offs start with the tasks that add those files. Until then, `lint` names each check it isn’t making.
 
 ## Testing
 
