@@ -32,6 +32,7 @@ export default defineConfig({
   plugins: [react(), policy],
   worker: { format: "es" },
   build: { target: "es2023", assetsInlineLimit: 0, modulePreload: { polyfill: false } },
-  server: { port: 5173, strictPort: true },
-  preview: { port: 4173, strictPort: true },
+  // Not `localhost`, which can mean only IPv6. VS Code forwards ports from a container over IPv4.
+  server: { host: "127.0.0.1", port: 5173, strictPort: true },
+  preview: { host: "127.0.0.1", port: 4173, strictPort: true },
 });

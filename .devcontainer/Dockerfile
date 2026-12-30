@@ -10,6 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && npx --yes playwright install-deps chromium \
     && rm -rf /var/lib/apt/lists/*
 
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+RUN npx --yes playwright@1.66.1 install chromium
+
 # Claude Code. Rebuild the container to update it.
 RUN npm install -g @anthropic-ai/claude-code@latest
 
