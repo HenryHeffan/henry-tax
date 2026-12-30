@@ -315,6 +315,16 @@
       "working": "IT-196 line 21, union dues from W-2 box 14 and paid directly: no amount on any form: 0"
     },
     {
+      "fact": "ny.itemized_before_cuts",
+      "value": "0",
+      "working": "IT-196 line 4: 0; line 9: 52,900 + 0 = 52,900; line 15: 0; line 19: 0; line 40 worksheet, line 1: 52,900; line 2: 0; line 3: 52,900; line 4: 52,900 x 0.8 = 42,320; line 7: 500,001 - 340,700 = 159,301; line 8: 159,301 x 0.03 = 4,779.03, rounded to 4,779; line 9: 4,779; line 10 and IT-196 line 40: 48,121; line 41, Worksheet 2: 4,779 / 52,900 = 0.0903; 52,900 x 0.0903 = 4,776.8700, 4,777; 52,900 - 4,777 = 48,123; line 42: 48,121 is less than 48,123 only because of rounding, so 0; line 45: 0"
+    },
+    {
+      "fact": "ny.itemized_deductions",
+      "value": "0",
+      "working": "IT-196 lines 46, 47 and 49: line 45 is 0, so 0"
+    },
+    {
       "fact": "ny.deduction",
       "value": "8000",
       "working": "IT-201 line 34: the larger of the standard deduction of 8,000 and itemized deductions of 0"
@@ -486,6 +496,11 @@
       "fact": "us.found.self_employment_tax",
       "value": false,
       "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "us.found.itemizing_might_help",
+      "value": false,
+      "working": "They itemize: 40,000 is more than 15,750"
     },
     {
       "fact": "ny.found.not_resident_all_year",

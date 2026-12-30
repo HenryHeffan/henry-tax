@@ -185,7 +185,8 @@ fn when_itemizing_less_might_help() {
     assert!(example.eval::<AlternativeMinimumTax>().unwrap() > Money::ZERO);
     assert!(helps(&example));
     stops(&example, "itemizing_might_help");
-    assert!(!helps(&investor(200_000, 700_000, &[property])));
+    // State tax alone: 380 is more than 5% of 4,600.
+    assert!(helps(&investor(200_000, 700_000, &[property])));
     assert!(!helps(&investor(
         200_000,
         700_000,
@@ -197,6 +198,16 @@ fn when_itemizing_less_might_help() {
     assert_eq!(near(0).eval::<AlternativeMinimumTax>(), Ok(Money::ZERO));
     assert!(!helps(&near(2_066)));
     assert!(helps(&near(2_067)));
+    // Both taxes, and only state tax to itemize.
+    let about = "dividend_forms/d1";
+    let both = earning(deducting(2023, &[(EarlierStateTax, 14_000)]), 215_120);
+    let both = crate::us::tests::with_dividends(both, "d1")
+        .set::<facts::HasBrieflyHeldDividends>(false)
+        .set_on::<dividend_forms::Ordinary>(about, Money::dollars(680_000))
+        .set_on::<dividend_forms::Qualified>(about, Money::dollars(680_000));
+    assert!(both.eval::<AlternativeMinimumTax>().unwrap() > Money::ZERO);
+    // 380 is more than 5% of 3,850, but less than 15% of it.
+    assert!(helps(&both));
     // Neither tax.
     assert!(!helps(&deducting(2024, &[property, (GiftOfMoney, 4_500)])));
 }

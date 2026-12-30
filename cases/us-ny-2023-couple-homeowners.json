@@ -724,6 +724,11 @@
       "working": "Nothing listed is of another kind"
     },
     {
+      "fact": "us.found.itemizing_might_help",
+      "value": false,
+      "working": "They itemize: 32,132 is more than 27,700"
+    },
+    {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
       "working": "Both New York State residents all year"

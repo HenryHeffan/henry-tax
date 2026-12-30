@@ -175,7 +175,7 @@ const CODES: Pick<
     EarlierStateTax: "State or city income tax paid with last year’s return or an older one, without penalties or interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:
-      "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts carried over, for a tax credit, to a private foundation or that grew in value",
+      "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",
   },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",

@@ -1,9 +1,9 @@
 //! Itemized deductions, as on Schedule A.
 
 use super::numbers::{
-    GiftsLimitRate, GiftsOfThingsLimit, LowerRateMiddleRate, MedicalFloorRate, MortgageLimit,
-    NetInvestmentIncomeTaxRate, OlderMortgageLimit, StateTaxLimit, StateTaxLimitFloor,
-    StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
+    GiftsLimitRate, GiftsOfThingsLimit, LowerRateMiddleRate, LowerRateTopRate, MedicalFloorRate,
+    MortgageLimit, NetInvestmentIncomeTaxRate, OlderMortgageLimit, StateTaxLimit,
+    StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
 };
 use super::unhandled::{LargeGifts, LimitedMortgage, OtherDeductions, OtherStatus};
 use super::{
@@ -266,7 +266,8 @@ fn limited_mortgage(
 // The minimum tax allows gifts and interest, but not the standard deduction. The tax on investment
 // income allows some of the state tax. Both can make up for a smaller deduction. The most that the
 // second can save is its rate on all of the state tax. Giving up the difference costs at least the
-// middle rate for dividends, because income over that tax's threshold is never taxed at less.
+// middle rate for dividends, because income over that tax's threshold is never taxed at less. With
+// minimum tax, it can cost only the step from there to the top rate for dividends.
 #[rule(
     fact = found::ItemizingMightHelp,
     scope = Return,
@@ -276,7 +277,8 @@ fn limited_mortgage(
 #[expect(clippy::too_many_arguments, reason = "both deductions and both taxes")]
 fn itemizing_might_help(
     investment_rate: Param<NetInvestmentIncomeTaxRate>,
-    least_rate: Param<LowerRateMiddleRate>,
+    middle_rate: Param<LowerRateMiddleRate>,
+    top_rate: Param<LowerRateTopRate>,
     itemizes: In<Itemizes>,
     itemized: In<ItemizedDeductions>,
     standard: In<StandardDeduction>,
@@ -285,13 +287,13 @@ fn itemizing_might_help(
     investment_tax: In<NetInvestmentIncomeTax>,
 ) -> Eval<bool> {
     let (rates, deductions, taxes) = {
-        let rates = read_all!(investment_rate, least_rate);
+        let rates = read_all!(investment_rate, middle_rate, top_rate);
         let deductions = read_all!(itemizes, itemized, standard, state_tax);
         let taxes = read_all!(minimum_tax, investment_tax);
         let ((rates, deductions), taxes) = join(join(rates, deductions), taxes)?;
         (rates, deductions, taxes)
     };
-    let (investment_rate, least_rate) = rates;
+    let (investment_rate, middle_rate, top_rate) = rates;
     let (itemizes, itemized, standard, state_tax) = deductions;
     let (minimum_tax, investment_tax) = taxes;
     if itemizes {
@@ -299,6 +301,11 @@ fn itemizing_might_help(
     }
     let cents = |amount: ExactAmount| amount.round(RoundTo::Cent, Rounding::HalfUp);
     let saves = cents(state_tax * investment_rate);
+    let least_rate = if minimum_tax > Money::ZERO {
+        top_rate - middle_rate
+    } else {
+        middle_rate
+    };
     let costs = cents((standard - itemized) * least_rate);
     Ok(minimum_tax > Money::ZERO && itemized > state_tax
         || investment_tax > Money::ZERO && saves > costs)
