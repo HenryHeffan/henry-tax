@@ -1,8 +1,8 @@
 //! Income, up to adjusted gross income.
 
 use super::unhandled::{
-    ExcessDeferrals, ForeignAccounts, SelfEmploymentTax, SpecialDividends, SpecialInterest,
-    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    BrieflyHeldDividends, ExcessDeferrals, ForeignAccounts, SelfEmploymentTax, SpecialDividends,
+    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::{
     Adjustments, Agi, CapitalGainDistributions, LowerRateIncome, OrdinaryDividends, OtherIncome,
@@ -65,8 +65,7 @@ fn ordinary_dividends(
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// Dividends on stock held for under 61 days don't qualify, whatever box 1b says. That takes a
-// sale, which stops the return as other income.
+// Box 1b can include dividends that don't qualify, which stop the return.
 #[rule(
     fact = QualifiedDividends,
     scope = Return,
@@ -76,14 +75,14 @@ fn ordinary_dividends(
 fn qualified_dividends(
     forms: List<DividendForms, dividend_forms::Qualified>,
     special: In<SpecialDividends>,
-    other: In<OtherIncome>,
+    briefly_held: In<BrieflyHeldDividends>,
 ) -> Eval<Money> {
-    read_all!(special, other)?;
+    read_all!(special, briefly_held)?;
     let total = forms.sum(dividend_forms::Qualified)?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// Schedule D isn't needed, because sales and boxes 2b to 2d stop the return.
+// Schedule D isn't needed, because sales, old losses and boxes 2b to 2d stop the return.
 #[rule(
     fact = CapitalGainDistributions,
     scope = Return,

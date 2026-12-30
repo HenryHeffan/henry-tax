@@ -86,7 +86,9 @@ facts! {
         other_state: bool,
         /// Whether a W-2 has an amount that New York adds back to income.
         added_back: bool,
-        /// Whether a state withheld tax from interest.
+        /// Whether some dividends may come from US government bonds.
+        bond_fund_dividends: bool,
+        /// Whether a state withheld tax from interest or dividends.
         withheld_on_1099s: bool,
     }
 }
@@ -108,7 +110,9 @@ facts! {
         other_state: bool,
         /// Amounts that New York adds back to income.
         added_back: bool,
-        /// State tax withheld from interest.
+        /// Dividends from US government bonds.
+        bond_fund_dividends: bool,
+        /// State tax withheld from interest or dividends.
         withheld_on_1099s: bool,
         /// The state and city earned income credits.
         earned_income_credit: bool,

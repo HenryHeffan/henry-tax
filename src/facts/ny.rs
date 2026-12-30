@@ -5,8 +5,11 @@ use crate::engine::{Person, Return, facts};
 facts! {
     facts.new_york, scope = Return {
         /// Whether New York changes to income might apply.
-        #[ask("Did you put money into or take it from a New York 529 account, get dividends from a fund that holds US government bonds, or know of any other New York addition to or subtraction from income?")]
+        #[ask("Did you put money into or take it from a New York 529 account, or do you know of any other New York addition to or subtraction from income?")]
         has_other_changes: bool,
+        /// Whether some dividends come from US government bonds. Only matters if there are dividends.
+        #[ask("Did any of your dividends come from a fund that says part of them is from US government bonds and isn't taxed by New York?")]
+        has_bond_fund_dividends: bool,
         /// Whether there are New York credits to claim.
         #[ask("Do you want to claim any New York credit, such as for college tuition, property tax or rent, tax paid to another state, or as a parent paying child support?")]
         has_other_credits: bool,

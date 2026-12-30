@@ -5,8 +5,8 @@ use super::numbers::{
     SeniorDeductionAmount, SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
 };
 use super::unhandled::{
-    ClaimedBySomeone, Itemizing, Nonresident, OtherStatus, PartnershipLoss, SomeoneDied,
-    SpecialDividends,
+    BrieflyHeldDividends, ClaimedBySomeone, Itemizing, Nonresident, OtherStatus, PartnershipLoss,
+    SomeoneDied, SpecialDividends,
 };
 use super::{
     Agi, BusinessDeduction, IncomeBeforeBusinessDeduction, LowerRateIncome, SeniorDeduction,
@@ -136,14 +136,15 @@ fn income_before_business_deduction_v2025(
 }
 
 // Above an income limit this goes on Form 8995-A, whose Part IV works REIT dividends out the same
-// way. The limits on wages and property there are only about a business. Dividends on stock held
-// for 45 days or less don't count, but that takes a sale, which stops the return.
+// way. The limits on wages and property there are only about a business. Box 5 can include dividends
+// on shares held for 45 days or less, which stop the return.
 #[rule(
     fact = BusinessDeduction,
     scope = Return,
     years = 2023..,
     cite = "Form 8995, lines 6 to 15; Form 8995-A, lines 28 to 39",
 )]
+#[expect(clippy::too_many_arguments, reason = "two only stop the return")]
 fn business_deduction(
     rate: Param<BusinessDeductionRate>,
     reit: List<DividendForms, dividend_forms::Section199a>,
@@ -151,6 +152,7 @@ fn business_deduction(
     income: In<IncomeBeforeBusinessDeduction>,
     lower_rate: In<LowerRateIncome>,
     loss: In<PartnershipLoss>,
+    briefly_held: In<BrieflyHeldDividends>,
 ) -> Eval<Money> {
     let round = |amount: Money| amount.round(RoundTo::Dollar, Rounding::HalfUp);
     let reit = round(reit.sum(dividend_forms::Section199a)?);
@@ -158,7 +160,8 @@ fn business_deduction(
         // Nobody else is asked about an old loss.
         return Ok(Money::ZERO);
     }
-    let (rate, income, lower_rate, ..) = read_all!(rate, income, lower_rate, special, loss)?;
+    let (rate, income, lower_rate, ..) =
+        read_all!(rate, income, lower_rate, special, loss, briefly_held)?;
     let part = (reit * rate).round(RoundTo::Dollar, Rounding::HalfUp);
     let ordinary = (income - lower_rate).max(Money::ZERO);
     let limit = (ordinary * rate).round(RoundTo::Dollar, Rounding::HalfUp);

@@ -1,12 +1,12 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    AddedBack, MixedCityResidence, NotResidentAllYear, OtherState, PartYearCityResident,
-    PossibleCityResident, WithheldOn1099s, Yonkers,
+    AddedBack, BondFundDividends, MixedCityResidence, NotResidentAllYear, OtherState,
+    PartYearCityResident, PossibleCityResident, WithheldOn1099s, Yonkers,
 };
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use crate::engine::{
-    Eval, List, Money, Person, Return, Rule, all_known, any_known, outcomes, rule,
+    Eval, In, List, Money, Person, Return, Rule, all_known, any_known, outcomes, rule,
 };
 use crate::facts::new_york_person::{
     CityHomeFor184Days, CityResidentAllYear, CityResidentPartOfYear, LivedOrWorkedInYonkers,
@@ -115,6 +115,23 @@ fn added_back(rows: List<w2s::Other, other::Kind>) -> Eval<bool> {
     })
 }
 
+// Nobody without dividends is asked.
+#[rule(
+    fact = BondFundDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 28",
+)]
+fn bond_fund_dividends(
+    dividends: List<DividendForms, dividend_forms::Ordinary>,
+    from_bonds: In<facts::new_york::HasBondFundDividends>,
+) -> Eval<bool> {
+    if !dividends.any(dividend_forms::Ordinary, |amount| amount != Money::ZERO)? {
+        return Ok(false);
+    }
+    from_bonds.get()
+}
+
 #[rule(
     fact = WithheldOn1099s,
     scope = Return,
@@ -204,5 +221,6 @@ pub const RULES: &[Rule] = &[
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,
+    BOND_FUND_DIVIDENDS,
     WITHHELD_ON_1099S,
 ];

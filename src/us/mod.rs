@@ -124,6 +124,8 @@ facts! {
         special_interest: bool,
         /// Whether a 1099-DIV has an amount we can't handle.
         special_dividends: bool,
+        /// Whether some dividends are on shares that weren't held for long enough.
+        briefly_held_dividends: bool,
         /// Whether the credit for foreign tax needs another form.
         foreign_tax_needs_form: bool,
         /// Whether the tax on a child's investment income might apply.
@@ -168,6 +170,8 @@ facts! {
         special_interest: bool,
         /// Dividends with special treatment.
         special_dividends: bool,
+        /// Dividends on shares that weren't held for long enough.
+        briefly_held_dividends: bool,
         /// Foreign tax that needs another form.
         foreign_tax: bool,
         /// A loss that lowers the deduction for REIT dividends.

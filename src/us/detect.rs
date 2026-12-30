@@ -1,9 +1,10 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals, ExcessSocialSecurity,
-    ForeignTaxNeedsForm, LowEarnedIncome, Nonresident, OtherStatus, SelfEmploymentTax,
-    SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals,
+    ExcessSocialSecurity, ForeignTaxNeedsForm, LowEarnedIncome, Nonresident, OtherStatus,
+    SelfEmploymentTax, SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code,
+    UnexplainedW2Amount,
 };
 use super::numbers::{
     BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65, ChildInvestmentIncomeLimit,
@@ -270,8 +271,19 @@ fn special_dividends(
     noncash: List<DividendForms, dividend_forms::NoncashLiquidation>,
     exempt: List<DividendForms, dividend_forms::ExemptInterest>,
     private: List<DividendForms, dividend_forms::PrivateActivity>,
+    ordinary: List<DividendForms, dividend_forms::Ordinary>,
+    qualified: List<DividendForms, dividend_forms::Qualified>,
+    reit: List<DividendForms, dividend_forms::Section199a>,
 ) -> Eval<bool> {
+    // Boxes 1b and 5 are parts of box 1a, so more than that is a mistake.
+    let ordinary = ordinary.sum(dividend_forms::Ordinary);
+    let parts = join(
+        qualified.sum(dividend_forms::Qualified),
+        reit.sum(dividend_forms::Section199a),
+    );
     any_known([
+        join(ordinary, parts)
+            .map(|(ordinary, (qualified, reit))| qualified > ordinary || reit > ordinary),
         section_1250.any(dividend_forms::Section1250Gain, filled),
         section_1202.any(dividend_forms::Section1202Gain, filled),
         collectibles.any(dividend_forms::CollectiblesGain, filled),
@@ -282,6 +294,29 @@ fn special_dividends(
         exempt.any(dividend_forms::ExemptInterest, filled),
         private.any(dividend_forms::PrivateActivity, filled),
     ])
+}
+
+// Nobody else is asked how long they held their shares.
+#[rule(
+    fact = BrieflyHeldDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 3a, Exception; \
+            Instructions for Form 8995, Qualified REIT Dividends",
+)]
+fn briefly_held_dividends(
+    qualified: List<DividendForms, dividend_forms::Qualified>,
+    reit: List<DividendForms, dividend_forms::Section199a>,
+    briefly: In<facts::HasBrieflyHeldDividends>,
+) -> Eval<bool> {
+    let some = any_known([
+        qualified.any(dividend_forms::Qualified, filled),
+        reit.any(dividend_forms::Section199a, filled),
+    ])?;
+    if !some {
+        return Ok(false);
+    }
+    briefly.get()
 }
 
 // All of it is on a 1099-DIV, because foreign tax on interest stops the return.
@@ -398,6 +433,7 @@ pub const RULES: &[Rule] = &[
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
     SPECIAL_DIVIDENDS,
+    BRIEFLY_HELD_DIVIDENDS,
     FOREIGN_TAX_NEEDS_FORM,
     CHILD_WITH_INVESTMENT_INCOME,
     LOW_EARNED_INCOME,

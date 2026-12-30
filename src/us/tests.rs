@@ -698,6 +698,7 @@ fn interest_that_stops_the_return() {
 fn investor(year: u16) -> Scenario {
     let about = "dividend_forms/d1";
     with_dividends(worker(year), "d1")
+        .set::<facts::HasBrieflyHeldDividends>(false)
         .set_on::<dividend_forms::Ordinary>(about, Money::dollars(1_000))
         .set_on::<dividend_forms::Qualified>(about, Money::dollars(800))
         .set_on::<dividend_forms::CapitalGain>(about, Money::dollars(300))
@@ -743,6 +744,39 @@ fn dividends_that_stop_the_return() {
     check::<dividend_forms::NoncashLiquidation>();
     check::<dividend_forms::ExemptInterest>();
     check::<dividend_forms::PrivateActivity>();
+
+    // Boxes 1b and 5 can't be more than box 1a.
+    let with = |qualified, reit| {
+        investor(2025)
+            .set_on::<dividend_forms::Qualified>("dividend_forms/d1", Money::dollars(qualified))
+            .set_on::<dividend_forms::Section199a>("dividend_forms/d1", Money::dollars(reit))
+            .eval::<found::SpecialDividends>()
+    };
+    assert_eq!(with(1_000, 1_000), Ok(false));
+    assert_eq!(with(1_001, 0), Ok(true));
+    assert_eq!(with(0, 1_001), Ok(true));
+}
+
+#[test]
+fn dividends_on_shares_held_briefly() {
+    let about = "dividend_forms/d1";
+    let ask = ["facts.has_briefly_held_dividends of return/r1"];
+    let plain = with_dividends(worker(2025), "d1")
+        .set_on::<dividend_forms::Ordinary>(about, Money::dollars(1_000));
+    // Only for an amount in box 1b or 5.
+    assert!(plain.blocked::<Refund>().is_empty());
+    let one = Money::dollars(1);
+    let qualified = plain
+        .clone()
+        .set_on::<dividend_forms::Qualified>(about, one);
+    assert_eq!(qualified.blocked::<QualifiedDividends>(), ask);
+    let reit = plain.set_on::<dividend_forms::Section199a>(about, one);
+    assert_eq!(reit.blocked::<found::BrieflyHeldDividends>(), ask);
+    let briefly = investor(2025).set::<facts::HasBrieflyHeldDividends>(true);
+    assert_eq!(
+        briefly.blocked::<Refund>(),
+        [gap("unhandled.briefly_held_dividends")]
+    );
 }
 
 #[test]

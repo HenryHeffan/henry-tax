@@ -12,7 +12,7 @@ unsupported! {
     years = 2023..,
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
-    effect = MayUnderpay,
+    effect = Unclear,
     reason = "We only handle W-2 wages, interest and dividends so far.",
 }
 
@@ -203,7 +203,16 @@ unsupported! {
     applies_if = found::SpecialDividends,
     otherwise = false,
     effect = Unclear,
-    reason = "A 1099-DIV has something in box 2b, 2c, 2d, 3, 6, 9, 10, 12 or 13.",
+    reason = "A 1099-DIV has something in box 2b, 2c, 2d, 3, 6, 9, 10, 12 or 13, or more in box 1b or 5 than in box 1a.",
+}
+
+unsupported! {
+    fact = unhandled::BrieflyHeldDividends,
+    years = 2023..,
+    applies_if = found::BrieflyHeldDividends,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "Dividends on shares you didn't hold for long enough are taxed more, and we can't tell which those are.",
 }
 
 unsupported! {
@@ -211,7 +220,7 @@ unsupported! {
     years = 2023..,
     applies_if = found::ForeignTaxNeedsForm,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "The credit for the foreign tax on your dividends needs Form 1116, which we can't fill in yet.",
 }
 
@@ -292,6 +301,7 @@ pub const RULES: &[Rule] = &[
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
     SPECIAL_DIVIDENDS,
+    BRIEFLY_HELD_DIVIDENDS,
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
     FOREIGN_ACCOUNTS,

@@ -168,6 +168,8 @@ for (const id of [
   "us-ny-2025-city-agi-157650",
   "us-ny-2023-couple-city-both-65-one-blind",
   "us-ny-2025-couple-one-without-work-ssn",
+  "us-ny-2024-couple-index-funds",
+  "us-ny-2025-retired-couple-dividends",
 ]) {
   test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
     const wanted = read(id);

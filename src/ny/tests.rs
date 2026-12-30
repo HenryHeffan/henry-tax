@@ -4,11 +4,12 @@ use super::*;
 use crate::engine::Fact;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
-    self, Box14Kind, FilingStatus, State, TaxPlace, interest_forms, new_york, new_york_person,
+    self, Box14Kind, FilingStatus, State, TaxPlace, dividend_forms, interest_forms, new_york,
+    new_york_person,
 };
 use crate::scenario::Scenario;
 use crate::us;
-use crate::us::tests::{filer, married, with_interest, with_w2, worker};
+use crate::us::tests::{filer, married, with_dividends, with_interest, with_w2, worker};
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
 
@@ -468,6 +469,33 @@ fn a_couple_with_one_city_resident() {
     assert_eq!(
         mixed.blocked::<Refund>(),
         [gap("unhandled.mixed_city_residence")]
+    );
+}
+
+#[test]
+fn dividends_from_us_bonds() {
+    let about = "dividend_forms/d1";
+    let plain = with_dividends(city_worker(2025), "d1");
+    // Nobody is asked without any dividends.
+    assert!(plain.blocked::<Refund>().is_empty());
+    let some = plain.set_on::<dividend_forms::Ordinary>(about, Money::dollars(1));
+    assert_eq!(
+        some.blocked::<Refund>(),
+        ["facts.new_york.has_bond_fund_dividends of return/r1"]
+    );
+    let taxed = some
+        .clone()
+        .set::<facts::new_york::HasBondFundDividends>(false);
+    assert!(taxed.blocked::<Refund>().is_empty());
+    let bonds = some.set::<facts::new_york::HasBondFundDividends>(true);
+    assert_eq!(
+        bonds.blocked::<Refund>(),
+        [gap("unhandled.bond_fund_dividends")]
+    );
+    let withheld = taxed.set_on::<dividend_forms::StateWithheld>(about, Money::dollars(1));
+    assert_eq!(
+        withheld.blocked::<Refund>(),
+        [gap("unhandled.withheld_on_1099s")]
     );
 }
 

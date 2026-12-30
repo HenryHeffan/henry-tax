@@ -96,6 +96,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::BondFundDividends,
+    years = 2023..,
+    applies_if = found::BondFundDividends,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York doesn't tax dividends that come from US government bonds, and we can't leave them out yet.",
+}
+
+unsupported! {
     fact = unhandled::WithheldOn1099s,
     years = 2023..,
     applies_if = found::WithheldOn1099s,
@@ -133,6 +142,7 @@ pub const RULES: &[Rule] = &[
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,
+    BOND_FUND_DIVIDENDS,
     WITHHELD_ON1099S,
     EARNED_INCOME_CREDIT,
     OTHER_PAYMENTS,

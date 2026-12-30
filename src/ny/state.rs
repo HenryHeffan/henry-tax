@@ -7,7 +7,7 @@ use super::numbers::{
     RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn, RecaptureStart,
     RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate, TopRateThreshold,
 };
-use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
+use super::unhandled::{AddedBack, BondFundDividends, NotResidentAllYear, OtherState};
 use super::{
     Agi, HouseholdCredit, IncomeTax, OtherChanges, RecapturedBenefit, StandardDeduction,
     TaxAfterCredits, TaxableIncome, UsBondInterest,
@@ -43,8 +43,10 @@ fn agi(
     other: In<OtherChanges>,
     resident: In<NotResidentAllYear>,
     added_back: In<AddedBack>,
+    bond_funds: In<BondFundDividends>,
 ) -> Eval<Money> {
-    let (federal, us_bonds, other, ..) = read_all!(federal, us_bonds, other, resident, added_back)?;
+    let (federal, us_bonds, other, ..) =
+        read_all!(federal, us_bonds, other, resident, added_back, bond_funds)?;
     Ok(federal - us_bonds + other)
 }
 
