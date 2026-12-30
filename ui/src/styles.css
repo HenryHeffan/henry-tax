@@ -117,3 +117,8 @@ td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; font-we
   aside { position: static; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none; animation: none; } }
+
+.form details { margin: 1rem 0 0; }
+dl { margin: 0.75rem 0 0; display: grid; gap: 0.6rem; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--soft); }

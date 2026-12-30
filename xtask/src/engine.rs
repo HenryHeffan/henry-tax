@@ -8,23 +8,27 @@ use crate::ROOT;
 
 const OUTPUT: &str = "ui/src/engine/generated";
 
+/// The engine that also fills in PDFs. It is much larger, so the app only loads it when asked.
+const WITH_PDFS: &str = "ui/src/engine/generated/pdf";
+
 pub fn build() -> Result<(), String> {
-    run(cargo().args([
-        "build",
-        "--locked",
-        "--release",
-        "-p",
-        "henry-tax-wasm",
-        "--target=wasm32-unknown-unknown",
-    ]))?;
-    let output = Path::new(ROOT).join(OUTPUT);
-    let module = target_folder()?.join("wasm32-unknown-unknown/release/henry_tax_wasm.wasm");
+    web_assembly(OUTPUT, &[])?;
+    web_assembly(WITH_PDFS, &["--features=pdf"])?;
+    let types = read(cargo().args(["run", "--locked", "--quiet", "-p", "henry-tax-cli", "types"]))?;
+    fs::write(Path::new(ROOT).join(OUTPUT).join("types.ts"), types)
+        .map_err(|error| format!("types.ts: {error}"))
+}
+
+/// Both builds have the same name, so each must be copied out before the next.
+fn web_assembly(output: &str, features: &[&str]) -> Result<(), String> {
+    run(cargo()
+        .args(["build", "--locked", "--release", "-p", "henry-tax-wasm"])
+        .arg("--target=wasm32-unknown-unknown")
+        .args(features))?;
     run(Command::new("wasm-bindgen")
         .args(["--target=web", "--out-dir"])
-        .arg(&output)
-        .arg(&module))?;
-    let types = read(cargo().args(["run", "--locked", "--quiet", "-p", "henry-tax-cli", "types"]))?;
-    fs::write(output.join("types.ts"), types).map_err(|error| format!("types.ts: {error}"))
+        .arg(Path::new(ROOT).join(output))
+        .arg(target_folder()?.join("wasm32-unknown-unknown/release/henry_tax_wasm.wasm")))
 }
 
 /// It can be moved with a setting or an environment variable, so cargo has to say.

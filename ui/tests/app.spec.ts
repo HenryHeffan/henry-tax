@@ -1,5 +1,6 @@
 // What only a real browser can show: WebAssembly in a worker, saving, privacy and accessibility.
 // Whole returns are tested in src/journey.test.tsx.
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -113,4 +114,27 @@ test("deleting everything deletes it", async ({ page }) => {
   // The page reloads itself, and starts from the beginning.
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.locator('[data-fact="facts.filing_status"] input:checked')).toHaveCount(0);
+});
+
+test("official forms load only when they are opened, and can be downloaded", async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await start(page);
+  await choose(page, "facts.filing_status", "single");
+  await go(page, "Review");
+  const large = () => requests.filter((url) => /pdf/.test(url));
+  expect(large()).toEqual([]);
+
+  await go(page, "Official forms");
+  const button = page.getByRole("button", { name: "Download a draft of Form 1040" });
+  await expect(button).toBeVisible();
+  // Nobody asked for a New York return.
+  await expect(page.getByRole("button", { name: /IT-201/ })).toHaveCount(0);
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(download.suggestedFilename()).toBe("2025-f1040-draft.pdf");
+  const file = readFileSync(await download.path());
+  expect(file.subarray(0, 5).toString()).toBe("%PDF-");
+  expect(file.length).toBeGreaterThan(100_000);
+  expect(large().length).toBeGreaterThan(0);
+  expect(requests.filter((url) => !url.startsWith("blob:")).every((url) => url.startsWith(baseURL!))).toBe(true);
 });

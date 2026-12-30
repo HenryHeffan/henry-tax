@@ -33,6 +33,6 @@ export default defineConfig({
   worker: { format: "es" },
   build: { target: "es2023", assetsInlineLimit: 0, modulePreload: { polyfill: false } },
   // Not `localhost`, which can mean only IPv6. VS Code forwards ports from a container over IPv4.
-  server: { host: "127.0.0.1", port: 5173, strictPort: true },
+  server: { host: "127.0.0.1", port: 5173, strictPort: true, fs: { allow: [".", "../forms-src"] } },
   preview: { host: "127.0.0.1", port: 4173, strictPort: true },
 });

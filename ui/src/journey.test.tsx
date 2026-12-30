@@ -195,7 +195,7 @@ for (const id of [
 
     await go(user, "Review");
     await user.click(await screen.findByText("Federal: how we worked it out"));
-    expect(await screen.findByText(/^Form 1040, lines 16 to 24/)).toBeTruthy();
+    expect(await screen.findByText("Form 1040, line 24")).toBeTruthy();
   });
 }
 
