@@ -74,7 +74,7 @@ facts! {
         had_church_pay: bool,
         /// Whether they were a US citizen working in the United States for a foreign government or
         /// an international organization. They may owe self-employment tax on the pay.
-        #[ask("Are you a US citizen who worked in the United States for a foreign government, the United Nations or another international organization?")]
+        #[ask("During the year, did you work in the United States, as a US citizen, for a foreign government or something it owns, the United Nations or another international organization?")]
         had_foreign_government_pay: bool,
     }
 }
