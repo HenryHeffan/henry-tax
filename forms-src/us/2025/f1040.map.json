@@ -17,6 +17,8 @@
     {"label": "5a", "fact": "us.pension_payments_shown", "field": "topmostSubform[0].Page1[0].f1_65[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "5b", "fact": "us.pensions", "field": "topmostSubform[0].Page1[0].f1_66[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "5c, box 1", "fact": "us.pension_rollover", "field": "topmostSubform[0].Page1[0].c1_38[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "6a", "fact": "us.benefits", "field": "topmostSubform[0].Page1[0].f1_68[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "6b", "fact": "us.taxable_benefits", "field": "topmostSubform[0].Page1[0].f1_69[0]", "format": "dollars", "blank_unless": "us.benefits"},
     {"label": "7a", "fact": "us.capital_gain_distributions", "field": "topmostSubform[0].Page1[0].f1_70[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "7b, Schedule D not required", "fact": "us.capital_gains_without_schedule_d", "field": "topmostSubform[0].Page1[0].c1_43[0]", "format": "check", "when": true, "box": "1"},
     {"label": "9", "fact": "us.total_income", "field": "topmostSubform[0].Page1[0].f1_73[0]", "format": "dollars"},
@@ -51,11 +53,13 @@
     {"label": "37", "fact": "us.amount_owed", "field": "topmostSubform[0].Page2[0].f2_35[0]", "format": "dollars", "blank_if_zero": true}
   ],
   "unplaced": [
-    {"fact": "us.other_income", "why": "It mixes lines 1b to 1h, 6 and 8 with amounts that lines 3 to 7 leave out.", "must_be_zero": true},
+    {"fact": "us.other_income", "why": "It mixes lines 1b to 1h and 8 with amounts that lines 3 to 7 leave out.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "Line 10 comes from Schedule 1, which has no map yet.", "must_be_zero": true},
     {"fact": "us.nonrefundable_credits", "why": "Lines 19 and 20 mix it with the foreign tax credit.", "must_be_zero": true},
     {"fact": "us.other_payments", "why": "It mixes line 26 with Schedule 3, line 10. Each needs a fact of its own.", "must_be_zero": true},
     {"fact": "us.refundable_credits", "why": "Lines 27 to 31 come from forms that have no maps yet.", "must_be_zero": true},
+    {"fact": "us.income_without_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
+    {"fact": "us.income_for_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
     {"fact": "us.standard_deduction", "why": "It is for line 12e, which shows the larger deduction."}
   ],
   "by_hand": [

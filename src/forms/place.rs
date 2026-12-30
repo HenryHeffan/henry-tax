@@ -123,6 +123,15 @@ impl Placed {
         if (line.person).is_some_and(|person| person > filer.tax_return.people.len()) {
             return;
         }
+        if let Some(other) = &line.blank_unless {
+            // If it isn't known, neither is whether the line is blank.
+            let Some(other) = self.value(filer, label, other, None) else {
+                return;
+            };
+            if is_zero(&other) {
+                return;
+            }
+        }
         if let Some(value) = self.value(filer, label, &line.fact, line.person) {
             self.put(line, field, &value);
         }

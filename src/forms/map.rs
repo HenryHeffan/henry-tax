@@ -38,6 +38,8 @@ pub struct Line {
     /// For dollars: leave the line blank instead of writing 0.
     #[serde(default)]
     pub blank_if_zero: bool,
+    /// Leave the line blank if this other fact about the return is zero or no.
+    pub blank_unless: Option<String>,
     /// For a box to mark: the answer it is for. Any other answer leaves it alone.
     pub when: Option<Answer>,
     /// For a box to mark: its name in the PDF, because one field can have several boxes.
