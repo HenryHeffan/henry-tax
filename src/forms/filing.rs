@@ -6,6 +6,8 @@ use serde::Deserialize;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Filing {
+    /// The official instructions that the steps come from.
+    pub source: Link,
     pub steps: Vec<Step>,
     pub addresses: Vec<Address>,
     pub address_cite: String,

@@ -11,6 +11,11 @@ use lopdf::{Dictionary, Document, Object, ObjectId, SaveOptions, Stream, StringF
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Put {
     Text(String),
+    /// Text with this many hundredths of a point for each character, from the left of the field.
+    Spaced {
+        text: String,
+        apart: i64,
+    },
     /// Mark the box that has this name in the PDF. Fields with several boxes give each one a name.
     Check(String),
     /// Text where there is no field, in points from the bottom left corner of a page.
@@ -143,7 +148,8 @@ fn filled(pdf: &[u8], values: &[(String, Put)]) -> Result<Document, String> {
             .remove(name)
             .ok_or_else(|| format!("the PDF has no field `{name}`, or it was filled twice"))?;
         let filled = match put {
-            Put::Text(text) => write_text(&mut document, &field, text),
+            Put::Text(text) => write_text(&mut document, &field, text, None),
+            Put::Spaced { text, apart } => write_text(&mut document, &field, text, Some(*apart)),
             Put::Check(state) => check(&mut document, &field, state),
             Put::Drawn { .. } => Ok(()),
         };
@@ -575,7 +581,12 @@ fn states(document: &Document, widget: ObjectId) -> Vec<String> {
 
 /// Sets a text field, and draws the text everywhere the field shows. Viewers aren't asked to draw
 /// it, because printing and previews often don't.
-fn write_text(document: &mut Document, field: &RawField, value: &str) -> Result<(), String> {
+fn write_text(
+    document: &mut Document,
+    field: &RawField,
+    value: &str,
+    apart: Option<i64>,
+) -> Result<(), String> {
     const COMB: i64 = 1 << 24;
 
     if name_of(&field.entries, b"FT").as_deref() != Some("Tx") {
@@ -588,7 +599,12 @@ fn write_text(document: &mut Document, field: &RawField, value: &str) -> Result<
         return Err(format!("`{value}` is too long"));
     }
     let comb = field.whole(b"Ff").unwrap_or(0) & COMB != 0;
-    let cells = max_length.filter(|_| comb);
+    let cells = match apart {
+        Some(apart) => Some((Some(apart), 1)),
+        None => max_length
+            .filter(|cells| comb && *cells > 0)
+            .map(|cells| (None, cells)),
+    };
     let style = Style::of(document, field)?;
     for widget in &field.widgets {
         let (width, height) = size(document, *widget)?;
@@ -745,13 +761,14 @@ impl Style {
         Ok(total * size / 100_000)
     }
 
-    /// The drawing commands. `cells` splits the field into that many places for one character each.
+    /// The drawing commands. `cells` gives each character its own place: so many of them share this
+    /// width, or the whole field.
     fn draw(
         &self,
         bytes: &[u8],
         width: i64,
         height: i64,
-        cells: Option<i64>,
+        cells: Option<(Option<i64>, i64)>,
     ) -> Result<Vec<u8>, String> {
         let size = match (cells, self.size) {
             (Some(_), Some(size)) => size,
@@ -760,9 +777,10 @@ impl Style {
         // Capitals and digits are about seven tenths of a font's size.
         let baseline = (height - size * 7 / 10) / 2;
         let mut places = Vec::new();
-        if let Some(cells) = cells.filter(|cells| *cells > 0) {
+        if let Some((across, cells)) = cells {
+            let across = across.unwrap_or(width);
             for (cell, byte) in (0_i64..).zip(bytes) {
-                let middle = width * (2 * cell + 1) / (2 * cells);
+                let middle = across * (2 * cell + 1) / (2 * cells);
                 let letter = std::slice::from_ref(byte);
                 places.push((middle - self.width(letter, size)? / 2, letter));
             }

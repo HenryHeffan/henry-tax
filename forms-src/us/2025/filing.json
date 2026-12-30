@@ -1,4 +1,8 @@
 {
+  "source": {
+    "what": "the IRS’s instructions for Form 1040, 2025",
+    "url": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf"
+  },
   "steps": [
     {
       "title": "Print it",

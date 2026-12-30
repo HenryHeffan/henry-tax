@@ -191,18 +191,19 @@ export const SCREENS: readonly Screen[] = [
       "facts.identity.occupation",
       "facts.identity.protection_pin",
       "facts.identity.gives_to_campaign_fund",
-      "facts.contact.zip_code",
       "facts.contact.street",
       "facts.contact.apartment",
+      "facts.contact.zip_code",
       "facts.contact.city",
       "facts.contact.state",
       "facts.contact.phone",
+      "facts.contact.email",
       "facts.contact.main_home_in_us",
       "facts.new_york.lived_elsewhere",
       "facts.new_york.home_street",
       "facts.new_york.home_apartment",
-      "facts.new_york.home_city",
       "facts.new_york.home_zip_code",
+      "facts.new_york.home_city",
       "facts.new_york.county",
       "facts.new_york.school_district",
       "facts.new_york.school_district_code",
@@ -242,6 +243,7 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.identity.social_security_number": [/^\d{3}[- ]?\d{2}[- ]?\d{4}$/, "Enter all 9 digits, such as 123-45-6789."],
   "facts.contact.zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
   "facts.contact.phone": [/^\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/, "Enter 10 digits, such as 212-555-0100."],
+  "facts.contact.email": [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter an address such as name@example.com."],
   "facts.identity.protection_pin": [/^\d{6}$/, "Enter all 6 digits."],
   "facts.new_york.home_zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
   "facts.designee.phone": [/^\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/, "Enter 10 digits, such as 212-555-0100."],
@@ -256,6 +258,106 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.refund.routing_number": [/^(0[1-9]|1[0-2]|2[1-9]|3[0-2])\d{7}$/, "Enter 9 digits. The first two are 01 to 12, or 21 to 32."],
   "facts.refund.account_number": [/^[A-Za-z0-9-]{1,17}$/, "Enter up to 17 letters, digits and hyphens, without spaces."],
 };
+
+/** Short answers that are asked together, each with a short label. */
+export type Group = { title: string; hint?: string; labels: Partial<Record<AnswerFact, string>> };
+
+export const GROUPS: readonly Group[] = [
+  {
+    title: "Full name",
+    hint: "As on the Social Security card. Skip the middle initial if there isn’t one.",
+    labels: {
+      "facts.identity.first_name": "First",
+      "facts.identity.middle_initial": "Middle initial",
+      "facts.identity.last_name": "Last",
+    },
+  },
+  {
+    title: "Mailing address",
+    hint: "Use a PO box only if the post office doesn’t deliver to your home. The ZIP code fills in the state.",
+    labels: {
+      "facts.contact.street": "Street address",
+      "facts.contact.apartment": "Apartment (optional)",
+      "facts.contact.zip_code": "ZIP code",
+      "facts.contact.city": "City or town",
+      "facts.contact.state": "State",
+    },
+  },
+  {
+    title: "Phone and email",
+    hint: "You can skip both. They let a tax agency reach you if it has a question about your return.",
+    labels: { "facts.contact.phone": "Daytime phone (optional)", "facts.contact.email": "Email (optional)" },
+  },
+  {
+    title: "Your New York home on December 31",
+    labels: {
+      "facts.new_york.home_street": "Street address",
+      "facts.new_york.home_apartment": "Apartment (optional)",
+      "facts.new_york.home_zip_code": "ZIP code",
+      "facts.new_york.home_city": "City, village or post office",
+    },
+  },
+  {
+    title: "The person who can discuss your return",
+    hint: "They choose the PIN, to show who they are.",
+    labels: {
+      "facts.designee.name": "Name",
+      "facts.designee.phone": "Phone",
+      "facts.designee.email": "Email",
+      "facts.designee.pin": "5-digit PIN",
+    },
+  },
+  {
+    title: "Bank account",
+    hint: "Include any hyphens in the account number, but not spaces or the check number.",
+    labels: { "facts.refund.routing_number": "Routing number (9 digits)", "facts.refund.account_number": "Account number" },
+  },
+];
+
+/** Labels of what is copied from a form. The engine’s questions are about one box on its own. */
+export const LABELS: Partial<Record<AnswerFact, string>> = {
+  "facts.w2s.employer_name": "Box c: Employer’s name",
+  "facts.w2s.employer_street": "Box c: Street address or PO box",
+  "facts.w2s.employer_city": "Box c: City",
+  "facts.w2s.employer_state": "Box c: State, in two letters",
+  "facts.w2s.employer_zip_code": "Box c: ZIP code",
+  "facts.w2s.corrected": "This is a corrected form, with W-2c at the bottom",
+  "facts.w2s.statutory_employee": "Box 13: Statutory employee",
+  "facts.w2s.retirement_plan": "Box 13: Retirement plan",
+  "facts.w2s.third_party_sick_pay": "Box 13: Third-party sick pay",
+  "facts.w2s.coded.code": "Code",
+  "facts.w2s.coded.amount": "Amount",
+  "facts.w2s.other.label": "Label printed beside the amount",
+  "facts.w2s.other.amount": "Amount",
+  "facts.retirement_forms.payer_address": "Payer’s address, all on one line",
+  "facts.retirement_forms.payer_id": "Payer’s TIN, on the left of the form",
+  "facts.retirement_forms.account_number": "Account number, near the bottom of the form",
+  "facts.retirement_forms.corrected": "“CORRECTED” is checked at the top",
+  "facts.retirement_forms.taxable_not_determined": "Box 2b: Taxable amount not determined",
+  "facts.retirement_forms.total_distribution": "Box 2b: Total distribution",
+  "facts.retirement_forms.code": "Box 7: Distribution code",
+  "facts.retirement_forms.ira": "Box 7: IRA/SEP/SIMPLE",
+  "facts.retirement_forms.percentage": "Box 9a: Your percentage of total distribution",
+  "facts.retirement_forms.employee_contributions": "Box 9b: Total employee contributions",
+  "facts.retirement_forms.roth_year": "Box 11: First year of designated Roth contributions",
+};
+
+/** The order of boxes that share a number or have none, as on the paper. The engine’s is alphabetical. */
+export const IN_ORDER: readonly AnswerFact[] = [
+  "facts.w2s.employer_name",
+  "facts.w2s.employer_street",
+  "facts.w2s.employer_city",
+  "facts.w2s.employer_state",
+  "facts.w2s.employer_zip_code",
+  "facts.w2s.statutory_employee",
+  "facts.w2s.retirement_plan",
+  "facts.w2s.third_party_sick_pay",
+  "facts.w2s.coded.code",
+  "facts.w2s.coded.amount",
+  "facts.w2s.other.label",
+  "facts.w2s.other.amount",
+  "facts.w2s.other.kind",
+];
 
 /** Questions that only matter to one state's return, on a screen that others see. */
 export const STATE_FACTS: { readonly [fact: string]: readonly State[] } = {
@@ -384,10 +486,22 @@ export function codeName(fact: string, code: string, of = ""): string {
   return (isSpouse(of) ? SPOUSE_CODES[fact]?.[code] : undefined) ?? names[fact]?.[code] ?? code;
 }
 
-/** The question as it is put to the person who is typing, who isn't always who it is about. */
+/** The question, with any hint after it, as it is put to the person who is typing, who isn't always who it is about. */
 export function questionFor(fact: FactDescription, of: string): string | undefined {
   const spouse: { readonly [fact: string]: string } = SPOUSE_QUESTIONS;
-  return (isSpouse(of) ? spouse[fact.fact] : undefined) ?? fact.question ?? undefined;
+  return (isSpouse(of) ? spouse[fact.fact] : undefined) ?? (fact.hint ? `${fact.question} ${fact.hint}` : (fact.question ?? undefined));
+}
+
+/** A question, and what helps to answer it, which comes after the question mark. */
+export function inParts(words: string): readonly [question: string, hint: string | undefined] {
+  const end = words.indexOf("? ");
+  return end < 0 ? [words, undefined] : [words.slice(0, end + 1), words.slice(end + 2)];
+}
+
+/** The label of a fact that is copied from a box, or its question. */
+export function wording(fact: FactDescription, of: string): string {
+  const about = fact.about.replace(/\.$/, "");
+  return LABELS[fact.fact as AnswerFact] ?? questionFor(fact, of) ?? (fact.paper ? `Box ${fact.paper}: ${about}` : about);
 }
 
 const CLAIMED = "facts.person.can_be_claimed";

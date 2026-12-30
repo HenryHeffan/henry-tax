@@ -189,8 +189,15 @@ function Steps({ filing, home }: { filing: Filing; home: StateCode | undefined }
   return (
     <>
       <p>Check every page before you send it. This is an unfinished experiment.</p>
+      <p>
+        These steps are based on{" "}
+        <a href={filing.source.url} target="_blank" rel="noreferrer">
+          {filing.source.what}
+        </a>
+        .
+      </p>
       <ol className="filing">
-        {filing.steps.map(({ title, what, cite, link }) => (
+        {filing.steps.map(({ title, what, link }) => (
           <li key={title}>
             <strong>{title}.</strong> {what}{" "}
             {link && (
@@ -198,7 +205,6 @@ function Steps({ filing, home }: { filing: Filing; home: StateCode | undefined }
                 Get {link.what}
               </a>
             )}
-            <span className="cite">{cite}</span>
           </li>
         ))}
       </ol>
@@ -208,7 +214,7 @@ function Steps({ filing, home }: { filing: Filing; home: StateCode | undefined }
 }
 
 /** The address, which for some agencies depends on where someone lives now. */
-function Mailing({ filing: { agency, addresses, address_cite, check, owed }, home: known }: { filing: Filing; home: StateCode | undefined }) {
+function Mailing({ filing: { agency, addresses, check, owed }, home: known }: { filing: Filing; home: StateCode | undefined }) {
   const everyone = addresses.find((address) => address.states.length === 0);
   // This can be a guess from where they lived in the tax year, so it is there to be changed.
   const [home, setHome] = useState<string>(known ?? "");
@@ -235,7 +241,7 @@ function Mailing({ filing: { agency, addresses, address_cite, check, owed }, hom
       )}
       {address && (
         <p className="cite">
-          {address_cite}. Before you mail it, make sure that it is still the address on{" "}
+          Before you mail it, make sure that it is still the address on{" "}
           <a href={check.url} target="_blank" rel="noreferrer">
             {check.what}
           </a>

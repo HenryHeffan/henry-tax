@@ -13,8 +13,8 @@ list! {
         /// Who paid it. Only Massachusetts needs it.
         #[ask("Who is the payer, at the top left of the form?")]
         payer: String,
-        /// The payer's federal identification number. Only Massachusetts needs it.
-        #[ask("What is the payer's TIN, on the left of the form?")]
+        /// The payer’s federal identification number. Only Massachusetts needs it.
+        #[ask("What is the payer’s TIN, on the left of the form?")]
         payer_id: String,
         /// Unemployment compensation.
         #[paper("1")]

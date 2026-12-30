@@ -75,6 +75,15 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.9rem 1.25rem; margin-bottom: 1rem; align-items: end; }
 .fields .question { margin: 0; padding: 0; border: 0; background: none; }
 .fields .question > label, .fields .question legend { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.3rem; }
+.fields .hint { font-size: 0.925rem; margin-bottom: 0.4rem; }
+.fields .wide { grid-column: 1 / -1; }
+/* Short choices share a line. */
+.fields .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Short answers on one line, such as a name. */
+fieldset.question > .fields { display: flex; flex-wrap: wrap; margin-bottom: 0; }
+fieldset.question > .fields > div { flex: 3 1 8rem; }
+fieldset.question > .fields > [data-size="small"] { flex: 1 1 6.5rem; }
+fieldset.question > .fields > [data-size="large"] { flex: 6 1 13rem; }
 .fields .tick label { padding: 0.4rem 0; }
 .rows { grid-column: 1 / -1; padding: 0.9rem; border: 1px solid var(--line); border-radius: 0.5rem; }
 .rows > legend { padding: 0 0.4rem; margin: 0; }
@@ -83,6 +92,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .done { color: var(--accent); font-weight: 600; margin: 0; }
 fieldset.question > legend { float: left; width: 100%; }
 fieldset.question > legend + * { clear: both; }
+.ticks .hint { display: block; font-size: 0.925rem; margin: 0; }
 .question.ticks > label { font-weight: 400; margin: 0; display: flex; gap: 0.75rem; align-items: baseline; padding: 0.5rem 0; cursor: pointer; }
 .ticks label + label { border-top: 1px solid var(--line); }
 .ticks button, .ticks .done { margin-top: 0.75rem; }
@@ -102,6 +112,8 @@ button:disabled { opacity: 0.6; cursor: default; }
 .form + .secondary, .layout main > .secondary { margin-bottom: 1rem; }
 
 .needed { padding-left: 1.1rem; }
+.needed li { margin-bottom: 0.5rem; }
+.needed button { vertical-align: top; padding: 0; }
 details { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; padding: 0.9rem 1.25rem; margin-bottom: 1.5rem; }
 summary { cursor: pointer; font-weight: 600; }
 .table { overflow-x: auto; margin-top: 0.75rem; }

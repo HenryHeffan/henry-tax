@@ -10,6 +10,6 @@ test.each([2023, 2024, 2025])("no question or choice about a spouse in %i calls 
     const words = [questionFor(fact, "person/p2") ?? "", ...fact.codes.map((code) => codeName(fact.fact, code, "person/p2"))];
     expect(words[0]).not.toBe(fact.question);
     for (const text of words) expect(text.replaceAll("your spouse", "")).not.toMatch(/\b(you|your|I|my)\b/i);
-    expect(questionFor(fact, "person/p1")).toBe(fact.question);
+    expect(questionFor(fact, "person/p1")).toBe([fact.question, fact.hint].filter(Boolean).join(" "));
   }
 });

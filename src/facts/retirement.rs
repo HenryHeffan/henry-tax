@@ -17,7 +17,7 @@ codes! {
 
 codes! {
     /// What Massachusetts needs to know about the money. It taxes what people pay into an IRA, and
-    /// some of what they pay into a pension, and then doesn't tax it again.
+    /// some of what they pay into a pension, and then doesn’t tax it again.
     MassachusettsSource { GovernmentPension, NeverTaxed, SomethingElse }
 }
 
@@ -31,14 +31,14 @@ list! {
         /// Who paid it.
         #[ask("Who paid this money?")]
         payer: String,
-        /// The payer's address. Only New York's copy of the form needs it, and what is marked the same
+        /// The payer’s address. Only New York’s copy of the form needs it, and what is marked the same
         /// way below, and only if New York tax was withheld.
         #[paper("Payer")]
-        #[ask("What is the payer's address, all on one line?")]
+        #[ask("What is the payer’s address, all on one line?")]
         payer_address: String,
-        /// The payer's federal identification number, which Massachusetts needs too.
+        /// The payer’s federal identification number, which Massachusetts needs too.
         #[paper("Payer")]
-        #[ask("What is the payer's TIN, on the left of the form?")]
+        #[ask("What is the payer’s TIN, on the left of the form?")]
         payer_id: String,
         /// The number of the account.
         #[paper("Account")]
@@ -46,7 +46,7 @@ list! {
         account_number: String,
         /// Whether it is a corrected form.
         #[paper("Top")]
-        #[ask("Is \"CORRECTED\" checked at the top?")]
+        #[ask("Is “CORRECTED” checked at the top?")]
         corrected: bool,
         /// Gross distribution.
         #[paper("1")]
@@ -56,11 +56,11 @@ list! {
         taxable: Money,
         /// Whether "Taxable amount not determined" is checked.
         #[paper("2b")]
-        #[ask("Box 2b: is \"Taxable amount not determined\" checked?")]
+        #[ask("Box 2b: is “Taxable amount not determined” checked?")]
         taxable_not_determined: bool,
         /// Whether "Total distribution" is checked.
         #[paper("2b")]
-        #[ask("Box 2b: is \"Total distribution\" checked?")]
+        #[ask("Box 2b: is “Total distribution” checked?")]
         total_distribution: bool,
         /// Capital gain that is part of box 2a.
         #[paper("3")]
@@ -68,7 +68,7 @@ list! {
         /// Federal income tax withheld.
         #[paper("4")]
         federal_withheld: Money,
-        /// Net unrealized appreciation in employer's securities.
+        /// Net unrealized appreciation in employer’s securities.
         #[paper("6")]
         unrealized_appreciation: Money,
         /// What is in box 7, which says what kind of payment it was.
@@ -105,7 +105,7 @@ list! {
         #[ask("Boxes 18 and 19: is New York City or Yonkers named, or is there an amount in box 19?")]
         names_locality: bool,
         /// Whether something happened to the money that can make less of it taxable.
-        #[ask("Did you put any of this money back or into another retirement account yourself, turn it into Roth money, have it sent straight from an IRA to a charity or a health savings account, or do you want to leave out insurance premiums as a retired public safety officer?")]
+        #[ask("Does any of these apply to this money?", "You put some of it back or into another retirement account yourself, turned it into Roth money, had it sent straight from an IRA to a charity or a health savings account, or want to leave out insurance premiums as a retired public safety officer.")]
         moved_or_given: bool,
         /// Where the money came from. Only New York needs it.
         #[ask("Where did this money come from?")]

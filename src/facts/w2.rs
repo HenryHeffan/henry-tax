@@ -37,26 +37,26 @@ list! {
         /// Whose W-2 it is.
         #[paper("a")]
         owner: EntityId,
-        /// The employer's identification number.
+        /// The employer’s identification number.
         #[paper("b")]
         employer_ein: String,
-        /// The employer's name. Only New York's copy of the form needs it, and the address.
+        /// The employer’s name. Only New York’s copy of the form needs it, and the address.
         #[paper("c")]
-        #[ask("Box c: what is the employer's name?")]
+        #[ask("Box c: what is the employer’s name?")]
         employer_name: String,
-        /// The employer's street address.
+        /// The employer’s street address.
         #[paper("c")]
-        #[ask("Box c: what is the employer's street address or PO box?")]
+        #[ask("Box c: what is the employer’s street address or PO box?")]
         employer_street: String,
-        /// The employer's city.
+        /// The employer’s city.
         #[paper("c")]
         #[ask("Box c: which city is that in?")]
         employer_city: String,
-        /// The employer's state, in two letters.
+        /// The employer’s state, in two letters.
         #[paper("c")]
         #[ask("Box c: which state is that in, in two letters?")]
         employer_state: String,
-        /// The employer's ZIP code.
+        /// The employer’s ZIP code.
         #[paper("c")]
         #[ask("Box c: what is the ZIP code?")]
         employer_zip_code: String,
@@ -122,7 +122,7 @@ list! {
         #[ask("Have you listed everything in box 14 of this W-2?")]
         other: {
             /// What it is for.
-            #[ask("What is this amount for?")]
+            #[ask("What is it for?")]
             kind: Box14Kind,
             /// The label the employer printed.
             #[ask("What label is printed beside it?")]
@@ -131,7 +131,7 @@ list! {
             #[ask("What amount is beside the label?")]
             amount: Money,
         },
-        /// One state's wages and tax.
+        /// One state’s wages and tax.
         #[paper("15 to 17")]
         #[ask("Have you listed every state on this W-2?")]
         states: {
@@ -145,11 +145,11 @@ list! {
             #[paper("17")]
             withheld: Money,
         },
-        /// One locality's wages and tax.
+        /// One locality’s wages and tax.
         #[paper("18 to 20")]
         #[ask("Have you listed every locality on this W-2?")]
         localities: {
-            /// The place that the locality's name stands for.
+            /// The place that the locality’s name stands for.
             #[ask("Which place is this local tax for?")]
             place: TaxPlace,
             /// Local wages, tips and other compensation.
@@ -158,7 +158,7 @@ list! {
             /// Local income tax withheld.
             #[paper("19")]
             withheld: Money,
-            /// The locality's name, as printed.
+            /// The locality’s name, as printed.
             #[paper("20")]
             name: String,
         },

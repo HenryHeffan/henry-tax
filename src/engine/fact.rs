@@ -352,6 +352,8 @@ pub struct FactInfo {
     pub paper: &'static [(Years, &'static str)],
     /// A plain question that gets it from a person.
     pub ask: Option<&'static str>,
+    /// What helps to answer it.
+    pub hint: Option<&'static str>,
     /// Whether the user picks it, rather than reporting or calculating it.
     pub choice: bool,
 }
@@ -454,6 +456,7 @@ mod tests {
                 about: "",
                 paper: &[],
                 ask: None,
+                hint: None,
                 choice: false,
             };
         }

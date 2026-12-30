@@ -261,7 +261,7 @@ facts! {
 }
 ```
 
-The app, the command and the MCP server all fall back on this question when no designed screen covers the fact.
+The app, the command and the MCP server all fall back on this question when no designed screen covers the fact. A long question is easier to read in two parts, `#[ask("Short question?", "What helps to answer it.")]`.
 
 `facts!` and `choice!` make the types `us::Agi` and `facts::FilingStatus`, for the facts `us.agi` and `facts.filing_status`. A longer name such as `us.person` puts its facts in a module, here `us::person`. Each scope needs its own module, so facts about a person or dependent are named that way.
 

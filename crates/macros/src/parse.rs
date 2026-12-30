@@ -3,6 +3,7 @@
 use proc_macro2::{Span, TokenStream};
 use quote::{format_ident, quote};
 use syn::parse::{Parse, ParseStream};
+use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
 use syn::{Attribute, Error, Expr, Ident, Lit, LitInt, LitStr, Meta, RangeLimits, Result, Token};
 
@@ -223,14 +224,17 @@ pub struct Notes {
     pub paper: Vec<TokenStream>,
     /// A plain question that gets the answer from a person.
     pub ask: Option<LitStr>,
+    /// What helps to answer it, in sentences.
+    pub hint: Option<LitStr>,
 }
 
 impl Notes {
-    /// Reads `/// text`, `#[ask("...")]` and `#[paper(...)]`.
+    /// Reads `/// text`, `#[ask("...?")]` or `#[ask("...?", "Hint.")]`, and `#[paper(...)]`.
     pub fn read(attributes: &[Attribute], what: &Ident) -> Result<Self> {
         let mut lines = Vec::new();
         let mut paper = Vec::new();
         let mut ask = None;
+        let mut hint = None;
         for attribute in attributes {
             if attribute.path().is_ident("doc") {
                 if let Meta::NameValue(pair) = &attribute.meta
@@ -242,10 +246,25 @@ impl Notes {
             } else if attribute.path().is_ident("paper") {
                 paper = attribute.parse_args_with(paper_labels)?;
             } else if attribute.path().is_ident("ask") {
-                let question = attribute.parse_args::<LitStr>()?;
+                let words =
+                    attribute.parse_args_with(Punctuated::<LitStr, Token![,]>::parse_terminated)?;
+                let mut words = words.into_iter();
+                let question = words.next();
+                let question = question
+                    .ok_or_else(|| Error::new(attribute.span(), "write a question here"))?;
                 if !question.value().trim_end().ends_with('?') {
                     let message = "write a question, ending with a question mark";
                     return Err(Error::new(question.span(), message));
+                }
+                hint = words.next();
+                if let Some(hint) = &hint
+                    && !hint.value().ends_with('.')
+                {
+                    return Err(Error::new(hint.span(), "write a hint in whole sentences"));
+                }
+                if let Some(more) = words.next() {
+                    let message = "only a question and one hint can go here";
+                    return Err(Error::new(more.span(), message));
                 }
                 ask = Some(question);
             } else {
@@ -259,7 +278,12 @@ impl Notes {
             let message = format!("say what `{what}` is, in a `///` line above it");
             return Err(Error::new(what.span(), message));
         }
-        Ok(Self { about, paper, ask })
+        Ok(Self {
+            about,
+            paper,
+            ask,
+            hint,
+        })
     }
 }
 
@@ -277,6 +301,14 @@ impl Notes {
     pub fn ask(&self) -> TokenStream {
         match &self.ask {
             Some(question) => quote!(Some(#question)),
+            None => quote!(None),
+        }
+    }
+
+    /// What helps to answer the question, as an `Option<&str>`.
+    pub fn hint(&self) -> TokenStream {
+        match &self.hint {
+            Some(hint) => quote!(Some(#hint)),
             None => quote!(None),
         }
     }

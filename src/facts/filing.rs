@@ -4,7 +4,7 @@ use crate::engine::{Date, Money, Person, Return, choice, codes, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("What is your filing status, where single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried?")]
+    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried.")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -23,28 +23,28 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as from selling stock, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year's tax instead of getting it), or an investment loss carried over from an earlier year?")]
+        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
         has_other_income: bool,
         /// Whether there was anything to report about digital assets.
-        #[ask("Apart from buying digital assets such as crypto or NFTs with real money, holding them, or moving them between your own accounts, did you get any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or did you sell, trade, spend, give away or otherwise dispose of any, or of a financial interest in any?")]
+        #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
         had_digital_assets: bool,
         /// Whether there are adjustments to income.
-        #[ask("Apart from student loan interest and the penalty for taking savings out early, do you want to deduct IRA or HSA contributions, teacher expenses, unemployment from an earlier year that you paid back, or anything else that adjusts income?")]
+        #[ask("Do you want to deduct anything else that adjusts income?", "Examples are IRA or HSA contributions, teacher expenses, or unemployment from an earlier year that you paid back. Student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
         has_adjustments: bool,
         /// Whether any of the deductions that started in 2025 might apply.
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
         has_tips_overtime_or_car_loan: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit, such as for education, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn't on a 1099-DIV?")]
+        #[ask("Do you want to claim any tax credit?", "Examples are credits for education, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
-        /// Whether some dividends don't qualify for a lower tax, because the shares weren't held for
+        /// Whether some dividends don’t qualify for a lower tax, because the shares weren’t held for
         /// long enough. Only matters for amounts in box 1b or 5 of a 1099-DIV.
         // Boxes 1b and 5 can include these. The limits are 61 days (91 for some preferred stock)
         // around the dividend for box 1b, and 45 days for box 5, so a sale can be in the next year.
-        #[ask("Were any dividends in box 1b or 5 of your 1099-DIVs on shares that you held for less than about three months in all, counting shares you sold after the year ended, or that you hedged, sold short or lent out?")]
+        #[ask("Were any dividends in box 1b or 5 of your 1099-DIVs on shares that you held for less than about three months in all?", "Count shares you sold after the year ended. It also counts if you hedged the shares, sold them short or lent them out.")]
         has_briefly_held_dividends: bool,
         /// Whether some of the foreign tax on a 1099-DIV may not count. Only matters if there is any.
-        #[ask("Is any foreign tax on your 1099-DIVs from shares you held for less than 16 days, from dividends you had to pass on to someone else, or tax that you didn't owe, could get back or could have had lowered by a treaty, or that went to a country the United States doesn't recognize or says supports terrorism?")]
+        #[ask("Does any of these apply to the foreign tax on your 1099-DIVs?", "It was from shares you held for less than 16 days or from dividends you had to pass on to someone else, you didn’t owe it, could get it back or could have had it lowered by a treaty, or it went to a country the United States doesn’t recognize or says supports terrorism.")]
         foreign_tax_may_not_count: bool,
         /// Whether a loss from an earlier year lowers the deduction for REIT dividends. Only
         /// matters if there are some.
@@ -52,48 +52,48 @@ facts! {
         has_partnership_loss: bool,
         /// Whether an exception to the tax on early withdrawals might apply. Only matters if a
         /// 1099-R says there was one.
-        #[ask("Was any early retirement withdrawal for medical bills, college, a first home, a birth or adoption, a disaster, an emergency, health insurance while unemployed or a divorce order, one of a series of equal payments, taken after leaving the job at 55 or older (50 for public safety), taken when you were 59½ or older, disabled, very ill, abused or on active duty, or excused for any other reason that Form 5329 lists?")]
+        #[ask("Does an exception apply to any early retirement withdrawal?", "Examples are one for medical bills, college, a first home, a birth or adoption, a disaster, an emergency, health insurance while unemployed or a divorce order, one of a series of equal payments, one taken after leaving the job at 55 or older (50 for public safety), one taken when you were 59½ or older, disabled, very ill, abused or on active duty, or any other reason that Form 5329 lists.")]
         may_avoid_early_withdrawal_tax: bool,
-        /// Whether the usual worksheet might be wrong for someone's Social Security benefits. Only
+        /// Whether the usual worksheet might be wrong for someone’s Social Security benefits. Only
         /// matters if some of them are taxable.
-        #[ask("Were any of your Social Security benefits for an earlier year, or paid for a disability caused by a terrorist attack, or did you or your spouse put money into a traditional IRA for this year while either of you had a retirement plan at work?")]
+        #[ask("Does any of these apply to your Social Security benefits?", "Some of them were for an earlier year, some were paid for a disability caused by a terrorist attack, or you or your spouse put money into a traditional IRA for this year while either of you had a retirement plan at work.")]
         has_unusual_benefits: bool,
         /// Whether anyone had health insurance from a Marketplace.
         #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
         had_marketplace_insurance: bool,
         /// Whether other federal taxes might be due.
-        #[ask("Might you owe any other federal tax, such as for a household employee, for taking too little from a retirement account when you had to take some, for putting too much into one, or repaying a credit?")]
+        #[ask("Might you owe any other federal tax?", "Examples are tax for a household employee, for taking too little from a retirement account when you had to take some, for putting too much into one, or repaying a credit.")]
         owes_other_taxes: bool,
         /// Whether incentive stock options were exercised and the shares kept. It can lead to
         /// alternative minimum tax, and nothing on a W-2 shows it.
         #[ask("Did you use incentive stock options (ISOs) to buy shares that you still had at the end of the year?")]
         kept_incentive_stock: bool,
         /// Whether a vehicle credit was given to the dealer, which may have to be repaid.
-        #[ask("Did you buy a clean vehicle, new or used, such as an electric car or plug-in hybrid, and transfer its tax credit to the dealer, to lower the price?")]
+        #[ask("Did you buy a clean vehicle and transfer its tax credit to the dealer, to lower the price?", "It could be new or used, such as an electric car or plug-in hybrid.")]
         transferred_vehicle_credit: bool,
         /// Whether anything was paid other than through withholding.
-        #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
+        #[ask("Did you make estimated tax payments, pay with an extension, or apply last year’s refund to this year, for federal or state tax?")]
         made_other_payments: bool,
         /// Estimated federal tax paid for the year. Only matters if anything was paid directly.
         // Line 26 includes a refund that was applied to the year.
-        #[ask("How much estimated federal tax did you (and your spouse, if you file jointly) pay for this year, counting any payment made the next January and any of last year's federal refund that you applied to this year, but only your share of payments made jointly with a former spouse?")]
+        #[ask("How much estimated federal tax did you pay for this year?", "Include what your spouse paid if you file jointly, any payment made the next January, and any of last year’s federal refund that you applied to this year. Of payments made jointly with a former spouse, include only your share.")]
         estimated_payments: Money,
-        /// Whether the IRS will find some of those payments under someone else's name. Only matters if
+        /// Whether the IRS will find some of those payments under someone else’s name. Only matters if
         /// there are some.
         #[ask("Did you make any of those estimated payments jointly with a spouse you have since divorced, or under a name you have since changed?")]
         paid_under_another_name: bool,
         /// What was paid when asking for more time to file. Only matters if anything was paid directly.
-        #[ask("How much did you (and your spouse, if you file jointly) pay the IRS when you asked for more time to file this return, without any card fee?")]
+        #[ask("How much did you pay the IRS when you asked for more time to file this return?", "Include what your spouse paid if you file jointly, and leave out any card fee.")]
         extension_payment: Money,
         /// Whether anyone had money or a trust abroad.
-        #[ask("Did you have a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]
+        #[ask("Did you have any foreign accounts or dealings with a foreign trust?", "It counts if you had a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, or could sign for one that belongs to someone else.")]
         has_foreign_accounts: bool,
     }
 }
 
 facts! {
     facts.person, scope = Person {
-        /// The state that was home for the whole year. It decides which states' returns they need, and
+        /// The state that was home for the whole year. It decides which states’ returns they need, and
         /// no state asks again.
         #[ask("Which state was your permanent home all year?")]
         home_state: HomeState,
@@ -107,17 +107,17 @@ facts! {
         #[ask("Could someone else, such as a parent, claim you as a dependent, even if they chose not to?")]
         can_be_claimed: bool,
         /// Whether they have a Social Security number that some credits and deductions need.
-        #[ask("Was your Social Security number issued before this return is due (including any extension), on a card that doesn't say \"Not valid for employment\" or need a work authorization that has ended?")]
+        #[ask("Is your Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
         /// Whether part of their IRA money was already taxed. Only matters if they took some out.
-        #[ask("Have you ever put money into a traditional IRA without deducting it, moved after-tax money into one from a plan at work, which Form 8606 keeps track of, or taken back a contribution to an IRA this year?")]
+        #[ask("Have you ever put after-tax money into a traditional IRA?", "It counts if you put money into one without deducting it, moved after-tax money into one from a plan at work, or took back a contribution to an IRA this year. Form 8606 keeps track of after-tax money.")]
         has_taxed_ira_money: bool,
         /// Whether they were a nonresident for US tax at any time in the year.
-        #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are, even if you chose to be taxed as a resident with your spouse?")]
+        #[ask("Were you a nonresident alien for US tax at any time in the year?", "Many students, teachers and trainees on F, J, M or Q visas are. It counts even if you chose to be taxed as a resident with your spouse.")]
         nonresident_alien: bool,
-        /// Whether they had pay as clergy, or from a church that doesn't withhold Social Security
+        /// Whether they had pay as clergy, or from a church that doesn’t withhold Social Security
         /// and Medicare tax. They may owe self-employment tax on it.
-        #[ask("Were you paid as a member of the clergy, or by a church or religious organization that didn't withhold Social Security and Medicare tax?")]
+        #[ask("Were you paid as a member of the clergy, or by a church or religious organization that didn’t withhold Social Security and Medicare tax?")]
         had_church_pay: bool,
         /// Whether they were a US citizen working in the United States for a foreign government or
         /// an international organization. They may owe self-employment tax on the pay.
@@ -127,7 +127,7 @@ facts! {
 }
 
 codes! {
-    /// The state that was someone's permanent home all year, or why there isn't one.
+    /// The state that was someone’s permanent home all year, or why there isn’t one.
     HomeState {
         AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY,
         MoreThanOne, NoState,

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
 import { placeOf, Question } from "./Question";
-import { belongs, questionFor } from "./screens";
+import { belongs, GROUPS, type Group, inParts, wording } from "./screens";
 import { HOME, isState, type StateCode } from "./states";
 import { stateOfZip } from "./zip";
 import { answer, answerTo, isSpouse, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
@@ -31,6 +31,37 @@ function withState(description: Description, saved: Saved, last: StateCode | und
   if (!state || zip === undefined) return saved;
   const chosen = answerTo(description, saved, state, of);
   return chosen === undefined || chosen === last ? answer(description, saved, state, of, stateOfZip(zip)) : saved;
+}
+
+/** How much of a line some short answers need, by the last part of their facts’ names. */
+const SIZES: { readonly [name: string]: "small" | "large" } = {
+  middle_initial: "small",
+  street: "large",
+  home_street: "large",
+  zip_code: "small",
+  home_zip_code: "small",
+};
+
+/** The questions of each card, in order. Those of a group share the first one’s card. */
+function inCards(asked: readonly Asked[]): { group?: Group; asked: Asked[] }[] {
+  const cards: { group?: Group; asked: Asked[] }[] = [];
+  for (const one of asked) {
+    const group = GROUPS.find(({ labels }) => one.fact.fact in labels);
+    const card = group && cards.find((card) => card.group === group);
+    if (card) card.asked.push(one);
+    else cards.push(group ? { group, asked: [one] } : { asked: [one] });
+  }
+  return cards;
+}
+
+function Ticked({ words }: { words: string }) {
+  const [question, hint] = inParts(words);
+  return (
+    <span>
+      {question}
+      {hint && <span className="hint"> {hint}</span>}
+    </span>
+  );
 }
 
 export function Questions({ description, saved, evaluated, facts, tick, details, also, onChange }: Props) {
@@ -73,6 +104,12 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
     });
   };
 
+  const ask = (one: Asked, label?: string) => (
+    <div key={one.fact.fact} data-size={label && SIZES[one.fact.fact.split(".").at(-1) ?? ""]} onFocus={() => setEditing(placeOf(one.fact.fact, one.of))} onBlur={() => setEditing(undefined)}>
+      <Question {...one} label={label} year={saved.year} filerHome={one.fact.fact === HOME ? filerHome(one.of) : undefined} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
+    </div>
+  );
+
   if (tick) {
     const open = groups.flatMap(({ asked }) => asked).filter(({ fact, of }) => answerTo(description, saved, fact, of) === undefined);
     const ticked = groups.some(({ asked }) => asked.some(({ fact, of }) => answerTo(description, saved, fact, of) === true));
@@ -88,7 +125,7 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
                   checked={answerTo(description, saved, one.fact, one.of) === true}
                   onChange={(event) => set(one, event.target.checked ? true : undefined)}
                 />
-                {questionFor(one.fact, one.of) ?? one.fact.about}
+                <Ticked words={wording(one.fact, one.of)} />
               </label>
             ))}
           </fieldset>
@@ -112,12 +149,18 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
       {groups.map(({ name, asked }, index) => (
         <section key={asked[0]?.of ?? index} aria-label={name}>
           {name && <h2 className="person">{name}</h2>}
-          {name === "Both of you" && <p className="intro">{details ? "Your home, phone and return." : "Answer for you and your spouse together."}</p>}
-          {asked.map((one) => (
-            <div key={one.fact.fact} onFocus={() => setEditing(placeOf(one.fact.fact, one.of))} onBlur={() => setEditing(undefined)}>
-              <Question {...one} year={saved.year} filerHome={one.fact.fact === HOME ? filerHome(one.of) : undefined} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
-            </div>
-          ))}
+          {name === "Both of you" && <p className="intro">{details ? "Where you live, how to reach you, and your return." : "Answer for you and your spouse together."}</p>}
+          {inCards(asked).map(({ group, asked }) =>
+            group ? (
+              <fieldset className="question" key={group.title}>
+                <legend>{group.title}</legend>
+                {group.hint && <p className="hint">{group.hint}</p>}
+                <div className="fields">{asked.map((one) => ask(one, group.labels[one.fact.fact as AnswerFact]))}</div>
+              </fieldset>
+            ) : (
+              asked.map((one) => ask(one))
+            ),
+          )}
         </section>
       ))}
     </>

@@ -216,3 +216,41 @@ fn a_file_to_print_has_no_fields() {
     assert_eq!(hidden.len(), 2);
     assert!(bind(&[], None).is_err());
 }
+
+/// The paper's own lines are after the third and fifth digits, at 500.4 and 522 points. The field starts
+/// at 469 points, and its nine equal places would put digits on the lines.
+#[test]
+fn a_social_security_number_fits_between_the_lines_of_its_box() {
+    const NUMBER: &str = "topmostSubform[0].Page1[0].f1_16[0]";
+    let spaced = Put::Spaced {
+        text: "900123456".into(),
+        apart: 1_070,
+    };
+    let pdf = fill(FORM_1040, &[vec![(NUMBER.into(), spaced)]], None).unwrap();
+    assert_eq!(shown(&pdf), [put(NUMBER, "900123456")]);
+    let document = load(&pdf).unwrap();
+    let field = &raw_fields(&document).unwrap()[NUMBER];
+    let looks = document
+        .get_dictionary(field.widgets[0])
+        .unwrap()
+        .get(b"AP");
+    let look = looks.and_then(|looks| resolve(&document, looks).as_dict()?.get(b"N"));
+    let look = resolve(&document, look.unwrap()).as_stream().unwrap();
+    let drawn = String::from_utf8(look.get_plain_content().unwrap()).unwrap();
+    let starts: Vec<i64> = drawn
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("1 0 0 1 ")?
+                .split(' ')
+                .next()?
+                .parse()
+                .ok()
+        })
+        .collect();
+    assert_eq!(starts.len(), 9, "{drawn}");
+    // No digit is wider than 7 points.
+    for (before, line, after) in [(2, 3_140, 3), (4, 5_300, 5)] {
+        assert!(starts[before] + 700 < line + 100, "{drawn}");
+        assert!(starts[after] > line, "{drawn}");
+    }
+}

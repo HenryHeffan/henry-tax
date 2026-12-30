@@ -95,6 +95,9 @@ pub struct Line {
     pub longest: Option<usize>,
     /// For digits: how many there must be.
     pub exactly: Option<usize>,
+    /// For digits in a box that the paper divides, such as 3, 2 and 4 for a Social Security number:
+    /// how far apart they are, in hundredths of a point. Without this, the PDF decides.
+    pub spacing: Option<i64>,
     /// For a detail that no result depends on, such as a name. The form can be made without it, and
     /// then says that the field is blank.
     #[serde(default)]

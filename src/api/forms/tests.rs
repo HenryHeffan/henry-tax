@@ -116,7 +116,7 @@ fn check(case: &str, path: &str, expected: &[(&str, &str)]) {
     let filled: Vec<(String, String)> = (fields(&pdf).unwrap().into_iter())
         .filter_map(|(name, field)| {
             let value = match field.value? {
-                Put::Text(text) => text,
+                Put::Text(text) | Put::Spaced { text, .. } => text,
                 Put::Check(mark) => format!("X {mark}"),
                 Put::Drawn { .. } => return None,
             };
@@ -442,7 +442,7 @@ fn shown(pdf: &[u8], prefix: &str) -> Vec<(String, String)> {
         .filter_map(|(name, field)| {
             let name = name.strip_prefix(prefix)?.to_owned();
             match field.value? {
-                Put::Text(text) => Some((name, text)),
+                Put::Text(text) | Put::Spaced { text, .. } => Some((name, text)),
                 Put::Check(mark) => Some((name, format!("X {mark}"))),
                 Put::Drawn { .. } => None,
             }
@@ -970,6 +970,7 @@ fn with_details(case: &str) -> Reply {
         ("contact.state", "NY"),
         ("contact.zip_code", "11201"),
         ("contact.phone", "(212) 555-0100"),
+        ("contact.email", "sam@example.com"),
         ("refund.routing_number", "011111111"),
         ("refund.account_number", "12-3456"),
         ("refund.account_kind", "personal_savings"),
@@ -989,7 +990,7 @@ fn texts(saved: &Reply, path: &str, names: &[&str]) -> Vec<String> {
     let fields = fields(&pdf).unwrap();
     let shown = names.iter().map(|name| match &fields[*name].value {
         None | Some(Put::Drawn { .. }) => String::new(),
-        Some(Put::Text(text)) => text.clone(),
+        Some(Put::Text(text) | Put::Spaced { text, .. }) => text.clone(),
         Some(Put::Check(mark)) => format!("X {mark}"),
     });
     shown.collect()

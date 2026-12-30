@@ -261,7 +261,6 @@ test("every blank on a form is a question, and only the forms that someone has a
   await number.blur();
   await expect(page.getByText("Enter all 9 digits, such as 123-45-6789.")).toBeVisible();
   await number.fill("900-00-0001");
-  await box("facts.identity.occupation").fill("Baker");
   await choose(page, "facts.identity.gives_to_campaign_fund", "false");
   // Only New York needs the school district, and they say that they lived somewhere else.
   await expect(box("facts.new_york.school_district")).toHaveCount(0);
@@ -311,9 +310,10 @@ test("every blank on a form is a question, and only the forms that someone has a
   const federal = page.locator('[data-agency="us"]');
   await expect(federal.getByLabel("The state you live in now")).toHaveValue("CT");
   await expect(federal.getByText("1 answer to fill in the blanks on your forms")).toBeVisible();
-  await federal.getByRole("button", { name: /phone number/ }).click();
-  await expect(page.locator('[data-fact="facts.contact.phone"]')).toBeFocused();
-  await box("facts.contact.phone").fill("212-555-0100");
+  // The phone number and email address were left out too, but nobody has to give those.
+  await federal.getByRole("button", { name: /occupation/ }).click();
+  await expect(page.locator('[data-fact="facts.identity.occupation"]')).toBeFocused();
+  await box("facts.identity.occupation").fill("Baker");
   await go(page, "Official forms");
   await expect(federal.getByText(/fill in the blanks/)).toHaveCount(0);
   // Only a signature needs a pen.

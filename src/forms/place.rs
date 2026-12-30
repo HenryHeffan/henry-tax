@@ -614,7 +614,10 @@ impl Line {
         }
         to_latin_1(&text).map_err(|error| format!("`{text}`: {error}, so type it another way"))?;
         // A box that is blank on the paper is blank here.
-        Ok((!text.is_empty()).then_some(Put::Text(text)))
+        Ok((!text.is_empty()).then_some(match self.spacing {
+            Some(apart) => Put::Spaced { text, apart },
+            None => Put::Text(text),
+        }))
     }
 }
 

@@ -8,8 +8,8 @@ import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
-import { answerTo, empty, isSpouse, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
-import { belongs, questionFor, SCREENS, type Screen, screensFor, STATE_FACTS } from "./screens";
+import { answerTo, empty, type Items, type Saved } from "./saved";
+import { belongs, inParts, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
 import { comingYears, EngineDownload, Welcome } from "./Welcome";
@@ -383,15 +383,15 @@ function screenOf(description: Description, saved: Saved, screens: readonly Scre
 function wordsFor(description: Description, saved: Saved, { fact, of }: About): string {
   const known = description.facts.find((found) => found.fact === fact);
   const list = description.lists.find((found) => found.complete === fact);
-  const words = (known && questionFor(known, of)) ?? list?.question ?? known?.about ?? fact;
+  const [words] = inParts((known && wording(known, of)) ?? list?.question ?? fact);
   const [kind = "", id] = of.split("/");
   const outer = description.lists.find((found) => found.list === kind.split(".")[0]);
-  // The spouse’s questions already say whose they are.
-  if (kind === "person" && peopleOn(saved).length > 1 && id && !isSpouse(of)) return `${nameOfPerson(id)}: ${words}`;
   if (!outer) return words;
   const items = (saved.household[outer.name] as { items: { id: string }[] } | undefined)?.items ?? [];
   const form = items.findIndex((item) => item.id === id) + 1;
-  const box = known?.paper ? `box ${known.paper}, ` : "";
+  // A row, such as one in box 12, is known by the box it is in.
+  const rows = description.lists.find((found) => found.list === kind && found !== outer)?.paper;
+  const box = rows && !/^Box/.test(words) ? `, box${rows.includes(" to ") ? "es" : ""} ${rows}` : "";
   const one = SCREENS.find((screen) => screen.list?.name === outer.list)?.list?.one ?? outer.about;
-  return `${one} ${form}: ${box}${words}`;
+  return /^Box/.test(words) ? `${one} ${form}, b${words.slice(1)}` : `${one} ${form}${box}: ${words}`;
 }

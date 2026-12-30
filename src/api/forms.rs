@@ -169,6 +169,7 @@ impl Filing {
             ready,
             owed,
             steps,
+            source: Link::new(filing.source),
             addresses: (filing.addresses.into_iter())
                 .map(|address| Address {
                     states: address.states,

@@ -5,27 +5,27 @@ use crate::engine::{Money, Person, Return, codes, facts};
 facts! {
     facts.massachusetts, scope = Return {
         /// Rent paid for a main home in Massachusetts.
-        #[ask("How much rent did you (and your spouse, if you file jointly) pay during the year for your main home in Massachusetts (0 if none), leaving out a security deposit or last month's rent paid ahead, fees to a condominium association or a co-op, separate charges such as utilities or parking, what a roommate or anyone else paid, and a place you kept while your main home was elsewhere?")]
+        #[ask("How much rent did you pay during the year for your main home in Massachusetts?", "Enter 0 if none. Include what your spouse paid if you file jointly. Leave out a security deposit or last month’s rent paid ahead, fees to a condominium association or a co-op, separate charges such as utilities or parking, what a roommate or anyone else paid, and a place you kept while your main home was elsewhere.")]
         rent: Money,
         /// Whether things given to charity count for more than nothing. Massachusetts leaves out
         /// household goods and used clothing. Only matters if things were given.
         #[ask("Were any of the things you gave to charity something other than used clothing and household goods?")]
         gave_other_things: bool,
-        /// Whether some dividends come from bonds that Massachusetts doesn't tax. Only matters if
+        /// Whether some dividends come from bonds that Massachusetts doesn’t tax. Only matters if
         /// there are dividends.
-        #[ask("Did any of your dividends come from a fund that says part of them is from US government or Massachusetts bonds and isn't taxed by Massachusetts?")]
+        #[ask("Did any of your dividends come from a fund that says part of them is from US government or Massachusetts bonds and isn’t taxed by Massachusetts?")]
         has_bond_fund_dividends: bool,
-        /// Whether there are Massachusetts deductions that we can't handle.
-        #[ask("Do you want to take any other Massachusetts deduction: more than $150 for commuting (E-ZPass tolls, transit fares or a bicycle), college tuition, interest on an undergraduate student loan that your federal return doesn't deduct, money put into a Massachusetts 529 plan, fees to an adoption agency, gambling losses, student loan payments that your employer made and that were taxed, costs of donating an organ, income taxed in an earlier year that you had to pay back, pay for an injury as a police officer or firefighter, or anything else on Massachusetts Schedule Y?")]
+        /// Whether there are Massachusetts deductions that we can’t handle.
+        #[ask("Do you want to take any other Massachusetts deduction?", "They are for more than $150 of commuting (E-ZPass tolls, transit fares or a bicycle), college tuition, interest on an undergraduate student loan that your federal return doesn’t deduct, money put into a Massachusetts 529 plan, fees to an adoption agency, gambling losses, student loan payments that your employer made and that were taxed, costs of donating an organ, income taxed in an earlier year that you had to pay back, pay for an injury as a police officer or firefighter, or anything else on Massachusetts Schedule Y.")]
         has_other_deductions: bool,
-        /// Whether there are Massachusetts credits that we can't handle.
-        #[ask("Do you want to claim a Massachusetts credit, such as for a spouse who can't look after themselves, tax paid to another state or country, removing lead paint, fixing a septic system, or solar or wind energy?")]
+        /// Whether there are Massachusetts credits that we can’t handle.
+        #[ask("Do you want to claim a Massachusetts credit?", "Examples are for a spouse who can’t look after themselves, tax paid to another state or country, removing lead paint, fixing a septic system, or solar or wind energy.")]
         has_other_credits: bool,
         /// Whether the credit for housing costs might apply. Only matters if someone is 65 or older.
-        #[ask("Did your property tax plus half of your water and sewer bills, or a quarter of your rent if you had no rent subsidy, come to more than a tenth of your income after your Massachusetts exemptions, counting Social Security and pensions that aren't taxed?")]
+        #[ask("Did your housing costs come to more than a tenth of your income?", "Compare your property tax plus half of your water and sewer bills, or a quarter of your rent if you had no rent subsidy, with your income after your Massachusetts exemptions, counting Social Security and pensions that aren’t taxed.")]
         has_high_housing_costs: bool,
         /// Whether sales or use tax is due.
-        #[ask("Did you buy anything for use in Massachusetts without paying sales tax, such as online or in another state, that Massachusetts would have taxed?")]
+        #[ask("Did you buy anything for use in Massachusetts without paying sales tax?", "Count things bought online or in another state that Massachusetts would have taxed.")]
         owes_use_tax: bool,
         /// Whether a broker reported digital assets. The form for 2025 counts that by itself, and
         /// anything else about digital assets already stops the federal return.
@@ -33,16 +33,16 @@ facts! {
         got_digital_asset_form: bool,
         /// Whether anyone filing has a minor child who lives elsewhere. Only the form asks, once for both
         /// spouses.
-        #[ask("Do you (or your spouse, if you file jointly) have a minor child who doesn't live with you (don't count a child if your parental rights were ended)?")]
+        #[ask("Do you have a minor child who doesn’t live with you?", "It counts if your spouse does and you file jointly. Don’t count a child if your parental rights were ended.")]
         has_noncustodial_parent: bool,
-        /// Last year's refund that was applied to this year. Only matters if anything was paid directly.
-        #[ask("How much of last year's Massachusetts refund did you apply to this year's tax, instead of getting it (0 if none)?")]
+        /// Last year’s refund that was applied to this year. Only matters if anything was paid directly.
+        #[ask("How much of last year’s Massachusetts refund did you apply to this year’s tax, instead of getting it?", "Enter 0 if none.")]
         refund_applied: Money,
         /// Estimated tax paid for the year. Only matters if anything was paid directly.
-        #[ask("How much estimated Massachusetts income tax did you (and your spouse, if you file jointly) pay for this year (0 if none), counting a payment made the next January, but not a refund that you applied?")]
+        #[ask("How much estimated Massachusetts income tax did you pay for this year?", "Enter 0 if none. Include what your spouse paid if you file jointly, and a payment made the next January, but not a refund that you applied.")]
         estimated_payments: Money,
         /// What was paid when asking for more time to file. Only matters if anything was paid directly.
-        #[ask("How much did you (and your spouse, if you file jointly) pay Massachusetts for more time to file this return (0 if none)?")]
+        #[ask("How much did you pay Massachusetts for more time to file this return?", "Enter 0 if none. Include what your spouse paid if you file jointly.")]
         extension_payment: Money,
     }
 }
@@ -50,28 +50,28 @@ facts! {
 facts! {
     facts.massachusetts_person, scope = Person {
         /// The health insurance they had.
-        #[ask("What health insurance did you have for the whole year that met Massachusetts's standard (your Form MA 1099-HC says so with \"Full-year minimum creditable coverage\")?")]
+        #[ask("What health insurance did you have for the whole year that met Massachusetts’s standard?", "Your Form MA 1099-HC says so with “Full-year minimum creditable coverage”.")]
         health_insurance: HealthInsurance,
         /// The insurer, or the program. Only matters for some kinds.
-        #[ask("What is the name of your health insurance company, or of the program (box 1 of Form MA 1099-HC), in 36 characters or fewer?")]
+        #[ask("What is the name of your health insurance company, or of the program?", "Copy box 1 of Form MA 1099-HC, in 36 characters or fewer.")]
         insurer: String,
         /// Its federal identification number. Only the form for 2023 asks for it.
-        #[ask("What is your insurance company's federal identification number (box 2 of Form MA 1099-HC)?")]
+        #[ask("What is your insurance company’s federal identification number?", "Copy box 2 of Form MA 1099-HC.")]
         insurer_id: String,
         /// Their number with it.
-        #[ask("What is your subscriber number (on Form MA 1099-HC, or the identification number on your insurance card)?")]
+        #[ask("What is your subscriber number?", "It is on Form MA 1099-HC, or use the identification number on your insurance card.")]
         subscriber_number: String,
         /// The other insurer, for someone who changed.
-        #[ask("What is the name of the other insurance company (box 1 of its Form MA 1099-HC), in 17 characters or fewer?")]
+        #[ask("What is the name of the other insurance company?", "Copy box 1 of its Form MA 1099-HC, in 17 characters or fewer.")]
         second_insurer: String,
         /// Its federal identification number. Only the form for 2023 asks for it.
-        #[ask("What is the other insurance company's federal identification number (box 2 of its Form MA 1099-HC)?")]
+        #[ask("What is the other insurance company’s federal identification number?", "Copy box 2 of its Form MA 1099-HC.")]
         second_insurer_id: String,
         /// Their number with it.
         #[ask("What is your subscriber number with the other insurance company?")]
         second_subscriber_number: String,
         /// Whether $1 of what the state collects goes to election campaigns.
-        #[ask("Do you want $1 to go to the State Election Campaign Fund, which doesn't change your tax or refund?")]
+        #[ask("Do you want $1 to go to the State Election Campaign Fund?", "It doesn’t change your tax or refund.")]
         gives_to_campaign_fund: bool,
         /// Whether the state should tell its office for veterans about them.
         #[ask("Are you a veteran of active service in Operation Enduring Freedom, Iraqi Freedom, Noble Eagle or Sinai Peninsula, who was discharged under honorable conditions and lived in Massachusetts for the six months before you joined?")]

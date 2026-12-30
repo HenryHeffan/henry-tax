@@ -93,6 +93,7 @@ pub fn choice(input: TokenStream) -> Result<TokenStream> {
     };
     let (namespace, name, notes, scope, codes) = parse.parse2(input)?;
     let (ty, about, ask) = (type_name(&name), &notes.about, notes.ask());
+    let hint = notes.hint();
     let key = format!("{namespace}.{name}");
     let options = write(&ty, about, &codes, |option| fact_name(option).to_string());
     Ok(quote! {
@@ -109,6 +110,7 @@ pub fn choice(input: TokenStream) -> Result<TokenStream> {
                 about: #about,
                 paper: &[],
                 ask: #ask,
+                hint: #hint,
                 choice: true,
             };
         }

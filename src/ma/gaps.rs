@@ -32,12 +32,13 @@ unsupported! {
     reason = "The Massachusetts wages on a W-2 (box 16) aren't its federal wages (box 1) plus what box 14 says you paid into a public pension, and we can't tell why.",
 }
 
+// The rules for this income leave such money out, so going on without it could give too little tax.
 unsupported! {
     fact = unhandled::UnclearRetirement,
     years = 2023..,
     applies_if = found::UnclearRetirement,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "Massachusetts may not tax all of your retirement money, but we can't tell how much. That happens for money that it already taxed when it was paid in, for a pension from another state, and for an IRA that holds money from a government pension.",
 }
 

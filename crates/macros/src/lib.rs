@@ -56,7 +56,8 @@ pub fn unsupported(input: TokenStream) -> TokenStream {
 /// ```
 ///
 /// A fact that people tell us needs a question too, as in `#[ask("When were you born?")]`, unless
-/// it has a box to copy it from.
+/// it has a box to copy it from. A long one is easier to read as a short question and a hint:
+/// `#[ask("When were you born?", "Use the date on your birth certificate.")]`.
 ///
 /// This makes the type `Agi`, for the fact `us.agi`. Use it inside the module for the namespace.
 /// A longer name such as `us.person` puts the types in a module of their own, here `person`.

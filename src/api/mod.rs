@@ -147,6 +147,7 @@ fn description(ruleset: &Ruleset) -> Description {
                 codes: codes(info.kind, ruleset.year()),
                 about: info.about,
                 question: info.ask,
+                hint: info.hint,
                 paper: info.label(ruleset.year()),
                 can_be_blank: info.label(ruleset.year()).is_some() && info.kind.blank().is_some(),
                 choice: info.choice,

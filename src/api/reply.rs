@@ -47,6 +47,8 @@ replies! {
         pub codes: Vec<&'static str>,
         pub about: &'static str,
         pub question: Option<&'static str>,
+        /// What helps to answer the question.
+        pub hint: Option<&'static str>,
         /// The box it is copied from.
         pub paper: Option<&'static str>,
         /// Whether `null` can be saved, to say that the box is blank on the paper.
@@ -211,6 +213,8 @@ mod forms {
             pub owed: Option<bool>,
             /// How to print, sign and mail it. Empty until it is ready.
             pub steps: Vec<Step>,
+            /// The official instructions that the steps come from.
+            pub source: Link,
             pub addresses: Vec<Address>,
             pub address_cite: String,
             /// Where to look for an address that isn't here.

@@ -152,7 +152,7 @@ test("the state someone lived in decides whose returns they get", async () => {
   // Going back to no answer is asked about again.
   await put(user, state(), "");
   await go(user, "Review");
-  expect(await screen.findByRole("button", { name: `You: ${words}` })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: words })).toBeTruthy();
 });
 
 test("New York doesn't ask again where someone lived", async () => {

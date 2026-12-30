@@ -17,7 +17,7 @@ import {
   setComplete,
   type Value,
 } from "./saved";
-import { ON_STATE_FORM, type Screen, STATE_FACTS } from "./screens";
+import { IN_ORDER, ON_STATE_FORM, type Screen, STATE_FACTS } from "./screens";
 
 type Shared = {
   description: Description;
@@ -77,6 +77,7 @@ export function Forms({ description, saved, onChange, list: wanted }: Shared & {
           codes: [],
           about: list.about,
           question: list.question,
+          hint: null,
           paper: null,
           can_be_blank: false,
           choice: false,
@@ -142,6 +143,8 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
+const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((known) => known === fact?.fact);
+
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
   const { description, saved, onChange } = shared;
   const wanted = (fact: string) => {
@@ -156,7 +159,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const parts = [
     ...facts.map((fact) => ({ paper: fact.paper, fact, inner: undefined })),
     ...lists.map((inner) => ({ paper: inner.paper, fact: undefined, inner })),
-  ].sort((a, b) => byBox(a.paper, b.paper));
+  ].sort((a, b) => byBox(a.paper, b.paper) || placeInOrder(a.fact) - placeInOrder(b.fact));
   return (
     <div className="fields">
       {/* With one person, whose form it is has only one answer. */}
