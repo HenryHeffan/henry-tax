@@ -1,0 +1,864 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-benefits-85-percent",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions (lines 4a to 6b, Social Security Benefits Worksheet; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2025 Schedule A and its instructions; 2025 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2025 Form IT-196 and its instructions; 2025 New York State and City tax tables; 2025 Schedule B and its instructions; 2025 Schedules 2 and 3 and their instructions (in the Form 1040 instructions); 2025 Form IT-201",
+  "worked_by": "case-writer-1",
+  "note": "Enough other income that 85% of the benefits, the most that can be, are taxable. Tax was withheld from the benefits.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "has_unusual_benefits": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1954-08-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": []
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "1310.25",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "r1x",
+          "owner": "p1",
+          "payer": "Invented Private Pension",
+          "gross": "50200.30",
+          "taxable": "50200.30",
+          "taxable_not_determined": false,
+          "capital_gain": null,
+          "federal_withheld": "4200.00",
+          "unrealized_appreciation": null,
+          "code": "Normal7",
+          "ira": false,
+          "other": null,
+          "roth_rollover": null,
+          "local_withheld": null,
+          "moved_or_given": false,
+          "source": "IraOrRegularPayments",
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "r1s1",
+                "withheld": "1100.00",
+                "state": "NY"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "s1",
+          "owner": "p1",
+          "benefits": "24300.00",
+          "federal_withheld": "2430.00"
+        }
+      ]
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "0",
+      "working": "Form 1040 line 1a, W-2 box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "1310",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 1,310.25, rounded to 1,310"
+    },
+    {
+      "fact": "us.ordinary_dividends",
+      "value": "0",
+      "working": "Form 1040 line 3b, Form 1099-DIV box 1a: no amount on any form: 0"
+    },
+    {
+      "fact": "us.qualified_dividends",
+      "value": "0",
+      "working": "Form 1040 line 3a, Form 1099-DIV box 1b: no amount on any form: 0. It is part of line 3b, so it isn't added to income again"
+    },
+    {
+      "fact": "us.capital_gain_distributions",
+      "value": "0",
+      "working": "Form 1040 line 7a, Form 1099-DIV box 2a: no amount on any form: 0. Boxes 2b, 2c and 2d are blank, so Schedule D isn't needed (line 7 instructions, Exception 1)"
+    },
+    {
+      "fact": "us.ira_distributions",
+      "value": "0",
+      "working": "Form 1040 line 4b: no taxed IRA payment, 0"
+    },
+    {
+      "fact": "us.pensions",
+      "value": "50200",
+      "working": "Form 1040 line 5b, Form 1099-R box 2a, not an IRA: 50,200.30, rounded to 50,200"
+    },
+    {
+      "fact": "us.early_withdrawal_tax",
+      "value": "0",
+      "working": "Schedule 2 line 8: no Form 1099-R has code 1 in box 7, so 0"
+    },
+    {
+      "fact": "us.income_without_benefits",
+      "value": "51510",
+      "working": "Form 1040 line 9 without line 6b: 0 + 1,310 + 0 + 0 + 50,200 + 0"
+    },
+    {
+      "fact": "us.benefits",
+      "value": "24300",
+      "working": "Form 1040 line 6a, Form SSA-1099 box 5: 24,300.00"
+    },
+    {
+      "fact": "us.income_for_benefits",
+      "value": "63660",
+      "working": "Social Security Benefits Worksheet line 2: 24,300 x 0.5 = 12,150; line 3: 51,510; lines 4 and 6: 0; lines 5 and 7: 12,150 + 51,510"
+    },
+    {
+      "fact": "us.taxable_benefits",
+      "value": "20655",
+      "working": "Social Security Benefits Worksheet line 9: 63,660 - 25,000 = 38,660; line 11: 38,660 - 9,000 = 29,660; line 12: 9,000; line 13: 9,000 x 0.5 = 4,500; line 14, the smaller of 12,150 and 4,500: 4,500; line 15: 29,660 x 0.85 = 25,211; line 16: 4,500 + 25,211 = 29,711; line 17: 24,300 x 0.85 = 20,655; line 18, the smaller: 20,655"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "72165",
+      "working": "Form 1040 line 9: 0 + 1,310 + 0 + 0 + 50,200 + 20,655 (line 6b) + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "72165",
+      "working": "Form 1040 line 11a: 72,165 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "17750",
+      "working": "Form 1040 instructions (2025), Standard Deduction Chart: single, 1 box checked (born before January 2, 1961): 17,750"
+    },
+    {
+      "fact": "us.state_income_tax_paid",
+      "value": "1100",
+      "working": "Schedule A line 5a, state and local income tax withheld (W-2 boxes 17 and 19, box 14 disability and family leave insurance, Forms 1099) and paid this year for earlier years: 1,100.00"
+    },
+    {
+      "fact": "us.property_tax_paid",
+      "value": "0",
+      "working": "Schedule A line 5b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.state_tax_deduction",
+      "value": "1100",
+      "working": "Schedule A line 5d: 1,100 + 0 = 1,100; line 5e: 1,100 is not over 10,000, so it isn't limited"
+    },
+    {
+      "fact": "us.mortgage_interest",
+      "value": "0",
+      "working": "Schedule A line 8a, Form 1098 boxes 1 and 6: no amount on any form: 0"
+    },
+    {
+      "fact": "us.charitable_gifts",
+      "value": "0",
+      "working": "Schedule A line 11: no amount on any form: 0; line 12: no amount on any form: 0; line 14: 0 + 0"
+    },
+    {
+      "fact": "us.medical_expenses",
+      "value": "0",
+      "working": "Schedule A line 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.medical_deduction",
+      "value": "0",
+      "working": "Schedule A line 3: 72,165 x 0.075 = 5,412.375, rounded to 5,412; line 4: 0 is not more than 5,412, so 0"
+    },
+    {
+      "fact": "us.itemized_deductions",
+      "value": "1100",
+      "working": "Schedule A line 17: 0 (line 4) + 1,100 (line 7) + 0 (line 10) + 0 (line 14)"
+    },
+    {
+      "fact": "us.itemizes",
+      "value": false,
+      "working": "1,100 is not more than the standard deduction of 17,750"
+    },
+    {
+      "fact": "us.deduction",
+      "value": "17750",
+      "working": "Form 1040 line 12e: the larger of 1,100 and 17,750"
+    },
+    {
+      "fact": "us.senior_deduction",
+      "value": "6000",
+      "working": "Schedule 1-A Part V, line 33: 72,165 is not over 75,000, so line 35 is 6,000; line 37: 6,000"
+    },
+    {
+      "fact": "us.income_before_business_deduction",
+      "value": "48415",
+      "working": "Form 8995 line 11: 72,165 - 17,750 - 6,000"
+    },
+    {
+      "fact": "us.business_deduction",
+      "value": "0",
+      "working": "Form 1099-DIV box 5 is blank and there is no business, so there is no deduction"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "48415",
+      "working": "Form 1040 line 15: 72,165 - 17,750 - 6,000"
+    },
+    {
+      "fact": "us.lower_rate_income",
+      "value": "0",
+      "working": "Qualified Dividends and Capital Gain Tax Worksheet line 4: 0 + 0"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "5573",
+      "working": "Form 1040 line 16, 2025 Tax Table row 48,400 to 48,450, single column: 5,573"
+    },
+    {
+      "fact": "us.minimum_tax_income",
+      "value": "72165",
+      "working": "Form 6251 (2025) line 1a: 23,750 (Form 1040 line 14) - 6,000 (Schedule 1-A line 37) = 17,750; line 1b: 72,165 - 17,750 = 54,415; line 2a: 17,750; line 4: 54,415 + 17,750"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 72,165 is not over 626,350, so 88,100; line 6: 0, so lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.foreign_tax_credit",
+      "value": "0",
+      "working": "Form 1099-DIV box 7 is blank, so there is no credit"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: no amount on any form: 0. Not over 200,000 for single, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.investment_tax_deduction",
+      "value": "0",
+      "working": "Form 8960 line 9b: the standard deduction is taken, so no state tax is deducted"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "1310",
+      "working": "Form 8960 line 1, taxable interest: 1,310; line 2, ordinary dividends: 0; line 5a, capital gain distributions: 0; line 8: 1,310; lines 9b and 11: 0; line 12: 1,310 - 0"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 72,165 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "5573",
+      "working": "Form 1040 line 24: 5,573 + 0 (line 17, minimum tax) - 0 (line 20, foreign tax credit) + 0 (Schedule 2 line 8) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "0",
+      "working": "Form 1040 line 25a, W-2 box 2: no amount on any form: 0"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "6630",
+      "working": "Form 1040 line 25b, box 4 of Forms 1099-INT, 1099-DIV and 1099-R and box 6 of Form SSA-1099: 4,200.00 + 2,430.00 = 6,630.00"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "6630",
+      "working": "Form 1040 line 33: 0 (line 25a) + 6,630 (line 25b) + 0 (line 25c, from Form 8959 line 24)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "1057",
+      "working": "Form 1040 line 34: 6,630 - 5,573"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 5,573 is not more than payments of 6,630, so 0"
+    },
+    {
+      "fact": "us.total_wages",
+      "value": "0",
+      "working": "Form 1040 line 1z: 0 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i1",
+      "value": "1310",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Savings Bank, boxes 1 and 3: 1,310.25, rounded to 1,310"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": false,
+      "working": "Schedule B instructions: taxable interest of 1,310 and ordinary dividends of 0; neither is over 1,500, and no other reason applies"
+    },
+    {
+      "fact": "us.ira_payments_shown",
+      "value": "0",
+      "working": "Form 1040 lines 4a and 4b: no IRA payment"
+    },
+    {
+      "fact": "us.ira_rollover",
+      "value": false,
+      "working": "Form 1040 line 4c, box 1: no IRA payment was rolled over"
+    },
+    {
+      "fact": "us.pension_payments_shown",
+      "value": "0",
+      "working": "Form 1040 lines 5a and 5b: every plan payment is fully taxable, so there is no entry on line 5a"
+    },
+    {
+      "fact": "us.pension_rollover",
+      "value": false,
+      "working": "Form 1040 line 5c, box 1: no plan payment was rolled over"
+    },
+    {
+      "fact": "us.additional_deductions",
+      "value": "6000",
+      "working": "Schedule 1-A line 38 and Form 1040 line 13b: lines 13, 21 and 30 are blank, and line 37 is 6,000"
+    },
+    {
+      "fact": "us.needs.schedule_1a",
+      "value": true,
+      "working": "Schedule 1-A instructions: the deduction for seniors of 6,000 is claimed"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "23750",
+      "working": "Form 1040 line 14: 17,750 (line 12e) + 0 (line 13a) + 6,000 (line 13b)"
+    },
+    {
+      "fact": "us.senior_deduction_limit",
+      "value": "75000",
+      "working": "Schedule 1-A line 32: single, 75,000"
+    },
+    {
+      "fact": "us.senior_deduction_excess",
+      "value": "0",
+      "working": "Schedule 1-A line 33: 72,165 - 75,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.senior_deduction_each",
+      "value": "6000",
+      "working": "Schedule 1-A line 35: line 33 is zero, so 6,000"
+    },
+    {
+      "fact": "us.person.senior_deduction",
+      "of": "person/p1",
+      "value": "6000",
+      "working": "Schedule 1-A line 36a: born 1954-08-14, before January 2, 1961, with a valid Social Security number, so the 6,000 from line 35"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.needs.form_8995a",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 72,165 is not over 626,350, so 88,100; line 6: 0, so lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 0, not more than line 10, 5,573 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 5,573"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: no wages"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 72,165 is not over 200,000"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "5573",
+      "working": "Form 1040 line 18: 5,573 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "5573",
+      "working": "Form 1040 line 22: 5,573 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "0",
+      "working": "Form 1040 line 23, Schedule 2 line 21: 0 (line 8) + 0 (line 11) + 0 (line 12)"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": false,
+      "working": "Schedule 2 instructions: there are no taxes for Form 1040 lines 17 and 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": false,
+      "working": "Schedule 3 instructions: there are no credits or other payments to report on it"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "6630",
+      "working": "Form 1040 line 25d: 0 (line 25a) + 6,630 (line 25b) + 0 (line 25c)"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.government_pensions",
+      "value": "0",
+      "working": "IT-201 line 26: no government pension, 0"
+    },
+    {
+      "fact": "ny.person.other_retirement_income",
+      "of": "person/p1",
+      "value": "50200",
+      "working": "IT-201 line 29, taxed IRA and regular plan payments: 50,200.30, rounded to 50,200"
+    },
+    {
+      "fact": "ny.person.pension_exclusion",
+      "of": "person/p1",
+      "value": "20000",
+      "working": "IT-201 line 29: 59 1/2 on 2014-02-14, before January 1, 2025. 50,200 is over the 20,000 limit"
+    },
+    {
+      "fact": "ny.person.turned_59_and_a_half",
+      "of": "person/p1",
+      "value": false,
+      "working": "IT-201 line 29: 59 1/2 on 2014-02-14, which is not in 2025"
+    },
+    {
+      "fact": "ny.pension_exclusion",
+      "value": "20000",
+      "working": "IT-201 line 29: 20,000"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "31510",
+      "working": "IT-201 line 33: 72,165 + 0 additions - 0 (line 26) - 20,655 (line 27) - 0 (line 28) - 20,000 (line 29)"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.medical_deduction",
+      "value": "0",
+      "working": "IT-196 line 3: 72,165 x 0.1 = 7,216.5, rounded to 7,217; line 4: 0 is not more than 7,217, so 0"
+    },
+    {
+      "fact": "ny.union_dues",
+      "value": "0",
+      "working": "IT-196 line 21, union dues from W-2 box 14 and paid directly: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.itemized_before_cuts",
+      "value": "0",
+      "working": "IT-196 line 4: 0; line 9: 1,100 + 0 = 1,100; line 15: 0; line 19: 0; line 40: federal AGI of 72,165 is not over 340,700, so 1,100; line 41, income tax: 1,100; line 42: 1,100 - 1,100 = 0; line 45: 0 + 0"
+    },
+    {
+      "fact": "ny.itemized_deductions",
+      "value": "0",
+      "working": "IT-196 New York AGI of 31,510 is not over 100,000, so line 46 is blank; lines 47 and 49: 0 - 0"
+    },
+    {
+      "fact": "ny.deduction",
+      "value": "8000",
+      "working": "IT-201 line 34: the larger of the standard deduction of 8,000 and itemized deductions of 0"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "23510",
+      "working": "IT-201 lines 35 to 38: 31,510 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "1129",
+      "working": "IT-201 line 39: 2025 New York State Tax Table. Table row 23,500 to 23,550, single column: 1,129"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 31,510 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 72,165 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "1129",
+      "working": "IT-201 lines 44 and 46: 1,129 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "1129",
+      "working": "IT-201 line 61: 1,129 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "1100",
+      "working": "IT-201 line 72, W-2 box 17 and Form 1099-R box 14: 1,100.00"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "1100",
+      "working": "IT-201 line 76: 0 (line 69) + 0 (line 69a) + 1,100 (line 72) + 0 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "0",
+      "working": "IT-201 lines 77 and 78: payments of 1,100 are not more than tax of 1,129, so 0"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "29",
+      "working": "IT-201 line 80: 1,129 - 1,100"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Never lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 48 is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "72165",
+      "working": "IT-201 line 24: 72,165 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "40655",
+      "working": "IT-201 line 32: 0 (line 26) + 20,655 (line 27) + 0 (line 28) + 20,000 (line 29)"
+    },
+    {
+      "fact": "ny.itemizes",
+      "value": false,
+      "working": "IT-196 line 49 instructions: itemized deductions of 0 are not more than the standard deduction of 8,000"
+    },
+    {
+      "fact": "ny.income_after_deduction",
+      "value": "23510",
+      "working": "IT-201 line 35: 31,510 - 8,000"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "0",
+      "working": "IT-201 line 43: 0 (line 40) + 0 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.total_state_tax",
+      "value": "1129",
+      "working": "IT-201 line 46: 1,129 - 0 = 1,129 (line 44) + 0 (line 45)"
+    },
+    {
+      "fact": "ny.total_local_tax",
+      "value": "0",
+      "working": "IT-201 line 58: 0 (line 54), and nothing on lines 54e to 57"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no Form W-2"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: New York State tax was withheld from the payments on Form 1099-R"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 72,165 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. 0.00"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "us.found.special_dividends",
+      "value": false,
+      "working": "Form 1099-DIV boxes 2b, 2c, 2d, 3, 6, 9, 10, 12 and 13 are blank"
+    },
+    {
+      "fact": "us.found.foreign_tax_needs_form",
+      "value": false,
+      "working": "Form 1099-DIV box 7 is blank"
+    },
+    {
+      "fact": "us.found.briefly_held_dividends",
+      "value": false,
+      "working": "Nobody has qualified or real estate dividends on shares held for too short a time"
+    },
+    {
+      "fact": "us.found.special_retirement",
+      "value": false,
+      "working": "Every Form 1099-R has one ordinary code, a clear taxable amount, nothing in boxes 3, 6, 8 or 10, and no money moved or given away"
+    },
+    {
+      "fact": "us.found.taxed_ira_money",
+      "value": false,
+      "working": "No one took a payment from an IRA that holds already taxed money"
+    },
+    {
+      "fact": "us.found.early_withdrawal_exception",
+      "value": false,
+      "working": "No Form 1099-R has code 1"
+    },
+    {
+      "fact": "us.found.limited_mortgage",
+      "value": false,
+      "working": "No mortgage interest"
+    },
+    {
+      "fact": "us.found.large_gifts",
+      "value": false,
+      "working": "No gifts to charity"
+    },
+    {
+      "fact": "us.found.other_deductions",
+      "value": false,
+      "working": "Nothing listed is of another kind"
+    },
+    {
+      "fact": "us.found.itemizing_might_help",
+      "value": false,
+      "working": "No minimum tax; no investment income tax"
+    },
+    {
+      "fact": "us.found.unusual_benefits",
+      "value": false,
+      "working": "Lines 6a and 6b instructions: no benefits for an earlier year or for a disability from a terrorist attack, no money put into a traditional IRA, and box 5 is not negative"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17, Form 1099-DIV box 16 and Form 1099-R box 17 are blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody who says they weren't a full-year city resident had a New York City home and spent 184 days or more there (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "ny.found.bond_fund_dividends",
+      "value": false,
+      "working": "No dividends came from a fund that holds US government bonds"
+    },
+    {
+      "fact": "ny.found.unclear_pension",
+      "value": false,
+      "working": "No one with such payments turned 59 1/2 during the year, and no one that old has a taxed payment that is none of a government pension, an IRA payment or a regular plan payment"
+    }
+  ]
+}

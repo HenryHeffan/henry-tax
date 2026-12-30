@@ -1,20 +1,11 @@
 // The official forms, filled in. The large files behind this only load when it is opened.
 import { useEffect, useState } from "react";
+import { download } from "./download";
 import type { FormStatus } from "./engine/generated/types";
 import { pdfs } from "./engine/pdfs";
 import { Reasons } from "./Results";
 import type { Saved } from "./saved";
 import { Progress } from "./Welcome";
-
-/** Asks the browser to save a file. */
-function download(name: string, bytes: Uint8Array) {
-  const address = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" }));
-  const link = document.createElement("a");
-  link.href = address;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(address), 60_000);
-}
 
 /** `agencies` are the ones whose returns someone wants. */
 export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly string[] }) {
@@ -57,7 +48,8 @@ function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
     setProblem(undefined);
     try {
       const name = `${saved.year}-${form.form}${ready ? "" : "-draft"}.pdf`;
-      download(name, await pdfs.make(JSON.stringify(saved), form, !ready));
+      const bytes = await pdfs.make(JSON.stringify(saved), form, !ready);
+      download(name, bytes as Uint8Array<ArrayBuffer>, "application/pdf");
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
     }

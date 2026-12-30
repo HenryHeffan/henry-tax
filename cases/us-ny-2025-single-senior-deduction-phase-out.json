@@ -286,6 +286,11 @@
       "working": "Form 1040 line 14: 17,750 (line 12e) + 0 (line 13a) + 4,481 (line 13b)"
     },
     {
+      "fact": "us.senior_deduction_limit",
+      "value": "75000",
+      "working": "Schedule 1-A line 32: single, 75,000"
+    },
+    {
       "fact": "us.senior_deduction_excess",
       "value": "25320",
       "working": "Schedule 1-A line 33: 100,320 - 75,000"

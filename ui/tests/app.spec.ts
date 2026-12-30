@@ -138,3 +138,49 @@ test("official forms load only when they are opened, and can be downloaded", asy
   expect(large().length).toBeGreaterThan(0);
   expect(requests.filter((url) => !url.startsWith("blob:")).every((url) => url.startsWith(baseURL!))).toBe(true);
 });
+
+test("a return can be saved to an encrypted file and opened again", async ({ page }) => {
+  await start(page);
+  await choose(page, "facts.filing_status", "single");
+  await choose(page, "facts.person.blind", "true");
+  await page.getByText("Save or open a file").click();
+  const save = page.getByRole("button", { name: "Save an encrypted file" });
+  await page.getByLabel("Passphrase", { exact: true }).fill("three invented words");
+  await page.getByLabel("Passphrase again").fill("three invented word");
+  await save.click();
+  await expect(page.getByRole("alert")).toHaveText("The two passphrases are different.");
+  await page.getByLabel("Passphrase again").fill("three invented words");
+  const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
+  expect(download.suggestedFilename()).toBe("henry-tax-2025.henrytax");
+  const path = await download.path();
+  const text = readFileSync(path, "utf8");
+  expect(text).toContain('"encrypted"');
+  expect(text).not.toContain("filing_status");
+
+  // Someone changes an answer, then goes back to the copy.
+  await choose(page, "facts.person.blind", "false");
+  await page.getByLabel("File", { exact: true }).setInputFiles(path);
+  await page.getByLabel("Its passphrase").fill("not the passphrase");
+  await page.getByRole("button", { name: "Open it" }).click();
+  await expect(page.getByRole("alert")).toContainText("doesn’t open this file");
+  await expect(page.locator('[data-fact="facts.person.blind"] input[value="false"]')).toBeChecked();
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByLabel("Its passphrase").fill("three invented words");
+  await page.getByRole("button", { name: "Open it" }).click();
+  await expect(page.locator('[data-fact="facts.person.blind"] input[value="true"]')).toBeChecked();
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
+test("a file that isn't a return changes nothing", async ({ page }) => {
+  await start(page);
+  await choose(page, "facts.person.blind", "true");
+  await page.getByText("Save or open a file").click();
+  const wrong = { format: 1, year: 2025, household: { returns: [], surprise: true } };
+  for (const content of ["hello", "[]", "{}", JSON.stringify(wrong)]) {
+    await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from(content) });
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator('[data-fact="facts.person.blind"] input[value="true"]')).toBeChecked();
+  }
+});

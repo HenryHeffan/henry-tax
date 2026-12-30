@@ -122,3 +122,10 @@ td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; font-we
 dl { margin: 0.75rem 0 0; display: grid; gap: 0.6rem; }
 dt { font-weight: 600; }
 dd { margin: 0; color: var(--soft); }
+
+.copies { margin: 0 0 0.75rem; padding: 0.6rem 0.9rem; }
+.copies form { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.copies form p { margin: 0; font-size: 0.925rem; }
+.copies label { font-weight: 500; font-size: 0.95rem; }
+.copies input { margin-top: 0.3rem; }
+.copies .hint { font-size: 0.875rem; color: var(--soft); }

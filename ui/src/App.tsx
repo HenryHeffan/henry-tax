@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Copies } from "./Copies";
+import type { Copy } from "./copies";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
 import { Forms, Kinds } from "./Forms";
@@ -60,6 +62,12 @@ export function App() {
     })().catch(fail);
   }, [openYear, fail]);
 
+  const start = () => {
+    setIsNew(false);
+    // The browser may say no, and then it can clear the answers when it runs out of room.
+    navigator.storage?.persist?.().catch(() => {});
+  };
+
   const saved = open?.saved;
   useEffect(() => {
     if (!saved) return;
@@ -100,7 +108,7 @@ export function App() {
       </main>
     );
   }
-  if (isNew) return <Welcome ready={evaluated !== undefined} onStart={() => setIsNew(false)} />;
+  if (isNew) return <Welcome ready={evaluated !== undefined} onStart={start} />;
   if (!open || !saved) {
     return (
       <main className="alone" aria-busy="true">
@@ -143,6 +151,18 @@ export function App() {
       store.save(saved).catch(fail);
       return { ...open, saved };
     });
+  };
+  const openCopy = async ({ saved: copy, states }: Copy) => {
+    if (!years.includes(copy.year)) throw new Error(`We can’t prepare a return for ${copy.year}.`);
+    const reply = await engine.evaluate(JSON.stringify(copy));
+    if ("problems" in reply) throw new Error(`This file can’t be used. ${reply.problems[0]?.at ?? ""}: ${reply.problems[0]?.what ?? ""}`);
+    const old = await store.saved(copy.year);
+    if (old && !window.confirm(`Replace your ${copy.year} answers in this browser with the ones in the file?`)) {
+      throw new Error("Nothing was changed.");
+    }
+    await store.save(copy);
+    await store.setStates(copy.year, states);
+    await openYear(copy.year);
   };
   const busy = problems.length === 0 && evaluated?.of !== saved;
   const next = screens[at + 1];
@@ -252,6 +272,7 @@ export function App() {
             evaluated && <Summary returns={returns} evaluated={evaluated.reply} busy={busy} />
           )}
           <p className="private">Your answers are saved in this browser, unencrypted, and are never sent anywhere.</p>
+          <Copies copy={{ saved, states }} onOpen={openCopy} />
           <button
             type="button"
             className="quiet"

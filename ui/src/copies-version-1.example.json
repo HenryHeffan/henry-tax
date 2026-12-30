@@ -1,0 +1,8 @@
+{
+  "henry_tax": "encrypted",
+  "version": 1,
+  "rounds": 600000,
+  "salt": "+RXS3BL36e1I5wP/UTsCSw==",
+  "nonce": "SDPO2kAYWl7XT6iJ",
+  "data": "3lm1cGdqAgmS0GAObAuj56yZGjotT7tO18yFaxtLBqKENdGH0fQ960dlYBpqMtZ2WZ6IF7Oa9CFBwtJBJxnL2eNfCpkSSkigZdAr0PmuaiaTz3LCnlKFHpefgfQ4SogVegz1Pg/MtbaR2SDRBdM72/H5KR6h3tB+gpSUSd+xvUtVK/1pX1KewsqH4jpaTsU5/UrUFQcj5b2TGnkTglMb5Ox+4ejIIdCpsQpDFiHYybSfvS7avi6KL+hTH5hzj6cqs5JiarWnJVTAlwTNvAxROKI0ocqhPvBDKBkfsXM="
+}
