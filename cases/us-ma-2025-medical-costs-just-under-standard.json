@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "id": "us-ma-2025-medical-costs-just-under-standard",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040 instructions, lines 11a to 16, Standard Deduction and Tax Computation Worksheet; 2025 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2025 Massachusetts Form 1 instructions, lines 2a, 2e, 11, 22 and 29",
+  "worked_by": "case-writer-ma-3",
+  "note": "One job and large medical costs, in the federal 24% bracket. The itemized total is 350 less than the standard deduction, so the standard deduction is used and Massachusetts allows no medical exemption. Choosing to itemize anyway would save 460 of Massachusetts tax and add 84 of federal tax.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false,
+        "had_digital_assets": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1988-05-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Private",
+        "massachusetts_person.insurer": "Invented Health Plan",
+        "massachusetts_person.subscriber_number": "INV0001",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "130000.00",
+          "federal_withheld": "20500.00",
+          "social_security_wages": "130000.00",
+          "social_security_withheld": "8060.00",
+          "medicare_wages": "130000.00",
+          "medicare_withheld": "1885.00",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "130000.00",
+                "withheld": "6200.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": [
+        {
+          "id": "k1",
+          "owner": "p1",
+          "kind": "Medical",
+          "paid_to": "Invented Hospital",
+          "amount": "18950.20"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.agi",
+      "value": "130000",
+      "working": "2025 Form 1040 line 11a: W-2 box 1 of 130,000, no other income and no adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "2025 Form 1040 instructions, line 12e, Standard Deduction: single, under 65 and not blind: 15,750"
+    },
+    {
+      "fact": "us.medical_expenses",
+      "value": "18950",
+      "working": "2025 Schedule A line 1: 18,950.20, rounded to 18,950"
+    },
+    {
+      "fact": "us.medical_floor",
+      "value": "9750",
+      "working": "2025 Schedule A line 3: 130,000 x 0.075 = 9,750"
+    },
+    {
+      "fact": "us.medical_deduction",
+      "value": "9200",
+      "working": "2025 Schedule A line 4: 18,950 - 9,750"
+    },
+    {
+      "fact": "us.state_tax_deduction",
+      "value": "6200",
+      "working": "2025 Schedule A lines 5a to 5e: Massachusetts income tax withheld, W-2 box 17: 6,200, not over 40,000"
+    },
+    {
+      "fact": "us.itemized_deductions",
+      "value": "15400",
+      "working": "2025 Schedule A line 17: 9,200 (line 4) + 6,200 (line 7) + 0 (line 10) + 0 (line 14)"
+    },
+    {
+      "fact": "us.itemizes",
+      "value": false,
+      "working": "15,400 is not more than the standard deduction of 15,750. 2025 Schedule A line 18 lets a person elect to itemize anyway, but that is not the default"
+    },
+    {
+      "fact": "us.deduction",
+      "value": "15750",
+      "working": "2025 Form 1040 line 12e: the larger of 15,400 and 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "114250",
+      "working": "2025 Form 1040 line 15: 130,000 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "20267",
+      "working": "2025 Form 1040 line 16, 2025 Tax Computation Worksheet, Section A, row over 103,350: 114,250 x 0.24 - 7,153.00 = 20,267"
+    },
+    {
+      "fact": "us.cost_of_itemizing",
+      "value": "84",
+      "working": "2025 Form 1040 line 16 worked out twice, all income ordinary. Itemizing under 2025 Schedule A line 18: 130,000 - 15,400 = 114,600; 2025 Tax Computation Worksheet, Section A, row over 103,350: 114,600 x 0.24 - 7,153.00 = 20,351. Standard deduction: 114,250; 2025 Tax Computation Worksheet, Section A, row over 103,350: 114,250 x 0.24 - 7,153.00 = 20,267. 20,351 - 20,267 = 84"
+    },
+    {
+      "fact": "ma.medical_exemption",
+      "value": "0",
+      "working": "2025 Form 1 line 2e (2025 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): allowed only if the costs were itemized on U.S. Schedule A, and the standard deduction is used, so 0"
+    },
+    {
+      "fact": "ma.found.itemizing_might_help",
+      "value": true,
+      "working": "2025 Form 1 instructions, \"Line 2e\" and \"Line 22\", and 2025 Schedule A instructions, \"Line 18\". Massachusetts tax saved: the exemption would be 9,200 (U.S. Schedule A line 4), and 9,200 x 0.05 = 460. Limited Income Credit: 0, because AGI of 130,000 is over 14,000 (line 29). Not more than the whole tax: (130,000 - 2,000 (line 11) - 4,400 (line 2a)) = 123,600 x 0.05 = 6,180. Federal tax added: 84. 460 is more than 84"
+    },
+    {
+      "fact": "ma.unhandled.itemizing_might_help",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.itemizing_might_help"
+        }
+      ],
+      "working": "Electing to itemize could save 460 of Massachusetts tax for 84 of federal tax (2025 Schedule A line 18, 2025 Form 1 line 2e). The return stops"
+    },
+    {
+      "fact": "ma.refund",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.itemizing_might_help"
+        }
+      ],
+      "working": "Electing to itemize could save 460 of Massachusetts tax for 84 of federal tax (2025 Schedule A line 18, 2025 Form 1 line 2e). The return stops"
+    }
+  ]
+}

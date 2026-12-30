@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { readAmount } from "./amounts";
 import type { FactDescription } from "./engine/generated/types";
 import type { Value } from "./saved";
-import { codeName, inParts, PATTERNS, wording } from "./screens";
+import { AUTOFILL, codeName, inParts, PATTERNS, wording } from "./screens";
 import { isSpouse } from "./saved";
 import { HOME, isState, STATE_NAMES, type StateCode } from "./states";
 
@@ -177,6 +177,7 @@ function Entry(props: Props) {
   const { fact, of, year, value, onAnswer } = props;
   const id = useId();
   const [words, hint] = parts(props);
+  const autoComplete = (!isSpouse(of) && AUTOFILL[fact.fact]) || "off";
   const hintId = hint && `${id}-hint`;
   const [typed, setTyped] = useState(typeof value === "string" || typeof value === "number" ? String(value) : "");
   const [left, setLeft] = useState(true);
@@ -185,7 +186,7 @@ function Entry(props: Props) {
       <>
         <label htmlFor={id}>{words}</label>
         <Hint id={`${id}-hint`}>{hint}</Hint>
-        <select id={id} aria-describedby={hintId} value={String(value ?? "")} onChange={(event) => onAnswer(event.target.value || undefined)}>
+        <select id={id} autoComplete={autoComplete} aria-describedby={hintId} value={String(value ?? "")} onChange={(event) => onAnswer(event.target.value || undefined)}>
           <option value="">Choose…</option>
           {fact.codes.map((code) => (
             <option key={code} value={code}>
@@ -206,7 +207,7 @@ function Entry(props: Props) {
         id={id}
         type={fact.kind === "date" ? "date" : "text"}
         inputMode={fact.kind === "money" ? "decimal" : undefined}
-        autoComplete="off"
+        autoComplete={autoComplete}
         spellCheck={false}
         className={fact.kind}
         value={typed}

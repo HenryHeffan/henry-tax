@@ -1,7 +1,8 @@
 // The questions on one screen, for the return and for each person on it. Only what can still
 // matter is asked, as the engine sees it.
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
+import { Borough, BY_BOROUGH, COUNTY, isElsewhere } from "./Borough";
 import { placeOf, Question } from "./Question";
 import { belongs, GROUPS, type Group, inParts, wording } from "./screens";
 import { HOME, isState, type StateCode } from "./states";
@@ -48,7 +49,9 @@ function inCards(asked: readonly Asked[]): { group?: Group; asked: Asked[] }[] {
   for (const one of asked) {
     const group = GROUPS.find(({ labels }) => one.fact.fact in labels);
     const card = group && cards.find((card) => card.group === group);
+    const where = BY_BOROUGH.includes(one.fact.fact) && cards.find(({ asked }) => asked[0]?.fact.fact === COUNTY);
     if (card) card.asked.push(one);
+    else if (where) where.asked.push(one);
     else cards.push(group ? { group, asked: [one] } : { asked: [one] });
   }
   return cards;
@@ -69,6 +72,7 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
   const [editing, setEditing] = useState<string>();
   // A ZIP code isn't an answer while someone retypes it, so the state that the last one gave is kept here.
   const stateFromZip = useRef<StateCode>(undefined);
+  const [elsewhere, setElsewhere] = useState(false);
   const needed = new Set(evaluated.needed.map(({ fact, of }) => placeOf(fact, of))).add(editing ?? "");
   const about = (of: string, kind: string): Asked[] =>
     facts
@@ -109,6 +113,25 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
       <Question {...one} label={label} year={saved.year} filerHome={one.fact.fact === HOME ? filerHome(one.of) : undefined} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
     </div>
   );
+
+  // The borough, and then the questions about it for someone who lived outside New York City.
+  const askWhere = (asked: readonly Asked[], of: string) => {
+    const parts = BY_BOROUGH.flatMap((name) => description.facts.find(({ fact }) => fact === name) ?? []);
+    const answers = parts.map((fact) => answerTo(description, saved, fact, of));
+    const outside = elsewhere || isElsewhere(answers);
+    return (
+      <Fragment key="borough">
+        <Borough
+          of={of}
+          answers={answers}
+          elsewhere={outside}
+          onElsewhere={setElsewhere}
+          onAnswer={(values) => onChange((saved) => parts.reduce((saved, fact, index) => answer(description, saved, fact, of, values[index]), saved))}
+        />
+        {outside && asked.map((one) => ask(one))}
+      </Fragment>
+    );
+  };
 
   if (tick) {
     const open = groups.flatMap(({ asked }) => asked).filter(({ fact, of }) => answerTo(description, saved, fact, of) === undefined);
@@ -157,6 +180,8 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
                 {group.hint && <p className="hint">{group.hint}</p>}
                 <div className="fields">{asked.map((one) => ask(one, group.labels[one.fact.fact as AnswerFact]))}</div>
               </fieldset>
+            ) : asked[0]?.fact.fact === COUNTY ? (
+              askWhere(asked, asked[0].of)
             ) : (
               asked.map((one) => ask(one))
             ),

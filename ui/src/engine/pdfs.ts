@@ -4,8 +4,8 @@ import type { Failed, Filing, FormStatus, Forms } from "./generated/types";
 import type { Call } from "./pdf-worker";
 import { counted, formsDownload, type Loaded } from "./progress";
 
-/** Where the build puts each blank form, by its path inside `forms-src`. */
-const BLANKS = import.meta.glob<string>("../../../forms-src/**/*.pdf", { query: "?url", import: "default" });
+/** Where the build puts each blank form, by its path inside `forms-src`. This is only the addresses: `eager` saves a file for each. */
+const BLANKS = import.meta.glob<string>("../../../forms-src/**/*.pdf", { query: "?url", import: "default", eager: true });
 
 let call: ((call: Call) => Promise<string | Uint8Array>) | undefined;
 const ask = (what: Call) => {
@@ -28,7 +28,7 @@ export const pdfs = {
       forms.map(async ({ form, pdf }) => {
         const find = pdf === null ? undefined : BLANKS[`../../../forms-src/${pdf}`];
         if (!find) throw new Error(`the app doesn't have the blank ${form}`);
-        return fetch(await find());
+        return fetch(find);
       }),
     );
     // A compressed file's length isn't the number of bytes that we'll count.

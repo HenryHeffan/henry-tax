@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "id": "us-ma-2024-medical-costs-just-under-standard",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040 instructions, lines 11 to 16, Standard Deduction and Tax Table; 2024 Schedule A and its instructions, lines 1 to 5e, 17 and 18; 2024 Massachusetts Form 1 instructions, lines 2a, 2e, 11, 22 and 29",
+  "worked_by": "case-writer-ma-3",
+  "note": "One job and large medical costs, in the federal 12% bracket. The itemized total is 400 less than the standard deduction, so the standard deduction is used and Massachusetts allows no medical exemption. Choosing to itemize anyway would save 575 of Massachusetts tax and add 48 of federal tax.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false,
+        "had_digital_assets": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1988-05-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Private",
+        "massachusetts_person.insurer": "Invented Health Plan",
+        "massachusetts_person.subscriber_number": "INV0001",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "60000.00",
+          "federal_withheld": "5400.00",
+          "social_security_wages": "60000.00",
+          "social_security_withheld": "3720.00",
+          "medicare_wages": "60000.00",
+          "medicare_withheld": "870.00",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "60000.00",
+                "withheld": "2700.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": [
+        {
+          "id": "k1",
+          "owner": "p1",
+          "kind": "Medical",
+          "paid_to": "Invented Hospital",
+          "amount": "16000.30"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.agi",
+      "value": "60000",
+      "working": "2024 Form 1040 line 11: W-2 box 1 of 60,000, no other income and no adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "14600",
+      "working": "2024 Form 1040 instructions, line 12, Standard Deduction: single, under 65 and not blind: 14,600"
+    },
+    {
+      "fact": "us.medical_expenses",
+      "value": "16000",
+      "working": "2024 Schedule A line 1: 16,000.30, rounded to 16,000"
+    },
+    {
+      "fact": "us.medical_floor",
+      "value": "4500",
+      "working": "2024 Schedule A line 3: 60,000 x 0.075 = 4,500"
+    },
+    {
+      "fact": "us.medical_deduction",
+      "value": "11500",
+      "working": "2024 Schedule A line 4: 16,000 - 4,500"
+    },
+    {
+      "fact": "us.state_tax_deduction",
+      "value": "2700",
+      "working": "2024 Schedule A lines 5a to 5e: Massachusetts income tax withheld, W-2 box 17: 2,700, not over 10,000"
+    },
+    {
+      "fact": "us.itemized_deductions",
+      "value": "14200",
+      "working": "2024 Schedule A line 17: 11,500 (line 4) + 2,700 (line 7) + 0 (line 10) + 0 (line 14)"
+    },
+    {
+      "fact": "us.itemizes",
+      "value": false,
+      "working": "14,200 is not more than the standard deduction of 14,600. 2024 Schedule A line 18 lets a person elect to itemize anyway, but that is not the default"
+    },
+    {
+      "fact": "us.deduction",
+      "value": "14600",
+      "working": "2024 Form 1040 line 12: the larger of 14,200 and 14,600"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "45400",
+      "working": "2024 Form 1040 line 15: 60,000 - 14,600"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "5219",
+      "working": "2024 Form 1040 line 16, 2024 Tax Table row 45,400 to 45,450, single column: 5,219"
+    },
+    {
+      "fact": "us.cost_of_itemizing",
+      "value": "48",
+      "working": "2024 Form 1040 line 16 worked out twice, all income ordinary. Itemizing under 2024 Schedule A line 18: 60,000 - 14,200 = 45,800; 2024 Tax Table row 45,800 to 45,850, single column: 5,267. Standard deduction: 45,400; 2024 Tax Table row 45,400 to 45,450, single column: 5,219. 5,267 - 5,219 = 48"
+    },
+    {
+      "fact": "ma.medical_exemption",
+      "value": "0",
+      "working": "2024 Form 1 line 2e (2024 Form 1 instructions, \"Line 2e. Medical/Dental Expenses\"): allowed only if the costs were itemized on U.S. Schedule A, and the standard deduction is used, so 0"
+    },
+    {
+      "fact": "ma.found.itemizing_might_help",
+      "value": true,
+      "working": "2024 Form 1 instructions, \"Line 2e\" and \"Line 22\", and 2024 Schedule A instructions, \"Line 18\". Massachusetts tax saved: the exemption would be 11,500 (U.S. Schedule A line 4), and 11,500 x 0.05 = 575. Limited Income Credit: 0, because AGI of 60,000 is over 14,000 (line 29). Not more than the whole tax: (60,000 - 2,000 (line 11) - 4,400 (line 2a)) = 53,600 x 0.05 = 2,680. Federal tax added: 48. 575 is more than 48"
+    },
+    {
+      "fact": "ma.unhandled.itemizing_might_help",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.itemizing_might_help"
+        }
+      ],
+      "working": "Electing to itemize could save 575 of Massachusetts tax for 48 of federal tax (2024 Schedule A line 18, 2024 Form 1 line 2e). The return stops"
+    },
+    {
+      "fact": "ma.refund",
+      "unsupported": [
+        {
+          "fact": "ma.unhandled.itemizing_might_help"
+        }
+      ],
+      "working": "Electing to itemize could save 575 of Massachusetts tax for 48 of federal tax (2024 Schedule A line 18, 2024 Form 1 line 2e). The return stops"
+    }
+  ]
+}

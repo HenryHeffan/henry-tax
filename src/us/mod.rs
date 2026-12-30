@@ -105,6 +105,8 @@ facts! {
         itemized_deductions: Money,
         /// Whether itemizing gives a larger deduction than the standard one.
         itemizes: bool,
+        /// The least federal tax that itemizing adds, for someone whose standard deduction is larger.
+        cost_of_itemizing: Money,
         /// The larger of the itemized and standard deductions.
         deduction: Money,
         /// AGI over this lowers the senior deduction.

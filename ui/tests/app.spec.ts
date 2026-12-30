@@ -407,3 +407,32 @@ test("a Massachusetts return asks for the insurer and says how to mail it", asyn
   const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
+
+test("a borough gives the county and school district, and only others have to type them", async ({ page }) => {
+  await start(page);
+  const { format, year, household } = JSON.parse(readFileSync("../cases/us-ny-2025-couple-city-three-w2s.json", "utf8"));
+  const buffer = Buffer.from(JSON.stringify({ format, year, household }));
+  await page.getByText("Save or open a file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await page.locator('[data-of="person/p2"]').first().waitFor();
+  // Every link for the three answers leads to the one question.
+  await go(page, "Official forms");
+  const state = page.locator('[data-agency="ny"]');
+  await state.getByRole("button", { name: /code number/ }).click();
+  const borough = page.getByLabel("Where in New York did you live on December 31?");
+  await expect(borough).toBeInViewport();
+  const code = page.locator('[data-fact="facts.new_york.school_district_code"] input');
+  await expect(code).toHaveCount(0);
+  await borough.selectOption("Outside New York City");
+  await expect(code).toBeVisible();
+  await borough.selectOption("Staten Island");
+  await expect(code).toHaveCount(0);
+  await go(page, "Official forms");
+  await expect(state.getByRole("button", { name: /county|school district/ })).toHaveCount(0);
+  // It is the same after a refresh, because the three answers are what is kept.
+  await go(page, "Details for your forms");
+  await page.reload();
+  await expect(borough).toHaveValue("Staten Island");
+  const { violations } = await audit(page);
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});

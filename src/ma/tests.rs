@@ -59,6 +59,11 @@ fn with_other(scenario: Scenario, row: &str, kind: Box14Kind, amount: Money) -> 
         .set_on::<other::Amount>(about, amount)
 }
 
+/// Changes the state tax withheld on the only W-2.
+fn with_state_tax(scenario: Scenario, withheld: Money) -> Scenario {
+    scenario.set_on::<states::Withheld>("w2s.states/w1/s1", withheld)
+}
+
 fn from_bank(scenario: Scenario, name: &str, massachusetts: bool) -> Scenario {
     let about = &format!("interest_forms/{name}");
     scenario.set_on::<interest_forms::MassachusettsBank>(about, massachusetts)
@@ -315,6 +320,53 @@ fn medical_costs_only_count_when_itemized() {
     assert_eq!(dollars::<MedicalExemption>(&medical), whole(35_491));
     let little = with_deduction(commuter(2025), "d1", DeductionKind::Medical, whole(5_000));
     assert_eq!(dollars::<MedicalExemption>(&little), Money::ZERO);
+}
+
+// The reviewer's example, and the medical costs where itemizing starts to help. The 2024 standard
+// deduction is 14,600, and 7.5% of 60,120 is 4,509.
+#[test]
+fn itemizing_less_for_the_medical_exemption() {
+    let with = |state_tax: i64, medical: i64| {
+        let scenario = with_deduction(commuter(2024), "d1", DeductionKind::Medical, whole(medical));
+        with_state_tax(scenario, whole(state_tax))
+    };
+    // Itemizing 14,500 costs at least the 12% rate on 100, and saves 5% of 12,000.
+    let example = with(2_500, 16_509);
+    assert_eq!(dollars::<us::ItemizedDeductions>(&example), whole(14_500));
+    assert_eq!(dollars::<us::CostOfItemizing>(&example), whole(12));
+    assert_eq!(dollars::<MedicalExemption>(&example), Money::ZERO);
+    stops(&example, "itemizing_might_help");
+    // It is a dollar more than the standard deduction, so they itemize.
+    let larger = with(2_500, 16_610);
+    assert_eq!(dollars::<MedicalExemption>(&larger), whole(12_101));
+    assert!(larger.eval::<Refund>().is_ok());
+    // Nothing is left over the floor.
+    assert!(with(2_500, 4_509).eval::<Refund>().is_ok());
+
+    let helps = |medical: i64| {
+        let scenario = with(10_000, 4_509 + medical);
+        scenario.eval::<found::ItemizingMightHelp>().unwrap()
+    };
+    // Taxable income is 45,520, and the 12% rate goes up to 47,150. 5% of 3,300 is 165, and itemizing
+    // 1,300 less costs 156. 5% of 3,200 is 160, and itemizing 1,400 less costs 168.
+    assert!(helps(3_300));
+    assert!(!helps(3_200));
+}
+
+// Medical costs can't save more than all of the tax.
+#[test]
+fn itemizing_never_helps_someone_without_tax() {
+    let poor = |wages, medical| {
+        let scenario = wages_only(2024, wages);
+        let medical = with_deduction(scenario, "d1", DeductionKind::Medical, whole(medical));
+        medical.eval::<found::ItemizingMightHelp>().unwrap()
+    };
+    // No tax is owed up to 8,000. Over it, they pay no federal tax either way. At 9,000 the tax is 230,
+    // which the credit lowers to 100. 5% of 4,325 is 216, which is more than the credit of 130.
+    assert!(!poor(8_000, 5_000));
+    assert!(poor(9_000, 5_000));
+    // 5% of 2,325 is 116, so the credit only gets smaller and the tax stays the same.
+    assert!(!poor(9_000, 3_000));
 }
 
 #[test]

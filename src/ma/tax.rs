@@ -7,7 +7,7 @@ use super::numbers::{
     NoTaxLimitSingle, TaxRate, TaxTableLimit,
 };
 use super::unhandled::{
-    MixedInsurance, NotInsuredAllYear, OtherCredits, Surtax, UseTax, YoungFiler,
+    ItemizingMightHelp, MixedInsurance, NotInsuredAllYear, OtherCredits, Surtax, UseTax, YoungFiler,
 };
 use super::{
     Agi, BankInterest, ExemptionsOnGains, ExemptionsOnInterest, GainsTax, Income,
@@ -233,8 +233,9 @@ fn total_tax(
     insurance: In<NotInsuredAllYear>,
     mixed: In<MixedInsurance>,
     young: In<YoungFiler>,
+    itemizing: In<ItemizingMightHelp>,
 ) -> Eval<Money> {
-    let (tax, ..) = read_all!(tax, use_tax, insurance, mixed, young)?;
+    let (tax, ..) = read_all!(tax, use_tax, insurance, mixed, young, itemizing)?;
     Ok(tax)
 }
 

@@ -259,6 +259,19 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.refund.account_number": [/^[A-Za-z0-9-]{1,17}$/, "Enter up to 17 letters, digits and hyphens, without spaces."],
 };
 
+/** What a browser can fill in, if it knows it. Never a number that identifies someone, and only for the person who is typing. */
+export const AUTOFILL: { readonly [fact: string]: string } = {
+  "facts.identity.first_name": "given-name",
+  "facts.identity.last_name": "family-name",
+  "facts.contact.street": "address-line1",
+  "facts.contact.apartment": "address-line2",
+  "facts.contact.zip_code": "postal-code",
+  "facts.contact.city": "address-level2",
+  "facts.contact.state": "address-level1",
+  "facts.contact.phone": "tel-national",
+  "facts.contact.email": "email",
+};
+
 /** Short answers that are asked together, each with a short label. */
 export type Group = { title: string; hint?: string; labels: Partial<Record<AnswerFact, string>> };
 

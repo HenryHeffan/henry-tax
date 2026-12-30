@@ -3,14 +3,16 @@
 use super::numbers::{
     GiftsLimitRate, GiftsOfThingsLimit, LowerRateMiddleRate, LowerRateTopRate, MedicalFloorRate,
     MortgageLimit, NetInvestmentIncomeTaxRate, OlderMortgageLimit, StateTaxLimit,
-    StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart,
+    StateTaxLimitFloor, StateTaxLimitPhaseOutRate, StateTaxLimitPhaseOutStart, TaxRates,
+    TaxTableLimit,
 };
+use super::tax::tax_on;
 use super::unhandled::{LargeGifts, LimitedMortgage, OtherDeductions, OtherStatus};
 use super::{
-    Agi, AlternativeMinimumTax, CharitableGifts, Deduction, GiftsOfMoney, GiftsOfThings,
-    ItemizedDeductions, Itemizes, MedicalDeduction, MedicalExpenses, MedicalFloor,
-    MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid, StandardDeduction,
-    StateIncomeTaxPaid, StateTaxDeduction, StateTaxesPaid, found,
+    Agi, AlternativeMinimumTax, CharitableGifts, CostOfItemizing, Deduction, GiftsOfMoney,
+    GiftsOfThings, ItemizedDeductions, Itemizes, LowerRateIncome, MedicalDeduction,
+    MedicalExpenses, MedicalFloor, MortgageInterest, NetInvestmentIncomeTax, PropertyTaxPaid,
+    StandardDeduction, StateIncomeTaxPaid, StateTaxDeduction, StateTaxesPaid, TaxableIncome, found,
 };
 use crate::engine::{
     Date, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known,
@@ -19,8 +21,8 @@ use crate::engine::{
 use crate::facts::deductions::{Amount, Kind};
 use crate::facts::mortgages::{Interest, Limited, Points, Principal, Started};
 use crate::facts::{
-    self, Box14Kind, DeductionKind, Deductions, DividendForms, InterestForms, Mortgages,
-    UnemploymentForms, dividend_forms, interest_forms, mortgages, retirement_forms,
+    self, Box14Kind, DeductionKind, Deductions, DividendForms, FilingStatus, InterestForms,
+    Mortgages, UnemploymentForms, dividend_forms, interest_forms, mortgages, retirement_forms,
     unemployment_forms, w2s,
 };
 
@@ -262,6 +264,35 @@ fn deduction(
     Ok(if itemizes { itemized } else { standard })
 }
 
+// A state can give more to someone who itemizes, even when that is the smaller deduction. Income at
+// ordinary rates pushes up the income at lower rates, so this can be less than the real cost.
+#[rule(
+    fact = CostOfItemizing,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule A (Form 1040), line 18; Instructions for Form 1040, line 16",
+)]
+fn cost_of_itemizing(
+    rates: Param<TaxRates>,
+    table_limit: Param<TaxTableLimit>,
+    itemized: In<ItemizedDeductions>,
+    standard: In<StandardDeduction>,
+    taxable: In<TaxableIncome>,
+    lower_rate: In<LowerRateIncome>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    let (rates, table_limit) = read_all!(rates, table_limit)?;
+    let (itemized, standard, taxable, lower_rate, status) =
+        read_all!(itemized, standard, taxable, lower_rate, status)?;
+    let ordinary = taxable - lower_rate;
+    // Some of the standard deduction may do nothing here, so losing it may cost nothing.
+    if itemized >= standard || ordinary <= Money::ZERO {
+        return Ok(Money::ZERO);
+    }
+    let tax = |income| tax_on(income, rates(status), table_limit);
+    Ok(tax(ordinary + (standard - itemized)) - tax(ordinary))
+}
+
 // Publication 936 is needed when any of these is true. New York's own limits are never lower.
 #[rule(
     fact = found::LimitedMortgage,
@@ -412,6 +443,7 @@ pub const RULES: &[Rule] = &[
     ITEMIZED_DEDUCTIONS,
     ITEMIZES,
     DEDUCTION,
+    COST_OF_ITEMIZING,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,
     ITEMIZING_MIGHT_HELP,

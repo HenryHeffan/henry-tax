@@ -1,11 +1,14 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::insurance::{HAS_PRIVATE_INSURANCE, INSURER};
-use super::numbers::{BornBeforeFor65, BornBeforeForAdults, FamilyLeaveLimit, SurtaxThreshold};
+use super::numbers::{
+    BornBeforeFor65, BornBeforeForAdults, FamilyLeaveLimit, SurtaxThreshold, TaxRate,
+};
 use super::payments::WAGES_WITHHELD;
-use super::{TaxableIncome, TaxedGains, found, person, w2};
+use super::{LimitedIncomeCredit, TaxAfterCredits, TaxableIncome, TaxedGains, found, person, w2};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, any_known, join, outcomes, read_all, rule,
+    Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, any_known, join,
+    outcomes, read_all, rule,
 };
 use crate::facts::massachusetts_person::HealthInsurance;
 use crate::facts::person::BirthDate;
@@ -270,6 +273,33 @@ fn surtax(
     Ok(income + gains > threshold)
 }
 
+// People can choose to itemize when it is the smaller deduction. The medical costs then save at most the
+// tax rate on them, and no more than all of the tax. They first use up the Limited Income Credit, which
+// lowers the tax to an amount that doesn't depend on exemptions.
+#[rule(
+    fact = found::ItemizingMightHelp,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 2e, Medical/Dental Expenses, and line 29, Limited Income Credit; \
+            Schedule A (Form 1040), line 18",
+)]
+fn itemizing_might_help(
+    rate: Param<TaxRate>,
+    itemizes: In<us::Itemizes>,
+    medical: In<us::MedicalDeduction>,
+    cost: In<us::CostOfItemizing>,
+    limited: In<LimitedIncomeCredit>,
+    tax: In<TaxAfterCredits>,
+) -> Eval<bool> {
+    let (rate, itemizes, medical) = read_all!(rate, itemizes, medical)?;
+    if itemizes || medical == Money::ZERO {
+        return Ok(false);
+    }
+    let (cost, limited, tax) = read_all!(cost, limited, tax)?;
+    let saves = (medical * rate).round(RoundTo::Cent, Rounding::HalfUp) - limited;
+    Ok(saves.min(tax) > cost)
+}
+
 // Nobody is asked unless someone is old enough. It also depends on total income and the home's
 // value. We stop without asking.
 #[rule(
@@ -384,5 +414,6 @@ pub const RULES: &[Rule] = &[
     OVERPAID_FAMILY_LEAVE,
     GAVE_OTHER_THINGS,
     SURTAX,
+    ITEMIZING_MIGHT_HELP,
     SENIOR_CREDIT,
 ];
