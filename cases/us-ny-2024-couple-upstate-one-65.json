@@ -1,0 +1,497 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-couple-upstate-one-65",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2024 Form 8959 and Form 8960 and their instructions; 2024 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2024 New York State and City tax tables",
+  "worked_by": "case-writer-1",
+  "note": "A couple upstate with US bond interest. One is just old enough to count as 65, and the other is one day too young.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "itemizes": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1960-01-01",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1960-01-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "61300.60",
+          "federal_withheld": "5200.00",
+          "social_security_wages": "61300.60",
+          "social_security_withheld": "3800.64",
+          "medicare_wages": "61300.60",
+          "medicare_withheld": "888.86",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "61300.60",
+                "withheld": "2900.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "29450.20",
+          "federal_withheld": "2300.00",
+          "social_security_wages": "29450.20",
+          "social_security_withheld": "1825.91",
+          "medicare_wages": "29450.20",
+          "medicare_withheld": "427.03",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "29450.20",
+                "withheld": "1350.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Treasury Account",
+          "interest": null,
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": "2115.50",
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        },
+        {
+          "id": "i2",
+          "owner": "p2",
+          "payer": "Invented Savings Bank",
+          "interest": "640.25",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": "32.10",
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "90751",
+      "working": "Form 1040 line 1a, W-2 box 1: 61,300.60 + 29,450.20 = 90,750.80, rounded to 90,751"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "2756",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 640.25 + 2,115.50 = 2,755.75, rounded to 2,756"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "93507",
+      "working": "Form 1040 line 9: 90,751 + 2,756"
+    },
+    {
+      "fact": "us.agi",
+      "value": "93507",
+      "working": "Form 1040 line 11: 93,507 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "30750",
+      "working": "Form 1040 instructions (2024), Standard Deduction Chart: married filing jointly, 1 box checked (p1 born before January 2, 1960): 30,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "62757",
+      "working": "Form 1040 line 15: 93,507 - 30,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "7069",
+      "working": "2024 Tax Table (Form 1040 instructions). Table row 62,750 to 62,800, married filing jointly column: 7,069"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 61,300.60 + 29,450.20 = 90,750.80, rounded to 90,751. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "2756",
+      "working": "Form 8960 lines 1, 8 and 12: taxable interest of 2,756, with no other investment income and no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 93,507 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "7069",
+      "working": "Form 1040 line 24: 7,069 - 0 credits + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "7500",
+      "working": "Form 1040 line 25a, W-2 box 2: 5,200.00 + 2,300.00 = 7,500.00"
+    },
+    {
+      "fact": "us.withheld_from_interest",
+      "value": "32",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: 32.10, rounded to 32"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "7532",
+      "working": "Form 1040 line 33: 7,500 (line 25a) + 32 (line 25b) + 0 (line 25c, from Form 8959 line 24)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "463",
+      "working": "Form 1040 line 34: 7,532 - 7,069"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 7,069 is not more than payments of 7,532, so 0"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "2116",
+      "working": "IT-201 line 28, Form 1099-INT box 3: 2,115.50, rounded to 2,116"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "91391",
+      "working": "IT-201 line 33: 93,507 + 0 additions - 2,116"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "16050",
+      "working": "IT-201 instructions, New York State standard deduction table: married filing joint return, 16,050"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "75341",
+      "working": "IT-201 lines 35 to 38: 91,391 - 16,050 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3811",
+      "working": "IT-201 line 39: taxable income is 65,000 or more, so the New York State tax rate schedule for 2024, married filing jointly: 1,202 + 0.055 x (75,341 - 27,900) = 3,811.255, rounded to 3,811"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 91,391 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2 (married filing jointly, 2 people counted): federal AGI of 93,507 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "3811",
+      "working": "IT-201 lines 44 and 46: 3,811 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "3811",
+      "working": "IT-201 line 61: 3,811 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "4250",
+      "working": "IT-201 line 72, W-2 box 17: 2,900.00 + 1,350.00 = 4,250.00"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "4250",
+      "working": "IT-201 line 76: 0 (line 69) + 0 (line 69a) + 4,250 (line 72) + 0 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "439",
+      "working": "IT-201 lines 77 and 78: 4,250 - 3,811"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 3,811 is not more than payments of 4,250, so 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Neither ever lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 48 is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), standard deduction: born 1960-01-01, which is before January 2, 1960"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p2",
+      "value": false,
+      "working": "Form 1040 instructions (2024), standard deduction: born 1960-01-02, which is not before January 2, 1960"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 93,507 is not less than 25,511 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 3,800.64; p2: 1,825.91"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "Both New York State residents all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Neither was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Neither lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_from_interest",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody who says they weren't a full-year city resident had a New York City home and spent 184 days or more there (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Neither was a New York City resident all year"
+    }
+  ]
+}

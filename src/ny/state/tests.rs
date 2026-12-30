@@ -9,26 +9,27 @@ fn printed() -> Vec<[i64; 5]> {
 
 fn tax(year: u16, status: FilingStatus, taxable: i64) -> Money {
     let rates = TaxRates::for_year(year).unwrap();
+    let table = TaxTableRates::for_year(year).unwrap();
     let limit = TaxTableLimit::for_year(year).unwrap();
-    tax_on(Money::dollars(taxable), rates(status), limit)
+    tax_on(Money::dollars(taxable), table(status), rates(status), limit)
 }
 
-// The joint column isn't checked. 22 of its rows are $1 away from the printed schedule, which must
-// be settled before joint returns are supported.
 #[test]
 fn every_row_of_the_printed_table() {
-    use FilingStatus::{HeadOfHousehold, MarriedSeparate, Single};
+    use FilingStatus::{HeadOfHousehold, MarriedJoint, MarriedSeparate, Single, SurvivingSpouse};
     let rows = printed();
     assert_eq!(rows.len(), 1_302);
     for year in 2023..=2025 {
         let mut next = 0;
-        for [from, to, single, _, head] in &rows {
+        for [from, to, single, joint, head] in &rows {
             assert_eq!(*from, next);
             next = *to;
             for taxable in [*from, to - 1] {
                 for (status, expected) in [
                     (Single, single),
                     (MarriedSeparate, single),
+                    (MarriedJoint, joint),
+                    (SurvivingSpouse, joint),
                     (HeadOfHousehold, head),
                 ] {
                     let found = tax(year, status, taxable);

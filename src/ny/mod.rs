@@ -1,7 +1,7 @@
 //! New York and New York City rules. May read federal facts.
 //!
-//! So far this covers a single person who lived in New York State all year, and either all year
-//! or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
+//! So far this covers a single person or a couple filing jointly who lived in New York State all
+//! year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
 //! for it. A federal gap stops this one too when it changes something that New York uses.
 
 mod detect;
@@ -72,12 +72,14 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
-        /// Whether the filer lived outside New York State at any time.
+        /// Whether anyone lived outside New York State at any time.
         not_resident_all_year: bool,
-        /// Whether the filer was a city resident for part of the year.
+        /// Whether anyone was a city resident for part of the year.
         part_year_city_resident: bool,
         /// Whether someone who says they weren't a city resident may count as one.
         possible_city_resident: bool,
+        /// Whether only one of a couple was a city resident.
+        mixed_city_residence: bool,
         /// Whether a Yonkers tax might apply.
         yonkers: bool,
         /// Whether a W-2 is from another state.
@@ -98,6 +100,8 @@ facts! {
         part_year_city_resident: bool,
         /// Someone who may count as a city resident.
         possible_city_resident: bool,
+        /// A couple with only one city resident.
+        mixed_city_residence: bool,
         /// Yonkers taxes.
         yonkers: bool,
         /// Income from another state.

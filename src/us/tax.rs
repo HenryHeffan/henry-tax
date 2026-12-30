@@ -4,12 +4,15 @@ use std::num::NonZeroU32;
 
 use super::numbers::{TaxRates, TaxTableLimit};
 use super::unhandled::{
-    AlternativeMinimumTax, ChildWithInvestmentIncome, Dependents, HighIncome, MarketplaceInsurance,
-    OtherStatus, VehicleCreditRepayment,
+    ChildWithInvestmentIncome, Dependents, MarketplaceInsurance, OtherStatus,
+    VehicleCreditRepayment,
 };
-use super::{IncomeTax, NonrefundableCredits, OtherTaxes, TaxableIncome, TotalTax};
+use super::{
+    AdditionalMedicareTax, AlternativeMinimumTax, IncomeTax, NetInvestmentIncomeTax,
+    NonrefundableCredits, OtherTaxes, TaxableIncome, TotalTax,
+};
 use crate::engine::{
-    Brackets, Eval, In, Money, Param, Return, RoundTo, Rounding, Rule, read_all, rule,
+    Brackets, Eval, In, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
 use crate::facts::FilingStatus;
 
@@ -67,28 +70,33 @@ fn middle_of_row(taxable: Money) -> Money {
     years = 2023..,
     cite = "Form 1040, lines 16 to 24",
 )]
-#[expect(clippy::too_many_arguments, reason = "most only stop the return")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each tax, and what stops the return"
+)]
 fn total_tax(
     income_tax: In<IncomeTax>,
     credits: In<NonrefundableCredits>,
     other: In<OtherTaxes>,
     dependents: In<Dependents>,
-    high_income: In<HighIncome>,
-    marketplace: In<MarketplaceInsurance>,
     minimum_tax: In<AlternativeMinimumTax>,
+    medicare: In<AdditionalMedicareTax>,
+    investment: In<NetInvestmentIncomeTax>,
+    marketplace: In<MarketplaceInsurance>,
     vehicle: In<VehicleCreditRepayment>,
 ) -> Eval<Money> {
-    let (income_tax, credits, other, ..) = read_all!(
+    let gaps = read_all!(dependents, marketplace, vehicle);
+    let taxes = read_all!(
         income_tax,
         credits,
         other,
-        dependents,
-        high_income,
-        marketplace,
         minimum_tax,
-        vehicle
-    )?;
-    Ok((income_tax - credits).max(Money::ZERO) + other)
+        medicare,
+        investment
+    );
+    let ((income_tax, credits, other, minimum_tax, medicare, investment), _) = join(taxes, gaps)?;
+    let after_credits = (income_tax + minimum_tax - credits).max(Money::ZERO);
+    Ok(after_credits + medicare + investment + other)
 }
 
 pub const RULES: &[Rule] = &[INCOME_TAX, TOTAL_TAX];

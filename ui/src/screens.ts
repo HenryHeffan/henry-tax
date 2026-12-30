@@ -1,14 +1,23 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
 
+/** The states that we can prepare a return for. */
+export type State = "New York";
+
 export type Screen = {
   id: string;
   title: string;
   intro?: string;
-  /** Questions about the return or the person. The compiler checks that each one exists. */
+  /** Questions about the return or each person. The compiler checks that each one exists. */
   facts?: readonly AnswerFact[];
-  /** A list of forms in the household. */
-  list?: { name: ListName; one: string; add: string };
+  /** Shows the questions as one list to tick, for things that don't apply to most people. */
+  tick?: true;
+  /** Asks which kinds of form there are. */
+  forms?: true;
+  /** Only for people who want this state's return. */
+  state?: State;
+  /** A list of forms in the household. It only has a screen when there is one of them. */
+  list?: { name: ListName; kind: string; one: string; add: string };
 };
 
 export const SCREENS: readonly Screen[] = [
@@ -20,27 +29,30 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.birth_date",
       "facts.person.blind",
       "facts.person.can_be_claimed",
-      "facts.person.nonresident_alien",
+      "facts.person.ssn_valid_for_work",
       "facts.has_dependents",
     ],
   },
+  { id: "forms", title: "Your forms", forms: true },
   {
     id: "w2s",
     title: "Your W-2s",
     intro: "Add a W-2 for each job, and copy each box as it is printed. Leave a box empty if it is blank on the paper.",
-    list: { name: "w2s", one: "W-2", add: "Add a W-2" },
+    list: { name: "w2s", kind: "W-2, from an employer", one: "W-2", add: "Add a W-2" },
   },
   {
     id: "interest",
     title: "Your 1099-INTs",
     intro: "Add a 1099-INT for each bank or other payer that paid you interest. If one didn’t send you a form, add one anyway and put the interest in box 1, or in box 3 if it came from US savings bonds or Treasury bonds.",
-    list: { name: "interest_forms", one: "1099-INT", add: "Add a 1099-INT" },
+    list: { name: "interest_forms", kind: "1099-INT, or any interest without a form", one: "1099-INT", add: "Add a 1099-INT" },
   },
   {
     id: "else",
     title: "What else applies",
-    intro: "We can’t handle most of these yet. If you answer yes, we’ll say what it means for your return.",
+    intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle most of them yet, and will say what each one means for your return.",
+    tick: true,
     facts: [
+      "facts.person.nonresident_alien",
       "facts.has_other_income",
       "facts.has_adjustments",
       "facts.itemizes",
@@ -54,11 +66,13 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.had_foreign_government_pay",
       "facts.owes_other_taxes",
       "facts.made_other_payments",
+      "facts.someone_died",
     ],
   },
   {
     id: "new-york",
     title: "New York",
+    state: "New York",
     facts: [
       "facts.new_york_person.state_resident_all_year",
       "facts.new_york_person.city_resident_all_year",

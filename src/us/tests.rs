@@ -1,7 +1,7 @@
 //! Tests of the federal rules together. Every person and form here is invented.
 
 use super::*;
-use crate::engine::{EntityId, Fact};
+use crate::engine::{EntityId, Fact, RoundTo, Rounding};
 use crate::facts::w2s::{coded, other};
 use crate::facts::{self, Box14Kind, FilingStatus, W2Code, interest_forms, person, w2s};
 use crate::scenario::Scenario;
@@ -16,6 +16,7 @@ fn id(text: &str) -> EntityId {
 pub fn filer(year: u16) -> Scenario {
     Scenario::new(year)
         .set::<FilingStatus>(FilingStatus::Single)
+        .set::<facts::SomeoneDied>(false)
         .set::<facts::HasDependents>(false)
         .set::<facts::HasOtherIncome>(false)
         .set::<facts::HasAdjustments>(false)
@@ -28,14 +29,30 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::KeptIncentiveStock>(false)
         .set::<facts::TransferredVehicleCredit>(false)
         .set::<facts::HasForeignAccounts>(false)
-        .set::<person::BirthDate>(Date::new(1990, 6, 15).unwrap())
-        .set::<person::Blind>(false)
-        .set::<person::CanBeClaimed>(false)
-        .set::<person::NonresidentAlien>(false)
-        .set::<person::HadChurchPay>(false)
-        .set::<person::HadForeignGovernmentPay>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
+        .with_ordinary_person("person/p1")
+}
+
+impl Scenario {
+    /// Answers the questions about a person who was born in 1990 and has nothing unusual.
+    fn with_ordinary_person(self, about: &str) -> Self {
+        self.set_on::<person::BirthDate>(about, Date::new(1990, 6, 15).unwrap())
+            .set_on::<person::Blind>(about, false)
+            .set_on::<person::CanBeClaimed>(about, false)
+            .set_on::<person::SsnValidForWork>(about, true)
+            .set_on::<person::NonresidentAlien>(about, false)
+            .set_on::<person::HadChurchPay>(about, false)
+            .set_on::<person::HadForeignGovernmentPay>(about, false)
+    }
+}
+
+/// Adds an ordinary spouse, `p2`, and files jointly.
+pub fn married(scenario: Scenario) -> Scenario {
+    scenario
+        .set::<FilingStatus>(FilingStatus::MarriedJoint)
+        .add("person/p2")
+        .with_ordinary_person("person/p2")
 }
 
 /// Adds a W-2 with every other box blank, and nothing in boxes 12 and 14 to 20.
@@ -227,13 +244,16 @@ fn answers_that_stop_the_return() {
     );
     stops(
         |s| s.set::<facts::KeptIncentiveStock>(true),
-        "unhandled.alternative_minimum_tax",
+        "unhandled.incentive_stock",
     );
     stops(
         |s| s.set::<facts::TransferredVehicleCredit>(true),
         "unhandled.vehicle_credit_repayment",
     );
-    stops(|s| s.set::<person::Blind>(true), "unhandled.older_or_blind");
+    stops(
+        |s| s.set::<facts::SomeoneDied>(true),
+        "unhandled.someone_died",
+    );
     stops(
         |s| s.set::<person::CanBeClaimed>(true),
         "unhandled.claimed_by_someone",
@@ -266,8 +286,9 @@ fn pay_from_a_foreign_government() {
 }
 
 #[test]
-fn only_single_filers() {
-    use FilingStatus::{HeadOfHousehold, MarriedJoint, MarriedSeparate, SurvivingSpouse};
+fn only_single_filers_and_couples() {
+    use FilingStatus::{HeadOfHousehold, MarriedJoint, MarriedSeparate, Single, SurvivingSpouse};
+    // One person can't be a couple, or two people one single person.
     for status in [
         MarriedJoint,
         MarriedSeparate,
@@ -276,9 +297,146 @@ fn only_single_filers() {
     ] {
         stops(|s| s.set::<FilingStatus>(status), "unhandled.other_status");
     }
-    // Two people can't both be on a single person's return.
-    let two = filer(2025).add("person/p2");
-    assert_eq!(two.eval::<found::OtherStatus>(), Ok(true));
+    for (status, other) in [
+        (Single, true),
+        (MarriedJoint, false),
+        (MarriedSeparate, true),
+    ] {
+        let two = married(filer(2025)).set::<FilingStatus>(status);
+        assert_eq!(two.eval::<found::OtherStatus>(), Ok(other), "{status:?}");
+    }
+    let three = married(filer(2025)).add("person/p3");
+    assert_eq!(three.eval::<found::OtherStatus>(), Ok(true));
+}
+
+#[test]
+fn a_couple() {
+    // Each year's joint standard deduction and tax table: 120,120 - 27,700 = 92,420;
+    // 120,120 - 29,200 = 90,920; 120,120 - 31,500 = 88,620. The tables print 10,653, 10,448 and
+    // 10,161 for the rows that hold them.
+    for (year, taxable, tax) in [
+        (2023, 92_420, joint_tax(92_425, 22_000, 89_450)),
+        (2024, 90_920, joint_tax(90_925, 23_200, 94_300)),
+        (2025, 88_620, joint_tax(88_625, 23_850, 96_950)),
+    ] {
+        let couple = with_w2(
+            married(worker(year)),
+            "w2",
+            Money::dollars(60_000),
+            Money::dollars(5_000),
+        )
+        .set_on::<w2s::Owner>("w2s/w2", id("p2"));
+        assert_eq!(dollars::<TaxableIncome>(&couple), Money::dollars(taxable));
+        assert_eq!(dollars::<TotalTax>(&couple), tax, "{year}");
+        assert_eq!(dollars::<Refund>(&couple), Money::dollars(12_000) - tax);
+    }
+}
+
+/// 10% up to one amount, 12% up to the next and 22% after it, as the joint schedules print.
+fn joint_tax(middle: i64, ten: i64, twelve: i64) -> Money {
+    let slice = |from: i64, to: i64| (middle.min(to) - from).max(0);
+    let cents = slice(0, ten) * 10 + slice(ten, twelve) * 12 + slice(twelve, i64::MAX) * 22;
+    Money::cents(cents).round(RoundTo::Dollar, Rounding::HalfUp)
+}
+
+// Every row for these two statuses in the Standard Deduction Charts.
+#[test]
+fn deductions_for_age_and_blindness() {
+    for (year, single, joint) in [
+        (
+            2023,
+            [13_850, 15_700, 17_550],
+            [27_700, 29_200, 30_700, 32_200, 33_700],
+        ),
+        (
+            2024,
+            [14_600, 16_550, 18_500],
+            [29_200, 30_750, 32_300, 33_850, 35_400],
+        ),
+        (
+            2025,
+            [15_750, 17_750, 19_750],
+            [31_500, 33_100, 34_700, 36_300, 37_900],
+        ),
+    ] {
+        let old = Date::new(year - 70, 3, 3).unwrap();
+        let blind = |s: Scenario, about: &str| s.set_on::<person::Blind>(about, true);
+        let older = |s: Scenario, about: &str| s.set_on::<person::BirthDate>(about, old);
+        let (p1, p2) = ("person/p1", "person/p2");
+        let check = |s: Scenario, amount: i64| {
+            assert_eq!(
+                dollars::<StandardDeduction>(&s),
+                Money::dollars(amount),
+                "{year}"
+            );
+        };
+        check(filer(year), single[0]);
+        check(blind(filer(year), p1), single[1]);
+        check(older(filer(year), p1), single[1]);
+        check(older(blind(filer(year), p1), p1), single[2]);
+        let couple = || married(filer(year));
+        check(couple(), joint[0]);
+        check(older(couple(), p2), joint[1]);
+        check(older(blind(couple(), p1), p2), joint[2]);
+        check(older(older(blind(couple(), p1), p1), p2), joint[3]);
+        check(
+            blind(older(older(blind(couple(), p1), p1), p2), p2),
+            joint[4],
+        );
+    }
+}
+
+// Schedule 1-A, Part V.
+#[test]
+fn the_deduction_for_seniors() {
+    let old = Date::new(1950, 3, 3).unwrap();
+    let senior = |s: Scenario, about: &str| s.set_on::<person::BirthDate>(about, old);
+    let single = |agi| senior(filer(2025), "person/p1").set::<Agi>(Money::cents(agi));
+    for (agi, deduction) in [
+        (7_499_900, 6_000),
+        (7_500_000, 6_000),
+        // 6% of $1 is 6 cents, which rounds to nothing.
+        (7_500_100, 6_000),
+        (8_500_000, 5_400),
+        (17_499_900, 0),
+        (17_500_000, 0),
+        (17_500_100, 0),
+        (20_000_000, 0),
+    ] {
+        let found = dollars::<SeniorDeduction>(&single(agi));
+        assert_eq!(found, Money::dollars(deduction), "{agi}");
+    }
+    let couple = || married(filer(2025)).set::<Agi>(Money::dollars(160_000));
+    let one = senior(couple(), "person/p2");
+    assert_eq!(dollars::<SeniorDeduction>(&one), Money::dollars(5_400));
+    let both = senior(senior(couple(), "person/p1"), "person/p2");
+    assert_eq!(dollars::<SeniorDeduction>(&both), Money::dollars(10_800));
+    // 160,000 - (31,500 + 2 x 1,600) - 10,800.
+    assert_eq!(dollars::<TaxableIncome>(&both), Money::dollars(114_500));
+    let no_number = both.set_on::<person::SsnValidForWork>("person/p1", false);
+    assert_eq!(
+        dollars::<SeniorDeduction>(&no_number),
+        Money::dollars(5_400)
+    );
+    assert_eq!(dollars::<SeniorDeduction>(&couple()), Money::ZERO);
+}
+
+// Nobody younger has to say what kind of Social Security number they have.
+#[test]
+fn only_seniors_are_asked_about_their_number() {
+    type Gets = super::person::GetsSeniorDeduction;
+    let born = |year| {
+        Scenario::new(2025)
+            .set::<person::BirthDate>(Date::new(year, 3, 3).unwrap())
+            .blocked::<Gets>()
+    };
+    assert!(born(1990).is_empty());
+    assert_eq!(born(1950), ["facts.person.ssn_valid_for_work of person/p1"]);
+    // Nor before we know how old they are.
+    assert_eq!(
+        Scenario::new(2025).blocked::<Gets>(),
+        ["facts.person.birth_date of person/p1"]
+    );
 }
 
 #[test]
@@ -293,7 +451,7 @@ fn birthdays() {
             (date(year - 65, 12, 31), true),
         ] {
             assert_eq!(
-                on(year, born).eval::<found::OlderOrBlind>(),
+                on(year, born).eval::<super::person::Is65>(),
                 Ok(older),
                 "{born}"
             );
@@ -302,6 +460,17 @@ fn birthdays() {
         for (born, possible) in [
             (date(year - 24, 1, 1), true),
             (date(year - 24, 1, 2), false),
+        ] {
+            let scenario = on(year, born)
+                .set::<Agi>(Money::dollars(10_000))
+                .set::<Wages>(Money::dollars(10_000));
+            let found = scenario.eval::<found::LowEarnedIncome>();
+            assert_eq!(found, Ok(possible), "{born}");
+        }
+        // The credit counts someone as 65 a day later than the standard deduction does.
+        for (born, possible) in [
+            (date(year - 64, 1, 1), true),
+            (date(year - 65, 12, 31), false),
         ] {
             let scenario = on(year, born)
                 .set::<Agi>(Money::dollars(10_000))
@@ -343,12 +512,6 @@ fn limits() {
                 .set::<person::BirthDate>(young)
                 .set::<TaxableInterest>(amount)
         });
-        starts_over::<found::HighIncome>(Money::dollars(200_000), |amount| {
-            worker(year).set::<Agi>(amount)
-        });
-        starts_over::<found::HighIncome>(Money::dollars(200_000), |amount| {
-            worker(year).set_on::<w2s::MedicareWages>("w2s/w1", amount)
-        });
         starts_over::<found::ExcessSocialSecurity>(Money::cents(social_security), |amount| {
             worker(year).set_on::<w2s::SocialSecurityWithheld>("w2s/w1", amount)
         });
@@ -370,6 +533,12 @@ fn limits() {
         for (agi, possible) in [(credit - 1, true), (credit, false), (credit + 1, false)] {
             let scenario = worker(year).set::<Agi>(Money::dollars(agi));
             assert_eq!(scenario.eval::<found::LowEarnedIncome>(), Ok(possible));
+        }
+    }
+    for (year, limit) in [(2023, 24_210), (2024, 25_511), (2025, 26_214)] {
+        for (agi, possible) in [(limit - 1, true), (limit, false), (limit + 1, false)] {
+            let couple = married(worker(year)).set::<Agi>(Money::dollars(agi));
+            assert_eq!(couple.eval::<found::LowEarnedIncome>(), Ok(possible));
         }
     }
     let no_wages = filer(2025).set::<Agi>(Money::dollars(50));
@@ -402,6 +571,40 @@ fn deferrals_are_added_together() {
             [gap("unhandled.excess_deferrals")]
         );
     }
+}
+
+// Two people who are each under a limit aren't over it together.
+#[test]
+fn limits_for_each_person() {
+    let couple = |owner: &str| {
+        let couple = with_w2(married(worker(2025)), "w2", Money::ZERO, Money::ZERO)
+            .set_on::<w2s::Owner>("w2s/w2", id(owner))
+            .set_on::<w2s::SocialSecurityWithheld>("w2s/w1", Money::dollars(6_000))
+            .set_on::<w2s::SocialSecurityWithheld>("w2s/w2", Money::dollars(6_000));
+        let couple = with_code(couple, "c1", W2Code::D, Money::dollars(20_000));
+        let about = "w2s.coded/w2/c1";
+        couple
+            .add(about)
+            .set_on::<coded::Code>(about, W2Code::D)
+            .set_on::<coded::Amount>(about, Money::dollars(20_000))
+    };
+    for (owner, over) in [("p2", false), ("p1", true)] {
+        let couple = couple(owner);
+        assert_eq!(couple.eval::<found::ExcessSocialSecurity>(), Ok(over));
+        assert_eq!(couple.eval::<found::ExcessDeferrals>(), Ok(over));
+    }
+}
+
+#[test]
+fn a_married_child_filing_jointly() {
+    let young = Date::new(2004, 5, 5).unwrap();
+    let scenario = married(filer(2025))
+        .set::<person::BirthDate>(young)
+        .set::<TaxableInterest>(Money::dollars(10_000));
+    assert_eq!(
+        scenario.eval::<found::ChildWithInvestmentIncome>(),
+        Ok(false)
+    );
 }
 
 #[test]

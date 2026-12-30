@@ -1,22 +1,21 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals, ExcessSocialSecurity, HighIncome,
-    LowEarnedIncome, Nonresident, OlderOrBlind, OtherStatus, SelfEmploymentTax, SpecialInterest,
-    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals, ExcessSocialSecurity,
+    LowEarnedIncome, Nonresident, OtherStatus, SelfEmploymentTax, SpecialInterest, SpecialW2Box,
+    SpecialW2Code, UnexplainedW2Amount,
 };
 use super::numbers::{
-    AdditionalMedicareTaxThreshold, BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65,
-    ChildInvestmentIncomeLimit, EarnedIncomeCreditLimit, ElectiveDeferralLimit,
-    NetInvestmentIncomeTaxThreshold, SimpleDeferralLimit, SocialSecurityTaxLimit,
+    BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65, ChildInvestmentIncomeLimit,
+    EarnedIncomeCreditLimit, ElectiveDeferralLimit, SimpleDeferralLimit, SocialSecurityTaxLimit,
 };
-use super::{Agi, TaxableInterest, Wages, born_before_january_2};
+use super::{Agi, TaxableInterest, Wages, born_before_january_2, person};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
-    rule,
+    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
+    read_all, rule,
 };
 use crate::facts::person::{
-    BirthDate, Blind, CanBeClaimed, HadChurchPay, HadForeignGovernmentPay, NonresidentAlien,
+    BirthDate, CanBeClaimed, HadChurchPay, HadForeignGovernmentPay, NonresidentAlien,
 };
 use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
@@ -31,8 +30,15 @@ use crate::facts::{
     cite = "Instructions for Form 1040, Filing Status",
 )]
 fn other_status(status: In<FilingStatus>, people: List<Person, BirthDate>) -> Eval<bool> {
-    let several = people.count().map(|count| count != 1);
-    any_known([status.get().map(|s| s != FilingStatus::Single), several])
+    let status = status.get();
+    if let Ok(status) = status
+        && !matches!(status, FilingStatus::Single | FilingStatus::MarriedJoint)
+    {
+        return Ok(true);
+    }
+    let (status, people) = join(status, people.count())?;
+    let expected = if status == FilingStatus::Single { 1 } else { 2 };
+    Ok(people != expected)
 }
 
 #[rule(
@@ -43,24 +49,6 @@ fn other_status(status: In<FilingStatus>, people: List<Person, BirthDate>) -> Ev
 )]
 fn claimed_by_someone(people: List<Person, CanBeClaimed>) -> Eval<bool> {
     people.any(CanBeClaimed, |yes| yes)
-}
-
-#[rule(
-    fact = OlderOrBlind,
-    scope = Return,
-    years = 2023..,
-    cite = "Instructions for Form 1040, line 12, Standard Deduction Chart",
-)]
-fn older_or_blind(
-    year: Param<BornBeforeFor65>,
-    births: List<Person, BirthDate>,
-    blind: List<Person, Blind>,
-) -> Eval<bool> {
-    let year = year.get()?;
-    any_known([
-        births.any(BirthDate, |born| born_before_january_2(born, year)),
-        blind.any(Blind, |yes| yes),
-    ])
 }
 
 #[rule(
@@ -146,13 +134,13 @@ fn unexplained_w2_amount(other: List<w2s::Other, Kind>) -> Eval<bool> {
 // add everything together, which stops anyone who might be over.
 // People over 50 may have a higher limit, which we don't work out. It stops them too.
 #[rule(
-    fact = ExcessDeferrals,
-    scope = Return,
+    fact = person::OverDeferralLimit,
+    scope = Person,
     years = 2023..,
     cite = "Form W-2, Instructions for Employee, box 12; \
             Publication 525, Overall limit on deferrals",
 )]
-fn excess_deferrals(
+fn over_deferral_limit(
     limit: Param<ElectiveDeferralLimit>,
     simple_limit: Param<SimpleDeferralLimit>,
     all: List<w2s::Coded, (Code, Amount)>,
@@ -170,15 +158,25 @@ fn excess_deferrals(
     ])
 }
 
+#[rule(
+    fact = ExcessDeferrals,
+    scope = Return,
+    years = 2023..,
+    cite = "Publication 525, Overall limit on deferrals",
+)]
+fn excess_deferrals(people: List<Person, person::OverDeferralLimit>) -> Eval<bool> {
+    people.any(person::OverDeferralLimit, |yes| yes)
+}
+
 outcomes! {
     facts::W2Code {
         A => SPECIAL_W2_CODE,
         B => SPECIAL_W2_CODE,
         C => "It is already in box 1.",
-        D => EXCESS_DEFERRALS,
-        E => EXCESS_DEFERRALS,
-        F => EXCESS_DEFERRALS,
-        G => EXCESS_DEFERRALS,
+        D => OVER_DEFERRAL_LIMIT,
+        E => OVER_DEFERRAL_LIMIT,
+        F => OVER_DEFERRAL_LIMIT,
+        G => OVER_DEFERRAL_LIMIT,
         H => SPECIAL_W2_CODE,
         J => "The form says it is for information only.",
         K => SPECIAL_W2_CODE,
@@ -188,16 +186,16 @@ outcomes! {
         P => "It is excluded from income, and isn't in box 1.",
         Q => SPECIAL_W2_CODE,
         R => SPECIAL_W2_CODE,
-        S => EXCESS_DEFERRALS,
+        S => OVER_DEFERRAL_LIMIT,
         T => SPECIAL_W2_CODE,
         V => "It is already in box 1.",
         W => SPECIAL_W2_CODE,
         Y => "It isn't income until it is paid.",
         Z => SPECIAL_W2_CODE,
-        AA => EXCESS_DEFERRALS,
-        BB => EXCESS_DEFERRALS,
+        AA => OVER_DEFERRAL_LIMIT,
+        BB => OVER_DEFERRAL_LIMIT,
         DD => "The form says it isn't taxable.",
-        EE => EXCESS_DEFERRALS,
+        EE => OVER_DEFERRAL_LIMIT,
         FF => SPECIAL_W2_CODE,
         GG => "It is already in box 1.",
         HH => "It isn't income until the deferral ends.",
@@ -258,35 +256,20 @@ fn child_with_investment_income(
     year: Param<BornAfterForUnder24>,
     limit: Param<ChildInvestmentIncomeLimit>,
     interest: In<TaxableInterest>,
+    status: In<FilingStatus>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (year, limit) = read_all!(year, limit)?;
     let grown = births.all(BirthDate, |born| born_before_january_2(born, year));
     let low = interest.get().map(|interest| interest <= limit);
-    any_known([grown, low]).map(|safe| !safe)
+    // A child who files jointly with a spouse is left out.
+    let joint = status.get().map(|s| s == FilingStatus::MarriedJoint);
+    any_known([joint, grown, low]).map(|safe| !safe)
 }
 
-#[rule(
-    fact = HighIncome,
-    scope = Return,
-    years = 2023..,
-    cite = "Instructions for Form 1040, Schedule 2, lines 11 and 12",
-)]
-fn high_income(
-    medicare_limit: Param<AdditionalMedicareTaxThreshold>,
-    investment_limit: Param<NetInvestmentIncomeTaxThreshold>,
-    medicare_wages: List<W2s, w2s::MedicareWages>,
-    agi: In<Agi>,
-) -> Eval<bool> {
-    let (medicare_limit, investment_limit) = read_all!(medicare_limit, investment_limit)?;
-    let medicare_wages = medicare_wages.sum(w2s::MedicareWages);
-    any_known([
-        medicare_wages.map(|wages| wages > medicare_limit),
-        agi.get().map(|agi| agi > investment_limit),
-    ])
-}
-
-// There are more tests, such as having little investment income. We stop without asking.
+// One person of the right age is enough. Someone born on January 1 counts as 65 for the standard
+// deduction but not here. There are more tests, such as having little investment income. We stop
+// without asking.
 #[rule(
     fact = LowEarnedIncome,
     scope = Return,
@@ -296,25 +279,30 @@ fn high_income(
 fn low_earned_income(
     limit: Param<EarnedIncomeCreditLimit>,
     year: Param<BornBeforeFor25>,
+    older: Param<BornBeforeFor65>,
+    status: In<FilingStatus>,
     agi: In<Agi>,
     wages: In<Wages>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
-    let (limit, year) = read_all!(limit, year)?;
+    let (limit, year, older) = read_all!(limit, year, older)?;
+    let limit = status.get().map(limit);
     all_known([
-        agi.get().map(|agi| agi < limit),
+        join(agi.get(), limit).map(|(agi, limit)| agi < limit),
         wages.get().map(|wages| wages > Money::ZERO),
-        births.any(BirthDate, |born| born_before_january_2(born, year)),
+        births.any(BirthDate, |born| {
+            born_before_january_2(born, year) && u32::from(born.year()) >= older
+        }),
     ])
 }
 
 #[rule(
-    fact = ExcessSocialSecurity,
-    scope = Return,
+    fact = person::OverSocialSecurityLimit,
+    scope = Person,
     years = 2023..,
     cite = "Instructions for Form 1040, Schedule 3, line 11",
 )]
-fn excess_social_security(
+fn over_social_security_limit(
     limit: Param<SocialSecurityTaxLimit>,
     withheld: List<W2s, w2s::SocialSecurityWithheld>,
 ) -> Eval<bool> {
@@ -323,19 +311,30 @@ fn excess_social_security(
     Ok(withheld > limit)
 }
 
+// The instructions measure it separately for each spouse.
+#[rule(
+    fact = ExcessSocialSecurity,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 11",
+)]
+fn excess_social_security(people: List<Person, person::OverSocialSecurityLimit>) -> Eval<bool> {
+    people.any(person::OverSocialSecurityLimit, |yes| yes)
+}
+
 pub const RULES: &[Rule] = &[
     OTHER_STATUS,
     CLAIMED_BY_SOMEONE,
-    OLDER_OR_BLIND,
     NONRESIDENT,
     SELF_EMPLOYMENT_TAX,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,
     UNEXPLAINED_W2_AMOUNT,
+    OVER_DEFERRAL_LIMIT,
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
     CHILD_WITH_INVESTMENT_INCOME,
-    HIGH_INCOME,
     LOW_EARNED_INCOME,
+    OVER_SOCIAL_SECURITY_LIMIT,
     EXCESS_SOCIAL_SECURITY,
 ];

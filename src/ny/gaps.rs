@@ -60,6 +60,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::MixedCityResidence,
+    years = 2023..,
+    applies_if = found::MixedCityResidence,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can't yet handle a couple when only one of them lived in New York City all year.",
+}
+
+unsupported! {
     fact = unhandled::Yonkers,
     years = 2023..,
     applies_if = found::Yonkers,
@@ -120,6 +129,7 @@ pub const RULES: &[Rule] = &[
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
     POSSIBLE_CITY_RESIDENT,
+    MIXED_CITY_RESIDENCE,
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,

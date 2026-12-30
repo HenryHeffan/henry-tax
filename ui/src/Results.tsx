@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { isZero, showAmount } from "./amounts";
 import { engine } from "./engine/client";
-import type { About, Blocker, Description, Evaluated, ExplainedStep, Gap, Outcome, Return } from "./engine/generated/types";
+import type { About, Blocker, Evaluated, ExplainedStep, Gap, Outcome, Return } from "./engine/generated/types";
 import type { Saved } from "./saved";
 
 export type Final =
@@ -50,10 +50,10 @@ export function Reasons({ gaps }: { gaps: Gap[] }) {
   );
 }
 
-export function Summary({ description, evaluated, busy }: { description: Description; evaluated: Evaluated; busy: boolean }) {
+export function Summary({ returns, evaluated, busy }: { returns: readonly Return[]; evaluated: Evaluated; busy: boolean }) {
   return (
     <div className="summary" aria-live="polite" aria-busy={busy}>
-      {description.returns.map((about) => {
+      {returns.map((about) => {
         const final = finalOf(evaluated, about);
         return (
           <section key={about.name} data-return={about.name}>

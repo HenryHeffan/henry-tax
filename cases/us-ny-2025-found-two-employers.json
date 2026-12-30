@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2025 Form 1040 instructions (Schedules 2 and 3), 2025 Form W-2 box 12 instructions, 2025 Form IT-201 instructions",
   "worked_by": "case-writer-1",
-  "note": "Two W-2s with many things the rules do not cover. Three amounts are one cent or one dollar over their limits.",
+  "note": "Two W-2s with many things the rules do not cover. Deferrals and Social Security tax are each one cent over their limits.",
   "household": {
     "returns": [
       {
@@ -29,7 +29,8 @@
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +46,8 @@
         "new_york_person.lived_or_worked_in_yonkers": true,
         "had_church_pay": false,
         "new_york_person.city_home_for_184_days": true,
-        "had_foreign_government_pay": false
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -188,6 +190,24 @@
   },
   "expect": [
     {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), standard deduction: born 1987-10-10, which is not before January 2, 1961"
+    },
+    {
+      "fact": "us.person.over_deferral_limit",
+      "of": "person/p1",
+      "value": true,
+      "working": "W-2 (2025) box 12, codes D and AA, limited to 23,500 for each person. 20,000.00 + 3,500.01 = 23,500.01, over the limit"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p1",
+      "value": true,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20. W-2 box 4: 7,408.79 + 3,509.42 = 10,918.21, over it, with more than one employer"
+    },
+    {
       "fact": "us.found.other_status",
       "value": false,
       "working": "One unmarried person, filing as single"
@@ -196,11 +216,6 @@
       "fact": "us.found.claimed_by_someone",
       "value": false,
       "working": "Nobody else can claim them"
-    },
-    {
-      "fact": "us.found.older_or_blind",
-      "value": false,
-      "working": "Not born before January 2, 1961, and not blind"
     },
     {
       "fact": "us.found.nonresident",
@@ -238,11 +253,6 @@
       "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
     },
     {
-      "fact": "us.found.high_income",
-      "value": true,
-      "working": "Form 8959 limit for a single filer: Medicare wages of 119,500.50 + 80,500.50 = 200,001.00, over 200,000"
-    },
-    {
       "fact": "us.found.excess_social_security",
       "value": true,
       "working": "Schedule 3 instructions, line 11 (2025): 7,408.79 + 3,509.42 = 10,918.21, over 10,918.20"
@@ -276,6 +286,11 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
     }
   ]
 }

@@ -12,13 +12,17 @@ choice! {
 
 facts! {
     facts, scope = Return {
+        /// Whether anyone on the return died before the end of the year. It changes who signs, and
+        /// can change whether they count as 65.
+        #[ask("Did anyone on this return die before the end of the year?")]
+        someone_died: bool,
         /// Whether anyone might be a dependent on this return.
         #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
         has_dependents: bool,
         /// Whether there is income other than wages on a W-2 and interest.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as dividends, sales of stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, or a state tax refund after itemizing?")]
+        #[ask("Did you have any other income, such as dividends, sales of stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, or a state tax refund after itemizing?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
@@ -65,8 +69,11 @@ facts! {
         /// Whether someone else can claim them as a dependent, even if nobody does.
         #[ask("Could someone else, such as a parent, claim you as a dependent, even if they chose not to?")]
         can_be_claimed: bool,
+        /// Whether they have a Social Security number that some credits and deductions need.
+        #[ask("Was your Social Security number issued before this return is due (including any extension), on a card that doesn't say \"Not valid for employment\" or need a work authorization that has ended?")]
+        ssn_valid_for_work: bool,
         /// Whether they were a nonresident for US tax at any time in the year.
-        #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are?")]
+        #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are, even if you chose to be taxed as a resident with your spouse?")]
         nonresident_alien: bool,
         /// Whether they had pay as clergy, or from a church that doesn't withhold Social Security
         /// and Medicare tax. They may owe self-employment tax on it.

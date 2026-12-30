@@ -2,6 +2,8 @@
 import type { Saved } from "./saved";
 
 export type Place = { year: number; screen: string };
+/** Whether each state's return is wanted. A state that isn't here hasn't been asked about. */
+export type States = { [state: string]: boolean };
 const NAME = "henry-tax";
 
 function done<Result>(request: IDBRequest<Result>): Promise<Result> {
@@ -42,5 +44,7 @@ export const store = {
   save: (saved: Saved) => use("readwrite", (kept) => kept.put(saved, saved.year)),
   place: (): Promise<Place | undefined> => use("readonly", (kept) => kept.get("place")),
   setPlace: (place: Place) => use("readwrite", (kept) => kept.put(place, "place")),
+  states: (year: number): Promise<States | undefined> => use("readonly", (kept) => kept.get(`states ${year}`)),
+  setStates: (year: number, states: States) => use("readwrite", (kept) => kept.put(states, `states ${year}`)),
   deleteEverything: () => use("readwrite", (kept) => kept.clear()),
 };

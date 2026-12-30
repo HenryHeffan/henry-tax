@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2023 Form 1040 and its instructions, 2023 Form IT-201 instructions",
   "worked_by": "case-writer-1",
-  "note": "Married but filing separately, just old enough to count as 65, and a nonresident for part of the year.",
+  "note": "Married but filing separately, and a nonresident for part of the year.",
   "household": {
     "returns": [
       {
@@ -29,7 +29,8 @@
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +46,8 @@
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
         "new_york_person.city_home_for_184_days": false,
-        "had_foreign_government_pay": false
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -130,11 +132,6 @@
       "working": "Nobody else can claim them"
     },
     {
-      "fact": "us.found.older_or_blind",
-      "value": true,
-      "working": "Form 1040 line 12: born before January 2, 1959, so counts as 65"
-    },
-    {
       "fact": "us.found.nonresident",
       "value": true,
       "working": "Was a nonresident alien at some time in the year"
@@ -203,6 +200,11 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
     }
   ]
 }

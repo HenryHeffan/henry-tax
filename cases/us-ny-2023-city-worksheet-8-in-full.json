@@ -3,9 +3,9 @@
   "id": "us-ny-2023-city-worksheet-8-in-full",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Form 1040, its instructions and Tax Computation Worksheet; 2023 Form IT-201 and its instructions (lines 28 to 80, rate schedules, and tax computation worksheet 8 for a single filer)",
+  "source": "2023 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2023 Form 8959 and Form 8960 and their instructions; 2023 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2023 New York State and City tax tables",
   "worked_by": "case-writer-1",
-  "note": "New York AGI of 270,000 is far enough over 215,400 for all of worksheet 8's incremental benefit. Federal AGI is over the fixed school tax credit's limit.",
+  "note": "New York AGI of 270,000 is far enough over 215,400 for all of worksheet 8's incremental benefit. Federal AGI is over the fixed school tax credit's limit, and both extra federal taxes are due.",
   "household": {
     "returns": [
       {
@@ -29,7 +29,8 @@
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +46,8 @@
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
         "had_foreign_government_pay": false,
-        "new_york_person.city_home_for_184_days": true
+        "new_york_person.city_home_for_184_days": true,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -148,7 +150,7 @@
     {
       "fact": "us.wages",
       "value": "268400",
-      "working": "Form 1040 line 1a, W-2 box 1: 268,400.00 = 268,400"
+      "working": "Form 1040 line 1a, W-2 box 1: 268,400.00"
     },
     {
       "fact": "us.taxable_interest",
@@ -176,9 +178,64 @@
       "working": "Form 1040 line 15: 275,000 - 13,850"
     },
     {
+      "fact": "us.income_tax",
+      "value": "63297",
+      "working": "2023 Tax Computation Worksheet, Section A (single), row \"Over 231,250 but not over 578,125\": 261,150 x 0.35 = 91,402.50; - 28,105.50 = 63,297.00"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "616",
+      "working": "Form 8959 line 1, W-2 box 5: 268,400.00; line 6: 268,400 - 200,000 = 68,400; lines 7 and 18: 68,400 x 0.009 = 615.6, rounded to 616"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "615",
+      "working": "Form 8959 is required (one W-2 has box 5 over 200,000). Line 19, W-2 box 6: 4,507.40, rounded to 4,507; line 21: 268,400 x 0.0145 = 3,891.8, rounded to 3,892; lines 22 and 24: 4,507 - 3,892"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "6600",
+      "working": "Form 8960 lines 1, 8 and 12: taxable interest of 6,600, with no other investment income and no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "251",
+      "working": "Form 8960 line 15: 275,000 - 200,000 = 75,000; line 16, the smaller of 6,600 and 75,000: 6,600; line 17: 6,600 x 0.038 = 250.8, rounded to 251"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "64164",
+      "working": "Form 1040 line 24: 63,297 - 0 credits + 616 (Schedule 2 line 11) + 251 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "58000",
+      "working": "Form 1040 line 25a, W-2 box 2: 58,000.00"
+    },
+    {
+      "fact": "us.withheld_from_interest",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "58615",
+      "working": "Form 1040 line 33: 58,000 (line 25a) + 0 (line 25b) + 615 (line 25c, from Form 8959 line 24)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 58,615 are not more than tax of 64,164, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "5549",
+      "working": "Form 1040 line 37: 64,164 - 58,615"
+    },
+    {
       "fact": "ny.us_bond_interest",
       "value": "5000",
-      "working": "IT-201 line 28, Form 1099-INT box 3: 5,000.00 = 5,000"
+      "working": "IT-201 line 28, Form 1099-INT box 3: 5,000.00"
     },
     {
       "fact": "ny.agi",
@@ -198,7 +255,7 @@
     {
       "fact": "ny.income_tax",
       "value": "17947",
-      "working": "IT-201 line 39, New York AGI is more than 107,650 and taxable income is 262,000, so 2023 tax computation worksheet 8 (more than 215,400 but not more than 1,077,550). Line 3, rate schedule: 12,356 + 0.0685 x (262,000 - 215,400) = 15,548.1, rounded to 15,548; line 4: 568; line 5: 1,831; line 6: 270,000 - 215,400 = 54,600; line 7: 50,000; line 8: 50,000 / 50,000 = 1, 1.0000; line 9: 1,831 x 1.0000 = 1,831.0000, 1,831; line 10: 15,548 + 568 + 1,831"
+      "working": "IT-201 line 39, New York AGI is more than 107,650 and taxable income is 262,000, so 2023 tax computation worksheet 8. Line 3, rate schedule: 12,356 + 0.0685 x (262,000 - 215,400) = 15,548.1, rounded to 15,548; line 4: 568; line 5: 1,831; line 6: 270,000 - 215,400 = 54,600; line 7: 50,000; line 8: 50,000 / 50,000 = 1.0000; line 9: 1,831 x 1.0000 = 1,831.0000, 1,831; line 10: 15,548 + 568 + 1,831"
     },
     {
       "fact": "ny.recaptured_benefit",
@@ -223,7 +280,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "17000",
-      "working": "IT-201 line 72, W-2 box 17: 17,000.00 = 17,000"
+      "working": "IT-201 line 72, W-2 box 17: 17,000.00"
     },
     {
       "fact": "ny.total_payments",
@@ -273,7 +330,30 @@
     {
       "fact": "ny.city.withheld",
       "value": "10300",
-      "working": "IT-201 line 73, W-2 box 19: 10,300.00 = 10,300"
+      "working": "IT-201 line 73, W-2 box 19: 10,300.00"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 (2023) line 1: 261,150; line 2a: 13,850; line 4: 275,000; line 5: line 4 is not over 578,150 (single), so 81,300; line 6: 275,000 - 81,300 = 193,700; line 7: 193,700 x 0.26 = 50,362; line 9: 50,362; line 10: 63,297 (Form 1040 line 16); line 11: 50,362 is not more than 63,297, so 0"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2023), standard deduction: born 1971-01-30, which is not before January 2, 1959"
+    },
+    {
+      "fact": "us.person.over_deferral_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "W-2 (2023) box 12, codes D and AA, limited to 22,500 for each person. No code D or AA amount: 0, not over the limit"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40. W-2 box 4: 9,932.40, not over it"
     },
     {
       "fact": "us.found.other_status",
@@ -284,11 +364,6 @@
       "fact": "us.found.claimed_by_someone",
       "value": false,
       "working": "Nobody else can claim them"
-    },
-    {
-      "fact": "us.found.older_or_blind",
-      "value": false,
-      "working": "Not born before January 2, 1959, and not blind"
     },
     {
       "fact": "us.found.nonresident",
@@ -303,7 +378,7 @@
     {
       "fact": "us.found.special_w2_code",
       "value": false,
-      "working": "No W-2 box 12 code needs another form or line"
+      "working": "Nothing in W-2 box 12"
     },
     {
       "fact": "us.found.unexplained_w2_amount",
@@ -326,19 +401,14 @@
       "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
     },
     {
-      "fact": "us.found.high_income",
-      "value": true,
-      "working": "Schedule 2 instructions, lines 11 and 12 (Forms 8959 and 8960): Medicare wages of 268,400.00 and AGI of 275,000 are over 200,000 for a single filer"
-    },
-    {
       "fact": "us.found.low_earned_income",
       "value": false,
-      "working": "Form 1040 instructions, EIC Step 1: AGI is not less than 17,640 with no children"
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 275,000 is not less than 17,640 with no children"
     },
     {
       "fact": "us.found.excess_social_security",
       "value": false,
-      "working": "Schedule 3 instructions, line 11 (2023): 9,932.40 withheld is exactly the maximum, not over it"
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it. 9,932.40"
     },
     {
       "fact": "us.found.self_employment_tax",
@@ -348,7 +418,7 @@
     {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
-      "working": "A New York State resident all year"
+      "working": "New York State resident all year"
     },
     {
       "fact": "ny.found.part_year_city_resident",
@@ -379,6 +449,11 @@
       "fact": "ny.found.possible_city_resident",
       "value": false,
       "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
     }
   ]
 }

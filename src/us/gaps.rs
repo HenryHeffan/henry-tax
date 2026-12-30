@@ -77,7 +77,7 @@ unsupported! {
     applies_if = found::OtherStatus,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle single filers so far.",
+    reason = "We only handle single filers and couples who file jointly so far.",
 }
 
 unsupported! {
@@ -99,12 +99,12 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::OlderOrBlind,
+    fact = unhandled::SomeoneDied,
     years = 2023..,
-    applies_if = found::OlderOrBlind,
+    applies_if = facts::SomeoneDied,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't yet work out the larger deductions for people who are 65 or older, or blind.",
+    effect = Unclear,
+    reason = "We can't yet prepare a return for someone who died during the year.",
 }
 
 unsupported! {
@@ -126,7 +126,7 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::AlternativeMinimumTax,
+    fact = unhandled::IncentiveStock,
     years = 2023..,
     applies_if = facts::KeptIncentiveStock,
     otherwise = false,
@@ -216,15 +216,6 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::HighIncome,
-    years = 2023..,
-    applies_if = found::HighIncome,
-    otherwise = false,
-    effect = MayUnderpay,
-    reason = "We can't yet work out the extra taxes on high incomes.",
-}
-
-unsupported! {
     fact = unhandled::MarketplaceInsurance,
     years = 2023..,
     applies_if = facts::HadMarketplaceInsurance,
@@ -262,10 +253,10 @@ pub const RULES: &[Rule] = &[
     OTHER_STATUS,
     DEPENDENTS,
     CLAIMED_BY_SOMEONE,
-    OLDER_OR_BLIND,
+    SOMEONE_DIED,
     NONRESIDENT,
     SELF_EMPLOYMENT_TAX,
-    ALTERNATIVE_MINIMUM_TAX,
+    INCENTIVE_STOCK,
     VEHICLE_CREDIT_REPAYMENT,
     ITEMIZING,
     SPECIAL_W2_BOX,
@@ -275,7 +266,6 @@ pub const RULES: &[Rule] = &[
     SPECIAL_INTEREST,
     FOREIGN_ACCOUNTS,
     CHILD_WITH_INVESTMENT_INCOME,
-    HIGH_INCOME,
     MARKETPLACE_INSURANCE,
     EARNED_INCOME_CREDIT,
     EXCESS_SOCIAL_SECURITY,

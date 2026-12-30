@@ -2,8 +2,8 @@
 
 use super::unhandled::{EarnedIncomeCredit, ExcessSocialSecurity, SpecialInterest};
 use super::{
-    AmountOwed, OtherPayments, Refund, RefundableCredits, TotalPayments, TotalTax,
-    WithheldFromInterest, WithheldFromWages,
+    AdditionalMedicareWithheld, AmountOwed, OtherPayments, Refund, RefundableCredits,
+    TotalPayments, TotalTax, WithheldFromInterest, WithheldFromWages,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::{InterestForms, W2s, interest_forms, w2s};
@@ -43,20 +43,22 @@ fn withheld_from_interest(
 fn total_payments(
     wages: In<WithheldFromWages>,
     interest: In<WithheldFromInterest>,
+    medicare: In<AdditionalMedicareWithheld>,
     other: In<OtherPayments>,
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
     social_security: In<ExcessSocialSecurity>,
 ) -> Eval<Money> {
-    let (wages, interest, other, credits, ..) = read_all!(
+    let (wages, interest, medicare, other, credits, ..) = read_all!(
         wages,
         interest,
+        medicare,
         other,
         credits,
         earned_income,
         social_security
     )?;
-    Ok(wages + interest + other + credits)
+    Ok(wages + interest + medicare + other + credits)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form 1040, lines 34 and 35a")]

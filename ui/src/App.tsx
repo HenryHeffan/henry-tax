@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { engine } from "./engine/client";
-import type { About, Description, Evaluated, Problem } from "./engine/generated/types";
-import { Forms } from "./Forms";
-import { placeOf, Question } from "./Question";
+import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
+import { Forms, Kinds } from "./Forms";
+import { placeOf } from "./Question";
+import { Questions } from "./Questions";
 import { finalOf, Reasons, Summary, Working } from "./Results";
-import { answer, answerTo, empty, type Saved } from "./saved";
-import { SCREENS, type Screen, screensFor } from "./screens";
-import { store } from "./store";
+import { empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
+import { SCREENS, type Screen, type State, screensFor } from "./screens";
+import { type States, store } from "./store";
+import { Progress, Welcome } from "./Welcome";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
 
 /** Everything about the year on the screen. The three always belong together. */
-type Open = { description: Description; saved: Saved };
+type Open = { description: Description; saved: Saved; states: States };
+
+/** Which state each of the engine's returns is for. The federal one is for everybody. */
+const STATE_OF: { [name: string]: State } = { "New York State and City": "New York" };
+const STATES: readonly State[] = ["New York"];
 
 export function App() {
   const [years, setYears] = useState<number[]>([]);
@@ -20,21 +26,24 @@ export function App() {
   const [evaluated, setEvaluated] = useState<{ of: Saved; reply: Evaluated }>();
   const [problems, setProblems] = useState<Problem[]>([]);
   const [failure, setFailure] = useState<string>();
+  const [isNew, setIsNew] = useState<boolean>();
   const [goal, setGoal] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const fail = useCallback((error: unknown) => setFailure(error instanceof Error ? error.message : String(error)), []);
 
   const openYear = useCallback(async (year: number) => {
-    const [description, saved] = await Promise.all([engine.describe(year), store.saved(year)]);
+    const [description, saved, states] = await Promise.all([engine.describe(year), store.saved(year), store.states(year)]);
     setEvaluated(undefined);
     setProblems([]);
-    setOpen({ description, saved: saved ?? empty(year, description.format) });
+    setOpen({ description, saved: saved ?? empty(year, description.format), states: states ?? {} });
   }, []);
 
   useEffect(() => {
     (async () => {
-      const [years, place] = await Promise.all([engine.years(), store.place()]);
+      const place = await store.place();
+      setIsNew(place === undefined);
+      const years = await engine.years();
       setYears(years);
       const year = place && years.includes(place.year) ? place.year : years.at(-1);
       if (year === undefined) throw new Error("there are no tax years");
@@ -63,8 +72,8 @@ export function App() {
 
   const year = saved?.year;
   useEffect(() => {
-    if (year !== undefined) store.setPlace({ year, screen }).catch(fail);
-  }, [year, screen, fail]);
+    if (year !== undefined && isNew === false) store.setPlace({ year, screen }).catch(fail);
+  }, [year, screen, isNew, fail]);
 
   // Takes people to the top of a new screen, or to the question they followed a link to.
   useEffect(() => {
@@ -83,10 +92,33 @@ export function App() {
       </main>
     );
   }
-  if (!open || !saved) return <main className="alone" aria-busy="true"><p>Starting…</p></main>;
+  if (isNew) return <Welcome ready={evaluated !== undefined} onStart={() => setIsNew(false)} />;
+  if (!open || !saved) {
+    return (
+      <main className="alone" aria-busy="true">
+        <p>Loading your answers…</p>
+        <Progress done={false} />
+      </main>
+    );
+  }
 
-  const { description } = open;
-  const screens = [...screensFor(description), REVIEW];
+  const { description, states } = open;
+  const all = screensFor(description);
+  const listed = (name: string) =>
+    ((saved.household[description.lists.find((list) => list.list === name)?.name ?? ""] as Items | undefined)?.items ?? []).length > 0;
+  const screens = [
+    ...all.filter((screen) => (!screen.list || listed(screen.list.name)) && (!screen.state || states[screen.state])),
+    REVIEW,
+  ];
+  const returns = description.returns.filter(({ name }) => {
+    const state = STATE_OF[name];
+    return state === undefined || states[state];
+  });
+  const wants = (state: State, wanted: boolean) => {
+    const next = { ...states, [state]: wanted };
+    store.setStates(saved.year, next).catch(fail);
+    setOpen((open) => open && { ...open, states: next });
+  };
   const at = Math.max(0, screens.findIndex(({ id }) => id === screen));
   const now = screens[at] ?? REVIEW;
   const go = (to: string, place?: string) => {
@@ -142,24 +174,40 @@ export function App() {
             {now.title}
           </h1>
           {now.intro && <p className="intro">{now.intro}</p>}
-          {now.facts?.map((name) => {
-            const fact = description.facts.find((fact) => fact.fact === name);
-            if (!fact) return null;
-            const of = { person: "person/p1", return: "return/r1" }[fact.of] ?? fact.of;
-            return (
-              <Question
-                key={name}
-                fact={fact}
-                of={of}
-                year={saved.year}
-                value={answerTo(description, saved, fact, of)}
-                onAnswer={(value) => change((saved) => answer(description, saved, fact, of, value))}
-              />
-            );
-          })}
+          {now.facts && evaluated && (
+            <Questions
+              description={description}
+              saved={saved}
+              evaluated={evaluated.reply}
+              facts={now.facts}
+              tick={now.tick}
+              onChange={change}
+            />
+          )}
+          {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
+          {now.id === "you" &&
+            STATES.map((state) => (
+              <fieldset className="question" key={state} data-state={state}>
+                <legend>Do you want a {state} return too?</legend>
+                <div className="choices side-by-side">
+                  {[true, false].map((wanted) => (
+                    <label key={String(wanted)}>
+                      <input
+                        type="radio"
+                        name={state}
+                        value={String(wanted)}
+                        checked={states[state] === wanted}
+                        onChange={() => wants(state, wanted)}
+                      />
+                      {wanted ? "Yes" : "No"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
           {now.list && <Forms description={description} saved={saved} onChange={change} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
-            <Review description={description} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
+            <Review description={description} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
           )}
           <div className="steps">
             {previous && (
@@ -189,7 +237,7 @@ export function App() {
               </ul>
             </div>
           ) : (
-            evaluated && <Summary description={description} evaluated={evaluated.reply} busy={busy} />
+            evaluated && <Summary returns={returns} evaluated={evaluated.reply} busy={busy} />
           )}
           <p className="private">Your answers are saved in this browser, unencrypted, and are never sent anywhere.</p>
           <button
@@ -210,20 +258,27 @@ export function App() {
 
 type ReviewProps = {
   description: Description;
+  returns: readonly Return[];
   screens: readonly Screen[];
   saved: Saved;
   evaluated: Evaluated;
   go: (screen: string, place?: string) => void;
 };
 
-function Review({ description, screens, saved, evaluated, go }: ReviewProps) {
+function Review({ description, returns, screens, saved, evaluated, go }: ReviewProps) {
+  // What only an unwanted state needs isn't asked for.
+  const missing = returns.flatMap((about) => {
+    const final = finalOf(evaluated, about);
+    return final.state === "blocked" ? final.missing.map(({ fact, of }) => placeOf(fact, of)) : [];
+  });
+  const needed = evaluated.needed.filter(({ fact, of }) => missing.includes(placeOf(fact, of)));
   return (
     <>
-      {evaluated.needed.length > 0 && (
+      {needed.length > 0 && (
         <section>
           <h2>Still needed</h2>
           <ul className="needed">
-            {evaluated.needed.map((about) => (
+            {needed.map((about) => (
               <li key={placeOf(about.fact, about.of)}>
                 <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
                   {wordsFor(description, saved, about)}
@@ -233,7 +288,7 @@ function Review({ description, screens, saved, evaluated, go }: ReviewProps) {
           </ul>
         </section>
       )}
-      {description.returns.map((about) => {
+      {returns.map((about) => {
         const final = finalOf(evaluated, about);
         return (
           <section key={about.name}>
@@ -258,7 +313,8 @@ function screenOf(description: Description, screens: readonly Screen[], { fact, 
   const list = of === "household" ? description.lists.find((list) => list.complete === fact)?.list : of.split("/")[0];
   const outermost = list?.split(".")[0];
   const found = screens.find((screen) => screen.facts?.some((name) => name === fact) || screen.list?.name === outermost);
-  return found?.id ?? REVIEW.id;
+  // A kind of form that nobody has said they got.
+  return found?.id ?? "forms";
 }
 
 function wordsFor(description: Description, saved: Saved, { fact, of }: About): string {
@@ -267,6 +323,7 @@ function wordsFor(description: Description, saved: Saved, { fact, of }: About): 
   const words = known?.question ?? list?.question ?? known?.about ?? fact;
   const [kind = "", id] = of.split("/");
   const outer = description.lists.find((found) => found.list === kind.split(".")[0]);
+  if (kind === "person" && peopleOn(saved).length > 1 && id) return `${nameOfPerson(id)}: ${words}`;
   if (!outer) return words;
   const items = (saved.household[outer.name] as { items: { id: string }[] } | undefined)?.items ?? [];
   const form = items.findIndex((item) => item.id === id) + 1;

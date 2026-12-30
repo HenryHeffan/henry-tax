@@ -38,11 +38,6 @@
     "note": "A birthday on January 1 of this year still counts.",
     "value": 2001
   },
-  "earned_income_credit_limit": {
-    "source": "Instructions for Form 1040 (2025), line 27, Step 1",
-    "note": "For a single filer with no qualifying children.",
-    "value": 19104
-  },
   "social_security_tax_limit": {
     "source": "Instructions for Form 1040 (2025), Schedule 3, line 11",
     "value": "10918.2"
@@ -55,14 +50,118 @@
     "source": "Form W-2 (2025), Instructions for Employee, box 12",
     "value": 16500
   },
+  "extra_standard_deduction": {
+    "source": "Instructions for Form 1040 (2025), line 12, Standard Deduction Chart for People Who Were Born Before January 2, 1961, or Were Blind",
+    "note": "For each box checked: age and blindness, for each person. It is the step between the rows of the chart.",
+    "single": 2000,
+    "married_joint": 1600,
+    "married_separate": 1600,
+    "head_of_household": 2000,
+    "surviving_spouse": 1600
+  },
+  "earned_income_credit_limit": {
+    "source": "Instructions for Form 1040 (2025), line 27, Step 1",
+    "note": "With no qualifying children. The credit isn’t open to most people who file separately, who are given the limit for one person here.",
+    "single": 19104,
+    "married_joint": 26214,
+    "married_separate": 19104,
+    "head_of_household": 19104,
+    "surviving_spouse": 19104
+  },
   "additional_medicare_tax_threshold": {
-    "source": "Instructions for Form 1040 (2025), Schedule 2, line 11",
-    "note": "For a single filer.",
+    "source": "Form 8959 (2025), line 5",
+    "single": 200000,
+    "married_joint": 250000,
+    "married_separate": 125000,
+    "head_of_household": 200000,
+    "surviving_spouse": 200000
+  },
+  "additional_medicare_tax_rate": {
+    "source": "Form 8959 (2025), line 7",
+    "value": "0.009"
+  },
+  "medicare_tax_rate": {
+    "source": "Form 8959 (2025), line 21",
+    "note": "The regular tax that an employer withholds.",
+    "value": "0.0145"
+  },
+  "medicare_withholding_threshold": {
+    "source": "Instructions for Form 8959 (2025), Who Must File",
+    "note": "Above this on one W-2, the employer withholds the extra tax, whatever the filing status.",
     "value": 200000
   },
   "net_investment_income_tax_threshold": {
-    "source": "Instructions for Form 1040 (2025), Schedule 2, line 12",
-    "note": "For a single filer.",
-    "value": 200000
+    "source": "Instructions for Form 8960 (2025), line 14",
+    "single": 200000,
+    "married_joint": 250000,
+    "married_separate": 125000,
+    "head_of_household": 200000,
+    "surviving_spouse": 250000
+  },
+  "net_investment_income_tax_rate": {
+    "source": "Form 8960 (2025), line 17",
+    "value": "0.038"
+  },
+  "minimum_tax_exemption": {
+    "source": "Form 6251 (2025), line 5",
+    "single": 88100,
+    "married_joint": 137000,
+    "married_separate": 68500,
+    "head_of_household": 88100,
+    "surviving_spouse": 137000
+  },
+  "minimum_tax_phase_out_start": {
+    "source": "Form 6251 (2025), line 5",
+    "note": "Above this, the exemption shrinks.",
+    "single": 626350,
+    "married_joint": 1252700,
+    "married_separate": 626350,
+    "head_of_household": 626350,
+    "surviving_spouse": 1252700
+  },
+  "minimum_tax_phase_out_rate": {
+    "source": "Instructions for Form 6251 (2025), Exemption Worksheet, line 5",
+    "value": "0.25"
+  },
+  "minimum_tax_higher_rate_start": {
+    "source": "Form 6251 (2025), line 7",
+    "single": 239100,
+    "married_joint": 239100,
+    "married_separate": 119550,
+    "head_of_household": 239100,
+    "surviving_spouse": 239100
+  },
+  "minimum_tax_rate": {
+    "source": "Form 6251 (2025), line 7",
+    "value": "0.26"
+  },
+  "minimum_tax_higher_rate": {
+    "source": "Form 6251 (2025), line 7",
+    "value": "0.28"
+  },
+  "minimum_tax_higher_rate_subtraction": {
+    "source": "Form 6251 (2025), line 7",
+    "note": "Taken off after multiplying the whole amount by the higher rate.",
+    "single": 4782,
+    "married_joint": 4782,
+    "married_separate": 2391,
+    "head_of_household": 4782,
+    "surviving_spouse": 4782
+  },
+  "senior_deduction_amount": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part V, line 35",
+    "value": 6000
+  },
+  "senior_deduction_phase_out_start": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part V, line 32",
+    "single": 75000,
+    "married_joint": 150000,
+    "married_separate": 75000,
+    "head_of_household": 75000,
+    "surviving_spouse": 75000
+  },
+  "senior_deduction_phase_out_rate": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part V, line 34",
+    "value": "0.06"
   }
 }

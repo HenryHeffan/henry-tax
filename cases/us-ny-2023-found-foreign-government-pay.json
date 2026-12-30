@@ -29,7 +29,8 @@
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +46,8 @@
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_foreign_government_pay": true,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": true
+        "new_york_person.city_home_for_184_days": true,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -136,11 +138,6 @@
       "fact": "us.found.claimed_by_someone",
       "value": false,
       "working": "Nobody else can claim them"
-    },
-    {
-      "fact": "us.found.older_or_blind",
-      "value": false,
-      "working": "Not born before January 2, 1959, and not blind"
     },
     {
       "fact": "us.found.nonresident",

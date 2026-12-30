@@ -29,7 +29,8 @@
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +46,8 @@
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
         "new_york_person.city_home_for_184_days": true,
-        "had_foreign_government_pay": false
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -303,11 +305,6 @@
       "working": "Nobody else can claim them"
     },
     {
-      "fact": "us.found.older_or_blind",
-      "value": false,
-      "working": "Not born before January 2, 1960, and not blind"
-    },
-    {
       "fact": "us.found.nonresident",
       "value": false,
       "working": "Never a nonresident alien in the year"
@@ -341,11 +338,6 @@
       "fact": "us.found.child_with_investment_income",
       "value": false,
       "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
-    },
-    {
-      "fact": "us.found.high_income",
-      "value": false,
-      "working": "Schedule 2 instructions, lines 11 and 12 (Forms 8959 and 8960): Medicare wages and AGI are not over 200,000 for a single filer"
     },
     {
       "fact": "us.found.low_earned_income",

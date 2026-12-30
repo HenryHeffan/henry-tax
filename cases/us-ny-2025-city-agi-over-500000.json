@@ -3,9 +3,9 @@
   "id": "us-ny-2025-city-agi-over-500000",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040, its instructions and Tax Computation Worksheet; 2025 Form IT-201 and its instructions (lines 28 to 80, rate schedules, and tax computation worksheet 8 for a single filer)",
+  "source": "2025 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2025 Form 8959 and Form 8960 and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2025 New York State and City tax tables",
   "worked_by": "case-writer-1",
-  "note": "Federal AGI is one dollar over 500,000, so neither part of the school tax credit is allowed.",
+  "note": "Federal AGI is one dollar over 500,000, so neither part of the school tax credit is allowed. Both extra federal taxes are due.",
   "household": {
     "returns": [
       {
@@ -29,7 +29,8 @@
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
-        "transferred_vehicle_credit": false
+        "transferred_vehicle_credit": false,
+        "someone_died": false
       }
     ],
     "people": [
@@ -45,7 +46,8 @@
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
         "had_foreign_government_pay": false,
-        "new_york_person.city_home_for_184_days": true
+        "new_york_person.city_home_for_184_days": true,
+        "ssn_valid_for_work": true
       }
     ],
     "w2s": {
@@ -153,9 +155,69 @@
       "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
     },
     {
+      "fact": "us.senior_deduction",
+      "value": "0",
+      "working": "Schedule 1-A Part V: nobody was born before January 2, 1961"
+    },
+    {
       "fact": "us.taxable_income",
       "value": "484251",
       "working": "Form 1040 line 15: 500,001 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "139035",
+      "working": "2025 Tax Computation Worksheet, Section A (single), row \"Over 250,525 but not over 626,350\": 484,251 x 0.35 = 169,487.85; - 30,452.75 = 139,035.10, rounded to 139,035"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "2610",
+      "working": "Form 8959 line 1, W-2 box 5: 490,000.40, rounded to 490,000; line 6: 490,000 - 200,000 = 290,000; lines 7 and 18: 290,000 x 0.009 = 2,610"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "2610",
+      "working": "Form 8959 is required (one W-2 has box 5 over 200,000). Line 19, W-2 box 6: 9,715.01, rounded to 9,715; line 21: 490,000 x 0.0145 = 7,105; lines 22 and 24: 9,715 - 7,105"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "10001",
+      "working": "Form 8960 lines 1, 8 and 12: taxable interest of 10,001, with no other investment income and no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "380",
+      "working": "Form 8960 line 15: 500,001 - 200,000 = 300,001; line 16, the smaller of 10,001 and 300,001: 10,001; line 17: 10,001 x 0.038 = 380.038, rounded to 380"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "142025",
+      "working": "Form 1040 line 24: 139,035 - 0 credits + 2,610 (Schedule 2 line 11) + 380 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "140000",
+      "working": "Form 1040 line 25a, W-2 box 2: 140,000.00"
+    },
+    {
+      "fact": "us.withheld_from_interest",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "142610",
+      "working": "Form 1040 line 33: 140,000 (line 25a) + 0 (line 25b) + 2,610 (line 25c, from Form 8959 line 24)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "585",
+      "working": "Form 1040 line 34: 142,610 - 142,025"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 142,025 is not more than payments of 142,610, so 0"
     },
     {
       "fact": "ny.us_bond_interest",
@@ -180,7 +242,7 @@
     {
       "fact": "ny.income_tax",
       "value": "33702",
-      "working": "IT-201 line 39, New York AGI is more than 107,650 and taxable income is 492,001, so 2025 tax computation worksheet 8 (more than 215,400 but not more than 1,077,550). Line 3, rate schedule: 12,356 + 0.0685 x (492,001 - 215,400) = 31,303.168, rounded to 31,303; line 4: 568; line 5: 1,831; line 6: 500,001 - 215,400 = 284,601; line 7: 50,000; line 8: 50,000 / 50,000 = 1, 1.0000; line 9: 1,831 x 1.0000 = 1,831.0000, 1,831; line 10: 31,303 + 568 + 1,831"
+      "working": "IT-201 line 39, New York AGI is more than 107,650 and taxable income is 492,001, so 2025 tax computation worksheet 8. Line 3, rate schedule: 12,356 + 0.0685 x (492,001 - 215,400) = 31,303.1685, rounded to 31,303; line 4: 568; line 5: 1,831; line 6: 500,001 - 215,400 = 284,601; line 7: 50,000; line 8: 50,000 / 50,000 = 1.0000; line 9: 1,831 x 1.0000 = 1,831.0000, 1,831; line 10: 31,303 + 568 + 1,831"
     },
     {
       "fact": "ny.recaptured_benefit",
@@ -205,7 +267,7 @@
     {
       "fact": "ny.state_withheld",
       "value": "33900",
-      "working": "IT-201 line 72, W-2 box 17: 33,900.00 = 33,900"
+      "working": "IT-201 line 72, W-2 box 17: 33,900.00"
     },
     {
       "fact": "ny.total_payments",
@@ -230,7 +292,7 @@
     {
       "fact": "ny.city.income_tax",
       "value": "18945",
-      "working": "IT-201 line 47a: taxable income is 65,000 or more, so the New York City tax rate schedule for 2025, single: 1,813 + 0.03876 x (492,001 - 50,000) = 18,944.959, rounded to 18,945"
+      "working": "IT-201 line 47a: taxable income is 65,000 or more, so the New York City tax rate schedule for 2025, single: 1,813 + 0.03876 x (492,001 - 50,000) = 18,944.9588, rounded to 18,945"
     },
     {
       "fact": "ny.city.household_credit",
@@ -255,7 +317,30 @@
     {
       "fact": "ny.city.withheld",
       "value": "19000",
-      "working": "IT-201 line 73, W-2 box 19: 19,000.00 = 19,000"
+      "working": "IT-201 line 73, W-2 box 19: 19,000.00"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 (2025) line 1a: 15,750 (Form 1040 line 14) - 0 (Schedule 1-A line 37) = 15,750; line 1b: 500,001 - 15,750 = 484,251; line 2a: 15,750; line 4: 500,001; line 5: line 4 is not over 626,350 (single), so 88,100; line 6: 500,001 - 88,100 = 411,901; line 7: over 239,100, 411,901 x 0.28 - 4,782 = 110,550.28, rounded to 110,550; line 9: 110,550; line 10: 139,035 (Form 1040 line 16); line 11: 110,550 is not more than 139,035, so 0"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), standard deduction: born 1965-11-11, which is not before January 2, 1961"
+    },
+    {
+      "fact": "us.person.over_deferral_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "W-2 (2025) box 12, codes D and AA, limited to 23,500 for each person. No code D or AA amount: 0, not over the limit"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20. W-2 box 4: 10,918.20, not over it"
     },
     {
       "fact": "us.found.other_status",
@@ -266,11 +351,6 @@
       "fact": "us.found.claimed_by_someone",
       "value": false,
       "working": "Nobody else can claim them"
-    },
-    {
-      "fact": "us.found.older_or_blind",
-      "value": false,
-      "working": "Not born before January 2, 1961, and not blind"
     },
     {
       "fact": "us.found.nonresident",
@@ -285,7 +365,7 @@
     {
       "fact": "us.found.special_w2_code",
       "value": false,
-      "working": "No W-2 box 12 code needs another form or line"
+      "working": "Nothing in W-2 box 12"
     },
     {
       "fact": "us.found.unexplained_w2_amount",
@@ -308,19 +388,14 @@
       "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
     },
     {
-      "fact": "us.found.high_income",
-      "value": true,
-      "working": "Schedule 2 instructions, lines 11 and 12 (Forms 8959 and 8960): Medicare wages of 490,000.40 and AGI of 500,001 are over 200,000 for a single filer"
-    },
-    {
       "fact": "us.found.low_earned_income",
       "value": false,
-      "working": "Form 1040 instructions, EIC Step 1: AGI is not less than 19,104 with no children"
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 500,001 is not less than 19,104 with no children"
     },
     {
       "fact": "us.found.excess_social_security",
       "value": false,
-      "working": "Schedule 3 instructions, line 11 (2025): 10,918.20 withheld is exactly the maximum, not over it"
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. 10,918.20"
     },
     {
       "fact": "us.found.self_employment_tax",
@@ -330,7 +405,7 @@
     {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
-      "working": "A New York State resident all year"
+      "working": "New York State resident all year"
     },
     {
       "fact": "ny.found.part_year_city_resident",
@@ -361,6 +436,11 @@
       "fact": "ny.found.possible_city_resident",
       "value": false,
       "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
     }
   ]
 }

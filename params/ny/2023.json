@@ -26,44 +26,6 @@
     "note": "Above this, the tax computation worksheets apply.",
     "value": 107650
   },
-  "recapture_phase_in": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 7 to 10",
-    "note": "The benefit of the lower rates is taken back over this much income.",
-    "value": 50000
-  },
-  "recapture_first_limit_single": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheet 7",
-    "note": "Up to this taxable income, worksheet 7 applies.",
-    "value": 215400
-  },
-  "recapture_first_rate_single": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheet 7, line 3",
-    "value": "0.06"
-  },
-  "recapture_start_single": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 7 (line 6) and 8 to 10 (line 6)",
-    "note": "The New York adjusted gross income where each worksheet starts, by taxable income.",
-    "value": [[0, 107650, 0], [215400, 215400, 0], [1077550, 1077550, 0], [5000000, 5000000, 0]]
-  },
-  "recapture_base_single": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 8 to 10, line 4",
-    "note": "The Recapture Base amount, by taxable income. Worksheet 7 has none.",
-    "value": [[0, 0, 0], [215400, 568, 0], [1077550, 2399, 0], [5000000, 32571, 0]]
-  },
-  "recapture_benefit_single": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 8 to 10, line 5",
-    "note": "The Incremental Benefit amount, by taxable income. Worksheet 7 works out its own.",
-    "value": [[0, 0, 0], [215400, 1831, 0], [1077550, 30172, 0], [5000000, 32500, 0]]
-  },
-  "top_rate_threshold": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheet 11",
-    "note": "When New York AGI is over this, one rate applies to everything.",
-    "value": 25000000
-  },
-  "top_rate": {
-    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheet 11, line 2",
-    "value": "0.109"
-  },
   "household_credit_single": {
     "source": "Instructions for Form IT-201 (2023), line 40, household credit table 1",
     "value": [[0, 75, 0], [5000, 60, 0], [6000, 50, 0], [7000, 45, 0], [20000, 40, 0], [25000, 20, 0], [28000, 0, 0]]
@@ -103,5 +65,82 @@
   "city_school_credit_rates_income_limit": {
     "source": "Instructions for Form IT-201 (2023), line 69a",
     "value": 500000
+  },
+  "recapture_phase_in": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 1 to 5, 7 to 10 and 12 to 15",
+    "note": "The benefit of the lower rates is taken back over this much income.",
+    "value": 50000
+  },
+  "recapture_first_limit": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 1, 7 and 12",
+    "note": "Up to this taxable income, the first worksheet for the filing status applies.",
+    "single": 215400,
+    "married_joint": 161550,
+    "married_separate": 215400,
+    "head_of_household": 269300,
+    "surviving_spouse": 161550
+  },
+  "recapture_first_rate": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 1, 7 and 12, line 3",
+    "single": "0.06",
+    "married_joint": "0.055",
+    "married_separate": "0.06",
+    "head_of_household": "0.06",
+    "surviving_spouse": "0.055"
+  },
+  "recapture_start": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 1 to 5, 7 to 10 and 12 to 15, line 6",
+    "note": "The New York adjusted gross income where each worksheet starts, by taxable income.",
+    "single": [[0, 107650, 0], [215400, 215400, 0], [1077550, 1077550, 0], [5000000, 5000000, 0]],
+    "married_joint": [[0, 107650, 0], [161550, 161550, 0], [323200, 323200, 0], [2155350, 2155350, 0], [5000000, 5000000, 0]],
+    "married_separate": [[0, 107650, 0], [215400, 215400, 0], [1077550, 1077550, 0], [5000000, 5000000, 0]],
+    "head_of_household": [[0, 107650, 0], [269300, 269300, 0], [1616450, 1616450, 0], [5000000, 5000000, 0]],
+    "surviving_spouse": [[0, 107650, 0], [161550, 161550, 0], [323200, 323200, 0], [2155350, 2155350, 0], [5000000, 5000000, 0]]
+  },
+  "recapture_base": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 2 to 5, 8 to 10 and 13 to 15, line 4",
+    "note": "The Recapture Base amount, by taxable income. The first worksheet has none.",
+    "single": [[0, 0, 0], [215400, 568, 0], [1077550, 2399, 0], [5000000, 32571, 0]],
+    "married_joint": [[0, 0, 0], [161550, 333, 0], [323200, 1140, 0], [2155350, 3887, 0], [5000000, 64237, 0]],
+    "married_separate": [[0, 0, 0], [215400, 568, 0], [1077550, 2399, 0], [5000000, 32571, 0]],
+    "head_of_household": [[0, 0, 0], [269300, 787, 0], [1616450, 3076, 0], [5000000, 48337, 0]],
+    "surviving_spouse": [[0, 0, 0], [161550, 333, 0], [323200, 1140, 0], [2155350, 3887, 0], [5000000, 64237, 0]]
+  },
+  "recapture_benefit": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 2 to 5, 8 to 10 and 13 to 15, line 5",
+    "note": "The Incremental Benefit amount, by taxable income. The first worksheet works out its own.",
+    "single": [[0, 0, 0], [215400, 1831, 0], [1077550, 30172, 0], [5000000, 32500, 0]],
+    "married_joint": [[0, 0, 0], [161550, 807, 0], [323200, 2747, 0], [2155350, 60350, 0], [5000000, 32500, 0]],
+    "married_separate": [[0, 0, 0], [215400, 1831, 0], [1077550, 30172, 0], [5000000, 32500, 0]],
+    "head_of_household": [[0, 0, 0], [269300, 2289, 0], [1616450, 45261, 0], [5000000, 32500, 0]],
+    "surviving_spouse": [[0, 0, 0], [161550, 807, 0], [323200, 2747, 0], [2155350, 60350, 0], [5000000, 32500, 0]]
+  },
+  "top_rate_threshold": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 6, 11 and 16",
+    "note": "When New York AGI is over this, one rate applies to everything.",
+    "value": 25000000
+  },
+  "top_rate": {
+    "source": "Instructions for Form IT-201 (2023), Tax computation, New York adjusted gross income of more than $107,650, worksheets 6, 11 and 16, line 2",
+    "value": "0.109"
+  },
+  "household_credit_joint": {
+    "source": "Instructions for Form IT-201 (2023), line 40, household credit table 2",
+    "note": "The column for two people: a couple with no dependents.",
+    "value": [[0, 105, 0], [5000, 90, 0], [6000, 80, 0], [7000, 75, 0], [20000, 70, 0], [22000, 60, 0], [25000, 45, 0], [28000, 25, 0], [32000, 0, 0]]
+  },
+  "city_household_credit_joint": {
+    "source": "Instructions for Form IT-201 (2023), line 48, household credit table 5",
+    "note": "The column for two people: a couple with no dependents.",
+    "value": [[0, 60, 0], [15000, 50, 0], [17500, 30, 0], [20000, 20, 0], [22500, 0, 0]]
+  },
+  "tax_table_rates": {
+    "source": "New York State Tax Table (2023)",
+    "note": "What the printed table was made from. The table for couples keeps the 25 cents that the rate schedule rounds off at $23,600. A test checks every row.",
+    "single": [[0, 0, "0.04"], [8500, 340, "0.045"], [11700, 484, "0.0525"], [13900, 600, "0.055"]],
+    "married_joint": [[0, 0, "0.04"], [17150, 686, "0.045"], [23600, "976.25", "0.0525"], [27900, 1202, "0.055"]],
+    "married_separate": [[0, 0, "0.04"], [8500, 340, "0.045"], [11700, 484, "0.0525"], [13900, 600, "0.055"]],
+    "head_of_household": [[0, 0, "0.04"], [12800, 512, "0.045"], [17650, 730, "0.0525"], [20900, 901, "0.055"]],
+    "surviving_spouse": [[0, 0, "0.04"], [17150, 686, "0.045"], [23600, "976.25", "0.0525"], [27900, 1202, "0.055"]]
   }
 }

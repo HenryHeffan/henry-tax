@@ -7,6 +7,8 @@ params! {
     us, from = "params/us", years = 2023..=2025 {
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
+        /// What age and blindness each add to it, for each person.
+        extra_standard_deduction: Money by FilingStatus,
         /// The rate on each slice of taxable income.
         tax_rates: Brackets by FilingStatus,
         /// Below this taxable income, the printed tax table must be used.
@@ -20,7 +22,7 @@ params! {
         /// People born before January 2 of this year are at least 25.
         born_before_for_25: u32,
         /// AGI must be under this to get the earned income credit without a child.
-        earned_income_credit_limit: Money,
+        earned_income_credit_limit: Money by FilingStatus,
         /// The most Social Security tax that anyone owes on wages.
         social_security_tax_limit: Money,
         /// The most that someone under 50 can put into most retirement plans at work.
@@ -28,8 +30,36 @@ params! {
         /// The most that someone under 50 can put into a SIMPLE plan.
         simple_deferral_limit: Money,
         /// Medicare wages over this have an extra tax.
-        additional_medicare_tax_threshold: Money,
+        additional_medicare_tax_threshold: Money by FilingStatus,
+        /// The rate of that extra tax.
+        additional_medicare_tax_rate: Rate,
+        /// The rate of the Medicare tax that everyone pays on wages.
+        medicare_tax_rate: Rate,
+        /// Wages on one W-2 over this have the extra tax withheld.
+        medicare_withholding_threshold: Money,
         /// Investment income has an extra tax when AGI is over this.
-        net_investment_income_tax_threshold: Money,
+        net_investment_income_tax_threshold: Money by FilingStatus,
+        /// The rate of that extra tax.
+        net_investment_income_tax_rate: Rate,
+        /// The income that alternative minimum tax leaves out.
+        minimum_tax_exemption: Money by FilingStatus,
+        /// The income where that starts to shrink.
+        minimum_tax_phase_out_start: Money by FilingStatus,
+        /// How fast it shrinks.
+        minimum_tax_phase_out_rate: Rate,
+        /// The income where the higher minimum tax rate starts.
+        minimum_tax_higher_rate_start: Money by FilingStatus,
+        /// The lower minimum tax rate.
+        minimum_tax_rate: Rate,
+        /// The higher minimum tax rate.
+        minimum_tax_higher_rate: Rate,
+        /// What is taken off after using the higher rate on the whole amount.
+        minimum_tax_higher_rate_subtraction: Money by FilingStatus,
+        /// The deduction for each person who is 65 or older.
+        senior_deduction_amount: Money in 2025..,
+        /// The income where it starts to shrink.
+        senior_deduction_phase_out_start: Money by FilingStatus in 2025..,
+        /// How fast it shrinks.
+        senior_deduction_phase_out_rate: Rate in 2025..,
     }
 }

@@ -1,8 +1,8 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    AddedBack, NotResidentAllYear, OtherState, PartYearCityResident, PossibleCityResident,
-    WithheldFromInterest, Yonkers,
+    AddedBack, MixedCityResidence, NotResidentAllYear, OtherState, PartYearCityResident,
+    PossibleCityResident, WithheldFromInterest, Yonkers,
 };
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use crate::engine::{
@@ -44,12 +44,28 @@ fn part_year_city_resident(people: List<Person, CityResidentPartOfYear>) -> Eval
     cite = "Instructions for Form IT-201, Item E and the definition of Resident",
 )]
 fn possible_city_resident(
-    all_year: List<Person, CityResidentAllYear>,
-    home: List<Person, CityHomeFor184Days>,
+    people: List<Person, (CityResidentAllYear, CityHomeFor184Days)>,
+) -> Eval<bool> {
+    // Both must be true of the same person.
+    people
+        .only(CityHomeFor184Days, |yes| yes)
+        .any(CityResidentAllYear, |yes| !yes)
+}
+
+// The city resident then works out their share on another form.
+#[rule(
+    fact = MixedCityResidence,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 47a, Joint returns",
+)]
+fn mixed_city_residence(
+    residents: List<Person, CityResidentAllYear>,
+    others: List<Person, CityResidentAllYear>,
 ) -> Eval<bool> {
     all_known([
-        all_year.any(CityResidentAllYear, |yes| !yes),
-        home.any(CityHomeFor184Days, |yes| yes),
+        residents.any(CityResidentAllYear, |yes| yes),
+        others.any(CityResidentAllYear, |yes| !yes),
     ])
 }
 
@@ -176,6 +192,7 @@ pub const RULES: &[Rule] = &[
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
     POSSIBLE_CITY_RESIDENT,
+    MIXED_CITY_RESIDENCE,
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,

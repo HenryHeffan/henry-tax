@@ -7,10 +7,11 @@ use super::city::{
     HouseholdCredit, IncomeTax, Resident, SchoolCredit, SchoolCreditRateReduction, TaxAfterCredits,
 };
 use super::numbers::{
-    CityHouseholdCreditSingle, CitySchoolCredit, CitySchoolCreditIncomeLimit,
-    CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit, CityTaxRates, TaxTableLimit,
+    CityHouseholdCreditJoint, CityHouseholdCreditSingle, CitySchoolCredit,
+    CitySchoolCreditIncomeLimit, CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit,
+    CityTaxRates, TaxTableLimit,
 };
-use super::unhandled::{PartYearCityResident, PossibleCityResident};
+use super::unhandled::{MixedCityResidence, PartYearCityResident, PossibleCityResident};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
     read_all, rule,
@@ -30,9 +31,10 @@ fn resident(
     people: List<Person, CityResidentAllYear>,
     part_year: In<PartYearCityResident>,
     possible: In<PossibleCityResident>,
+    mixed: In<MixedCityResidence>,
 ) -> Eval<bool> {
     let all_year = people.any(CityResidentAllYear, |yes| yes);
-    let gaps = join(part_year.get(), possible.get());
+    let gaps = join(join(part_year.get(), possible.get()), mixed.get());
     join(all_year, gaps).map(|(all_year, _)| all_year)
 }
 
@@ -87,10 +89,12 @@ fn middle_of_row(taxable: Money) -> Money {
     fact = HouseholdCredit,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form IT-201, line 48, table 4",
+    cite = "Instructions for Form IT-201, line 48, tables 4 and 5",
 )]
 fn household_credit(
-    table: Param<CityHouseholdCreditSingle>,
+    single: Param<CityHouseholdCreditSingle>,
+    joint: Param<CityHouseholdCreditJoint>,
+    status: In<FilingStatus>,
     resident: In<Resident>,
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
@@ -99,7 +103,13 @@ fn household_credit(
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (table, federal_agi, ..) = read_all!(table, federal_agi, other_status, claimed)?;
+    let (single, joint, status, federal_agi, ..) =
+        read_all!(single, joint, status, federal_agi, other_status, claimed)?;
+    let table = if status == FilingStatus::MarriedJoint {
+        joint
+    } else {
+        single
+    };
     Ok(table
         .at(federal_agi)
         .round(RoundTo::Dollar, Rounding::HalfUp))

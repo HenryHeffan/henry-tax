@@ -1,17 +1,18 @@
 //! Federal rules, one file per topic. Can't read a state.
 //!
-//! So far this covers a single filer with W-2 wages and interest who takes the standard
-//! deduction. `detect` notices everything else, and `gaps` stops the return for it.
+//! So far this covers a single filer, or a couple filing jointly, with W-2 wages and interest who
+//! take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
 
 mod deductions;
 mod detect;
 mod gaps;
+mod high_income;
 mod income;
 mod numbers;
 mod payments;
 mod tax;
 
-use crate::engine::{Date, Module, Money, Return, facts};
+use crate::engine::{Date, Module, Money, Person, Return, facts};
 
 facts! {
     us, scope = Return {
@@ -29,7 +30,9 @@ facts! {
         agi: Money,
         /// The standard deduction.
         standard_deduction: Money,
-        /// The deductions for tips, overtime, car loan interest and older people.
+        /// The deduction for each person who is 65 or older, which started in 2025.
+        senior_deduction: Money,
+        /// The deductions for tips, overtime and car loan interest.
         temporary_deductions: Money,
         /// Taxable income.
         taxable_income: Money,
@@ -37,7 +40,15 @@ facts! {
         income_tax: Money,
         /// Credits that can only reduce the tax to zero.
         nonrefundable_credits: Money,
-        /// Taxes other than income tax.
+        /// Alternative minimum tax.
+        alternative_minimum_tax: Money,
+        /// The extra Medicare tax on high wages.
+        additional_medicare_tax: Money,
+        /// Net investment income.
+        net_investment_income: Money,
+        /// The tax on it when AGI is high.
+        net_investment_income_tax: Money,
+        /// Any other taxes.
         other_taxes: Money,
         /// Total tax.
         total_tax: Money,
@@ -45,6 +56,8 @@ facts! {
         withheld_from_wages: Money,
         /// Federal tax withheld on every 1099.
         withheld_from_interest: Money,
+        /// The extra Medicare tax that employers withheld.
+        additional_medicare_withheld: Money,
         /// Estimated tax and other payments made directly.
         other_payments: Money,
         /// Credits that are paid out even when there is no tax.
@@ -59,16 +72,29 @@ facts! {
 }
 
 facts! {
+    us.person, scope = Person {
+        /// Whether they count as 65 or older at the end of the year.
+        is_65: bool,
+        /// Whether they get the deduction for people who are 65 or older.
+        gets_senior_deduction: bool,
+        /// Their wages that count for Medicare tax, from every job.
+        medicare_wages: Money,
+        /// Whether they put more into retirement plans at work than the limit.
+        over_deferral_limit: bool,
+        /// Whether more Social Security tax was withheld than anyone owes.
+        over_social_security_limit: bool,
+    }
+}
+
+facts! {
     us.found, scope = Return {
-        /// Whether the return is anything but one single person's.
+        /// Whether the return is anything but one single person's, or a couple's joint return.
         other_status: bool,
-        /// Whether someone else can claim the filer.
+        /// Whether someone else can claim anyone on the return.
         claimed_by_someone: bool,
-        /// Whether the filer is 65 or older, or blind.
-        older_or_blind: bool,
-        /// Whether the filer was a nonresident alien at any time.
+        /// Whether anyone on the return was a nonresident alien at any time.
         nonresident: bool,
-        /// Whether the filer may owe self-employment tax on pay from an employer.
+        /// Whether anyone may owe self-employment tax on pay from an employer.
         self_employment_tax: bool,
         /// Whether a W-2 has a box we can't handle.
         special_w2_box: bool,
@@ -76,17 +102,15 @@ facts! {
         special_w2_code: bool,
         /// Whether a W-2 has a box 14 amount that nobody could explain.
         unexplained_w2_amount: bool,
-        /// Whether more was put into retirement plans at work than the limit.
+        /// Whether anyone put more into retirement plans at work than the limit.
         excess_deferrals: bool,
         /// Whether interest has an amount we can't handle.
         special_interest: bool,
         /// Whether the tax on a child's investment income might apply.
         child_with_investment_income: bool,
-        /// Whether Additional Medicare Tax or net investment income tax might apply.
-        high_income: bool,
-        /// Whether the filer might get the earned income credit.
+        /// Whether the earned income credit might apply.
         low_earned_income: bool,
-        /// Whether too much Social Security tax may have been withheld.
+        /// Whether too much Social Security tax may have been withheld from anyone.
         excess_social_security: bool,
     }
 }
@@ -94,22 +118,22 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
-        /// A filing status other than single.
+        /// A filing status that we can't handle.
         other_status: bool,
         /// Dependents.
         dependents: bool,
-        /// A filer whom someone else can claim.
+        /// Someone whom another person can claim.
         claimed_by_someone: bool,
-        /// A filer who is 65 or older, or blind.
-        older_or_blind: bool,
-        /// A filer who was a nonresident alien.
+        /// Someone who died during the year.
+        someone_died: bool,
+        /// Someone who was a nonresident alien.
         nonresident: bool,
         /// Itemized deductions.
         itemizing: bool,
         /// Self-employment tax on pay from an employer.
         self_employment_tax: bool,
         /// Alternative minimum tax on incentive stock options.
-        alternative_minimum_tax: bool,
+        incentive_stock: bool,
         /// Repaying a vehicle credit.
         vehicle_credit_repayment: bool,
         /// A W-2 box.
@@ -126,8 +150,6 @@ facts! {
         foreign_accounts: bool,
         /// The tax on a child's investment income.
         child_with_investment_income: bool,
-        /// Additional Medicare Tax and net investment income tax.
-        high_income: bool,
         /// Health insurance from a Marketplace.
         marketplace_insurance: bool,
         /// The earned income credit.
@@ -138,11 +160,12 @@ facts! {
 }
 
 pub const MODULE: Module = Module {
-    facts: &[FACTS, found::FACTS, unhandled::FACTS],
+    facts: &[FACTS, person::FACTS, found::FACTS, unhandled::FACTS],
     rules: &[
         income::RULES,
         deductions::RULES,
         tax::RULES,
+        high_income::RULES,
         payments::RULES,
         detect::RULES,
         gaps::RULES,

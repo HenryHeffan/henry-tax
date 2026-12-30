@@ -3,9 +3,9 @@
 use std::num::NonZeroU32;
 
 use super::numbers::{
-    BasicStandardDeduction, HouseholdCreditSingle, RecaptureBaseSingle, RecaptureBenefitSingle,
-    RecaptureFirstLimitSingle, RecaptureFirstRateSingle, RecapturePhaseIn, RecaptureStartSingle,
-    RecaptureThreshold, TaxRates, TaxTableLimit, TopRate, TopRateThreshold,
+    BasicStandardDeduction, HouseholdCreditJoint, HouseholdCreditSingle, RecaptureBase,
+    RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn, RecaptureStart,
+    RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate, TopRateThreshold,
 };
 use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
 use super::{
@@ -95,8 +95,13 @@ fn taxable_income(
     years = 2023..,
     cite = "Instructions for Form IT-201, line 39",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the table, the schedule and the worksheets"
+)]
 fn income_tax(
     rates: Param<TaxRates>,
+    table: Param<TaxTableRates>,
     table_limit: Param<TaxTableLimit>,
     taxable: In<TaxableIncome>,
     status: In<FilingStatus>,
@@ -104,19 +109,20 @@ fn income_tax(
     agi: In<Agi>,
     recaptured: In<RecapturedBenefit>,
 ) -> Eval<Money> {
-    let (rates, table_limit, taxable, status) = read_all!(rates, table_limit, taxable, status)?;
+    let (rates, table, table_limit, taxable, status) =
+        read_all!(rates, table, table_limit, taxable, status)?;
     let (threshold, agi, recaptured) = read_all!(threshold, agi, recaptured)?;
     let rates = rates(status);
     // The tax computation worksheets use the rate schedule for any amount.
     let tax = if agi > threshold {
         rates.at(taxable).round(RoundTo::Dollar, Rounding::HalfUp)
     } else {
-        tax_on(taxable, rates, table_limit)
+        tax_on(taxable, table(status), rates, table_limit)
     };
     Ok(tax + recaptured)
 }
 
-// Worksheets 7 to 11, for a single filer. The rules around this one stop every other status.
+// Worksheets 1 to 16, which differ only in their numbers.
 #[rule(
     fact = RecapturedBenefit,
     scope = Return,
@@ -132,11 +138,11 @@ fn recaptured_benefit(
     rates: Param<TaxRates>,
     threshold: Param<RecaptureThreshold>,
     phase_in: Param<RecapturePhaseIn>,
-    first_limit: Param<RecaptureFirstLimitSingle>,
-    first_rate: Param<RecaptureFirstRateSingle>,
-    start: Param<RecaptureStartSingle>,
-    base: Param<RecaptureBaseSingle>,
-    benefit: Param<RecaptureBenefitSingle>,
+    first_limit: Param<RecaptureFirstLimit>,
+    first_rate: Param<RecaptureFirstRate>,
+    start: Param<RecaptureStart>,
+    base: Param<RecaptureBase>,
+    benefit: Param<RecaptureBenefit>,
     top_threshold: Param<TopRateThreshold>,
     top_rate: Param<TopRate>,
     agi: In<Agi>,
@@ -152,6 +158,8 @@ fn recaptured_benefit(
     let (top_threshold, top_rate) = read_all!(top_threshold, top_rate)?;
     let (first_limit, first_rate) = read_all!(first_limit, first_rate)?;
     let (phase_in, start, base, benefit) = read_all!(phase_in, start, base, benefit)?;
+    let (first_limit, first_rate) = (first_limit(status), first_rate(status));
+    let (start, base, benefit) = (start(status), base(status), benefit(status));
 
     let dollars = |amount: ExactAmount| amount.round(RoundTo::Dollar, Rounding::HalfUp);
     let from_schedule = dollars(rates(status).at(taxable));
@@ -169,15 +177,14 @@ fn recaptured_benefit(
     Ok(dollars(base.at(taxable)) + dollars(benefit * share))
 }
 
-/// Below the limit this is what the printed table shows: the tax on the middle of its row. It
-/// comes from the printed schedule, whose amounts are rounded.
-fn tax_on(taxable: Money, rates: Schedule, table_limit: Money) -> Money {
-    let amount = if taxable < table_limit {
-        middle_of_row(taxable)
+/// Below the limit this is what the printed table shows: the tax on the middle of its row.
+fn tax_on(taxable: Money, table: Schedule, rates: Schedule, table_limit: Money) -> Money {
+    let tax = if taxable < table_limit {
+        table.at(middle_of_row(taxable))
     } else {
-        taxable
+        rates.at(taxable)
     };
-    rates.at(amount).round(RoundTo::Dollar, Rounding::HalfUp)
+    tax.round(RoundTo::Dollar, Rounding::HalfUp)
 }
 
 /// The middle of a row in the state's table. Rows are $50 wide, but the first is split at $13 and
@@ -199,15 +206,23 @@ fn middle_of_row(taxable: Money) -> Money {
     fact = HouseholdCredit,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form IT-201, line 40, table 1",
+    cite = "Instructions for Form IT-201, line 40, tables 1 and 2",
 )]
 fn household_credit(
-    table: Param<HouseholdCreditSingle>,
+    single: Param<HouseholdCreditSingle>,
+    joint: Param<HouseholdCreditJoint>,
+    status: In<FilingStatus>,
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
-    let (table, federal_agi, ..) = read_all!(table, federal_agi, other_status, claimed)?;
+    let (single, joint, status, federal_agi, ..) =
+        read_all!(single, joint, status, federal_agi, other_status, claimed)?;
+    let table = if status == FilingStatus::MarriedJoint {
+        joint
+    } else {
+        single
+    };
     Ok(table
         .at(federal_agi)
         .round(RoundTo::Dollar, Rounding::HalfUp))
