@@ -150,6 +150,14 @@
       "complete": true,
       "items": []
     },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
     "benefit_forms": {
       "complete": true,
       "items": []
@@ -190,7 +198,7 @@
         {
           "id": "k3",
           "owner": "p1",
-          "kind": "EarlierStateTax",
+          "kind": "StateTaxPaidDirectly",
           "paid_to": "New York State",
           "amount": "1480.25"
         }

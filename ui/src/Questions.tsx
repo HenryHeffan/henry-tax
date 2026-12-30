@@ -1,5 +1,6 @@
 // The questions on one screen, for the return and for each person on it. Only what can still
 // matter is asked, as the engine sees it.
+import { useState } from "react";
 import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
 import { placeOf, Question } from "./Question";
 import { answer, answerTo, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
@@ -15,7 +16,9 @@ type Props = {
 };
 
 export function Questions({ description, saved, evaluated, facts, tick, onChange }: Props) {
-  const needed = new Set(evaluated.needed.map(({ fact, of }) => placeOf(fact, of)));
+  // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
+  const [editing, setEditing] = useState<string>();
+  const needed = new Set(evaluated.needed.map(({ fact, of }) => placeOf(fact, of))).add(editing ?? "");
   const about = (of: string, kind: string): Asked[] =>
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
@@ -78,13 +81,9 @@ export function Questions({ description, saved, evaluated, facts, tick, onChange
           {name === "Both of you" && <p className="intro">Answer for you and your spouse together.</p>}
           {name === "Your spouse" && <p className="intro">In these questions, “you” means your spouse.</p>}
           {asked.map((one) => (
-            <Question
-              key={one.fact.fact}
-              {...one}
-              year={saved.year}
-              value={answerTo(description, saved, one.fact, one.of)}
-              onAnswer={(value) => set(one, value)}
-            />
+            <div key={one.fact.fact} onFocus={() => setEditing(placeOf(one.fact.fact, one.of))} onBlur={() => setEditing(undefined)}>
+              <Question {...one} year={saved.year} value={answerTo(description, saved, one.fact, one.of)} onAnswer={(value) => set(one, value)} />
+            </div>
           ))}
         </section>
       ))}

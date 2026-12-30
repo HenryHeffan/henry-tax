@@ -1,0 +1,322 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-found-limited-student-loan",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040 instructions (line 25b; Schedule 1, lines 7 and 21); 2023 Form IT-201 instructions",
+  "worked_by": "case-writer-1",
+  "note": "Part of the student loan was used for something other than the costs of college.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1995-03-30",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "new_york_person.state_resident_all_year": true,
+        "new_york_person.city_resident_all_year": false,
+        "new_york_person.city_resident_part_of_year": false,
+        "new_york_person.lived_or_worked_in_yonkers": false,
+        "had_church_pay": false,
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "58400.00",
+          "federal_withheld": "5600.00",
+          "social_security_wages": "58400.00",
+          "social_security_withheld": "3620.80",
+          "medicare_wages": "58400.00",
+          "medicare_withheld": "846.80",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "58400.00",
+                "withheld": "2700.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": [
+        {
+          "id": "l1",
+          "owner": "p1",
+          "lender": "Invented Loan Servicer",
+          "interest": "1275.40",
+          "limited": true,
+          "paid_by_others": false
+        }
+      ]
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "58400",
+      "working": "Form 1040 line 1a, W-2 box 1: 58,400.00"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.unemployment",
+      "value": "0",
+      "working": "Schedule 1 line 7, Form 1099-G box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.income_without_benefits",
+      "value": "58400",
+      "working": "Form 1040 line 9 without line 6b: 58,400 (line 1z) + 0 (line 2b) + 0 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.early_withdrawal_penalty",
+      "value": "0",
+      "working": "Schedule 1 line 18, Form 1099-INT box 2: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "58400",
+      "working": "Form 1040 line 9: 58,400 + 0 (line 6b)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "5600",
+      "working": "Form 1040 line 25a, W-2 box 2: 5,600.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, box 4 of Forms 1099-G and 1099-INT: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "2700",
+      "working": "IT-201 line 72, W-2 box 17 and Form 1099-G box 11: 2,700.00"
+    },
+    {
+      "fact": "us.found.unusual_unemployment",
+      "value": false,
+      "working": "No unemployment compensation"
+    },
+    {
+      "fact": "us.found.limited_student_loan",
+      "value": true,
+      "working": "Schedule 1 instructions, line 21, Qualified student loan: some of the loan was used for other purposes, so it isn't a qualified student loan"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Nothing in W-2 box 14"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "No New York City home (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "us.agi",
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
+      "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
+    },
+    {
+      "fact": "us.taxable_income",
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
+      "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
+    },
+    {
+      "fact": "us.total_tax",
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
+      "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
+    },
+    {
+      "fact": "us.refund",
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
+      "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
+    },
+    {
+      "fact": "ny.agi",
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
+      "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
+    },
+    {
+      "fact": "ny.refund",
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
+      "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
+    }
+  ]
+}

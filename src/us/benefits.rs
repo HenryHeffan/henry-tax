@@ -5,7 +5,8 @@ use super::numbers::{
 };
 use super::unhandled::{OtherStatus, UnusualBenefits};
 use super::{
-    Adjustments, Benefits, IncomeForBenefits, IncomeWithoutBenefits, TaxableBenefits, found,
+    Adjustments, Benefits, EarlyWithdrawalPenalty, IncomeForBenefits, IncomeWithoutBenefits,
+    TaxableBenefits, found,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all, rule,
@@ -23,7 +24,8 @@ fn benefits(forms: List<BenefitForms, benefit_forms::Benefits>) -> Eval<Money> {
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// Tax-exempt interest would count too, but it stops the return.
+// Tax-exempt interest would count too, but it stops the return. Student loan interest isn't taken
+// off here, because that deduction depends on how much of the benefits is taxed.
 #[rule(
     fact = IncomeForBenefits,
     scope = Return,
@@ -35,10 +37,12 @@ fn income_for_benefits(
     benefits: In<Benefits>,
     income: In<IncomeWithoutBenefits>,
     adjustments: In<Adjustments>,
+    penalty: In<EarlyWithdrawalPenalty>,
 ) -> Eval<Money> {
-    let (rate, benefits, income, adjustments) = read_all!(rate, benefits, income, adjustments)?;
+    let (rate, benefits, income, adjustments, penalty) =
+        read_all!(rate, benefits, income, adjustments, penalty)?;
     let part = (benefits * rate).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok((part + income - adjustments).max(Money::ZERO))
+    Ok((part + income - adjustments - penalty).max(Money::ZERO))
 }
 
 // Nobody is asked unless some of their benefits are taxable, because each of these can only lower

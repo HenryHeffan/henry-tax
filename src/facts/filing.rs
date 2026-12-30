@@ -1,6 +1,6 @@
 //! How a return is filed, who is on it, and what else is going on.
 
-use crate::engine::{Date, Person, Return, choice, facts};
+use crate::engine::{Date, Money, Person, Return, choice, facts};
 
 choice! {
     /// How the return is filed.
@@ -19,14 +19,14 @@ facts! {
         /// Whether anyone might be a dependent on this return.
         #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
         has_dependents: bool,
-        /// Whether there is income other than wages on a W-2, interest, dividends, retirement payments
-        /// and Social Security.
+        /// Whether there is income other than wages on a W-2, interest, dividends, retirement payments,
+        /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, railroad retirement payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
+        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year's tax instead of getting it), or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
-        #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
+        #[ask("Apart from student loan interest and the penalty for taking savings out early, do you want to deduct IRA or HSA contributions, teacher expenses, unemployment from an earlier year that you paid back, or anything else that adjusts income?")]
         has_adjustments: bool,
         /// Whether any of the deductions that started in 2025 might apply.
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
@@ -71,6 +71,13 @@ facts! {
         /// Whether anything was paid other than through withholding.
         #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
         made_other_payments: bool,
+        /// Estimated federal tax paid for the year. Only matters if anything was paid directly.
+        // Line 26 includes a refund that was applied to the year.
+        #[ask("How much estimated federal tax did you (and your spouse, if you file jointly) pay for this year, counting any payment made the next January and any of last year's federal refund that you applied to this year, but only your share of payments made jointly with a former spouse?")]
+        estimated_payments: Money,
+        /// What was paid when asking for more time to file. Only matters if anything was paid directly.
+        #[ask("How much did you (and your spouse, if you file jointly) pay the IRS when you asked for more time to file this return, without any card fee?")]
+        extension_payment: Money,
         /// Whether anyone had money or a trust abroad.
         #[ask("Did you have a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, could you sign for one that belongs to someone else, or did you have any dealings with a foreign trust?")]
         has_foreign_accounts: bool,

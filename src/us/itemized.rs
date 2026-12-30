@@ -20,7 +20,8 @@ use crate::facts::deductions::{Amount, Kind};
 use crate::facts::mortgages::{Interest, Limited, Points, Principal, Started};
 use crate::facts::{
     self, Box14Kind, DeductionKind, Deductions, DividendForms, InterestForms, Mortgages,
-    dividend_forms, interest_forms, mortgages, retirement_forms, w2s,
+    UnemploymentForms, dividend_forms, interest_forms, mortgages, retirement_forms,
+    unemployment_forms, w2s,
 };
 
 fn dollars(amount: Money) -> Money {
@@ -49,6 +50,7 @@ fn state_income_tax_paid(
     dividends: List<DividendForms, dividend_forms::StateWithheld>,
     retirement: List<retirement_forms::States, retirement_forms::states::Withheld>,
     retirement_local: List<facts::RetirementForms, retirement_forms::LocalWithheld>,
+    unemployment: List<UnemploymentForms, unemployment_forms::StateWithheld>,
     earlier: List<Deductions, (Kind, Amount)>,
 ) -> Eval<Money> {
     use Box14Kind::{DisabilityInsurance, FamilyLeaveInsurance};
@@ -62,7 +64,8 @@ fn state_income_tax_paid(
         dividends.sum(dividend_forms::StateWithheld)?,
         retirement.sum(retirement_forms::states::Withheld)?,
         retirement_local.sum(retirement_forms::LocalWithheld)?,
-        total(earlier, DeductionKind::EarlierStateTax)?,
+        unemployment.sum(unemployment_forms::StateWithheld)?,
+        total(earlier, DeductionKind::StateTaxPaidDirectly)?,
     ];
     Ok(dollars(parts.into_iter().sum()))
 }
@@ -387,7 +390,7 @@ outcomes! {
         GiftOfMoney => GIFTS_OF_MONEY,
         GiftOfThings => GIFTS_OF_THINGS,
         Medical => MEDICAL_EXPENSES,
-        EarlierStateTax => STATE_INCOME_TAX_PAID,
+        StateTaxPaidDirectly => STATE_INCOME_TAX_PAID,
         UnionDues => "Only New York lets people deduct them.",
         SomethingElse => OTHER_DEDUCTIONS,
     }

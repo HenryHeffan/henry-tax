@@ -1,0 +1,9 @@
+// @vitest-environment jsdom
+import { testReturns } from "./journey";
+
+testReturns([
+  "us-ny-2024-upstate-us-bonds",
+  "us-ny-2024-couple-index-funds",
+  "us-ny-2024-early-withdrawal",
+  "us-ny-2024-city-unemployment-and-student-loan",
+]);

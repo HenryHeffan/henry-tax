@@ -5,12 +5,13 @@ use crate::engine::Fact;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
     self, Box14Kind, FilingStatus, State, TaxPlace, dividend_forms, interest_forms, new_york,
-    new_york_person,
+    new_york_person, unemployment_forms,
 };
 use crate::scenario::Scenario;
 use crate::us;
 use crate::us::tests::{
-    filer, married, with_deduction, with_dividends, with_interest, with_w2, worker,
+    filer, married, with_deduction, with_dividends, with_interest, with_unemployment, with_w2,
+    worker,
 };
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
@@ -284,6 +285,17 @@ fn forms_that_stop_the_return() {
         |s| with_state(s, "s2", State::NJ, dollar),
         "unhandled.other_state",
     );
+    let unemployed = |s| with_unemployment(s, "u1", dollar);
+    let usual = city_worker(2025);
+    let before = dollars::<StateWithheld>(&usual);
+    let withheld = unemployed(usual)
+        .set_on::<unemployment_forms::StateWithheld>("unemployment_forms/u1", dollar);
+    assert!(withheld.blocked::<Refund>().is_empty());
+    assert_eq!(dollars::<StateWithheld>(&withheld) - before, dollar);
+    stops(
+        |s| unemployed(s).set_on::<unemployment_forms::State>("unemployment_forms/u1", State::NJ),
+        "unhandled.other_state",
+    );
     stops(
         |s| s.set_on::<interest_forms::StateWithheld>("interest_forms/i1", dollar),
         "unhandled.withheld_on_1099s",
@@ -519,11 +531,30 @@ fn what_stops_the_federal_return_stops_this_one() {
         city_worker(2025).set::<facts::person::CanBeClaimed>(true),
         city_worker(2025).set::<facts::person::NonresidentAlien>(true),
         city_worker(2025).set::<facts::person::HadChurchPay>(true),
-        city_worker(2025).set::<facts::MadeOtherPayments>(true),
         city_worker(2025).set::<us::Agi>(Money::dollars(15_000)),
     ] {
         assert!(!change.blocked::<us::Refund>().is_empty());
         assert!(!change.blocked::<Refund>().is_empty());
+    }
+}
+
+#[test]
+fn payments_made_directly() {
+    for year in YEARS {
+        let usual = city_worker(year);
+        assert_eq!(usual.eval::<EstimatedPayments>(), Ok(Money::ZERO));
+        let paid = usual
+            .set::<facts::MadeOtherPayments>(true)
+            .set::<facts::new_york::Payments>(Money::cents(50_050));
+        assert_eq!(paid.eval::<EstimatedPayments>(), Ok(Money::dollars(501)));
+        assert_eq!(
+            paid.eval::<TotalPayments>().unwrap(),
+            city_worker(year).eval::<TotalPayments>().unwrap() + Money::dollars(501)
+        );
+        let asked = city_worker(year)
+            .set::<facts::MadeOtherPayments>(true)
+            .blocked::<Refund>();
+        assert_eq!(asked, ["facts.new_york.payments of return/r1"]);
     }
 }
 

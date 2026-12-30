@@ -15,7 +15,7 @@ use crate::facts::new_york_person::{
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
     self, Box14Kind, DividendForms, InterestForms, RetirementForms, State, TaxPlace,
-    dividend_forms, interest_forms, retirement_forms, w2s,
+    UnemploymentForms, dividend_forms, interest_forms, retirement_forms, unemployment_forms, w2s,
 };
 
 #[rule(
@@ -98,11 +98,13 @@ fn yonkers(
 fn other_state(
     wages: List<w2s::States, states::State>,
     retirement: List<retirement_forms::States, retirement_forms::states::State>,
+    unemployment: List<UnemploymentForms, unemployment_forms::State>,
 ) -> Eval<bool> {
     let elsewhere = |state| state != State::NY;
     any_known([
         wages.any(states::State, elsewhere),
         retirement.any(retirement_forms::states::State, elsewhere),
+        unemployment.any(unemployment_forms::State, elsewhere),
     ])
 }
 

@@ -7,8 +7,10 @@ mod dividends;
 mod filing;
 mod interest;
 mod itemized;
+mod loans;
 mod ny;
 mod retirement;
+mod unemployment;
 mod w2;
 
 use crate::engine::{Fact, Module};
@@ -18,8 +20,10 @@ pub use dividends::*;
 pub use filing::*;
 pub use interest::*;
 pub use itemized::*;
+pub use loans::*;
 pub use ny::*;
 pub use retirement::*;
+pub use unemployment::*;
 pub use w2::*;
 
 pub const MODULE: Module = Module {
@@ -31,6 +35,8 @@ pub const MODULE: Module = Module {
         dividend_forms::FACTS,
         retirement_forms::FACTS,
         benefit_forms::FACTS,
+        unemployment_forms::FACTS,
+        student_loans::FACTS,
         mortgages::FACTS,
         deductions::FACTS,
         new_york_person::FACTS,
@@ -43,6 +49,8 @@ pub const MODULE: Module = Module {
         dividend_forms::LISTS,
         retirement_forms::LISTS,
         benefit_forms::LISTS,
+        unemployment_forms::LISTS,
+        student_loans::LISTS,
         mortgages::LISTS,
         deductions::LISTS,
     ],

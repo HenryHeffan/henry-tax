@@ -1,8 +1,10 @@
 //! Federal rules, one file per topic. Can't read a state.
 //!
 //! So far this covers a single filer, or a couple filing jointly, with W-2 wages, interest,
-//! dividends and simple retirement payments who take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
+//! dividends, simple retirement payments, Social Security and unemployment. `detect` notices
+//! everything else, and `gaps` stops the return for it.
 
+mod adjustments;
 mod benefits;
 mod deductions;
 mod detect;
@@ -37,6 +39,8 @@ facts! {
         pensions: Money,
         /// Everything that is taxed at the lower rates for dividends and capital gains.
         lower_rate_income: Money,
+        /// Unemployment compensation.
+        unemployment: Money,
         /// Income from anything else.
         other_income: Money,
         /// Everything on the lines for wages.
@@ -61,8 +65,16 @@ facts! {
         taxable_benefits: Money,
         /// Total income.
         total_income: Money,
-        /// Adjustments to income.
+        /// What banks charged for taking savings out early.
+        early_withdrawal_penalty: Money,
+        /// Student loan interest, up to the most that counts.
+        student_loan_interest: Money,
+        /// The part of it that can be deducted.
+        student_loan_deduction: Money,
+        /// Any other adjustments to income.
         adjustments: Money,
+        /// Every adjustment to income.
+        total_adjustments: Money,
         /// Adjusted gross income.
         agi: Money,
         /// The standard deduction.
@@ -149,6 +161,8 @@ facts! {
         investment_income: Money,
         /// The part of the itemized state income tax that is for investment income.
         investment_tax_deduction: Money,
+        /// Everything taken off investment income.
+        investment_deductions: Money,
         /// Net investment income.
         net_investment_income: Money,
         /// AGI over this has a tax on investment income.
@@ -183,8 +197,10 @@ facts! {
         regular_medicare_tax: Money,
         /// The extra Medicare tax that employers withheld.
         additional_medicare_withheld: Money,
-        /// Estimated tax and other payments made directly.
-        other_payments: Money,
+        /// Estimated tax paid, with any refund applied from the year before.
+        estimated_payments: Money,
+        /// What was paid when asking for more time to file.
+        extension_payment: Money,
         /// Credits that are paid out even when there is no tax.
         refundable_credits: Money,
         /// All the tax withheld.
@@ -220,6 +236,8 @@ facts! {
 facts! {
     // Which forms the return has.
     us.needs, scope = Return {
+        /// Unemployment and adjustments to income.
+        schedule_1: bool,
         /// The deductions that started in 2025.
         schedule_1a: bool,
         /// Other taxes.
@@ -257,6 +275,10 @@ facts! {
 
 facts! {
     us.found, scope = Return {
+        /// Whether some unemployment compensation may not be taxable.
+        unusual_unemployment: bool,
+        /// Whether some student loan interest may not count.
+        limited_student_loan: bool,
         /// Whether the usual worksheet might be wrong for taxable Social Security benefits.
         unusual_benefits: bool,
         /// Whether the return is anything but one single person's, or a couple's joint return.
@@ -309,6 +331,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
+        /// Unemployment compensation of which some may not be taxable.
+        unusual_unemployment: bool,
+        /// A student loan whose interest may not count.
+        limited_student_loan: bool,
         /// Social Security benefits that need more than the usual worksheet.
         unusual_benefits: bool,
         /// A filing status that we can't handle.
@@ -384,6 +410,7 @@ pub const MODULE: Module = Module {
     ],
     rules: &[
         income::RULES,
+        adjustments::RULES,
         benefits::RULES,
         itemized::RULES,
         deductions::RULES,

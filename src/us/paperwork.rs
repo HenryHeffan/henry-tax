@@ -4,11 +4,11 @@ use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
-    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
-    MinimumTaxBeforeRegularTax, OrdinaryDividends, PensionPaymentsShown, PensionRollover, Pensions,
-    TaxableInterest, TotalNonrefundableCredits, TotalOtherTaxes, TotalWages, Wages, dividend_form,
-    interest_form, needs,
+    CapitalGainsWithoutScheduleD, ExtensionPayment, ForeignTaxCredit,
+    IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
+    MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, OrdinaryDividends, PensionPaymentsShown,
+    PensionRollover, Pensions, TaxableInterest, TotalAdjustments, TotalNonrefundableCredits,
+    TotalOtherTaxes, TotalWages, Unemployment, Wages, dividend_form, interest_form, needs,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -137,6 +137,20 @@ fn dividends_listed(dividends: In<dividend_forms::Ordinary>) -> Eval<Money> {
 }
 
 #[rule(
+    fact = needs::Schedule1,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1",
+)]
+fn needs_schedule_1(
+    unemployment: In<Unemployment>,
+    adjustments: In<TotalAdjustments>,
+) -> Eval<bool> {
+    let (unemployment, adjustments) = read_all!(unemployment, adjustments)?;
+    Ok(unemployment != Money::ZERO || adjustments != Money::ZERO)
+}
+
+#[rule(
     fact = needs::Schedule1a,
     scope = Return,
     years = 2025..,
@@ -166,8 +180,12 @@ fn needs_schedule_2(
     years = 2023..,
     cite = "Instructions for Form 1040, Schedule 3",
 )]
-fn needs_schedule_3(credits: In<TotalNonrefundableCredits>) -> Eval<bool> {
-    Ok(credits.get()? != Money::ZERO)
+fn needs_schedule_3(
+    credits: In<TotalNonrefundableCredits>,
+    extension: In<ExtensionPayment>,
+) -> Eval<bool> {
+    let (credits, extension) = read_all!(credits, extension)?;
+    Ok(credits != Money::ZERO || extension != Money::ZERO)
 }
 
 #[rule(
@@ -272,6 +290,7 @@ pub const RULES: &[Rule] = &[
     CAPITAL_GAINS_WITHOUT_SCHEDULE_D,
     INTEREST_LISTED,
     DIVIDENDS_LISTED,
+    NEEDS_SCHEDULE_1,
     NEEDS_SCHEDULE_1A,
     NEEDS_SCHEDULE_2,
     NEEDS_SCHEDULE_3,

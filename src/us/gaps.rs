@@ -1,7 +1,7 @@
 //! Federal law that we don't handle yet, and what detects it.
 
 use super::{
-    Adjustments, NonrefundableCredits, OtherIncome, OtherPayments, OtherTaxes, RefundableCredits,
+    Adjustments, NonrefundableCredits, OtherIncome, OtherTaxes, RefundableCredits,
     TemporaryDeductions, found, unhandled,
 };
 use crate::engine::{Money, Rule, unsupported};
@@ -13,7 +13,7 @@ unsupported! {
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
     effect = Unclear,
-    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments and Social Security so far.",
+    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments, Social Security and unemployment so far.",
 }
 
 unsupported! {
@@ -22,7 +22,7 @@ unsupported! {
     applies_if = facts::HasAdjustments,
     otherwise = Money::ZERO,
     effect = MayOverpay,
-    reason = "We can't work out adjustments to income yet.",
+    reason = "The only adjustments to income we can work out so far are student loan interest and the penalty for taking savings out early.",
 }
 
 unsupported! {
@@ -60,15 +60,6 @@ unsupported! {
     otherwise = Money::ZERO,
     effect = MayOverpay,
     reason = "We can't work out tax credits yet.",
-}
-
-unsupported! {
-    fact = OtherPayments,
-    years = 2023..,
-    applies_if = facts::MadeOtherPayments,
-    otherwise = Money::ZERO,
-    effect = MayOverpay,
-    reason = "We only count tax that was withheld so far.",
 }
 
 unsupported! {
@@ -141,6 +132,24 @@ unsupported! {
     otherwise = false,
     effect = MayUnderpay,
     reason = "A vehicle credit that went to the dealer may have to be repaid, which we can't work out yet.",
+}
+
+unsupported! {
+    fact = unhandled::UnusualUnemployment,
+    years = 2023..,
+    applies_if = found::UnusualUnemployment,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can only tax all of box 1 of a 1099-G for ordinary unemployment. We can't handle amounts you paid back, a wrong form, a program you paid into, railroad unemployment, paid family leave or amounts in boxes 5 to 9.",
+}
+
+unsupported! {
+    fact = unhandled::LimitedStudentLoan,
+    years = 2023..,
+    applies_if = found::LimitedStudentLoan,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can only deduct interest on ordinary student loans. Yours may not count, or only part of it may.",
 }
 
 unsupported! {
@@ -348,7 +357,6 @@ pub const RULES: &[Rule] = &[
     NONREFUNDABLE_CREDITS,
     OTHER_TAXES,
     REFUNDABLE_CREDITS,
-    OTHER_PAYMENTS,
     OTHER_STATUS,
     DEPENDENTS,
     CLAIMED_BY_SOMEONE,
@@ -357,6 +365,8 @@ pub const RULES: &[Rule] = &[
     SELF_EMPLOYMENT_TAX,
     INCENTIVE_STOCK,
     VEHICLE_CREDIT_REPAYMENT,
+    UNUSUAL_UNEMPLOYMENT,
+    LIMITED_STUDENT_LOAN,
     UNUSUAL_BENEFITS,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,

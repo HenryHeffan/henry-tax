@@ -4,7 +4,7 @@ use crate::scenario::Scenario;
 use crate::us::tests::{with_deduction, with_mortgage, worker};
 use crate::us::{InvestmentTaxDeduction, MinimumTaxIncome, NetInvestmentIncome, Refund};
 use DeductionKind::{
-    EarlierStateTax, GiftOfMoney, GiftOfThings, Medical, PropertyTax, SomethingElse,
+    GiftOfMoney, GiftOfThings, Medical, PropertyTax, SomethingElse, StateTaxPaidDirectly,
 };
 
 fn dollars_of<F: Fact<Value = Money>>(scenario: &Scenario) -> Money {
@@ -51,7 +51,10 @@ fn the_larger_deduction_is_used() {
 fn state_and_local_taxes_have_a_limit() {
     for (property, deducted) in [(5_999, 9_999), (6_000, 10_000), (6_001, 10_000)] {
         for year in [2023, 2024] {
-            let scenario = deducting(year, &[(EarlierStateTax, 4_000), (PropertyTax, property)]);
+            let scenario = deducting(
+                year,
+                &[(StateTaxPaidDirectly, 4_000), (PropertyTax, property)],
+            );
             let deducted = Money::dollars(deducted);
             assert_eq!(dollars_of::<StateTaxDeduction>(&scenario), deducted);
         }
@@ -200,7 +203,7 @@ fn when_itemizing_less_might_help() {
     assert!(helps(&near(2_067)));
     // Both taxes, and only state tax to itemize.
     let about = "dividend_forms/d1";
-    let both = earning(deducting(2023, &[(EarlierStateTax, 14_000)]), 215_120);
+    let both = earning(deducting(2023, &[(StateTaxPaidDirectly, 14_000)]), 215_120);
     let both = crate::us::tests::with_dividends(both, "d1")
         .set::<facts::HasBrieflyHeldDividends>(false)
         .set_on::<dividend_forms::Ordinary>(about, Money::dollars(680_000))
@@ -216,7 +219,7 @@ fn when_itemizing_less_might_help() {
 fn state_tax_on_investment_income() {
     let items = [
         (GiftOfMoney, 16_000),
-        (EarlierStateTax, 20_000),
+        (StateTaxPaidDirectly, 20_000),
         (PropertyTax, 10_000),
     ];
     let scenario = deducting(2025, &items);
@@ -235,6 +238,6 @@ fn state_tax_on_investment_income() {
         dollars_of::<InvestmentTaxDeduction>(&scenario),
         Money::dollars(13)
     );
-    let standard = deducting(2025, &[(EarlierStateTax, 15_000)]);
+    let standard = deducting(2025, &[(StateTaxPaidDirectly, 15_000)]);
     assert_eq!(dollars_of::<InvestmentTaxDeduction>(&standard), Money::ZERO);
 }

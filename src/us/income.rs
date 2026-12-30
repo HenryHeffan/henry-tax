@@ -5,9 +5,9 @@ use super::unhandled::{
     SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::{
-    Adjustments, Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions,
-    LowerRateIncome, OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableBenefits,
-    TaxableInterest, TotalIncome, TotalWages, Wages,
+    Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions, LowerRateIncome,
+    OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableBenefits, TaxableInterest,
+    TotalAdjustments, TotalIncome, TotalWages, Unemployment, Wages,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
@@ -122,6 +122,7 @@ fn lower_rate_income(
     years = 2023..,
     cite = "Form 1040, lines 1z to 5b, 7 and 8",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each line that is added")]
 fn income_without_benefits(
     wages: In<TotalWages>,
     interest: In<TaxableInterest>,
@@ -129,13 +130,14 @@ fn income_without_benefits(
     iras: In<IraDistributions>,
     pensions: In<Pensions>,
     gains: In<CapitalGainDistributions>,
+    unemployment: In<Unemployment>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
-    let ((wages, interest, dividends), (iras, pensions, gains, other)) = join(
-        read_all!(wages, interest, dividends),
+    let ((wages, interest, dividends, unemployment), (iras, pensions, gains, other)) = join(
+        read_all!(wages, interest, dividends, unemployment),
         read_all!(iras, pensions, gains, other),
     )?;
-    Ok(wages + interest + dividends + iras + pensions + gains + other)
+    Ok(wages + interest + dividends + iras + pensions + gains + unemployment + other)
 }
 
 #[rule(
@@ -158,7 +160,7 @@ fn total_income(others: In<IncomeWithoutBenefits>, benefits: In<TaxableBenefits>
 // Half of self-employment tax would be an adjustment, so it stops here and not at the tax.
 fn agi(
     income: In<TotalIncome>,
-    adjustments: In<Adjustments>,
+    adjustments: In<TotalAdjustments>,
     self_employment: In<SelfEmploymentTax>,
 ) -> Eval<Money> {
     let (income, adjustments, _) = read_all!(income, adjustments, self_employment)?;

@@ -1,5 +1,6 @@
 //! Repository tasks. `cargo xtask check` runs everything GitHub requires, and
-//! `cargo xtask engine` builds the engine for the web app.
+//! `cargo xtask engine` builds the engine for the web app. `cargo xtask namespaces` is the one check
+//! that isn't a command of its own, for running the checks side by side.
 
 mod boundaries;
 mod engine;
@@ -96,6 +97,8 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["check"] => check(),
+        ["namespaces"] if namespaces() => ExitCode::SUCCESS,
+        ["namespaces"] => ExitCode::FAILURE,
         ["engine"] => match engine::build() {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
@@ -104,7 +107,7 @@ fn main() -> ExitCode {
             }
         },
         _ => {
-            eprintln!("usage: cargo xtask <check or engine>");
+            eprintln!("usage: cargo xtask <check, namespaces or engine>");
             ExitCode::from(2)
         }
     }
@@ -113,11 +116,7 @@ fn main() -> ExitCode {
 fn check() -> ExitCode {
     let mut failed = failures(CHECKS, run_cargo);
     println!("\n== namespaces");
-    let problems = boundaries::check(&Path::new(ROOT).join("src"));
-    for problem in &problems {
-        eprintln!("{problem}");
-    }
-    if !problems.is_empty() {
+    if !namespaces() {
         failed.push("namespaces");
     }
     println!("\n== web app engine");
@@ -134,6 +133,15 @@ fn check() -> ExitCode {
         eprintln!("\nFailed: {}", failed.join("; "));
         ExitCode::FAILURE
     }
+}
+
+/// Whether each namespace only uses those that it may.
+fn namespaces() -> bool {
+    let problems = boundaries::check(&Path::new(ROOT).join("src"));
+    for problem in &problems {
+        eprintln!("{problem}");
+    }
+    problems.is_empty()
 }
 
 /// Runs every check, even after one fails, and returns the names of those that failed.

@@ -16,11 +16,11 @@ macro_rules! blanks {
 
 /// Every form that we can fill in, with its PDF and its map.
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
-    "us/2023/f1040" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
+    "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
     "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f8959"
-    "us/2023/f8960" "us/2024/f1040" "us/2024/f1040s2" "us/2024/f1040s3"
+    "us/2023/f8960" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1a"
+    "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f8959" "us/2025/f8960"
     "ny/2023/it201" "ny/2023/it196" "ny/2024/it201" "ny/2024/it196"
@@ -51,28 +51,51 @@ fn status(saved: &str, form: &str) -> Reply {
 
 const TWO_JOBS_2025: &str = include_str!("../../../cases/us-ny-2025-city-two-jobs.json");
 
-#[test]
-fn every_map_fits_its_pdf_and_its_rules() {
-    let mut checked = 0;
-    for year in rulebook::YEARS {
-        let ruleset = rulebook::for_year(year).unwrap();
-        let forms = forms::for_year(year).unwrap();
-        for form in &forms {
-            let blank = (!NAMED_ONLY.contains(&form.name())).then(|| blank(form.path));
-            let problems = form.problems(blank, &ruleset);
-            assert_eq!(problems, Vec::<String>::new(), "{}", form.path);
-            let Some(blank) = blank else {
-                continue;
-            };
-            // The right form for the right year, as the PDF itself says.
-            let (named, _) = title(blank).unwrap();
-            assert!(named.contains(form.title()), "{named}");
-            assert!(named.contains(&year.to_string()), "{named}");
-            checked += 1;
+/// One test for each year, so that they can run at the same time.
+macro_rules! every_year {
+    ($check:ident: $($name:ident = $year:literal)+) => {
+        $(
+            #[test]
+            fn $name() {
+                $check($year);
+            }
+        )+
+
+        #[test]
+        fn no_year_is_left_out() {
+            assert!(rulebook::YEARS.eq([$($year),+]));
         }
-        assert_eq!(unshown(&forms, &ruleset), Vec::<String>::new(), "{year}");
+    };
+}
+
+every_year! {
+    every_map_fits_its_pdf_and_its_rules:
+    maps_for_2023 = 2023
+    maps_for_2024 = 2024
+    maps_for_2025 = 2025
+}
+
+fn every_map_fits_its_pdf_and_its_rules(year: u16) {
+    let mut checked = 0;
+    let ruleset = rulebook::for_year(year).unwrap();
+    let forms = forms::for_year(year).unwrap();
+    for form in &forms {
+        let blank = (!NAMED_ONLY.contains(&form.name())).then(|| blank(form.path));
+        let problems = form.problems(blank, &ruleset);
+        assert_eq!(problems, Vec::<String>::new(), "{}", form.path);
+        let Some(blank) = blank else {
+            continue;
+        };
+        // The right form for the right year, as the PDF itself says.
+        let (named, _) = title(blank).unwrap();
+        assert!(named.contains(form.title()), "{named}");
+        assert!(named.contains(&year.to_string()), "{named}");
+        checked += 1;
     }
-    assert_eq!(checked, BLANKS.len());
+    assert_eq!(unshown(&forms, &ruleset), Vec::<String>::new(), "{year}");
+    let this_year = format!("/{year}/");
+    let blanks = BLANKS.iter().filter(|(path, ..)| path.contains(&this_year));
+    assert_eq!(checked, blanks.count());
 }
 
 /// What a filled form shows. Each amount here is from the blind-worked case, beside the field that
@@ -495,22 +518,40 @@ macro_rules! check_cases {
 }
 
 #[test]
-fn a_return_has_the_forms_it_needs() {
+fn a_return_has_the_forms_it_needs_in_2023() {
     check_cases! {
         "2023-city-two-jobs": "f1040 it201 it2"
         "2023-city-household-credit": "f1040 it201 it2"
         "2023-city-rollover-and-early-pension": "f1040 it201 it2"
+        "2023-city-savings-penalties": "f1040 f1040s1 f1040sb it201 it2"
         "2023-couple-city-dividends-over-250000": "f1040 f1040s2 f1040s3 f1040sb f8995 f8960 it201 it2"
+        "2023-couple-city-student-loans-phase-out": "f1040 f1040s1 it201 it2"
         "2023-couple-homeowners": "f1040 f1040sa it201 it196 it2"
         "2023-dividends-form-8995-a": "f1040 f1040s2 f1040sb f8995a f8959 f8960 it201 it2"
         "2023-minimum-tax-while-itemizing": "f1040 f1040s2 f1040s3 f1040sa f1040sb f6251 f8995a f8960 it201 it196 it2"
         "2023-retired-couple-iras-and-pensions": "f1040 f1040sb it201 it1099r"
         "2023-retired-medical-costs": "f1040 f1040sa f1040sb it201 it196 it1099r"
+    }
+}
+
+#[test]
+fn a_return_has_the_forms_it_needs_in_2024() {
+    check_cases! {
         "2024-city-government-pension": "f1040 it201 it2"
+        "2024-city-unemployment-and-student-loan": "f1040 f1040s1 it201 it2"
         "2024-couple-index-funds": "f1040 f1040s3 f1040sb f8995 it201 it2"
         "2024-early-withdrawal": "f1040 f1040s2 it201 it2"
         "2024-high-income-old-mortgage": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it196 it2"
+        "2024-investment-tax-savings-penalty": "f1040 f1040s1 f1040s2 f1040sb f8959 f8960 it201 it2"
+        "2024-student-loan-phased-out": "f1040 it201 it2"
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
+    }
+}
+
+#[test]
+fn a_return_has_the_forms_it_needs_in_2025() {
+    check_cases! {
+        "2025-benefits-penalty-and-student-loan": "f1040 f1040s1 it201 it2"
         "2025-city-itemizes-federal-only": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
         "2025-couple-city-tax-limit-shrinks": "f1040 f1040s2 f1040sa f1040sb f8995a f8959 f8960 it201 it196 it2"
         "2025-couple-early-ira": "f1040 f1040s2 it201 it2"
@@ -520,6 +561,7 @@ fn a_return_has_the_forms_it_needs() {
         "2025-retired-couple-dividends": "f1040 f1040s1a f1040s3 f1040sb f8995 it201"
         "2025-roth-and-ira": "f1040 f1040s1a f1040sb it201 it1099r"
         "2025-single-senior-deduction-phase-out": "f1040 f1040s1a f1040sb it201 it2"
+        "2025-student-loan-phase-out": "f1040 f1040s1 it201 it2"
     }
 }
 
