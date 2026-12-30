@@ -105,10 +105,12 @@ async function fillIn(user: UserEvent, wanted: Case, newYork = true): Promise<st
   const { household } = wanted;
   const people = household.people as Item[];
   const notAsked: string[] = [];
-  for (const { title, facts = [], list, tick, forms, state } of SCREENS) {
+  for (const { title, facts = [], list, tick, forms, state, onlyIf } of SCREENS) {
     const about = description.lists.find((found) => found.list === list?.name);
     const items = about ? listIn(description, wanted, about, "household").items : [];
     if ((list && items.length === 0) || (state && !newYork)) continue;
+    const answers = (household.returns as Item[])[0]!;
+    if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
     await go(user, title);
     for (const name of facts) {
       const fact = description.facts.find((fact) => fact.fact === name)!;
@@ -174,6 +176,7 @@ for (const id of [
   "us-ny-2024-early-withdrawal",
   "us-ny-2023-retired-couple-iras-and-pensions",
   "us-ny-2023-couple-homeowners",
+  "us-ny-2025-city-all-direct-payments",
 ]) {
   test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
     const wanted = read(id);
@@ -283,4 +286,19 @@ test("each year keeps its own answers", async () => {
   await waitFor(() => expect(question("facts.person.blind", "person/p1").querySelector(":checked")).toBeNull());
   await user.selectOptions(screen.getByLabelText("Tax year"), "2025");
   await waitFor(() => expect(question("facts.person.blind", "person/p1").querySelector(":checked")).toBeTruthy());
+});
+
+test("someone who paid tax directly is asked how much, and nobody else is", async () => {
+  const user = await open(2025);
+  const steps = () => within(screen.getByRole("navigation")).queryByRole("button", { name: "Tax you paid yourself" });
+  await go(user, "What else applies");
+  expect(steps()).toBeNull();
+  const paid = () => question("facts.made_other_payments", "return/r1");
+  await user.click(paid().querySelector("input")!);
+  await waitFor(() => expect(steps()).toBeTruthy());
+  await go(user, "Tax you paid yourself");
+  const amount = question("facts.estimated_payments", "return/r1").querySelector("input")!;
+  expect(amount.type).not.toBe("checkbox");
+  await user.type(amount, "1,000");
+  await waitFor(() => expect((kept.get(2025) as Saved).household.returns).toMatchObject([{ estimated_payments: "1000" }]));
 });

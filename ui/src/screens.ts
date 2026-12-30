@@ -16,6 +16,8 @@ export type Screen = {
   forms?: true;
   /** Only for people who want this state's return. */
   state?: State;
+  /** Only when anyone has said yes to this question about the return. */
+  onlyIf?: AnswerFact;
   /** A list of forms in the household. It only has a screen when there is one of them. */
   list?: { name: ListName; kind: string; one: string; add: string };
 };
@@ -101,10 +103,15 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.had_foreign_government_pay",
       "facts.owes_other_taxes",
       "facts.made_other_payments",
-      "facts.estimated_payments",
-      "facts.extension_payment",
       "facts.someone_died",
     ],
+  },
+  {
+    id: "payments",
+    title: "Tax you paid yourself",
+    intro: "Enter 0 for anything that you didn’t pay. Tax taken from your pay or on a 1099 is already counted.",
+    onlyIf: "facts.made_other_payments",
+    facts: ["facts.estimated_payments", "facts.extension_payment"],
   },
   {
     id: "new-york",
