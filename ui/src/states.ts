@@ -1,6 +1,6 @@
 // The states that someone was a resident of, which decide whose returns they need.
 import type { Codes, Description } from "./engine/generated/types";
-import { type Holder, type Items, listIn, type Saved } from "./saved";
+import { type Holder, type Item, type Items, listIn, peopleOn, type Saved } from "./saved";
 
 export type StateCode = Codes["facts.w2s.states.state"];
 
@@ -63,21 +63,39 @@ export const STATE_NAMES: Readonly<Record<StateCode, string>> = {
 export type State = "NY";
 export const STATES: readonly State[] = ["NY"];
 
-/** Empty for someone who wasn't a resident of any state. */
-export type Residency = readonly StateCode[];
+/** What each person said about where they lived. */
+type Home = Codes["facts.person.home_state"];
+export const HOME = "facts.person.home_state";
+
+export const HOME_NAMES: Readonly<Record<Home, string>> = {
+  ...STATE_NAMES,
+  MoreThanOne: "More than one, because I moved or had a home in two states",
+  NoState: "None of them",
+};
 
 const isState = (code: unknown): code is StateCode => typeof code === "string" && Object.hasOwn(STATE_NAMES, code);
 
-/**
- * What an earlier visit or a file kept. `undefined` means that nobody has answered. The app used to
- * ask only whether someone wanted a New York return, and a no said nothing about where they lived.
- */
-export function residencyFrom(kept: unknown): Residency | undefined {
-  if (Array.isArray(kept)) return kept.filter(isState);
-  return (kept as { "New York"?: unknown } | undefined)?.["New York"] === true ? ["NY"] : undefined;
+/** Where the people on the return were residents. Everything about residency comes from here. */
+export type Residency = {
+  /** The states that someone was a resident of all year, once each. */
+  states: readonly StateCode[];
+  /** Whether someone was a resident of more than one. */
+  moved: boolean;
+  /** The people who haven't said. */
+  unknown: readonly string[];
+};
+
+export function residencyOf(saved: Saved): Residency {
+  const people = saved.household.people as Item[];
+  const homes = peopleOn(saved).map((id) => [id, people.find((person) => person.id === id)?.home_state] as const);
+  return {
+    states: [...new Set(homes.map(([, home]) => home).filter(isState))],
+    moved: homes.some(([, home]) => home === "MoreThanOne"),
+    unknown: homes.filter(([, home]) => home === undefined).map(([id]) => id),
+  };
 }
 
-export const inWords = (states: Residency, last: "and" | "or") =>
+export const inWords = (states: readonly StateCode[], last: "and" | "or") =>
   new Intl.ListFormat("en-US", { type: last === "and" ? "conjunction" : "disjunction" }).format(states.map((state) => STATE_NAMES[state]));
 
 /** Questions on a form whose answer is a state that taxed it. */

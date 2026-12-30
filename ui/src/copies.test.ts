@@ -5,7 +5,7 @@ import { engine } from "./engine/direct";
 import { empty, type Holder } from "./saved";
 import { PRIVATE } from "./screens";
 
-const copy = { saved: empty(2025, 1), states: ["NY", "NJ"] as const };
+const copy = empty(2025, 1);
 
 test("what was locked comes back", async () => {
   // Accents can be stored in two ways.
@@ -27,20 +27,20 @@ test("a changed file is refused", async () => {
 
 test("a file without encryption is what the engine reads", async () => {
   const description = await engine.describe(2025);
-  expect(JSON.parse(plain(copy, description))).toEqual(copy.saved);
-  expect(await unlock(plain(copy, description), "")).toEqual({ saved: copy.saved, states: undefined });
+  expect(JSON.parse(plain(copy, description))).toEqual(copy);
+  expect(await unlock(plain(copy, description), "")).toEqual(copy);
 });
 
 test("a file without encryption leaves out who it is about", async () => {
   const description = await engine.describe(2025);
-  const saved = structuredClone(copy.saved);
+  const saved = structuredClone(copy);
   const [filer] = saved.household.returns as Holder[];
   const [person] = saved.household.people as Holder[];
   for (const { fact, name, of } of description.facts) {
     if (PRIVATE.has(fact)) (of === "person" ? person! : filer!)[name] = "an invented secret";
   }
   person!.blind = false;
-  const text = plain({ ...copy, saved }, description);
+  const text = plain(saved, description);
   expect(JSON.stringify(saved).match(/secret/g)).toHaveLength(PRIVATE.size);
   expect(text).not.toContain("secret");
   expect(text).toContain('"blind": false');
@@ -49,8 +49,9 @@ test("a file without encryption leaves out who it is about", async () => {
 // Every version must open the files of earlier ones, so this file must never be made again.
 test("the first kind of encrypted file still opens", async () => {
   const text = readFileSync("src/copies-version-1.example.json", "utf8");
-  const { saved, states } = await unlock(text, "invented example words");
+  const saved = await unlock(text, "invented example words");
   expect(saved.year).toBe(2025);
-  // It only knew whether someone wanted a New York return.
-  expect(states).toEqual(["NY"]);
+  // It asked about New York in another way. The engine still takes what comes out.
+  expect((saved.household.people as Holder[]).map((person) => person.home_state)).toEqual(["NY"]);
+  expect(await engine.evaluate(JSON.stringify(saved))).not.toHaveProperty("problems");
 });

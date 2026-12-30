@@ -17,7 +17,7 @@ use crate::engine::{
     read_all, rule,
 };
 use crate::facts::FilingStatus;
-use crate::facts::new_york_person::CityResidentAllYear;
+use crate::facts::new_york_person::CityResidence;
 use crate::us;
 use crate::us::unhandled::{ClaimedBySomeone, OtherStatus};
 
@@ -28,12 +28,14 @@ use crate::us::unhandled::{ClaimedBySomeone, OtherStatus};
     cite = "Instructions for Form IT-201, line 47",
 )]
 fn resident(
-    people: List<Person, CityResidentAllYear>,
+    people: List<Person, CityResidence>,
     part_year: In<PartYearCityResident>,
     possible: In<PossibleCityResident>,
     mixed: In<MixedCityResidence>,
 ) -> Eval<bool> {
-    let all_year = people.any(CityResidentAllYear, |yes| yes);
+    let all_year = people.any(CityResidence, |city| {
+        city == crate::facts::CityResidence::AllYear
+    });
     let gaps = join(join(part_year.get(), possible.get()), mixed.get());
     join(all_year, gaps).map(|(all_year, _)| all_year)
 }

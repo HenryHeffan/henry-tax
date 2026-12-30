@@ -293,6 +293,8 @@ pub const MODULE: Module = Module {
     ],
     params: &[numbers::PARAMS],
     outcomes: &[
+        detect::HOME_STATE_OUTCOMES,
+        detect::CITY_RESIDENCE_OUTCOMES,
         detect::STATE_OUTCOMES,
         detect::TAX_PLACE_OUTCOMES,
         retirement::RETIREMENT_SOURCE_OUTCOMES,

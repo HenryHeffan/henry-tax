@@ -120,9 +120,9 @@ for (const [name, width] of [["wide", 1280], ["narrow", 390]] as const) {
   test(`every screen is accessible on a ${name} page`, async ({ page }) => {
     await start(page);
     await choose(page, "facts.filing_status", "married_joint");
-    await page.getByLabel("State", { exact: true }).selectOption("New York");
-    await page.getByRole("button", { name: "Add another state" }).click();
-    await page.getByLabel("State 2").selectOption("New Jersey");
+    const homes = page.locator('[data-fact="facts.person.home_state"] select');
+    await homes.nth(0).selectOption("NY");
+    await homes.nth(1).selectOption("NJ");
     await go(page, "Your forms");
     for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
     const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
@@ -195,9 +195,6 @@ test("a finished return is one file for each government, with how to mail it", a
   await page.getByText("Save or open a file").click();
   await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
   await expect(page.getByLabel("Tax year")).toHaveValue("2023");
-  await go(page, "About you");
-  await page.getByLabel("State", { exact: true }).selectOption("NY");
-
   await go(page, "Official forms");
   const federal = page.locator('[data-agency="us"]');
   const state = page.locator('[data-agency="ny"]');
@@ -233,6 +230,8 @@ test("names and a bank account go on the forms, and can be left out", async ({ p
   const buffer = Buffer.from(JSON.stringify({ format, year, household }));
   await page.getByText("Save or open a file").click();
   await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await go(page, "About you");
+  await page.locator('[data-fact="facts.person.home_state"] select').selectOption("CT");
   await go(page, "Names and address");
   const box = (fact: string) => page.locator(`[data-fact="${fact}"] input`);
   await box("facts.identity.first_name").fill("Maria");
@@ -242,7 +241,7 @@ test("names and a bank account go on the forms, and can be left out", async ({ p
   await number.blur();
   await expect(page.getByText("Enter all 9 digits, such as 123-45-6789.")).toBeVisible();
   await number.fill("900-00-0001");
-  // Only New York needs the school district, and nobody has said they lived there.
+  // Only New York needs the school district, and they say that they lived somewhere else.
   await expect(box("facts.new_york.school_district")).toHaveCount(0);
   await page.locator('[data-fact="facts.contact.state"] select').selectOption("CT");
 

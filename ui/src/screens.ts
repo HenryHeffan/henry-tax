@@ -1,6 +1,6 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
-import { type State, STATE_NAMES } from "./states";
+import { HOME_NAMES, type State, STATE_NAMES } from "./states";
 
 export type Screen = {
   id: string;
@@ -30,6 +30,7 @@ export const SCREENS: readonly Screen[] = [
     title: "About you",
     facts: [
       "facts.filing_status",
+      "facts.person.home_state",
       "facts.person.birth_date",
       "facts.person.blind",
       "facts.person.can_be_claimed",
@@ -132,10 +133,9 @@ export const SCREENS: readonly Screen[] = [
     title: "New York",
     state: "NY",
     facts: [
-      "facts.new_york_person.state_resident_all_year",
-      "facts.new_york_person.city_resident_all_year",
-      "facts.new_york_person.city_resident_part_of_year",
-      "facts.new_york_person.city_home_for_184_days",
+      "facts.new_york_person.city_residence",
+      "facts.new_york_person.has_city_living_quarters",
+      "facts.new_york_person.days_in_city",
       "facts.new_york_person.lived_or_worked_in_yonkers",
       "facts.new_york.has_bond_fund_dividends",
       "facts.new_york.has_other_changes",
@@ -215,7 +215,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind"
+  "facts.filing_status" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -223,6 +223,12 @@ const CODES: Pick<
     married_separate: "Married filing separately",
     head_of_household: "Head of household",
     surviving_spouse: "Qualifying surviving spouse",
+  },
+  "facts.person.home_state": HOME_NAMES,
+  "facts.new_york_person.city_residence": {
+    AllYear: "Yes, for the whole year",
+    PartOfYear: "For only part of the year",
+    No: "No",
   },
   "facts.w2s.other.kind": {
     PublicPension414h: "Public employee pension, 414(h)",

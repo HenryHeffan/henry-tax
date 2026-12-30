@@ -39,12 +39,10 @@
         "blind": false,
         "can_be_claimed": true,
         "nonresident_alien": false,
-        "new_york_person.state_resident_all_year": false,
-        "new_york_person.city_resident_all_year": false,
-        "new_york_person.city_resident_part_of_year": true,
+        "home_state": "MoreThanOne",
+        "new_york_person.city_residence": "PartOfYear",
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": false,
         "had_foreign_government_pay": false,
         "ssn_valid_for_work": true
       }

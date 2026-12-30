@@ -118,35 +118,54 @@ test("someone new chooses a year before anything else", async () => {
   expect(screen.getAllByRole("radio").filter((year) => (year as HTMLInputElement).checked)).toEqual([]);
   await user.click(screen.getByLabelText("2023"));
   await user.click(await start());
-  expect(await screen.findByRole("group", { name: "Which states were you a resident of during 2023?" })).toBeTruthy();
+  expect(await screen.findByLabelText("Which state were you a resident of for the whole year?")).toBeTruthy();
 });
 
-test("the states someone lived in decide whose returns they get", async () => {
+test("the state someone lived in decides whose returns they get", async () => {
   const user = await open(2025);
-  const state = (name: string) => screen.getByLabelText<HTMLSelectElement>(name);
+  const words = "Which state were you a resident of for the whole year?";
+  const state = (person = "p1") => question("facts.person.home_state", `person/${person}`);
   await go(user, "Review");
-  await user.click(await screen.findByRole("button", { name: "Which states were you a resident of during 2025?" }));
-  expect(document.activeElement?.id).toBe("residency");
+  await user.click(await screen.findByRole("button", { name: words }));
+  expect(document.activeElement?.id).toBe("facts.person.home_state:person/p1");
 
-  await user.selectOptions(state("State"), "New Jersey");
+  await put(user, state(), "NJ");
   expect(screen.getByText(/return for New Jersey yet/)).toBeTruthy();
   expect(card("New York State and City")).toBeUndefined();
-  await user.click(screen.getByRole("button", { name: "Add another state" }));
-  await user.selectOptions(state("State 2"), "New York");
+  await put(user, question("facts.filing_status", "return/r1"), "married_joint");
+  await waitFor(() => expect(state("p2")).toBeTruthy());
+  await put(user, state("p2"), "NY");
   await waitFor(() => expect(card("New York State and City")).toBeTruthy());
-  expect(kept.get("states 2025")).toEqual(["NJ", "NY"]);
 
-  await user.click(screen.getByRole("button", { name: "Remove New Jersey" }));
-  expect(screen.queryByText(/return for New Jersey yet/)).toBeNull();
-  expect(state("State").value).toBe("NY");
-
-  // Nowhere is an answer, and going back to no answer is asked about again.
-  await user.selectOptions(state("State"), "");
-  expect(kept.get("states 2025")).toBeUndefined();
-  await user.selectOptions(state("State"), "none");
-  expect(kept.get("states 2025")).toEqual([]);
-  expect(state("State").value).toBe("none");
+  await put(user, state("p2"), "MoreThanOne");
+  expect(screen.getByText(/resident of more than one state/)).toBeTruthy();
   expect(card("New York State and City")).toBeUndefined();
+  await put(user, state("p2"), "NJ");
+  await put(user, state(), "NoState");
+  expect(screen.queryByText(/resident of more than one state/)).toBeNull();
+
+  // Going back to no answer is asked about again.
+  await put(user, state(), "");
+  await go(user, "Review");
+  expect(await screen.findByRole("button", { name: `You: ${words}` })).toBeTruthy();
+});
+
+test("New York doesn't ask again where someone lived", async () => {
+  const user = await open(2025);
+  await waitFor(() => expect(question("facts.person.home_state", "person/p1")).toBeTruthy());
+  await put(user, question("facts.person.home_state", "person/p1"), "NY");
+  await go(user, "New York");
+  const asked = () => [...document.querySelectorAll<HTMLElement>("main [data-fact]")].map((one) => one.dataset.fact);
+  await waitFor(() => expect(asked()).toContain("facts.new_york_person.city_residence"));
+  expect(asked().filter((fact) => fact?.includes("resident"))).toEqual([]);
+  // Someone who lived there all year isn't asked about a second home in it.
+  await put(user, question("facts.new_york_person.city_residence", "person/p1"), "AllYear");
+  await waitFor(() => expect(asked()).not.toContain("facts.new_york_person.has_city_living_quarters"));
+  await put(user, question("facts.new_york_person.city_residence", "person/p1"), "No");
+  await waitFor(() => expect(asked()).toContain("facts.new_york_person.has_city_living_quarters"));
+  expect(asked()).not.toContain("facts.new_york_person.days_in_city");
+  await put(user, question("facts.new_york_person.has_city_living_quarters", "person/p1"), true);
+  await waitFor(() => expect(asked()).toContain("facts.new_york_person.days_in_city"));
 });
 
 test("removing a form only asks first when something would be lost", async () => {

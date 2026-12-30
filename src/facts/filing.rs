@@ -1,6 +1,6 @@
 //! How a return is filed, who is on it, and what else is going on.
 
-use crate::engine::{Date, Money, Person, Return, choice, facts};
+use crate::engine::{Date, Money, Person, Return, choice, codes, facts};
 
 choice! {
     /// How the return is filed.
@@ -86,6 +86,10 @@ facts! {
 
 facts! {
     facts.person, scope = Person {
+        /// Where they were a resident for the whole year. It decides which states' returns they need,
+        /// and no state asks again.
+        #[ask("Which state were you a resident of for the whole year?")]
+        home_state: HomeState,
         /// The date of birth.
         #[ask("When were you born?")]
         birth_date: Date,
@@ -112,5 +116,13 @@ facts! {
         /// an international organization. They may owe self-employment tax on the pay.
         #[ask("During the year, did you work in the United States, as a US citizen, for a foreign government or something it owns, the United Nations or another international organization?")]
         had_foreign_government_pay: bool,
+    }
+}
+
+codes! {
+    /// A state someone was a resident of all year, or why there isn't one.
+    HomeState {
+        AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY,
+        MoreThanOne, NoState,
     }
 }

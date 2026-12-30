@@ -18,13 +18,13 @@ import {
   type Value,
 } from "./saved";
 import { type Screen, STATE_FACTS } from "./screens";
-import type { Residency } from "./states";
+import type { StateCode } from "./states";
 
 type Shared = {
   description: Description;
   saved: Saved;
   onChange: (change: (saved: Saved) => Saved) => void;
-  states: Residency;
+  states: readonly StateCode[];
 };
 
 export function Forms({ description, saved, onChange, states, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {

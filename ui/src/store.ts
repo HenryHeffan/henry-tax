@@ -1,6 +1,6 @@
 // Keeps returns in this browser, one for each year. Nothing here leaves the device.
+import { upToDate } from "./older";
 import type { Saved } from "./saved";
-import { type Residency, residencyFrom } from "./states";
 
 export type Place = { year: number; screen: string };
 const NAME = "henry-tax";
@@ -39,12 +39,19 @@ async function use<Result>(mode: IDBTransactionMode, run: (kept: IDBObjectStore)
 }
 
 export const store = {
-  saved: (year: number): Promise<Saved | undefined> => use("readonly", (kept) => kept.get(year)),
+  saved: async (year: number): Promise<Saved | undefined> => {
+    const saved: Saved | undefined = await use("readonly", (kept) => kept.get(year));
+    if (!saved) return undefined;
+    const beside = `states ${year}`;
+    const newer = upToDate(saved, await use<unknown>("readonly", (kept) => kept.get(beside)));
+    if (newer === saved) return saved;
+    // The answers go first. If the page closes in between, doing this twice changes nothing.
+    await use("readwrite", (kept) => kept.put(newer, year));
+    await use("readwrite", (kept) => kept.delete(beside));
+    return newer;
+  },
   save: (saved: Saved) => use("readwrite", (kept) => kept.put(saved, saved.year)),
   place: (): Promise<Place | undefined> => use("readonly", (kept) => kept.get("place")),
   setPlace: (place: Place) => use("readwrite", (kept) => kept.put(place, "place")),
-  states: async (year: number): Promise<Residency | undefined> =>
-    residencyFrom(await use<unknown>("readonly", (kept) => kept.get(`states ${year}`))),
-  setStates: (year: number, states: Residency | undefined) => use("readwrite", (kept) => kept.put(states, `states ${year}`)),
   deleteEverything: () => use("readwrite", (kept) => kept.clear()),
 };

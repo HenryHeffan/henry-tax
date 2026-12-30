@@ -1,19 +1,20 @@
 // Saving a return to a file, and opening one.
 import { type FormEvent, useRef, useState } from "react";
-import { type Copy, isLocked, lock, plain, unlock } from "./copies";
+import { isLocked, lock, plain, unlock } from "./copies";
+import type { Saved } from "./saved";
 import { download } from "./download";
 import type { Description } from "./engine/generated/types";
 
 type Props = {
-  copy: Copy;
+  saved: Saved;
   description: Description;
   /** Checks a return from a file and puts it on the screen. It throws if it can't be used. */
-  onOpen: (copy: Copy) => Promise<void>;
+  onOpen: (saved: Saved) => Promise<void>;
 };
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function Copies({ copy, description, onOpen }: Props) {
+export function Copies({ saved, description, onOpen }: Props) {
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [chosen, setChosen] = useState<string>();
@@ -22,7 +23,7 @@ export function Copies({ copy, description, onOpen }: Props) {
   const [problem, setProblem] = useState<string>();
   const [done, setDone] = useState<string>();
   const picker = useRef<HTMLInputElement>(null);
-  const { year } = copy.saved;
+  const { year } = saved;
 
   const attempt = async (work: () => Promise<string | undefined>) => {
     setBusy(true);
@@ -40,7 +41,7 @@ export function Copies({ copy, description, onOpen }: Props) {
     event.preventDefault();
     void attempt(async () => {
       if (first !== second) throw new Error("The two passphrases are different.");
-      download(`henry-tax-${year}.henrytax`, await lock(copy, first), "application/json");
+      download(`henry-tax-${year}.henrytax`, await lock(saved, first), "application/json");
       setFirst("");
       setSecond("");
       return "Saved. Keep the passphrase somewhere safe: nobody can open the file without it.";
@@ -84,7 +85,7 @@ export function Copies({ copy, description, onOpen }: Props) {
           disabled={busy}
           onClick={() => {
             if (!window.confirm("Anyone who gets this file can read every answer in it. It leaves out names, addresses, Social Security numbers and bank details. Save it without encryption?")) return;
-            download(`henry-tax-${year}.json`, plain(copy, description), "application/json");
+            download(`henry-tax-${year}.json`, plain(saved, description), "application/json");
           }}
         >
           Save without encryption, for a script or an assistant

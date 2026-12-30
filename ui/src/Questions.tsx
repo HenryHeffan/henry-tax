@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { AnswerFact, Description, Evaluated, FactDescription } from "./engine/generated/types";
 import { placeOf, Question } from "./Question";
+import { HOME } from "./states";
 import { answer, answerTo, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
 
 type Asked = { fact: FactDescription; of: string };
@@ -24,7 +25,7 @@ export function Questions({ description, saved, evaluated, facts, tick, all, onC
   const about = (of: string, kind: string): Asked[] =>
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
-      .filter((fact) => all || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)))
+      .filter((fact) => all || fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)))
       .map((fact) => ({ fact, of }));
   const people = peopleOn(saved);
   // In the order of the screen, with each person's questions together.

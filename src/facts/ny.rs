@@ -1,6 +1,6 @@
 //! What only a New York return needs to know.
 
-use crate::engine::{Money, Person, Return, facts};
+use crate::engine::{Money, Person, Return, codes, facts};
 
 facts! {
     facts.new_york, scope = Return {
@@ -31,23 +31,25 @@ facts! {
     }
 }
 
+codes! {
+    /// How much of the year someone was a New York City resident.
+    CityResidence { AllYear, PartOfYear, No }
+}
+
 facts! {
     facts.new_york_person, scope = Person {
-        /// Whether they were a New York State resident for all of the year.
-        #[ask("Were you a New York State resident for the whole year?")]
-        state_resident_all_year: bool,
-        /// Whether they were a New York City resident for all of the year.
-        #[ask("Were you a New York City resident for the whole year?")]
-        city_resident_all_year: bool,
-        /// Whether they were a New York City resident for only part of the year.
-        #[ask("Were you a New York City resident for only part of the year?")]
-        city_resident_part_of_year: bool,
-        /// Whether they had a home in New York City and spent 184 days or more there. That can make
-        /// them a city resident, even when their main home is somewhere else.
-        #[ask("Did you have, or have the use of, an apartment or other living quarters in New York City, and also spend 184 days or more in the city, counting any part of a day?")]
-        city_home_for_184_days: bool,
-        /// Whether they lived or worked in Yonkers.
-        #[ask("Did you live or work in Yonkers at any time in the year?")]
+        /// How much of the year they were a New York City resident.
+        #[ask("Were you a resident of New York City, which is the Bronx, Brooklyn, Manhattan, Queens and Staten Island?")]
+        city_residence: CityResidence,
+        /// Whether there was somewhere for them to live in the city. Only matters to people who
+        /// say that they weren't a resident of it all year.
+        #[ask("Did you have, or have the use of, an apartment or other living quarters in New York City at any time in the year, even if you never stayed there?")]
+        has_city_living_quarters: bool,
+        /// The days they were in the city. Only matters with living quarters there.
+        #[ask("On how many days were you in New York City, counting any part of a day, but not days when you only passed through it by plane, train or bus?")]
+        days_in_city: u32,
+        /// Whether they had anything to do with Yonkers.
+        #[ask("Did you live or work in Yonkers, or have the use of living quarters there, at any time in the year?")]
         lived_or_worked_in_yonkers: bool,
     }
 }
