@@ -172,7 +172,8 @@ impl Placed {
     /// One record for each item, and more for an item whose rows go on.
     fn records(&mut self, filer: &Filer, records: &Records) {
         let mut lists = filer.ruleset.lists().iter().map(|list| list.scope);
-        let scope = lists.find(|scope| matches!(scope, Scope::Item(key) if key.as_str() == records.list));
+        let scope =
+            lists.find(|scope| matches!(scope, Scope::Item(key) if key.as_str() == records.list));
         let Some(scope) = scope.filter(|_| records.per_copy > 0) else {
             return self.problem("records", format!("there is no list `{}`", records.list));
         };
@@ -184,7 +185,9 @@ impl Placed {
         let mut next = 0;
         for item in found.items {
             if let Some(having) = &records.having
-                && self.picked(filer, &item, &having.fact, Some(having), None).is_empty()
+                && self
+                    .picked(filer, &item, &having.fact, Some(having), None)
+                    .is_empty()
             {
                 continue;
             }
@@ -234,7 +237,13 @@ impl Placed {
             for record in first..first + if line.again { taken } else { 1 } {
                 let (copy, at) = place(record);
                 if let Some(field) = fields.get(at) {
-                    self.put(copy, &format!("{}, {}", name(record), line.label), line, field, &value);
+                    self.put(
+                        copy,
+                        &format!("{}, {}", name(record), line.label),
+                        line,
+                        field,
+                        &value,
+                    );
                 }
             }
         }
@@ -363,7 +372,9 @@ impl Line {
         if let Some(longest) = self.longest
             && text.chars().count() > longest
         {
-            return Err(format!("`{text}` is longer than the {longest} characters that fit"));
+            return Err(format!(
+                "`{text}` is longer than the {longest} characters that fit"
+            ));
         }
         // A box that is blank on the paper is blank here.
         Ok((!text.is_empty()).then_some(Put::Text(text)))

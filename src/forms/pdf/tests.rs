@@ -130,3 +130,34 @@ fn numbers_are_read_exactly() {
         assert_eq!(hundredths(text), expected, "{text}");
     }
 }
+
+/// New York's IT-2 for 2023 leaves the size to us, and doesn't give the widths of its font.
+#[test]
+fn text_is_made_to_fit_when_the_form_does_not_say_how_large_it_is() {
+    const IT_2: &[u8] = include_bytes!("../../../forms-src/ny/2023/it2.pdf");
+    // The label beside an amount in box 14, which is 94 points wide.
+    const LABEL: &str = "Page 1 Zone 65";
+    let drawn = |label: &str| -> Result<String, String> {
+        let pdf = fill(IT_2, &[vec![put(LABEL, label)]], None)?;
+        assert_eq!(shown(&pdf), [put(LABEL, label)]);
+        let document = load(&pdf)?;
+        let widget = raw_fields(&document)?[LABEL].widgets[0];
+        let looks = document.get_dictionary(widget).unwrap().get(b"AP").unwrap();
+        let look = resolve(&document, looks)
+            .as_dict()
+            .unwrap()
+            .get(b"N")
+            .unwrap();
+        let look = resolve(&document, look).as_stream().unwrap();
+        let content = look.get_plain_content().unwrap();
+        Ok(String::from_utf8(content).unwrap())
+    };
+    assert!(drawn("DUES").unwrap().contains("/F 1000 Tf"));
+    let long = drawn("NYPFL AND NYSDI 2023").unwrap();
+    assert!(
+        !long.contains("/F 1000 Tf") && !long.contains("/F 600 Tf"),
+        "{long}"
+    );
+    let error = drawn("A LABEL THAT GOES ON AND ON AND ON").unwrap_err();
+    assert!(error.contains("doesn't fit"), "{error}");
+}

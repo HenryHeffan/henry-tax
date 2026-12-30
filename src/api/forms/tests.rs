@@ -23,12 +23,12 @@ const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f8959" "us/2025/f8960"
-    "ny/2023/it201" "ny/2023/it196" "ny/2024/it201" "ny/2024/it196"
-    "ny/2025/it201" "ny/2025/it196"
+    "ny/2023/it201" "ny/2023/it196" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it2" "ny/2024/it1099r"
+    "ny/2025/it201" "ny/2025/it196" "ny/2025/it2" "ny/2025/it1099r"
 };
 
 /// Forms that we can only name, for each year.
-const NAMED_ONLY: [&str; 3] = ["f6251", "it2", "it1099r"];
+const NAMED_ONLY: [&str; 1] = ["f6251"];
 
 fn blank(path: &str) -> &'static [u8] {
     let found = BLANKS.iter().find(|(known, ..)| *known == path);
@@ -351,7 +351,7 @@ fn a_list_fills_one_row_for_each_item() {
     let placed = place(&line(r#""a", "b", "c""#), "");
     let ein = |field: &str, ein: &str| (field.to_owned(), Put::Text(ein.into()));
     assert_eq!(
-        placed.values,
+        placed.copies[0],
         [ein("a", "00-0000001"), ein("b", "00-0000002")]
     );
     assert!(placed.is_ready());
@@ -365,7 +365,7 @@ fn what_a_form_cannot_show_stops_it() {
     let cents =
         r#"{"label": "1", "fact": "facts.w2s.wages", "field": ["a", "b"], "format": "dollars"}"#;
     let placed = place(cents, "");
-    assert_eq!(placed.values, []);
+    assert_eq!(placed.copies[0], []);
     assert_eq!(
         placed.problems[0],
         "1: 52316.45 has cents, and the form takes whole dollars"
@@ -383,9 +383,9 @@ fn a_line_can_be_blank_without_another_fact() {
     };
     // Nothing is refunded on this return.
     let zero = ("a".to_owned(), Put::Text("0".into()));
-    assert_eq!(line("us.agi").values, [zero]);
+    assert_eq!(line("us.agi").copies[0], [zero]);
     let without = line("us.refund");
-    assert!(without.values.is_empty() && without.is_ready());
+    assert!(without.copies[0].is_empty() && without.is_ready());
     assert!(!line("us.nothing").is_ready());
 }
 
@@ -428,15 +428,18 @@ fn a_spouse_and_a_whole_form_can_be_left_out() {
             r#"{{"label": "1", "fact": "facts.person.birth_date", "person": {number}, "field": "a", "format": "date"}}"#
         )
     };
-    assert_eq!(place(&person(1), "").values.len(), 1);
+    assert_eq!(place(&person(1), "").copies[0].len(), 1);
     let nobody = place(&person(2), "");
-    assert!(nobody.values.is_empty() && nobody.is_ready());
+    assert!(nobody.copies[0].is_empty() && nobody.is_ready());
 
     let needed = |fact: &str| place(&person(1), &format!(r#", "needed_if": "{fact}""#));
     let left_out = needed("facts.has_foreign_accounts");
-    assert_eq!((left_out.needed, left_out.values.len()), (Some(false), 0));
+    assert_eq!(
+        (left_out.needed, left_out.copies.concat().len()),
+        (Some(false), 0)
+    );
     let filed = needed("ny.city.resident");
-    assert_eq!((filed.needed, filed.values.len()), (Some(true), 1));
+    assert_eq!((filed.needed, filed.copies[0].len()), (Some(true), 1));
     assert_eq!(needed("us.agi").needed, None);
 }
 

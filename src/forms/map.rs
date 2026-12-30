@@ -164,7 +164,10 @@ impl FormMap {
     pub fn facts(self) -> impl Iterator<Item = String> {
         let records = self.records.into_iter();
         let in_records = records.flat_map(|records| {
-            let picks = records.lines.iter().flat_map(|line| [&line.only, &line.except]);
+            let picks = records
+                .lines
+                .iter()
+                .flat_map(|line| [&line.only, &line.except]);
             let picks = picks.chain([&records.having]).flatten();
             let picks: Vec<_> = picks.map(|pick| pick.fact.clone()).collect();
             let shown = records.lines.into_iter().map(|line| line.fact);

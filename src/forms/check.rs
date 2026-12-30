@@ -63,10 +63,10 @@ impl Form {
                     }
                 }
             }
-            let names = match &line.field {
-                Place::One(name) => std::slice::from_ref(name),
-                Place::Rows(names) => names,
-                Place::RowsInRecords(names) => &names.concat(),
+            let names: Vec<&String> = match &line.field {
+                Place::One(name) => vec![name],
+                Place::Rows(names) => names.iter().collect(),
+                Place::RowsInRecords(names) => names.iter().flatten().collect(),
             };
             for name in names {
                 match fields.get(name).map(|field| &field.kind) {

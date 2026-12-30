@@ -114,7 +114,9 @@ fn add_copy(document: &mut Document, mut copy: Document, number: usize) -> Resul
     let form = copy.get_dictionary(form_id(&copy)?).map_err(text)?;
     let fields = references(&copy, form, b"Fields");
 
-    let tree = document.catalog().and_then(|catalog| catalog.get(b"Pages")?.as_reference());
+    let tree = document
+        .catalog()
+        .and_then(|catalog| catalog.get(b"Pages")?.as_reference());
     let tree = tree.map_err(text)?;
     for page in &pages {
         // What a page inherits stays behind with the pages it was inside.
@@ -149,7 +151,12 @@ fn add_copy(document: &mut Document, mut copy: Document, number: usize) -> Resul
 }
 
 /// Adds references to the end of an array.
-fn append(document: &mut Document, id: ObjectId, key: &str, new: &[ObjectId]) -> Result<(), String> {
+fn append(
+    document: &mut Document,
+    id: ObjectId,
+    key: &str,
+    new: &[ObjectId],
+) -> Result<(), String> {
     let list = document.get_dictionary(id).map_err(text)?;
     let mut list = references(document, list, key.as_bytes());
     list.extend(new);
@@ -405,7 +412,8 @@ struct Style {
     /// The width of each character, from `first`, in hundred-thousandths of the font's size.
     widths: Vec<i64>,
     first: i64,
-    size: i64,
+    /// `None` if the form leaves it to whoever fills it in, to fit the field.
+    size: Option<i64>,
     /// Everything else in the field's default look, which is its color.
     color: String,
     /// 0 is left, 1 is the middle and 2 is right.
@@ -414,6 +422,9 @@ struct Style {
 
 /// The space between a field's edge and its text.
 const PADDING: i64 = 200;
+
+/// The largest and smallest text for a field that doesn't say how large its text is.
+const FITTED: (i64, i64) = (1_000, 600);
 
 impl Style {
     /// The look that the form's designer chose for the field.
@@ -429,17 +440,29 @@ impl Style {
             .and_then(|found| <[&str; 3]>::try_from(found).ok())
             .ok_or("doesn't say which font to use")?;
         let color = look.replacen(&[font, size, "Tf"].join(" "), "", 1);
-        let size = hundredths(size).filter(|size| *size > 0);
+        let size = hundredths(size).filter(|size| *size >= 0);
         let size = size.ok_or("doesn't say how large its text is")?;
+        // In a PDF, 0 means any size that fits.
+        let size = Some(size).filter(|size| *size > 0);
 
         let fonts = form.get(b"DR").and_then(|all| {
             let all = resolve(document, all).as_dict()?;
             resolve(document, all.get(b"Font")?).as_dict()
         });
         let name = font.trim_start_matches('/');
-        let font = fonts.and_then(|fonts| fonts.get(name.as_bytes()));
+        let fonts = fonts.map_err(|_| "the form doesn't have any fonts")?;
+        let font = fonts.get(name.as_bytes());
         let font = font.map_err(|_| format!("the form doesn't have the font `{name}`"))?;
         let about = resolve(document, font).as_dict().map_err(text)?;
+        // Every viewer has Helvetica, so a PDF can leave out its widths. Arial has the same ones.
+        let is_helvetica = name_of(about, b"BaseFont").as_deref() == Some("Helvetica");
+        let arial = (is_helvetica && !about.has(b"Widths"))
+            .then(|| fonts.get(b"Arial").ok())
+            .flatten();
+        let (font, about) = match arial {
+            Some(arial) => (arial, resolve(document, arial).as_dict().map_err(text)?),
+            None => (font, about),
+        };
         let widths = about.get(b"Widths").map(|widths| resolve(document, widths));
         let widths = widths
             .and_then(Object::as_array)
@@ -460,14 +483,27 @@ impl Style {
         })
     }
 
-    fn width(&self, bytes: &[u8]) -> Result<i64, String> {
+    /// The size for text that has to fit in a field.
+    fn fitted(&self, bytes: &[u8], width: i64, height: i64) -> Result<i64, String> {
+        if let Some(size) = self.size {
+            return Ok(size);
+        }
+        let (largest, smallest) = FITTED;
+        let high = largest.min(height * 8 / 10);
+        let room = (width - 2 * PADDING).max(0);
+        // How wide the text is at a size of 1,000 points.
+        let wide = self.width(bytes, 100_000)?.max(1);
+        Ok(high.min(room * 100_000 / wide).max(smallest))
+    }
+
+    fn width(&self, bytes: &[u8], size: i64) -> Result<i64, String> {
         let mut total = 0;
         for byte in bytes {
             let at = usize::try_from(i64::from(*byte) - self.first).ok();
             let width = at.and_then(|at| self.widths.get(at));
             total += width.ok_or("the font doesn't have one of the characters")?;
         }
-        Ok(total * self.size / 100_000)
+        Ok(total * size / 100_000)
     }
 
     /// The drawing commands. `cells` splits the field into that many places for one character each.
@@ -478,17 +514,18 @@ impl Style {
         height: i64,
         cells: Option<i64>,
     ) -> Result<Vec<u8>, String> {
+        let size = self.fitted(bytes, width, height)?;
         // Capitals and digits are about seven tenths of a font's size.
-        let baseline = (height - self.size * 7 / 10) / 2;
+        let baseline = (height - size * 7 / 10) / 2;
         let mut places = Vec::new();
         if let Some(cells) = cells.filter(|cells| *cells > 0) {
             for (cell, byte) in (0_i64..).zip(bytes) {
                 let middle = width * (2 * cell + 1) / (2 * cells);
                 let letter = std::slice::from_ref(byte);
-                places.push((middle - self.width(letter)? / 2, letter));
+                places.push((middle - self.width(letter, size)? / 2, letter));
             }
         } else {
-            let room = width - 2 * PADDING - self.width(bytes)?;
+            let room = width - 2 * PADDING - self.width(bytes, size)?;
             if room < 0 {
                 return Err(format!("`{}` doesn't fit", from_latin_1(bytes)));
             }
@@ -499,7 +536,7 @@ impl Style {
             };
             places.push((PADDING + from, bytes));
         }
-        let (color, size) = (self.color.trim(), self.size);
+        let color = self.color.trim();
         let mut content = format!("q BT {color} /F {size} Tf\n").into_bytes();
         for (x, bytes) in places {
             content.extend(format!("1 0 0 1 {x} {baseline} Tm <").bytes());

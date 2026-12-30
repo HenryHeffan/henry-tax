@@ -4,6 +4,7 @@
 //! year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
 //! for it. A federal gap stops this one too when it changes something that New York uses.
 
+mod copies;
 mod detect;
 mod gaps;
 mod itemized;
@@ -15,6 +16,7 @@ mod retirement;
 mod state;
 
 use crate::engine::{Module, Money, Person, Return, facts};
+use crate::facts::{RetirementForms, W2s, retirement_forms, w2s};
 
 facts! {
     ny, scope = Return {
@@ -153,6 +155,62 @@ facts! {
     }
 }
 
+// New York's copies of these forms take whole dollars, and the forms themselves have cents.
+facts! {
+    ny.w2, scope = W2s {
+        /// Federal wages on a W-2, in whole dollars.
+        wages: Money,
+    }
+}
+
+facts! {
+    ny.w2_coded, scope = w2s::Coded {
+        /// An amount in box 12, in whole dollars.
+        amount: Money,
+    }
+}
+
+facts! {
+    ny.w2_other, scope = w2s::Other {
+        /// An amount in box 14, in whole dollars.
+        amount: Money,
+    }
+}
+
+facts! {
+    ny.w2_state, scope = w2s::States {
+        /// One state's wages, in whole dollars.
+        wages: Money,
+        /// One state's tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
+facts! {
+    ny.w2_locality, scope = w2s::Localities {
+        /// One place's wages, in whole dollars.
+        wages: Money,
+        /// One place's tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
+facts! {
+    ny.retirement_form, scope = RetirementForms {
+        /// The payment on a 1099-R, in whole dollars.
+        gross: Money,
+        /// The taxable part, in whole dollars.
+        taxable: Money,
+    }
+}
+
+facts! {
+    ny.retirement_form_state, scope = retirement_forms::States {
+        /// One state's tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
 facts! {
     ny.found, scope = Return {
         /// Whether anyone lived outside New York State at any time.
@@ -212,6 +270,13 @@ pub const MODULE: Module = Module {
         person::FACTS,
         city::FACTS,
         needs::FACTS,
+        w2::FACTS,
+        w2_coded::FACTS,
+        w2_other::FACTS,
+        w2_state::FACTS,
+        w2_locality::FACTS,
+        retirement_form::FACTS,
+        retirement_form_state::FACTS,
         found::FACTS,
         unhandled::FACTS,
     ],
@@ -221,6 +286,7 @@ pub const MODULE: Module = Module {
         local::RULES,
         payments::RULES,
         paperwork::RULES,
+        copies::RULES,
         retirement::RULES,
         detect::RULES,
         gaps::RULES,
