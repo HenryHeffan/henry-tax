@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-ny-2024-found-one-dollar-over-ny-limit",
+  "id": "us-ny-2024-found-blind",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040 line 12, 2024 Form IT-201 and its instructions (lines 28, 33 and 39)",
+  "source": "2024 Form 1040 line 12 and its instructions, 2024 Form IT-201 instructions",
   "worked_by": "case-writer-1",
-  "note": "Blind, with New York AGI one dollar over the limit after taking off US bond interest.",
+  "note": "Blind, but not old enough to count as 65. Nothing else stops the return.",
   "household": {
     "returns": [
       {
@@ -44,7 +44,8 @@
         "new_york_person.city_resident_part_of_year": false,
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": false
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false
       }
     ],
     "w2s": {
@@ -230,11 +231,6 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
-    },
-    {
-      "fact": "ny.found.high_income",
-      "value": true,
-      "working": "IT-201 line 39 instructions: wages 106,900.40, rounded to 106,900, + interest 750.60 + 500.00 = 1,250.60, rounded to 1,251, = federal AGI of 108,151; - 500 of US bond interest = New York AGI of 107,651, over 107,650"
     }
   ]
 }

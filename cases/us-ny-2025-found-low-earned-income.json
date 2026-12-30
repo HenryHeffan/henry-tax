@@ -44,7 +44,8 @@
         "new_york_person.city_resident_part_of_year": false,
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": true
+        "new_york_person.city_home_for_184_days": true,
+        "had_foreign_government_pay": false
       }
     ],
     "w2s": {
@@ -220,11 +221,6 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
-    },
-    {
-      "fact": "ny.found.high_income",
-      "value": false,
-      "working": "IT-201 line 39 instructions: New York AGI is not more than 107,650"
     }
   ]
 }

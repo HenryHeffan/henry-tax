@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (lines 28 to 80), and the 2023 New York State and City tax tables",
   "worked_by": "case-writer-1",
-  "note": "New York AGI is exactly 107,650, the most for which the rate schedule applies. Retirement deferrals are exactly the limit, and federal taxable income is on the edge of a table row.",
+  "note": "New York AGI is exactly 107,650, the most for which no tax computation worksheet applies. Retirement deferrals are exactly the limit, and federal taxable income is on the edge of a table row.",
   "household": {
     "returns": [
       {
@@ -44,7 +44,8 @@
         "new_york_person.city_resident_part_of_year": false,
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": true
+        "new_york_person.city_home_for_184_days": true,
+        "had_foreign_government_pay": false
       }
     ],
     "w2s": {
@@ -228,6 +229,11 @@
       "working": "IT-201 line 39: taxable income is 65,000 or more, so the New York State tax rate schedule for 2023, single: 4,271 + 0.06 x (99,650 - 80,650) = 5,411"
     },
     {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 107,650 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
       "fact": "ny.household_credit",
       "value": "0",
       "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 107,650 is over 28,000, no credit"
@@ -396,11 +402,6 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
-    },
-    {
-      "fact": "ny.found.high_income",
-      "value": false,
-      "working": "IT-201 line 39 instructions: New York AGI is exactly 107,650, not more than it"
     },
     {
       "fact": "ny.found.possible_city_resident",

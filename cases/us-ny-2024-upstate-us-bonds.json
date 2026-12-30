@@ -44,7 +44,8 @@
         "new_york_person.city_resident_part_of_year": false,
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": false
+        "new_york_person.city_home_for_184_days": false,
+        "had_foreign_government_pay": false
       }
     ],
     "w2s": {
@@ -227,6 +228,11 @@
       "working": "IT-201 line 39: taxable income is 65,000 or more, so the New York State tax rate schedule for 2024, single: 600 + 0.055 x (65,000 - 13,900) = 3,410.5, rounded to 3,411"
     },
     {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 73,000 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
       "fact": "ny.household_credit",
       "value": "0",
       "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 75,400 is over 28,000, no credit"
@@ -395,11 +401,6 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
-    },
-    {
-      "fact": "ny.found.high_income",
-      "value": false,
-      "working": "IT-201 line 39 instructions: New York AGI is not more than 107,650"
     },
     {
       "fact": "ny.found.possible_city_resident",

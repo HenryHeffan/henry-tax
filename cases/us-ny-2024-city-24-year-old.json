@@ -44,7 +44,8 @@
         "new_york_person.city_resident_part_of_year": false,
         "new_york_person.lived_or_worked_in_yonkers": false,
         "had_church_pay": false,
-        "new_york_person.city_home_for_184_days": true
+        "new_york_person.city_home_for_184_days": true,
+        "had_foreign_government_pay": false
       }
     ],
     "w2s": {
@@ -217,6 +218,11 @@
       "working": "IT-201 line 39: 2024 New York State Tax Table. Table row 4,500 to 4,550, single column: 181"
     },
     {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 12,500 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
       "fact": "ny.household_credit",
       "value": "45",
       "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 12,500 is over 7,000 but not over 20,000"
@@ -385,11 +391,6 @@
       "fact": "ny.found.withheld_from_interest",
       "value": false,
       "working": "Form 1099-INT box 17 is blank"
-    },
-    {
-      "fact": "ny.found.high_income",
-      "value": false,
-      "working": "IT-201 line 39 instructions: New York AGI is not more than 107,650"
     },
     {
       "fact": "ny.found.possible_city_resident",
