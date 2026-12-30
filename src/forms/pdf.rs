@@ -423,8 +423,11 @@ struct Style {
 /// The space between a field's edge and its text.
 const PADDING: i64 = 200;
 
-/// The largest and smallest text for a field that doesn't say how large its text is.
-const FITTED: (i64, i64) = (1_000, 600);
+/// The largest text for a field that doesn't say how large its text is.
+const LARGEST: i64 = 1_000;
+
+/// Text that is too wide is made smaller, but not smaller than this.
+const SMALLEST: i64 = 400;
 
 impl Style {
     /// The look that the form's designer chose for the field.
@@ -485,15 +488,11 @@ impl Style {
 
     /// The size for text that has to fit in a field.
     fn fitted(&self, bytes: &[u8], width: i64, height: i64) -> Result<i64, String> {
-        if let Some(size) = self.size {
-            return Ok(size);
-        }
-        let (largest, smallest) = FITTED;
-        let high = largest.min(height * 8 / 10);
+        let largest = self.size.unwrap_or(LARGEST.min(height * 8 / 10));
         let room = (width - 2 * PADDING).max(0);
         // How wide the text is at a size of 1,000 points.
         let wide = self.width(bytes, 100_000)?.max(1);
-        Ok(high.min(room * 100_000 / wide).max(smallest))
+        Ok(largest.min((room * 100_000 / wide).max(SMALLEST)))
     }
 
     fn width(&self, bytes: &[u8], size: i64) -> Result<i64, String> {
@@ -514,7 +513,10 @@ impl Style {
         height: i64,
         cells: Option<i64>,
     ) -> Result<Vec<u8>, String> {
-        let size = self.fitted(bytes, width, height)?;
+        let size = match (cells, self.size) {
+            (Some(_), Some(size)) => size,
+            _ => self.fitted(bytes, width, height)?,
+        };
         // Capitals and digits are about seven tenths of a font's size.
         let baseline = (height - size * 7 / 10) / 2;
         let mut places = Vec::new();
@@ -658,7 +660,7 @@ fn hundredths(number: &str) -> Option<i64> {
 }
 
 /// Text for a field. For these characters, the encodings of the field and of its font agree.
-fn to_latin_1(text: &str) -> Result<Vec<u8>, String> {
+pub fn to_latin_1(text: &str) -> Result<Vec<u8>, String> {
     let byte = |letter: char| match letter {
         ' '..='~' | '\u{a1}'..='\u{ac}' | '\u{ae}'..='\u{ff}' => u8::try_from(letter).ok(),
         _ => None,

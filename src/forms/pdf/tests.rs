@@ -158,6 +158,6 @@ fn text_is_made_to_fit_when_the_form_does_not_say_how_large_it_is() {
         !long.contains("/F 1000 Tf") && !long.contains("/F 600 Tf"),
         "{long}"
     );
-    let error = drawn("A LABEL THAT GOES ON AND ON AND ON").unwrap_err();
+    let error = drawn(&"A LABEL THAT GOES ON ".repeat(3)).unwrap_err();
     assert!(error.contains("doesn't fit"), "{error}");
 }

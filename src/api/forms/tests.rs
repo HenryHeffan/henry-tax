@@ -515,6 +515,72 @@ fn a_w2_goes_on_in_another_record_and_others_on_another_copy() {
     assert!(above.len() > 5, "{above:?}");
 }
 
+/// A form that is ready can always be made, whatever was typed.
+#[test]
+fn any_text_is_written_or_reported() {
+    let with_label = |year: u16, label: &str| {
+        let case = match year {
+            2023 => include_str!("../../../cases/us-ny-2023-city-two-jobs.json"),
+            2024 => include_str!("../../../cases/us-ny-2024-city-two-jobs.json"),
+            _ => TWO_JOBS_2025,
+        };
+        let mut with: Reply = serde_json::from_str(&saved(case)).unwrap();
+        with["household"]["w2s"]["items"][0]["other"]["items"] = serde_json::json!([
+            { "id": "o1", "kind": "FamilyLeaveInsurance", "label": label, "amount": "9.00" }
+        ]);
+        with.to_string()
+    };
+    let widest = "W".repeat(20);
+    for year in [2023, 2024, 2025] {
+        let make = |saved: &str| {
+            let blank = blank(&format!("ny/{year}/it2"));
+            pdf(saved, "it2", "return/r1", false, blank)
+        };
+        for (label, written) in [
+            ("NY PAID FAMILY LEAVE", "NY PAID FAMILY LEAVE"),
+            (widest.as_str(), widest.as_str()),
+            ("NY PFL \u{2013} EE\u{2019}S", "NY PFL - EE'S"),
+        ] {
+            let with = with_label(year, label);
+            assert_eq!(status(&with, "it2")["ready"], true, "{year} {label}");
+            let all = shown(&make(&with).unwrap(), "");
+            assert!(
+                all.iter().any(|(_, text)| text == written),
+                "{year} {label}"
+            );
+        }
+        for (label, problem) in [
+            ("NEW YORK PAID FAMILY LEAVE", "so shorten it"),
+            ("\u{4e00}", "so type it another way"),
+        ] {
+            let with = with_label(year, label);
+            let status = status(&with, "it2");
+            assert_eq!(status["ready"], false, "{year} {label}");
+            assert!(status.to_string().contains(problem), "{status}");
+            assert!(make(&with).is_err());
+        }
+    }
+
+    let case = include_str!("../../../cases/us-ny-2024-retired-four-withheld-1099rs.json");
+    let mut with: Reply = serde_json::from_str(&saved(case)).unwrap();
+    for form in with["household"]["retirement_forms"]["items"]
+        .as_array_mut()
+        .unwrap()
+    {
+        form["payer"] = "W".repeat(65).into();
+    }
+    let with = with.to_string();
+    assert_eq!(status(&with, "it1099r")["ready"], true);
+    pdf(
+        &with,
+        "it1099r",
+        "return/r1",
+        false,
+        blank("ny/2024/it1099r"),
+    )
+    .unwrap();
+}
+
 /// What these cases say each record shows, and that a 1099-R without New York tax has none.
 #[test]
 fn records_match_the_cases() {

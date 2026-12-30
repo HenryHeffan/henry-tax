@@ -1067,7 +1067,7 @@ The default applies until someone decides otherwise.
 | Who can merge | The project owner, plus one or two maintainers | Before outside contributors join |
 | Hosting | GitHub Pages | F9 |
 | Losses ending in exactly 50 cents | Round by size, so -10.50 becomes -11 | The first rule that puts a loss on a line |
-| New York tax withheld on several forms | Line 72 of IT-201 adds the cents first and rounds the total. The attached IT-2s round each amount, and their instructions say to add up those, so line 72 can differ from them by a dollar or so | Before the first public release |
+| New York tax withheld on several forms | Lines 72 and 73 of IT-201 add the cents first and round the total, like every other line. The instructions of IT-2 and IT-1099-R say to add up the amounts on those forms, which are already rounded, so the lines can differ from them by a dollar or so. We found no New York instruction to add the cents first | Before the first public release |
 | Name | henry-tax, for the crate, npm package and app | Before the first public release |
 
 ### Sources

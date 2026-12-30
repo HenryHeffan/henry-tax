@@ -19,7 +19,7 @@
       {"fact": "facts.retirement_forms.roth_rollover", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
     ],
-    "by_hand": "The recipient\u2019s number, which is the Social Security number of {whose}. The payer\u2019s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11 and 16, if they aren\u2019t blank on the 1099-R. Mark the boxes for a total distribution and a corrected form if they are marked on it"
+    "by_hand": "The recipient\u2019s number, which is the Social Security number of {whose}. The payer\u2019s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11, 16, 18 and 19, if they aren\u2019t blank on the 1099-R. Mark the boxes for a total distribution and a corrected form if they are marked on it"
   },
   "by_hand": [
     {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy"}

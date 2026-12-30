@@ -1,7 +1,7 @@
 //! Puts the facts about one return on a form, as its map says.
 
 use super::map::{Answer, ByHand, FormMap, Format, Line, Pick, Place, Records};
-use super::pdf::Put;
+use super::pdf::{Put, to_latin_1};
 use crate::engine::{
     Blocked, Evaluation, FactInfo, FactRef, Money, Ruleset, Scope, Source, Subject, TaxReturn,
     Value,
@@ -343,7 +343,7 @@ impl Line {
                 })?;
                 dollars.to_owned()
             }
-            (Format::Text, Value::Text(text)) => text.clone(),
+            (Format::Text, Value::Text(text)) => plain(text),
             (Format::Text, Value::Code(code)) => match &self.words {
                 None => (*code).to_owned(),
                 Some(words) => words
@@ -376,12 +376,25 @@ impl Line {
             && text.chars().count() > longest
         {
             return Err(format!(
-                "`{text}` is longer than the {longest} characters that fit"
+                "`{text}` is longer than the {longest} characters that fit, so shorten it"
             ));
         }
+        to_latin_1(&text).map_err(|error| format!("`{text}`: {error}, so type it another way"))?;
         // A box that is blank on the paper is blank here.
         Ok((!text.is_empty()).then_some(Put::Text(text)))
     }
+}
+
+/// Text with the quotes and dashes that forms can show, because many keyboards change them.
+fn plain(text: &str) -> String {
+    let letters = text.trim().chars().map(|letter| match letter {
+        '\u{2018}' | '\u{2019}' => '\'',
+        '\u{201c}' | '\u{201d}' => '"',
+        '\u{2010}'..='\u{2015}' => '-',
+        '\u{a0}' => ' ',
+        _ => letter,
+    });
+    letters.collect()
 }
 
 fn is_zero(value: &Value) -> bool {
