@@ -68,6 +68,8 @@ facts! {
         older_or_blind: bool,
         /// Whether the filer was a nonresident alien at any time.
         nonresident: bool,
+        /// Whether the filer may owe self-employment tax on pay from a church.
+        self_employment_tax: bool,
         /// Whether a W-2 has a box we can't handle.
         special_w2_box: bool,
         /// Whether a W-2 has a box 12 code we can't handle.
@@ -104,6 +106,12 @@ facts! {
         nonresident: bool,
         /// Itemized deductions.
         itemizing: bool,
+        /// Self-employment tax on pay from a church.
+        self_employment_tax: bool,
+        /// Alternative minimum tax on incentive stock options.
+        alternative_minimum_tax: bool,
+        /// Repaying a vehicle credit.
+        vehicle_credit_repayment: bool,
         /// A W-2 box.
         special_w2_box: bool,
         /// A W-2 box 12 code.

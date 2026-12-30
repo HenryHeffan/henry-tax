@@ -25,11 +25,14 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::HadMarketplaceInsurance>(false)
         .set::<facts::OwesOtherTaxes>(false)
         .set::<facts::MadeOtherPayments>(false)
+        .set::<facts::KeptIncentiveStock>(false)
+        .set::<facts::TransferredVehicleCredit>(false)
         .set::<facts::HasForeignAccounts>(false)
         .set::<person::BirthDate>(Date::new(1990, 6, 15).unwrap())
         .set::<person::Blind>(false)
         .set::<person::CanBeClaimed>(false)
         .set::<person::NonresidentAlien>(false)
+        .set::<person::HadChurchPay>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
 }
@@ -217,6 +220,18 @@ fn answers_that_stop_the_return() {
         |s| s.set::<facts::HadMarketplaceInsurance>(true),
         "unhandled.marketplace_insurance",
     );
+    stops(
+        |s| s.set::<person::HadChurchPay>(true),
+        "unhandled.self_employment_tax",
+    );
+    stops(
+        |s| s.set::<facts::KeptIncentiveStock>(true),
+        "unhandled.alternative_minimum_tax",
+    );
+    stops(
+        |s| s.set::<facts::TransferredVehicleCredit>(true),
+        "unhandled.vehicle_credit_repayment",
+    );
     stops(|s| s.set::<person::Blind>(true), "unhandled.older_or_blind");
     stops(
         |s| s.set::<person::CanBeClaimed>(true),
@@ -373,6 +388,13 @@ fn deferrals_are_added_together() {
     let separate = with_code(worker(2025), "c1", W2Code::D, half);
     let separate = with_code(separate, "c2", W2Code::G, half);
     assert!(separate.blocked::<Refund>().is_empty());
+    // Its Roth part, code EE, shares that limit.
+    let governmental = with_code(worker(2025), "c1", W2Code::G, half);
+    let governmental = with_code(governmental, "c2", W2Code::EE, half);
+    assert_eq!(
+        governmental.blocked::<Refund>(),
+        [gap("unhandled.excess_deferrals")]
+    );
 }
 
 #[test]
@@ -392,12 +414,12 @@ fn w2_boxes_that_stop_the_return() {
 
     let name = "unhandled.special_w2_code";
     use W2Code::{A, B, C, D, DD, FF, GG, H, HH, II, J, K, L, M, N, P, Q, R, T, V, W, Y, Z};
-    for code in [A, B, H, K, M, N, Q, R, T, W, Z] {
+    for code in [A, B, FF, H, K, M, N, Q, R, T, W, Z] {
         stops(|s| with_code(s, "c1", code, dollar), name);
     }
     let waiver = with_code(worker(2025), "c1", II, dollar);
     assert_eq!(waiver.blocked::<Refund>(), [gap(name)]);
-    for code in [C, D, DD, FF, GG, HH, J, L, P, V, Y] {
+    for code in [C, D, DD, GG, HH, J, L, P, V, Y] {
         let scenario = with_code(worker(2025), "c1", code, dollar);
         assert!(scenario.blocked::<Refund>().is_empty(), "{code:?}");
     }

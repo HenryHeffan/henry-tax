@@ -10,7 +10,7 @@ use super::numbers::{
     CityHouseholdCreditSingle, CitySchoolCredit, CitySchoolCreditIncomeLimit,
     CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit, CityTaxRates, TaxTableLimit,
 };
-use super::unhandled::PartYearCityResident;
+use super::unhandled::{PartYearCityResident, PossibleCityResident};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
     read_all, rule,
@@ -29,9 +29,11 @@ use crate::us::unhandled::{ClaimedBySomeone, OtherStatus};
 fn resident(
     people: List<Person, CityResidentAllYear>,
     part_year: In<PartYearCityResident>,
+    possible: In<PossibleCityResident>,
 ) -> Eval<bool> {
     let all_year = people.any(CityResidentAllYear, |yes| yes);
-    join(all_year, part_year.get()).map(|(all_year, _)| all_year)
+    let gaps = join(part_year.get(), possible.get());
+    join(all_year, gaps).map(|(all_year, _)| all_year)
 }
 
 // Line 47 is New York taxable income, except for some people who itemize.

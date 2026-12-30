@@ -4,7 +4,7 @@ use crate::engine::{Date, Person, Return, choice, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("What is your filing status?")]
+    #[ask("On December 31, were you single (never married, divorced, widowed or legally separated by a court), or which other filing status will you use?")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -13,10 +13,12 @@ choice! {
 facts! {
     facts, scope = Return {
         /// Whether anyone might be a dependent on this return.
-        #[ask("Do you support a child or anyone else who might be your dependent?")]
+        #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
         has_dependents: bool,
         /// Whether there is income other than wages on a W-2 and interest.
-        #[ask("Did you have any other income, such as dividends, sales of stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, or a state tax refund after itemizing?")]
+        // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
+        // Schedule 1, line 8r), which people often don't expect.
+        #[ask("Did you have any other income, such as dividends, sales of stock or crypto, self-employment, tips or wages not on a W-2, retirement or Social Security payments, unemployment, rent, prizes, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, or a state tax refund after itemizing?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
@@ -36,6 +38,13 @@ facts! {
         /// Whether other federal taxes might be due.
         #[ask("Might you owe any other federal tax, such as for a household employee, an early retirement withdrawal, or repaying a credit?")]
         owes_other_taxes: bool,
+        /// Whether incentive stock options were exercised and the shares kept. It can lead to
+        /// alternative minimum tax, and nothing on a W-2 shows it.
+        #[ask("Did you use incentive stock options (ISOs) to buy shares that you still had at the end of the year?")]
+        kept_incentive_stock: bool,
+        /// Whether a vehicle credit was given to the dealer, which may have to be repaid.
+        #[ask("Did you buy a clean vehicle and transfer its tax credit to the dealer, to lower the price?")]
+        transferred_vehicle_credit: bool,
         /// Whether anything was paid other than through withholding.
         #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
         made_other_payments: bool,
@@ -54,10 +63,14 @@ facts! {
         #[ask("Were you legally blind at the end of the year?")]
         blind: bool,
         /// Whether someone else can claim them as a dependent, even if nobody does.
-        #[ask("Can someone else, such as a parent, claim you as a dependent?")]
+        #[ask("Could someone else, such as a parent, claim you as a dependent, even if they chose not to?")]
         can_be_claimed: bool,
         /// Whether they were a nonresident for US tax at any time in the year.
-        #[ask("Were you a nonresident alien for US tax at any time in the year?")]
+        #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are?")]
         nonresident_alien: bool,
+        /// Whether they had pay as clergy, or from a church that doesn't withhold Social Security
+        /// and Medicare tax. They may owe self-employment tax on it.
+        #[ask("Were you paid as a member of the clergy, or by a church or religious organization that didn't withhold Social Security and Medicare tax?")]
+        had_church_pay: bool,
     }
 }

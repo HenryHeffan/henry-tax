@@ -2,7 +2,7 @@
 //!
 //! So far this covers a single person who lived in New York State all year, and either all year
 //! or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
-//! for it. What stops the federal return stops this one too.
+//! for it. A federal gap stops this one too when it changes something that New York uses.
 
 mod detect;
 mod gaps;
@@ -73,6 +73,8 @@ facts! {
         not_resident_all_year: bool,
         /// Whether the filer was a city resident for part of the year.
         part_year_city_resident: bool,
+        /// Whether someone who says they weren't a city resident may count as one.
+        possible_city_resident: bool,
         /// Whether a Yonkers tax might apply.
         yonkers: bool,
         /// Whether a W-2 is from another state.
@@ -93,6 +95,8 @@ facts! {
         not_resident_all_year: bool,
         /// Someone who was a city resident for part of the year.
         part_year_city_resident: bool,
+        /// Someone who may count as a city resident.
+        possible_city_resident: bool,
         /// Yonkers taxes.
         yonkers: bool,
         /// Income from another state.

@@ -117,6 +117,33 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::SelfEmploymentTax,
+    years = 2023..,
+    applies_if = found::SelfEmploymentTax,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "We can't work out self-employment tax on pay from a church yet.",
+}
+
+unsupported! {
+    fact = unhandled::AlternativeMinimumTax,
+    years = 2023..,
+    applies_if = facts::KeptIncentiveStock,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "Keeping shares from incentive stock options can lead to alternative minimum tax, which we can't work out yet.",
+}
+
+unsupported! {
+    fact = unhandled::VehicleCreditRepayment,
+    years = 2023..,
+    applies_if = facts::TransferredVehicleCredit,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "A vehicle credit that went to the dealer may have to be repaid, which we can't work out yet.",
+}
+
+unsupported! {
     fact = unhandled::Itemizing,
     years = 2023..,
     applies_if = facts::Itemizes,
@@ -237,6 +264,9 @@ pub const RULES: &[Rule] = &[
     CLAIMED_BY_SOMEONE,
     OLDER_OR_BLIND,
     NONRESIDENT,
+    SELF_EMPLOYMENT_TAX,
+    ALTERNATIVE_MINIMUM_TAX,
+    VEHICLE_CREDIT_REPAYMENT,
     ITEMIZING,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,

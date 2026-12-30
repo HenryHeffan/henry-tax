@@ -4,7 +4,8 @@ use std::num::NonZeroU32;
 
 use super::numbers::{TaxRates, TaxTableLimit};
 use super::unhandled::{
-    ChildWithInvestmentIncome, Dependents, HighIncome, MarketplaceInsurance, OtherStatus,
+    AlternativeMinimumTax, ChildWithInvestmentIncome, Dependents, HighIncome, MarketplaceInsurance,
+    OtherStatus, VehicleCreditRepayment,
 };
 use super::{IncomeTax, NonrefundableCredits, OtherTaxes, TaxableIncome, TotalTax};
 use crate::engine::{
@@ -66,6 +67,7 @@ fn middle_of_row(taxable: Money) -> Money {
     years = 2023..,
     cite = "Form 1040, lines 16 to 24",
 )]
+#[expect(clippy::too_many_arguments, reason = "most only stop the return")]
 fn total_tax(
     income_tax: In<IncomeTax>,
     credits: In<NonrefundableCredits>,
@@ -73,6 +75,8 @@ fn total_tax(
     dependents: In<Dependents>,
     high_income: In<HighIncome>,
     marketplace: In<MarketplaceInsurance>,
+    minimum_tax: In<AlternativeMinimumTax>,
+    vehicle: In<VehicleCreditRepayment>,
 ) -> Eval<Money> {
     let (income_tax, credits, other, ..) = read_all!(
         income_tax,
@@ -80,7 +84,9 @@ fn total_tax(
         other,
         dependents,
         high_income,
-        marketplace
+        marketplace,
+        minimum_tax,
+        vehicle
     )?;
     Ok((income_tax - credits).max(Money::ZERO) + other)
 }

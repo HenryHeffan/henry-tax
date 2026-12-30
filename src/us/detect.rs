@@ -2,8 +2,8 @@
 
 use super::found::{
     ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals, ExcessSocialSecurity, HighIncome,
-    LowEarnedIncome, Nonresident, OlderOrBlind, OtherStatus, SpecialInterest, SpecialW2Box,
-    SpecialW2Code, UnexplainedW2Amount,
+    LowEarnedIncome, Nonresident, OlderOrBlind, OtherStatus, SelfEmploymentTax, SpecialInterest,
+    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::numbers::{
     AdditionalMedicareTaxThreshold, BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65,
@@ -15,7 +15,7 @@ use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
     rule,
 };
-use crate::facts::person::{BirthDate, Blind, CanBeClaimed, NonresidentAlien};
+use crate::facts::person::{BirthDate, Blind, CanBeClaimed, HadChurchPay, NonresidentAlien};
 use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
 use crate::facts::{
@@ -71,6 +71,17 @@ fn nonresident(people: List<Person, NonresidentAlien>) -> Eval<bool> {
     people.any(NonresidentAlien, |yes| yes)
 }
 
+#[rule(
+    fact = SelfEmploymentTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Publication 517, Social Security Coverage; \
+            Instructions for Form 1040, Schedule 2, line 4",
+)]
+fn self_employment_tax(people: List<Person, HadChurchPay>) -> Eval<bool> {
+    people.any(HadChurchPay, |yes| yes)
+}
+
 // Box 8 needs Form 4137, box 10 Form 2441 and a statutory employee Schedule C. Box 11 can mean
 // that part of box 1 belongs on a different line.
 #[rule(
@@ -102,12 +113,13 @@ fn filled(amount: Money) -> bool {
     fact = SpecialW2Code,
     scope = Return,
     years = 2023..,
-    cite = "Form W-2, Instructions for Employee, box 12",
+    cite = "Form W-2, Instructions for Employee, box 12; Notice 2017-67",
 )]
+// Code FF is only tax-free for months with minimum essential coverage, which we don't ask about.
 fn special_w2_code(coded: List<w2s::Coded, Code>) -> Eval<bool> {
-    use W2Code::{A, B, H, II, K, M, N, Q, R, T, W, Z};
+    use W2Code::{A, B, FF, H, II, K, M, N, Q, R, T, W, Z};
     coded.any(Code, |code| {
-        matches!(code, A | B | H | II | K | M | N | Q | R | T | W | Z)
+        matches!(code, A | B | FF | H | II | K | M | N | Q | R | T | W | Z)
     })
 }
 
@@ -121,12 +133,15 @@ fn unexplained_w2_amount(other: List<w2s::Other, Kind>) -> Eval<bool> {
     other.any(Kind, |kind| kind == Box14Kind::SomethingElse)
 }
 
+// Codes G and EE are both for section 457 plans, which have a limit of their own. The W-2 also
+// lists EE with the shared limit, so it counts towards both.
 // People over 50 may have a higher limit, which we don't work out. It stops them too.
 #[rule(
     fact = ExcessDeferrals,
     scope = Return,
     years = 2023..,
-    cite = "Form W-2, Instructions for Employee, box 12",
+    cite = "Form W-2, Instructions for Employee, box 12; \
+            Publication 525, Limit for deferrals under section 457 plans",
 )]
 fn excess_deferrals(
     limit: Param<ElectiveDeferralLimit>,
@@ -139,7 +154,7 @@ fn excess_deferrals(
     let (limit, simple_limit) = read_all!(limit, simple_limit)?;
     let most = most.only(Code, |code| matches!(code, D | E | F | S | AA | BB | EE));
     let simple = simple.only(Code, |code| code == S);
-    let governmental = governmental.only(Code, |code| code == G);
+    let governmental = governmental.only(Code, |code| matches!(code, G | EE));
     any_known([
         most.sum(Amount).map(|total| total > limit),
         simple.sum(Amount).map(|total| total > simple_limit),
@@ -175,7 +190,7 @@ outcomes! {
         BB => EXCESS_DEFERRALS,
         DD => "The form says it isn't taxable.",
         EE => EXCESS_DEFERRALS,
-        FF => "It only affects the credit for Marketplace insurance, which stops the return.",
+        FF => SPECIAL_W2_CODE,
         GG => "It is already in box 1.",
         HH => "It isn't income until the deferral ends.",
         II => SPECIAL_W2_CODE,
@@ -305,6 +320,7 @@ pub const RULES: &[Rule] = &[
     CLAIMED_BY_SOMEONE,
     OLDER_OR_BLIND,
     NONRESIDENT,
+    SELF_EMPLOYMENT_TAX,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,
     UNEXPLAINED_W2_AMOUNT,

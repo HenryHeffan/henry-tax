@@ -21,6 +21,7 @@ fn new_yorker(scenario: Scenario, city: bool) -> Scenario {
         .set::<new_york_person::StateResidentAllYear>(true)
         .set::<new_york_person::CityResidentAllYear>(city)
         .set::<new_york_person::CityResidentPartOfYear>(false)
+        .set::<new_york_person::CityHomeFor184Days>(city)
         .set::<new_york_person::LivedOrWorkedInYonkers>(false)
 }
 
@@ -254,6 +255,22 @@ fn answers_that_stop_the_return() {
 }
 
 #[test]
+fn a_city_home_can_make_someone_a_resident() {
+    for year in YEARS {
+        let outside = new_yorker(worker(year), false);
+        assert!(outside.blocked::<Refund>().is_empty());
+        let home = outside.set::<new_york_person::CityHomeFor184Days>(true);
+        assert_eq!(
+            home.blocked::<Refund>(),
+            [gap("unhandled.possible_city_resident")]
+        );
+    }
+    // A resident all year is taxed whether or not they count days.
+    let resident = city_worker(2025).set::<new_york_person::CityHomeFor184Days>(false);
+    assert!(resident.blocked::<Refund>().is_empty());
+}
+
+#[test]
 fn forms_that_stop_the_return() {
     let dollar = Money::dollars(1);
     stops(
@@ -304,6 +321,7 @@ fn what_stops_the_federal_return_stops_this_one() {
         city_worker(2025).set::<FilingStatus>(FilingStatus::HeadOfHousehold),
         city_worker(2025).set::<facts::person::CanBeClaimed>(true),
         city_worker(2025).set::<facts::person::NonresidentAlien>(true),
+        city_worker(2025).set::<facts::person::HadChurchPay>(true),
         city_worker(2025).set::<facts::MadeOtherPayments>(true),
         city_worker(2025).set::<us::Agi>(Money::dollars(15_000)),
     ] {

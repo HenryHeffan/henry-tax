@@ -51,6 +51,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::PossibleCityResident,
+    years = 2023..,
+    applies_if = found::PossibleCityResident,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "You may count as a New York City resident, because you had a home there and spent 184 days or more in the city.",
+}
+
+unsupported! {
     fact = unhandled::Yonkers,
     years = 2023..,
     applies_if = found::Yonkers,
@@ -92,7 +101,7 @@ unsupported! {
     applies_if = found::HighIncome,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "We can't yet work out New York tax when New York income is over $107,650.",
+    reason = "We can't yet work out New York tax for higher New York incomes.",
 }
 
 unsupported! {
@@ -119,6 +128,7 @@ pub const RULES: &[Rule] = &[
     REFUNDABLE_CREDITS,
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
+    POSSIBLE_CITY_RESIDENT,
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,

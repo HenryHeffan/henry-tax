@@ -3,15 +3,17 @@
 use super::Agi;
 use super::found::{
     AddedBack, HighIncome, NotResidentAllYear, OtherState, PartYearCityResident,
-    WithheldFromInterest, Yonkers,
+    PossibleCityResident, WithheldFromInterest, Yonkers,
 };
 use super::numbers::RecaptureThreshold;
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, any_known, outcomes, read_all, rule,
+    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
+    rule,
 };
 use crate::facts::new_york_person::{
-    CityResidentPartOfYear, LivedOrWorkedInYonkers, StateResidentAllYear,
+    CityHomeFor184Days, CityResidentAllYear, CityResidentPartOfYear, LivedOrWorkedInYonkers,
+    StateResidentAllYear,
 };
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{self, Box14Kind, InterestForms, State, TaxPlace, interest_forms, w2s};
@@ -34,6 +36,24 @@ fn not_resident_all_year(people: List<Person, StateResidentAllYear>) -> Eval<boo
 )]
 fn part_year_city_resident(people: List<Person, CityResidentPartOfYear>) -> Eval<bool> {
     people.any(CityResidentPartOfYear, |yes| yes)
+}
+
+// It takes a permanent place of abode for substantially all of the year, and 184 days in the city.
+// We stop for any living quarters, without asking more.
+#[rule(
+    fact = PossibleCityResident,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, Item E and the definition of Resident",
+)]
+fn possible_city_resident(
+    all_year: List<Person, CityResidentAllYear>,
+    home: List<Person, CityHomeFor184Days>,
+) -> Eval<bool> {
+    all_known([
+        all_year.any(CityResidentAllYear, |yes| !yes),
+        home.any(CityHomeFor184Days, |yes| yes),
+    ])
 }
 
 #[rule(
@@ -169,6 +189,7 @@ outcomes! {
 pub const RULES: &[Rule] = &[
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
+    POSSIBLE_CITY_RESIDENT,
     YONKERS,
     OTHER_STATE,
     ADDED_BACK,

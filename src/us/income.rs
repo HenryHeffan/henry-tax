@@ -1,8 +1,8 @@
 //! Income, up to adjusted gross income.
 
 use super::unhandled::{
-    ExcessDeferrals, ForeignAccounts, SpecialInterest, SpecialW2Box, SpecialW2Code,
-    UnexplainedW2Amount,
+    ExcessDeferrals, ForeignAccounts, SelfEmploymentTax, SpecialInterest, SpecialW2Box,
+    SpecialW2Code, UnexplainedW2Amount,
 };
 use super::{Adjustments, Agi, OtherIncome, TaxableInterest, TotalIncome, Wages};
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
@@ -62,8 +62,13 @@ fn total_income(
     years = 2023..,
     cite = "Form 1040, line 11 (line 11a in 2025)",
 )]
-fn agi(income: In<TotalIncome>, adjustments: In<Adjustments>) -> Eval<Money> {
-    let (income, adjustments) = read_all!(income, adjustments)?;
+// Half of self-employment tax would be an adjustment, so it stops here and not at the tax.
+fn agi(
+    income: In<TotalIncome>,
+    adjustments: In<Adjustments>,
+    self_employment: In<SelfEmploymentTax>,
+) -> Eval<Money> {
+    let (income, adjustments, _) = read_all!(income, adjustments, self_employment)?;
     Ok(income - adjustments)
 }
 
