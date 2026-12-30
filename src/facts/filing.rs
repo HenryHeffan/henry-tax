@@ -19,10 +19,11 @@ facts! {
         /// Whether anyone might be a dependent on this return.
         #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
         has_dependents: bool,
-        /// Whether there is income other than wages on a W-2, interest, dividends and retirement payments.
+        /// Whether there is income other than wages on a W-2, interest, dividends, retirement payments
+        /// and Social Security.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, Social Security or railroad retirement payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
+        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, railroad retirement payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
@@ -50,6 +51,10 @@ facts! {
         /// 1099-R says there was one.
         #[ask("Was any early retirement withdrawal for medical bills, college, a first home, a birth or adoption, a disaster, an emergency, health insurance while unemployed or a divorce order, one of a series of equal payments, taken after leaving the job at 55 or older (50 for public safety), taken when you were 59½ or older, disabled, very ill, abused or on active duty, or excused for any other reason that Form 5329 lists?")]
         may_avoid_early_withdrawal_tax: bool,
+        /// Whether the usual worksheet might be wrong for someone's Social Security benefits. Only
+        /// matters if some of them are taxable.
+        #[ask("Were any of your Social Security benefits for an earlier year, or paid for a disability caused by a terrorist attack, or did you or your spouse put money into a traditional IRA for this year?")]
+        has_unusual_benefits: bool,
         /// Whether anyone had health insurance from a Marketplace.
         #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
         had_marketplace_insurance: bool,

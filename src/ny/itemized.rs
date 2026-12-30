@@ -218,18 +218,57 @@ fn itemized_before_cuts(
     Ok(left + dues)
 }
 
-// Over the highest limits the line is blank, because only gifts count.
 #[rule(
     fact = ItemizedCut,
     scope = Return,
-    years = 2023..,
-    cite = "Instructions for Form IT-196, line 46, and Worksheets 3 and 4",
+    years = 2023..=2024,
+    cite = "Instructions for Form IT-196, line 46, and Worksheets 3 to 6",
 )]
 #[expect(
     clippy::too_many_arguments,
     reason = "one for each number on the worksheets"
 )]
-fn itemized_cut(
+fn itemized_cut_v2023(
+    cut_start: Param<ItemizedCutStart>,
+    cut_rate: Param<ItemizedCutRate>,
+    phase_in: Param<ItemizedCutPhaseIn>,
+    second_start: Param<ItemizedSecondCutStart>,
+    full_rate: Param<ItemizedFullCutRate>,
+    gifts_start: Param<GiftsOnlyStart>,
+    gifts_rate: Param<GiftsOnlyRate>,
+    lower_start: Param<GiftsOnlyLowerStart>,
+    lower_rate: Param<GiftsOnlyLowerRate>,
+    gifts: In<us::CharitableGifts>,
+    before: In<ItemizedBeforeCuts>,
+    agi: In<Agi>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    let (before, gifts, agi, status) = read_all!(before, gifts, agi, status)?;
+    let (cut_start, cut_rate, phase_in) = read_all!(cut_start, cut_rate, phase_in)?;
+    let (second_start, full_rate, gifts_start) = read_all!(second_start, full_rate, gifts_start)?;
+    let (gifts_rate, lower_start, lower_rate) = read_all!(gifts_rate, lower_start, lower_rate)?;
+    if agi > lower_start {
+        return Ok(before - dollars(gifts * lower_rate));
+    }
+    if agi > gifts_start {
+        return Ok(before - dollars(gifts * gifts_rate));
+    }
+    let starts = [cut_start(status), second_start];
+    Ok(cut(before, agi, starts, phase_in, cut_rate, full_rate))
+}
+
+// Over the highest limits the line is now blank, because only gifts count.
+#[rule(
+    fact = ItemizedCut,
+    scope = Return,
+    years = 2025..,
+    cite = "Instructions for Form IT-196 (2025), line 46, and Worksheets 3 and 4",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each number on the worksheets"
+)]
+fn itemized_cut_v2025(
     cut_start: Param<ItemizedCutStart>,
     cut_rate: Param<ItemizedCutRate>,
     phase_in: Param<ItemizedCutPhaseIn>,
@@ -246,28 +285,53 @@ fn itemized_cut(
     if agi > gifts_start {
         return Ok(Money::ZERO);
     }
+    let starts = [cut_start(status), second_start];
+    Ok(cut(before, agi, starts, phase_in, cut_rate, full_rate))
+}
+
+/// The cut for incomes where more than gifts still counts.
+fn cut(
+    before: Money,
+    agi: Money,
+    starts: [Money; 2],
+    phase_in: Money,
+    rate: Rate,
+    full_rate: Rate,
+) -> Money {
+    let [_, second_start] = starts;
     if agi > second_start + phase_in {
-        return Ok(dollars(before * full_rate));
+        return dollars(before * full_rate);
     }
-    let one_cut = dollars(before * cut_rate);
-    let cut = |start: Money| {
+    let one_cut = dollars(before * rate);
+    let one = |start: Money| {
         let over = (agi - start).max(Money::ZERO).min(phase_in);
         dollars(one_cut * share(over, phase_in))
     };
-    Ok(cut(cut_start(status)) + cut(second_start))
+    starts.map(one).into_iter().sum()
 }
 
 #[rule(
     fact = ItemizedDeductions,
     scope = Return,
-    years = 2023..,
+    years = 2023..=2024,
     cite = "Instructions for Form IT-196, lines 47 to 49",
+)]
+fn itemized_deductions_v2023(before: In<ItemizedBeforeCuts>, cut: In<ItemizedCut>) -> Eval<Money> {
+    let (before, cut) = read_all!(before, cut)?;
+    Ok(before - cut)
+}
+
+#[rule(
+    fact = ItemizedDeductions,
+    scope = Return,
+    years = 2025..,
+    cite = "Instructions for Form IT-196 (2025), lines 47 to 49",
 )]
 #[expect(
     clippy::too_many_arguments,
     reason = "one for each number on the worksheets"
 )]
-fn itemized_deductions(
+fn itemized_deductions_v2025(
     gifts_start: Param<GiftsOnlyStart>,
     gifts_rate: Param<GiftsOnlyRate>,
     lower_start: Param<GiftsOnlyLowerStart>,
@@ -325,8 +389,10 @@ pub const RULES: &[Rule] = &[
     ITEMIZED_AFTER_INCOME_TAX,
     UNION_DUES_ADDED_BACK,
     ITEMIZED_BEFORE_CUTS,
-    ITEMIZED_CUT,
-    ITEMIZED_DEDUCTIONS,
+    ITEMIZED_CUT_V2023,
+    ITEMIZED_CUT_V2025,
+    ITEMIZED_DEDUCTIONS_V2023,
+    ITEMIZED_DEDUCTIONS_V2025,
     DEDUCTION,
     ITEMIZES,
 ];

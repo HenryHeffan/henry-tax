@@ -13,7 +13,7 @@ unsupported! {
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
     effect = Unclear,
-    reason = "We only handle W-2 wages, interest, dividends and simple retirement payments so far.",
+    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments and Social Security so far.",
 }
 
 unsupported! {
@@ -141,6 +141,15 @@ unsupported! {
     otherwise = false,
     effect = MayUnderpay,
     reason = "A vehicle credit that went to the dealer may have to be repaid, which we can't work out yet.",
+}
+
+unsupported! {
+    fact = unhandled::UnusualBenefits,
+    years = 2023..,
+    applies_if = found::UnusualBenefits,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can only use the usual worksheet for Social Security benefits. It can tax too much when you repaid more than you got, some were for an earlier year or a terrorist attack, or you put money into a traditional IRA.",
 }
 
 unsupported! {
@@ -348,6 +357,7 @@ pub const RULES: &[Rule] = &[
     SELF_EMPLOYMENT_TAX,
     INCENTIVE_STOCK,
     VEHICLE_CREDIT_REPAYMENT,
+    UNUSUAL_BENEFITS,
     LIMITED_MORTGAGE,
     LARGE_GIFTS,
     ITEMIZING_MIGHT_HELP,

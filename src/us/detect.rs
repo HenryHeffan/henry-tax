@@ -12,8 +12,8 @@ use super::numbers::{
     SocialSecurityTaxLimit,
 };
 use super::{
-    Agi, CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableInterest,
-    Wages, born_before_january_2, person,
+    Agi, CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits,
+    TaxableInterest, Wages, born_before_january_2, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
@@ -357,14 +357,15 @@ fn child_with_investment_income(
     gains: In<CapitalGainDistributions>,
     iras: In<IraDistributions>,
     pensions: In<Pensions>,
+    benefits: In<TaxableBenefits>,
     status: In<FilingStatus>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (year, limit) = read_all!(year, limit)?;
     let grown = births.all(BirthDate, |born| born_before_january_2(born, year));
-    let low = read_all!(interest, dividends, gains, iras, pensions).map(
-        |(interest, dividends, gains, iras, pensions)| {
-            interest + dividends + gains + iras + pensions <= limit
+    let low = read_all!(interest, dividends, gains, iras, pensions, benefits).map(
+        |(interest, dividends, gains, iras, pensions, benefits)| {
+            interest + dividends + gains + iras + pensions + benefits <= limit
         },
     );
     // A child who files jointly with a spouse is left out.

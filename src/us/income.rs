@@ -5,9 +5,9 @@ use super::unhandled::{
     SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::{
-    Adjustments, Agi, CapitalGainDistributions, IraDistributions, LowerRateIncome,
-    OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableInterest, TotalIncome,
-    TotalWages, Wages,
+    Adjustments, Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions,
+    LowerRateIncome, OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableBenefits,
+    TaxableInterest, TotalIncome, TotalWages, Wages,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
@@ -115,8 +115,14 @@ fn lower_rate_income(
     Ok(qualified + gains)
 }
 
-#[rule(fact = TotalIncome, scope = Return, years = 2023.., cite = "Form 1040, line 9")]
-fn total_income(
+// Everything on line 9 but Social Security, whose taxable part depends on the rest.
+#[rule(
+    fact = IncomeWithoutBenefits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, lines 1z to 5b, 7 and 8",
+)]
+fn income_without_benefits(
     wages: In<TotalWages>,
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
@@ -130,6 +136,17 @@ fn total_income(
         read_all!(iras, pensions, gains, other),
     )?;
     Ok(wages + interest + dividends + iras + pensions + gains + other)
+}
+
+#[rule(
+    fact = TotalIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, line 9",
+)]
+fn total_income(others: In<IncomeWithoutBenefits>, benefits: In<TaxableBenefits>) -> Eval<Money> {
+    let (others, benefits) = read_all!(others, benefits)?;
+    Ok(others + benefits)
 }
 
 #[rule(
@@ -155,6 +172,7 @@ pub const RULES: &[Rule] = &[
     QUALIFIED_DIVIDENDS,
     CAPITAL_GAIN_DISTRIBUTIONS,
     LOWER_RATE_INCOME,
+    INCOME_WITHOUT_BENEFITS,
     TOTAL_INCOME,
     AGI,
 ];

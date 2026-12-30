@@ -227,5 +227,29 @@
     "married_separate": 182100,
     "head_of_household": 182100,
     "surviving_spouse": 182100
+  },
+  "benefits_first_limit": {
+    "source": "Instructions for Form 1040 (2023), \"Social Security Benefits Worksheet\", line 8 (separate returns: only if the couple lived apart all year)",
+    "single": 25000,
+    "married_joint": 32000,
+    "married_separate": 25000,
+    "head_of_household": 25000,
+    "surviving_spouse": 25000
+  },
+  "benefits_second_step": {
+    "source": "Instructions for Form 1040 (2023), \"Social Security Benefits Worksheet\", line 10 (separate returns: only if the couple lived apart all year)",
+    "single": 9000,
+    "married_joint": 12000,
+    "married_separate": 9000,
+    "head_of_household": 9000,
+    "surviving_spouse": 9000
+  },
+  "benefits_first_rate": {
+    "source": "Instructions for Form 1040 (2023), \"Social Security Benefits Worksheet\", lines 2 and 13",
+    "value": "0.5"
+  },
+  "benefits_second_rate": {
+    "source": "Instructions for Form 1040 (2023), \"Social Security Benefits Worksheet\", lines 15 and 17",
+    "value": "0.85"
   }
 }

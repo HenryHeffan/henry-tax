@@ -108,3 +108,26 @@ fn whether_new_york_itemizes() {
         assert_eq!(scenario.eval::<Itemizes>(), Ok(answer), "{gifts}");
     }
 }
+
+#[test]
+fn line_46_for_the_highest_incomes() {
+    for (year, agi, deducted, on_line_46) in [
+        (2023, 1_000_001, 10_000, true),
+        (2024, 10_000_000, 10_000, true),
+        (2024, 10_000_001, 5_000, true),
+        (2025, 1_000_001, 10_000, false),
+        (2025, 10_000_001, 5_000, false),
+    ] {
+        let scenario = deducting(year, agi, GiftOfMoney, 20_000);
+        let before = dollars_of::<ItemizedBeforeCuts>(&scenario);
+        let cut = dollars_of::<ItemizedCut>(&scenario);
+        let deducted = Money::dollars(deducted);
+        assert_eq!(dollars_of::<ItemizedDeductions>(&scenario), deducted);
+        let expected = if on_line_46 {
+            before - deducted
+        } else {
+            Money::ZERO
+        };
+        assert_eq!(cut, expected, "{year} {agi}");
+    }
+}

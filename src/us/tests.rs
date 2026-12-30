@@ -5,7 +5,8 @@ use crate::engine::{Date, EntityId, Fact, RoundTo, Rounding};
 use crate::facts::w2s::{coded, other};
 use crate::facts::{
     self, Box14Kind, DeductionKind, FilingStatus, RetirementCode, RetirementSource, W2Code,
-    deductions, dividend_forms, interest_forms, mortgages, person, retirement_forms, w2s,
+    benefit_forms, deductions, dividend_forms, interest_forms, mortgages, person, retirement_forms,
+    w2s,
 };
 use crate::scenario::Scenario;
 
@@ -35,6 +36,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
         .set::<retirement_forms::Complete>(true)
+        .set::<benefit_forms::Complete>(true)
         .set::<mortgages::Complete>(true)
         .set::<deductions::Complete>(true)
         .with_ordinary_person("person/p1")
@@ -152,6 +154,16 @@ pub fn with_retirement(scenario: Scenario, name: &str, gross: Money) -> Scenario
         .set_on::<retirement_forms::MovedOrGiven>(about, false)
         .set_on::<retirement_forms::Source>(about, RetirementSource::IraOrRegularPayments)
         .set_on::<retirement_forms::states::Complete>(about, true)
+}
+
+/// Adds an SSA-1099 with nothing withheld.
+pub fn with_benefits(scenario: Scenario, name: &str, benefits: Money) -> Scenario {
+    let about = &format!("benefit_forms/{name}");
+    scenario
+        .add(about)
+        .set_on::<benefit_forms::Owner>(about, id("p1"))
+        .set_on::<benefit_forms::Benefits>(about, benefits)
+        .set_on::<benefit_forms::FederalWithheld>(about, Money::ZERO)
 }
 
 /// Adds a 1098 for a mortgage of $300,000 from 2020, and every other box blank.

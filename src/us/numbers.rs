@@ -97,5 +97,13 @@ params! {
         schedule_b_limit: Money,
         /// Up to this income, the shorter form for REIT dividends is used.
         form_8995_limit: Money by FilingStatus,
+        /// Social Security isn't taxed until other income and half of it come to this.
+        benefits_first_limit: Money by FilingStatus,
+        /// How far above that the first rate goes.
+        benefits_second_step: Money by FilingStatus,
+        /// The part of benefits that counts as income here, and the first rate.
+        benefits_first_rate: Rate,
+        /// The rate after that, and the most of the benefits that can be taxed.
+        benefits_second_rate: Rate,
     }
 }

@@ -150,6 +150,10 @@
         }
       ]
     },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
     "mortgages": {
       "complete": true,
       "items": []

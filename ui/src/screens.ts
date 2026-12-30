@@ -59,6 +59,12 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "retirement_forms", kind: "1099-R, from a pension, IRA or other retirement plan", one: "1099-R", add: "Add a 1099-R" },
   },
   {
+    id: "benefits",
+    title: "Your SSA-1099s",
+    intro: "Add the SSA-1099 that Social Security sent to you, and one for your spouse if they got one. Leave out benefits that belong to a child. If box 5 is in parentheses, type a minus sign first. Supplemental Security Income (SSI) isn’t taxed and doesn’t go here.",
+    list: { name: "benefit_forms", kind: "SSA-1099, for Social Security benefits", one: "SSA-1099", add: "Add an SSA-1099" },
+  },
+  {
     id: "mortgages",
     title: "Your 1098s",
     intro: "Add a 1098 for each mortgage on your main home or a second home. A co-op may send you one for your share of its mortgage. If it shows property tax in box 10, add that on the next screen.",
@@ -80,6 +86,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.has_other_income",
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
+      "facts.has_unusual_benefits",
       "facts.has_adjustments",
       "facts.has_tips_overtime_or_car_loan",
       "facts.has_other_credits",
@@ -171,7 +178,7 @@ const CODES: Pick<
     PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",
     GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
-    Medical: "Medical or dental costs that you paid yourself. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
+    Medical: "Medical or dental costs that you paid yourself, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
     EarlierStateTax: "State or city income tax paid with last year’s return or an older one, without penalties or interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:

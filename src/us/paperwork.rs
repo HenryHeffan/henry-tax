@@ -84,7 +84,7 @@ fn shown(gross: Money, taxable: Money) -> Money {
     fact = IraRollover,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, line 4c",
+    cite = "Instructions for Form 1040, lines 4a and 4b, Exception 1 (line 4c in 2025)",
 )]
 fn ira_rollover(forms: List<RetirementForms, (Ira, Code)>) -> Eval<bool> {
     let rolled = |code| code == RetirementCode::DirectRolloverG;
@@ -95,7 +95,7 @@ fn ira_rollover(forms: List<RetirementForms, (Ira, Code)>) -> Eval<bool> {
     fact = PensionRollover,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, line 5c",
+    cite = "Instructions for Form 1040, lines 5a and 5b, Rollovers (line 5c in 2025)",
 )]
 fn pension_rollover(forms: List<RetirementForms, (Ira, Code)>) -> Eval<bool> {
     let rolled = |code| code == RetirementCode::DirectRolloverG;

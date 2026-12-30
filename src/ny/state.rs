@@ -51,17 +51,18 @@ fn income_with_additions(
     fact = TotalSubtractions,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-201, line 32",
+    cite = "Form IT-201, lines 25 to 32",
 )]
 fn total_subtractions(
     us_bonds: In<UsBondInterest>,
     government: In<GovernmentPensions>,
     excluded: In<PensionExclusion>,
+    benefits: In<us::TaxableBenefits>,
     bond_funds: In<BondFundDividends>,
 ) -> Eval<Money> {
-    let (us_bonds, government, excluded, _) =
-        read_all!(us_bonds, government, excluded, bond_funds)?;
-    Ok(us_bonds + government + excluded)
+    let (us_bonds, government, excluded, benefits, _) =
+        read_all!(us_bonds, government, excluded, benefits, bond_funds)?;
+    Ok(us_bonds + government + excluded + benefits)
 }
 
 #[rule(

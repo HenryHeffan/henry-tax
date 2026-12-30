@@ -3,6 +3,7 @@
 //! So far this covers a single filer, or a couple filing jointly, with W-2 wages, interest,
 //! dividends and simple retirement payments who take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
 
+mod benefits;
 mod deductions;
 mod detect;
 mod gaps;
@@ -50,6 +51,14 @@ facts! {
         pension_rollover: bool,
         /// Whether there are capital gains, all of them from funds.
         capital_gains_without_schedule_d: bool,
+        /// Social Security benefits, before deciding how much is taxed.
+        benefits: Money,
+        /// All other income.
+        income_without_benefits: Money,
+        /// The income that decides how much of the benefits is taxed.
+        income_for_benefits: Money,
+        /// The part of the benefits that is taxed.
+        taxable_benefits: Money,
         /// Total income.
         total_income: Money,
         /// Adjustments to income.
@@ -246,6 +255,8 @@ facts! {
 
 facts! {
     us.found, scope = Return {
+        /// Whether the usual worksheet might be wrong for taxable Social Security benefits.
+        unusual_benefits: bool,
         /// Whether the return is anything but one single person's, or a couple's joint return.
         other_status: bool,
         /// Whether someone else can claim anyone on the return.
@@ -296,6 +307,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
+        /// Social Security benefits that need more than the usual worksheet.
+        unusual_benefits: bool,
         /// A filing status that we can't handle.
         other_status: bool,
         /// Dependents.
@@ -369,6 +382,7 @@ pub const MODULE: Module = Module {
     ],
     rules: &[
         income::RULES,
+        benefits::RULES,
         itemized::RULES,
         deductions::RULES,
         tax::RULES,

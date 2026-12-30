@@ -2,6 +2,7 @@
 //!
 //! These are what people and their documents tell us. No rule produces one.
 
+mod benefits;
 mod dividends;
 mod filing;
 mod interest;
@@ -12,6 +13,7 @@ mod w2;
 
 use crate::engine::{Fact, Module};
 
+pub use benefits::*;
 pub use dividends::*;
 pub use filing::*;
 pub use interest::*;
@@ -28,6 +30,7 @@ pub const MODULE: Module = Module {
         interest_forms::FACTS,
         dividend_forms::FACTS,
         retirement_forms::FACTS,
+        benefit_forms::FACTS,
         mortgages::FACTS,
         deductions::FACTS,
         new_york_person::FACTS,
@@ -39,6 +42,7 @@ pub const MODULE: Module = Module {
         interest_forms::LISTS,
         dividend_forms::LISTS,
         retirement_forms::LISTS,
+        benefit_forms::LISTS,
         mortgages::LISTS,
         deductions::LISTS,
     ],
