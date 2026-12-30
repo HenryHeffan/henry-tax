@@ -167,7 +167,7 @@ unsupported! {
     applies_if = found::SpecialW2Code,
     otherwise = false,
     effect = Unclear,
-    reason = "A W-2 has a box 12 code that needs another form.",
+    reason = "A W-2 has a box 12 code that needs another form, or that may mean more income than box 1 shows.",
 }
 
 unsupported! {

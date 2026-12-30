@@ -29,7 +29,7 @@ facts! {
         city_resident_part_of_year: bool,
         /// Whether they had a home in New York City and spent 184 days or more there. That can make
         /// them a city resident, even when their main home is somewhere else.
-        #[ask("Did you have an apartment or other living quarters in New York City, and also spend 184 days or more in the city, counting any part of a day?")]
+        #[ask("Did you have, or have the use of, an apartment or other living quarters in New York City, and also spend 184 days or more in the city, counting any part of a day?")]
         city_home_for_184_days: bool,
         /// Whether they lived or worked in Yonkers.
         #[ask("Did you live or work in Yonkers at any time in the year?")]

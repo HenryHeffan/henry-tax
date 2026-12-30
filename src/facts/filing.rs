@@ -4,7 +4,7 @@ use crate::engine::{Date, Person, Return, choice, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("On December 31, were you single (never married, divorced, widowed or legally separated by a court), or which other filing status will you use?")]
+    #[ask("What is your filing status, where single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried?")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -43,7 +43,7 @@ facts! {
         #[ask("Did you use incentive stock options (ISOs) to buy shares that you still had at the end of the year?")]
         kept_incentive_stock: bool,
         /// Whether a vehicle credit was given to the dealer, which may have to be repaid.
-        #[ask("Did you buy a clean vehicle and transfer its tax credit to the dealer, to lower the price?")]
+        #[ask("Did you buy a clean vehicle, new or used, such as an electric car or plug-in hybrid, and transfer its tax credit to the dealer, to lower the price?")]
         transferred_vehicle_credit: bool,
         /// Whether anything was paid other than through withholding.
         #[ask("Did you make estimated tax payments, pay with an extension, or apply last year's refund to this year, for federal or state tax?")]
