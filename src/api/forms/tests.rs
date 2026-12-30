@@ -353,6 +353,52 @@ fn what_a_form_cannot_show_stops_it() {
 }
 
 #[test]
+fn a_line_can_be_blank_without_another_fact() {
+    let line = |other: &str| {
+        let line = r#"{"label": "1", "fact": "us.refund", "field": "a", "format": "dollars""#;
+        place(&format!(r#"{line}, "blank_unless": "{other}"}}"#), "")
+    };
+    // Nothing is refunded on this return.
+    let zero = ("a".to_owned(), Put::Text("0".into()));
+    assert_eq!(line("us.agi").values, [zero]);
+    let without = line("us.refund");
+    assert!(without.values.is_empty() && without.is_ready());
+    assert!(!line("us.nothing").is_ready());
+}
+
+/// The answers are invented. 85% of the benefits is the most that can be taxed, and with this much
+/// other income it is.
+#[test]
+fn social_security_is_on_both_returns() {
+    let mut with: Reply = serde_json::from_str(&saved(TWO_JOBS_2025)).unwrap();
+    with["household"]["returns"][0]["has_unusual_benefits"] = false.into();
+    with["household"]["benefit_forms"]["items"] = serde_json::json!([
+        { "id": "s1", "owner": "p1", "benefits": "1000.00", "federal_withheld": null }
+    ]);
+    let with = with.to_string();
+    let shows = |saved: &str, form: &str, path: &str, names: [&str; 2]| {
+        let pdf = pdf(saved, form, "return/r1", false, blank(path)).unwrap();
+        let filled = fields(&pdf).unwrap();
+        names.map(|name| match &filled[name].value {
+            Some(Put::Text(text)) => text.clone(),
+            _ => String::new(),
+        })
+    };
+    let federal = [
+        "topmostSubform[0].Page1[0].f1_68[0]", // 6a
+        "topmostSubform[0].Page1[0].f1_69[0]", // 6b
+    ];
+    let state = ["Line15", "Line27"];
+    let without = saved(TWO_JOBS_2025);
+    let federal = |saved: &str| shows(saved, "f1040", "us/2025/f1040", federal);
+    let state = |saved: &str| shows(saved, "it201", "ny/2025/it201", state);
+    assert_eq!(federal(&with), ["1000", "850"]);
+    assert_eq!(state(&with), ["850", "850"]);
+    assert_eq!(federal(&without), ["", ""]);
+    assert_eq!(state(&without), ["", ""]);
+}
+
+#[test]
 fn a_spouse_and_a_whole_form_can_be_left_out() {
     let person = |number: u8| {
         format!(
@@ -420,7 +466,10 @@ fn check_case(name: &str, case: &str, needed: &str) {
             for (answer, field) in answers.zip(lines) {
                 let put = match (&answer["value"], line["format"].as_str().unwrap()) {
                     (Reply::String(amount), "dollars") => {
-                        let blank = amount == "0" && line["blank_if_zero"] == true;
+                        let without =
+                            |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
+                        let blank = amount == "0" && line["blank_if_zero"] == true
+                            || expected.iter().any(without);
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
                     (answer, "check") if *answer == line["when"] => {

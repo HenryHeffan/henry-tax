@@ -12,7 +12,8 @@ impl Form {
     /// Every mistake in the map. `blank` is the PDF, if there is one.
     pub fn problems(&self, blank: Option<&[u8]>, ruleset: &Ruleset) -> Vec<String> {
         let mut problems = Vec::new();
-        for fact in self.unplaced().chain(&self.map.needed_if) {
+        let others = (self.map.lines.iter()).filter_map(|line| line.blank_unless.as_ref());
+        for fact in self.unplaced().chain(&self.map.needed_if).chain(others) {
             if info(ruleset, fact).is_none_or(|info| info.scope != Scope::Return) {
                 problems.push(format!("there is no fact `{fact}` about a return"));
             }
@@ -40,6 +41,9 @@ impl Form {
         let mut filled = BTreeSet::new();
         for line in &self.map.lines {
             let mut problem = |what: String| problems.push(format!("line {}: {what}", line.label));
+            if line.blank_unless.is_some() && matches!(line.field, Place::Rows(_)) {
+                problem("rows can't use `blank_unless`".into());
+            }
             match info(ruleset, &line.fact) {
                 None => problem(format!("there is no fact `{}`", line.fact)),
                 Some(info) => {
