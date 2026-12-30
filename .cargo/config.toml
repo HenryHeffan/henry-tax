@@ -1,3 +1,8 @@
 [alias]
 # --locked: without it, cargo would quietly update a stale Cargo.lock before the checks run.
 xtask = "run --quiet --locked --package xtask --"
+
+[build]
+# Each checkout keeps its own, even where CARGO_TARGET_DIR is the same for all of them, as in the dev
+# container. Otherwise cargo takes another worktree's build for this one's, and checks the wrong code.
+build-dir = "target"
