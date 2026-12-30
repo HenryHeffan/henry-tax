@@ -31,6 +31,9 @@ impl std::error::Error for DecimalError {}
 
 /// Which way to round. Every method works on the size of the number and keeps its sign, so a loss
 /// rounds exactly as a gain of the same size does.
+///
+/// 26 CFR 301.6102-1 covers rounding to dollars but only shows positive amounts. The spec lists
+/// losses that end in exactly 50 cents as an open decision.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rounding {
     /// To the nearest, with an exact half going up (away from zero).

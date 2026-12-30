@@ -12,27 +12,10 @@ pub struct FactKey(&'static str);
 impl FactKey {
     /// `None` if the name isn't valid.
     pub const fn new(name: &'static str) -> Option<Self> {
-        let bytes = name.as_bytes();
-        let mut dots = 0;
-        let mut starting = true;
-        let mut i = 0;
-        // A plain loop, because iterators can't run while compiling.
-        while i < bytes.len() {
-            match bytes[i] {
-                b'a'..=b'z' => starting = false,
-                b'0'..=b'9' | b'_' if !starting => {}
-                b'.' if !starting => {
-                    dots += 1;
-                    starting = true;
-                }
-                _ => return None,
-            }
-            i += 1;
+        match count_parts(name) {
+            Some(2..) => Some(Self(name)),
+            _ => None,
         }
-        if dots == 0 || starting {
-            return None;
-        }
-        Some(Self(name))
     }
 
     pub const fn as_str(self) -> &'static str {
@@ -51,6 +34,57 @@ impl fmt::Display for FactKey {
     }
 }
 
+/// How many parts a dotted name has, or `None` if any part isn't valid.
+const fn count_parts(name: &str) -> Option<usize> {
+    let bytes = name.as_bytes();
+    let mut parts = 1;
+    let mut starting = true;
+    let mut i = 0;
+    // A plain loop, because iterators can't run while compiling.
+    while i < bytes.len() {
+        match bytes[i] {
+            b'a'..=b'z' => starting = false,
+            b'0'..=b'9' | b'_' if !starting => {}
+            b'.' if !starting => {
+                parts += 1;
+                starting = true;
+            }
+            _ => return None,
+        }
+        i += 1;
+    }
+    if starting { None } else { Some(parts) }
+}
+
+/// A list's name. A dot means a list inside each item of another: `w2s.states` holds the state
+/// rows on each W-2 in `w2s`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ListKey(&'static str);
+
+impl ListKey {
+    /// `None` if the name isn't valid.
+    pub const fn new(name: &'static str) -> Option<Self> {
+        match count_parts(name) {
+            Some(_) => Some(Self(name)),
+            None => None,
+        }
+    }
+
+    pub const fn as_str(self) -> &'static str {
+        self.0
+    }
+
+    /// The list whose items hold this one, or `None` if the household holds it.
+    pub fn parent(self) -> Option<Self> {
+        self.0.rsplit_once('.').map(|(parent, _)| Self(parent))
+    }
+
+    /// How many ids it takes to pick out one item: 1 for `w2s`, 2 for `w2s.states`.
+    pub fn depth(self) -> usize {
+        self.0.split('.').count()
+    }
+}
+
 /// What kind of thing has its own value of a fact.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Scope {
@@ -58,8 +92,8 @@ pub enum Scope {
     Return,
     Person,
     Dependent,
-    /// One item in the named list, such as a single W-2 in `w2s`.
-    Item(&'static str),
+    /// One item in a list, such as a single W-2.
+    Item(ListKey),
 }
 
 /// An identifier the caller chose for a return, person, dependent or item, such as `p1`.
@@ -78,6 +112,36 @@ impl EntityId {
     }
 }
 
+/// One item in a list. An item in a nested list is found through the items that hold it.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ItemRef {
+    list: ListKey,
+    /// The outermost item first. Always as many as the list is deep.
+    ids: Vec<EntityId>,
+}
+
+impl ItemRef {
+    /// `None` unless there is one id for each level of the list.
+    pub fn new(list: ListKey, ids: Vec<EntityId>) -> Option<Self> {
+        (ids.len() == list.depth()).then_some(Self { list, ids })
+    }
+
+    pub fn list(&self) -> ListKey {
+        self.list
+    }
+
+    pub fn ids(&self) -> &[EntityId] {
+        &self.ids
+    }
+
+    /// The item that holds this one, or `None` if the household holds it.
+    pub fn parent(&self) -> Option<Self> {
+        let list = self.list.parent()?;
+        let (_, ids) = self.ids.split_last()?;
+        Self::new(list, ids.to_vec())
+    }
+}
+
 /// The one thing that a value belongs to: a `Scope`, and which one.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Subject {
@@ -85,7 +149,7 @@ pub enum Subject {
     Return(EntityId),
     Person(EntityId),
     Dependent(EntityId),
-    Item { list: &'static str, id: EntityId },
+    Item(ItemRef),
 }
 
 impl Subject {
@@ -95,7 +159,7 @@ impl Subject {
             Self::Return(_) => Scope::Return,
             Self::Person(_) => Scope::Person,
             Self::Dependent(_) => Scope::Dependent,
-            Self::Item { list, .. } => Scope::Item(list),
+            Self::Item(item) => Scope::Item(item.list()),
         }
     }
 }
@@ -162,33 +226,65 @@ mod tests {
         const { assert!(KEY.is_some()) }
     }
 
+    fn list(name: &'static str) -> ListKey {
+        ListKey::new(name).unwrap()
+    }
+
+    fn id(text: &str) -> EntityId {
+        EntityId::new(text).unwrap()
+    }
+
+    #[test]
+    fn list_names() {
+        for name in ["", ".", "w2s.", ".states", "W2s", "2s"] {
+            assert_eq!(ListKey::new(name), None, "{name:?}");
+        }
+        assert_eq!(list("w2s").as_str(), "w2s");
+        assert_eq!((list("w2s").depth(), list("w2s.states").depth()), (1, 2));
+        assert_eq!(list("w2s.states").parent(), Some(list("w2s")));
+        assert_eq!(list("w2s").parent(), None);
+    }
+
+    #[test]
+    fn a_nested_item_is_found_through_its_parents() {
+        let row = ItemRef::new(list("w2s.states"), vec![id("w1"), id("s1")]).unwrap();
+        assert_eq!(row.list(), list("w2s.states"));
+        assert_eq!(row.ids(), [id("w1"), id("s1")]);
+        let w2 = ItemRef::new(list("w2s"), vec![id("w1")]).unwrap();
+        assert_eq!(row.parent(), Some(w2.clone()));
+        assert_eq!(w2.parent(), None);
+
+        // The same row id on another W-2 is a different row.
+        let other = ItemRef::new(list("w2s.states"), vec![id("w2"), id("s1")]).unwrap();
+        assert_ne!(row, other);
+
+        for ids in [vec![], vec![id("w1")], vec![id("w1"), id("s1"), id("x")]] {
+            assert_eq!(ItemRef::new(list("w2s.states"), ids), None);
+        }
+    }
+
     #[test]
     fn a_fact_only_refers_to_its_own_kind_of_subject() {
-        struct Wages;
-        impl Fact for Wages {
+        struct Withheld;
+        impl Fact for Withheld {
             type Value = crate::engine::Money;
-            const KEY: FactKey = FactKey("facts.w2.wages");
-            const SCOPE: Scope = Scope::Item("w2s");
+            const KEY: FactKey = FactKey("facts.w2s.states.withheld");
+            const SCOPE: Scope = Scope::Item(ListKey("w2s.states"));
         }
-        let id = || EntityId::new("a").unwrap();
-        let w2 = Subject::Item {
-            list: "w2s",
-            id: id(),
-        };
-        let fact = FactRef::new::<Wages>(w2.clone()).unwrap();
-        assert_eq!(fact.key(), Wages::KEY);
-        assert_eq!(fact.subject(), &w2);
+        let item = |name, ids| Subject::Item(ItemRef::new(list(name), ids).unwrap());
+        let row = item("w2s.states", vec![id("w1"), id("s1")]);
+        let fact = FactRef::new::<Withheld>(row.clone()).unwrap();
+        assert_eq!(fact.key(), Withheld::KEY);
+        assert_eq!(fact.subject(), &row);
         for other in [
             Subject::Household,
-            Subject::Return(id()),
-            Subject::Person(id()),
-            Subject::Dependent(id()),
-            Subject::Item {
-                list: "interest",
-                id: id(),
-            },
+            Subject::Return(id("a")),
+            Subject::Person(id("a")),
+            Subject::Dependent(id("a")),
+            item("w2s", vec![id("w1")]),
+            item("w2s.localities", vec![id("w1"), id("s1")]),
         ] {
-            assert_eq!(FactRef::new::<Wages>(other), None);
+            assert_eq!(FactRef::new::<Withheld>(other), None);
         }
     }
 

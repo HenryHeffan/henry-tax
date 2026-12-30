@@ -83,8 +83,8 @@ The engine is Rust and the interview is TypeScript, joined by WebAssembly. Rust 
 | Engine, rules, optimizer, forms | Rust, one Cargo workspace | Strict types, WebAssembly target |
 | Interview | TypeScript, React, Vite | Large contributor pool, quick iteration |
 | Engine to browser | `wasm-bindgen` with generated TypeScript types | No hand-written duplicate types |
-| Yearly numbers | TOML files, checked when the project builds | Easy to review and compare |
-| Test cases | YAML files | Readable by people who don’t write Rust |
+| Yearly numbers | TOML files, checked when the project builds | Easy to review and compare, and allows comments |
+| Test cases and saved returns | JSON, checked against a schema generated from the fact declarations | One format and one reader for both. Nothing is guessed from how a value looks |
 | Rust tests | `cargo nextest`, `proptest`, `insta`, `trybuild` | Fast runs, random inputs, saved results, macro errors |
 | Test quality | `cargo-mutants`, `cargo-llvm-cov` | Shows whether tests would notice a wrong rule |
 | Browser tests | Playwright, axe | Full interviews and accessibility |
@@ -183,7 +183,56 @@ A rule is a pure function that turns some facts into one new fact. Code here sho
 
 The root is a **household**, not a return. It holds people, dependents, jobs, accounts and expenses, and each item records its owner. Returns are built from the household, so joint and separate filing can be compared from the same facts.
 
-Every fact and rule has a scope: household, return, person, dependent, or one item in a list such as a single W-2.
+Every fact and rule has a scope: household, return, person, dependent, or one item in a list, such as a single W-2 or one state row on it.
+
+### Lists and tax documents
+
+Most of a return comes from paper documents that repeat, and that hold smaller lists of their own. A W-2 shows why the details matter ([2025](https://www.irs.gov/pub/irs-prior/iw2w3--2025.pdf) and [2026](https://www.irs.gov/pub/irs-prior/iw2w3--2026.pdf) instructions):
+
+| On the W-2 | What the instructions say | So the model needs |
+| --- | --- | --- |
+| Box 12 | Up to four coded amounts. The code gives the meaning, and 12a to 12d mean nothing | A list of code and amount, never four fields |
+| Box 12 codes | II was added for 2024, and TA, TP and TT for 2026 | A closed set of codes for each year |
+| Box 14 | Anything the employer likes, with its own label | A category the user picks, with the printed label kept beside it |
+| Box 14 in 2026 | Became 14a, and 14b now holds tipped occupation codes | Names that don’t depend on box numbers |
+| Boxes 15 to 20 | Two states and two localities per form | Two nested lists |
+| More than fits | The employer issues a second W-2 | No assumption that one job means one W-2 |
+
+**One item is one document.** Enter each W-2 as printed, even when two come from the same employer. Copying paper is a question people can answer reliably, and some states want each form listed. New York’s [Form IT-2](https://www.tax.ny.gov/pdf/current_forms/it/it2_fill_in.pdf) does, and it numbers some boxes differently from the federal form.
+
+A document is declared once, in `facts`:
+
+```rust
+list! {
+    /// One Form W-2, copied as printed.
+    w2s, belongs_to = owner {
+        owner: Person,
+        employer_ein: Ein                = paper("b"),
+        wages: Money                     = paper("1"),
+        federal_withheld: Money          = paper("2"),
+        social_security_withheld: Money  = paper("4"),
+        statutory_employee: bool         = paper("13"),
+        coded: list { code: W2Code, amount: Money }              = paper("12"),
+        other: list { kind: W2Other, label: Text, amount: Money }
+            = paper(2023..=2025: "14", 2026..: "14a"),
+        states: list { state: State, wages: Money, withheld: Money } = paper("15 to 17"),
+        localities: list { state: State, name: Text, wages: Money, withheld: Money }
+            = paper("18 to 20"),
+    }
+}
+```
+
+This creates the facts `facts.w2s.wages`, `facts.w2s.states.withheld` and so on, plus `facts.w2s.complete` and one `complete` for each nested list. Only part of the form is shown.
+
+- **Boxes are named for what they hold.** The box number is a label for the screen, and may differ by year.
+- **A blank box is an answer.** “Blank on the form” counts as zero dollars or unchecked. A box nobody has looked at is missing, and blocks the result. The screen can confirm every remaining blank, and every nested list, with one “that’s everything on this form”.
+- **Rows that share a line stay together.** A state’s wages and withholding are one item. States and localities are separate lists, because two localities can be in one state. The form doesn’t say which state a locality is in, so ask if it isn’t obvious.
+- **Every code has an outcome.** For each year, a code is read by a rule, declared to have no effect with a reason, or declared unsupported. The linter checks this. A code that isn’t valid for the year is an input error, never ignored.
+- **Free text never affects tax.** Rules read the category of a box 14 item, not its label. “None of these” is a category too, and raises an unsupported case.
+- **Items have a permanent id** and refer to each other by it, as in `"owner": "p1"`. Nothing refers to an item by its position.
+- **Nesting stops at two levels** until a real form needs more.
+
+Interest, dividends, 1099-R forms, stock sales and expenses use the same pattern. An account can belong to both spouses. How that is divided between separate returns is a tax question for T1, and is unsupported until then.
 
 ### What an evaluation returns
 
@@ -197,7 +246,7 @@ struct Blocked {
 ```
 
 - A missing fact is never treated as zero or “no”.
-- A list has its own “that’s all of them” fact. Total wages stay blocked until the user confirms the list is complete.
+- A list has its own “that’s all of them” fact. Total wages stay blocked until the user confirms the list is complete. This applies to nested lists too.
 - Use `read_all!` when a rule needs several inputs, so that all the missing ones are reported together. A plain `?` stops at the first.
 
 ### A calculation rule
@@ -219,6 +268,36 @@ fn taxable_income(
 ```
 
 The inputs in the signature are the rule’s only access to data. Rules can’t read a clock, a file, global state or the tax year.
+
+### A rule that reads a list
+
+A rule names the list and the fields it reads, then says what to do with them:
+
+```rust
+#[rule(fact = us::WagesFromW2s, scope = Return, years = 2023..,
+       cite = "Form 1040 instructions, Line 1a; Were You a Statutory Employee?")]
+fn wages_from_w2s(
+    w2s: List<facts::W2s, (Wages, StatutoryEmployee)>,
+) -> Eval<Money> {
+    // The full rule has more exceptions, such as wages earned in prison.
+    let total = w2s.only(StatutoryEmployee, |yes| !yes).sum(Wages)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(fact = ma::WagesOnW2, scope = facts::W2s, years = 2023.., cite = "...")]
+fn wages_on_w2(
+    rows: List<facts::w2s::States, (State, Wages)>,
+) -> Eval<Money> {
+    rows.only(State, |state| state == MA).sum(Wages)
+}
+```
+
+- **The scope decides which items a rule sees.** A return’s rule sees documents that belong to its filers, a person’s rule sees their own, and a W-2’s rule sees the rows on that W-2. So a separate return can’t pick up the other spouse’s W-2 by mistake.
+- **A list can be read from any level above it.** A return’s rule may read `w2s::States` directly, and gets the rows from all of its W-2s. A rule about one row may also read facts of the form it is on.
+- **The operations are few:** `only`, `sum`, `count`, `any`, `all`, `largest`, `smallest` and `by`. There is no way to ask for the first item or a position, so order can’t matter.
+- **`by` groups items that share a value.** The limit on Social Security withholding looks at each employer, and one employer can issue two W-2s, so that rule starts with `w2s.by(EmployerEin).sum(SocialSecurityWithheld)`.
+- **Only what matters can block.** `sum` needs a complete list. A missing amount in a row that `only` has excluded doesn’t block, but a missing value that `only` tests does. `any` is true as soon as one item is, even if the list is unfinished.
+- **A result for each item is an ordinary fact** with that item’s scope, such as the amount to print for each W-2.
 
 ### An eligibility rule
 
@@ -252,6 +331,8 @@ married_separate = 15750
 head_of_household = 23625
 ```
 
+Write rates and amounts with cents in quotes, such as `"0.0765"`. TOML reads an unquoted `0.0765` as floating point, so the loader rejects it. Amounts in whole dollars need no quotes.
+
 Each table has a source. A number missing for a year stops the build, and there is no fallback to the year before.
 
 ### Naming
@@ -270,7 +351,11 @@ Create one when another rule, a form line, a choice or an explanation needs the 
 
 - `Money` is a whole number of cents. Floating point is banned in the library.
 - Rates and ratios use exact decimals. Turning one into money requires a named rounding method.
-- Round only where the instructions say to. When a line adds several amounts, add the cents first and round the total.
+- **Returns use whole dollars.** Cents are allowed on Form 1040, but rounding is all or nothing ([Form 1040 instructions](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf), “Rounding Off to Whole Dollars”, the same for 2023 to 2025). New York requires whole dollars ([IT-201 instructions](https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf)).
+- **Round when an amount goes on a line.** Under 50 cents is dropped, and 50 to 99 cents goes up. When a line adds amounts from documents, add the cents first and round only the total. [26 CFR 301.6102-1](https://www.ecfr.gov/current/title-26/section-301.6102-1) says the same.
+- **The rule rounds, not the form map.** A fact that appears on a line is already in whole dollars, so later rules use the number that was printed. A form map refuses an amount with cents.
+- **Losses round by size,** so -10.50 becomes -11. No source we found says this directly: the regulation’s examples are all positive. It only matters for a loss ending in exactly 50 cents. See *Decisions for the project owner*.
+- **Follow the worksheet when it says something else.** Schedule 8812 rounds up to the next $1,000. The student loan worksheet wants a decimal with “at least three places”, so the rule must say how many it keeps.
 - Below the income limit where the IRS requires its tax table, results must match the printed table, which differs slightly from the bracket formula. Test every row.
 
 ### Circular definitions
@@ -390,10 +475,11 @@ A form map connects facts to fields for one form and year. It may format, split 
 label = "15"
 fact = "us.taxable_income"
 field = "<field name found in the official PDF>"
-format = "whole_dollars"
+format = "dollars"      # an error if the amount has cents
 ```
 
 - Fill the agency’s own PDF. Don’t redraw it. Some states require prior approval for computer-generated substitutes, as [Wisconsin](https://www.revenue.wi.gov/Documents/subformreqs.pdf) does. Its page doesn’t say whether filling in the official PDF counts, so each state task must check.
+- A map can repeat for a list, one item per row or per page. Codes and nested rows are placed the same way.
 - Record the source address and hash of every PDF.
 - When entries overflow a form, add the continuation sheet the instructions allow.
 - Produce a filing sheet with each package: what to sign, what to attach, the mailing address, how to pay and what to keep. Every item cites its source.
@@ -409,6 +495,7 @@ format = "whole_dollars"
 | Every input is in a namespace the rule may read | A `us.*` rule reading an `ma.*` fact |
 | Every input exists in that year | A 2025 rule using a fact removed in 2024 |
 | Every derived fact is used | Dead rules, forgotten connections |
+| Every code on a document is used, has no effect for a stated reason, or is unsupported | A box 12 code that is silently ignored |
 | Every world fact is used and has a question | Needless data collection, unasked facts |
 | Every parameter exists, has a source and is used | Missing or stale numbers |
 | Every rule has a citation that resolves to a listed source | Rules nobody can check |
@@ -466,32 +553,57 @@ assert_eq!(s.eval::<us::TaxableIncome>(), Ok(dollars(44_250)));
 
 ### Test case format
 
-```yaml
-id: us-2025-single-one-w2
-year: 2025
-evidence: blind-worked        # or official, with a citation
-worked_by: case-writer-2
-household:
-  people:
-    - {id: p1, birth_date: 1990-04-12}
-  w2s_complete: true
-  w2s:
-    - {owner: p1, wages: 60000.00, federal_withheld: 5200.00}
-  interest_complete: true
-  interest: []
-choices: {filing_status: single, deduction: standard}
-expect:
-  us.agi: 60000
-  us.total_deductions: 15750
-  us.taxable_income: 44250
+```json
+{
+  "format": 1,
+  "id": "us-2025-single-one-w2",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "worked_by": "case-writer-2",
+  "household": {
+    "people": { "complete": true, "items": [
+      { "id": "p1", "birth_date": "1990-04-12" }
+    ] },
+    "w2s": { "complete": true, "items": [
+      {
+        "id": "w1",
+        "owner": "p1",
+        "wages": "60000.00",
+        "federal_withheld": "5200.00",
+        "statutory_employee": null,
+        "coded": { "complete": true, "items": [
+          { "id": "c1", "code": "D", "amount": "3000.00" }
+        ] },
+        "states": { "complete": true, "items": [
+          { "id": "s1", "state": "MA", "wages": "60000.00", "withheld": "2900.00" }
+        ] }
+      }
+    ] },
+    "interest": { "complete": true, "items": [] }
+  },
+  "choices": { "filing_status": "single", "deduction": "standard" },
+  "expect": [
+    { "fact": "us.agi", "value": "60000", "working": "W-2 box 1. No other income" },
+    { "fact": "us.total_deductions", "value": "15750", "working": "Standard deduction, single" },
+    { "fact": "us.taxable_income", "value": "44250", "working": "60000 - 15750" }
+  ]
+}
 ```
+
+- **`household` and `choices` are exactly what a saved return holds,** so a case can be opened in the app, and a problem report with invented data can become a case.
+- **Amounts and rates are text.** JSON numbers are floating point in a browser.
+- **`null` means blank on the form.** Leaving a field out means nobody has answered it. An empty list still says whether it is complete.
+- **An expected result can be for one item,** with `"of": "w2s/w1"`. It can also be blocked, with `"missing"` or `"unsupported"` in place of `value`.
+- **Unknown fields, repeated fields and repeated ids are errors,** so a typing mistake can’t pass as a missing answer.
+- **JSON has no comments,** so explanations go in `working` or `note`.
 
 The real schema must also confirm the absence of every other kind of income and credit, through the checklist facts.
 
 ### Properties for random inputs
 
 - Adding a missing fact never changes an answer that was already known.
-- The order of people, jobs or evaluation never changes a result.
+- The order of people, documents, rows or evaluation never changes a result.
+- Splitting one W-2 into two from the same employer never changes the federal result.
 - Swapping the spouses on a joint return never changes the total.
 - The optimizer’s answer is never worse than any single combination it could have chosen.
 - Declared inputs match the inputs actually read.
@@ -589,17 +701,17 @@ F1 comes first. F7, F8 and F10 can then run beside the engine work.
 | --- | --- | --- | --- |
 | F1 Workspace | Repository, continuous integration, license and dependency checks | None | An empty build passes for native and WebAssembly |
 | F2 Core types | `Money`, exact rates, `Eval`, `Blocked`, scopes, fact keys | F1 | Property tests pass for money and blocked results |
-| F3 Macros | `#[rule]`, `choice!`, `unsupported!`, `all_of!`, `read_all!` | F2 | Wrong types and missing citations fail with clear messages |
-| F4 Evaluation | Graph building, lists, rulesets, trace, the four interview calls | F2 | Ten sample rules run for all three years |
+| F3 Macros | `#[rule]`, `list!`, `choice!`, `unsupported!`, `all_of!`, `read_all!` | F2 | Wrong types and missing citations fail with clear messages |
+| F4 Evaluation | Graph building, nested lists, rulesets, trace, the four interview calls | F2 | Ten sample rules run for all three years |
 | F5 Linter | Every check in the linter table | F3, F4 | Each check has one failing example |
-| F6 Test tools | `Scenario`, YAML runner, year comparison | F4 | One case runs from file to result |
+| F6 Test tools | `Scenario`, JSON schema and case runner, year comparison | F4 | One case runs from file to result |
 | F7 PDF trial | Report and thin wrapper for the chosen library | F1 | Fills a real 1040 and one state form, in a browser |
 | F8 Source tools | Download list, hashes, text and field comparison | F1 | Compares the 2024 and 2025 Form 1040 |
 | F9 Interface shell | WebAssembly bridge, screen format, automatic saving | F2 | One answer reaches the engine and survives a page refresh |
 | F10 Form inventory | Every 1040 and numbered schedule line listed | F1 | Reviewed against the PDFs by a second agent |
 | F11 Public library | The henry-tax crate and npm package, with a documented JSON format | F4 | Example programs in Rust, Node and a web page run outside the workspace |
 
-**Gate 0:** write one calculation, one eligibility rule, one list total and one year change using the real syntax. If any reads badly, fix the syntax now. Then freeze the interfaces.
+**Gate 0:** write one calculation, one eligibility rule, one list total, one rule over the state rows of a W-2, one box 12 code and one year change using the real syntax. If any reads badly, fix the syntax now. Then freeze the interfaces.
 
 ### Milestone 1: one complete return
 
@@ -607,7 +719,7 @@ A single filer with W-2 and interest income, for 2023, 2024 and 2025. Once A1 is
 
 | Task | Deliverable | Needs |
 | --- | --- | --- |
-| A1 Facts | People, W-2s, interest, checklist facts | Gate 0 |
+| A1 Facts | People, W-2s with every box and code, interest, checklist facts | Gate 0 |
 | A2 Income | Wages, taxable interest, AGI | A1 |
 | A3 Tax | Standard deduction, taxable income, tax table | A1 |
 | A4 Payments | Withholding, refund or amount owed | A1 |
@@ -781,6 +893,7 @@ The default applies until someone decides otherwise.
 | License | Apache 2.0, with no code taken from AGPL or GPL projects | F1 |
 | Who can merge | The project owner, plus one or two maintainers | Before outside contributors join |
 | Hosting | GitHub Pages | F9 |
+| Losses ending in exactly 50 cents | Round by size, so -10.50 becomes -11 | The first rule that puts a loss on a line |
 | Name | henry-tax, for the crate, npm package and app | Before the first public release |
 
 ### Sources
