@@ -1,0 +1,20 @@
+{
+  "title": "Form 8959",
+  "needed_if": "us.needs.form_8959",
+  "lines": [
+    {"label": "1", "fact": "us.medicare_wages", "field": "topmostSubform[0].Page1[0].f1_3[0]", "format": "dollars"},
+    {"label": "4", "fact": "us.medicare_wages", "field": "topmostSubform[0].Page1[0].f1_6[0]", "format": "dollars"},
+    {"label": "5", "fact": "us.medicare_wages_limit", "field": "topmostSubform[0].Page1[0].f1_7[0]", "format": "dollars"},
+    {"label": "6", "fact": "us.medicare_wages_over_limit", "field": "topmostSubform[0].Page1[0].f1_8[0]", "format": "dollars"},
+    {"label": "7", "fact": "us.additional_medicare_tax", "field": "topmostSubform[0].Page1[0].f1_9[0]", "format": "dollars"},
+    {"label": "18", "fact": "us.additional_medicare_tax", "field": "topmostSubform[0].Page1[0].f1_20[0]", "format": "dollars"},
+    {"label": "19", "fact": "us.medicare_withheld", "field": "topmostSubform[0].Page1[0].f1_21[0]", "format": "dollars"},
+    {"label": "20", "fact": "us.medicare_wages", "field": "topmostSubform[0].Page1[0].f1_22[0]", "format": "dollars"},
+    {"label": "21", "fact": "us.regular_medicare_tax", "field": "topmostSubform[0].Page1[0].f1_23[0]", "format": "dollars"},
+    {"label": "22", "fact": "us.additional_medicare_withheld", "field": "topmostSubform[0].Page1[0].f1_24[0]", "format": "dollars"},
+    {"label": "24", "fact": "us.additional_medicare_withheld", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"}
+  ],
+  "by_hand": [
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"}
+  ]
+}

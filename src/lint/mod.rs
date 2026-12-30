@@ -11,6 +11,7 @@ use std::ops::RangeInclusive;
 
 use crate::cases;
 use crate::engine::{Basis, FactKey, Kind, Module, Outcome, Rule, Ruleset, Scope};
+use crate::forms;
 use crate::rulebook;
 
 /// Where the facts live that people and documents tell us.
@@ -98,10 +99,20 @@ pub fn run(cases: &[String]) -> Vec<Problem> {
         world: WORLD,
         federal: FEDERAL,
         expected: cases.iter().flat_map(|case| cases::expects(case)).collect(),
-        // Forms will list theirs here.
-        outputs: BTreeSet::new(),
+        outputs: outputs(),
         exceptions: exceptions::EXCEPTIONS,
     })
+}
+
+/// Facts that forms show. Without them, if a map can't be read, many facts have no use.
+fn outputs() -> BTreeSet<FactKey> {
+    let shown = forms::facts().unwrap_or_default();
+    let modules = rulebook::MODULES.iter();
+    modules
+        .flat_map(|module| module.facts.iter().copied().flatten())
+        .map(|fact| fact.key)
+        .filter(|key| shown.contains(key.as_str()))
+        .collect()
 }
 
 fn check(input: &Input) -> Vec<Problem> {

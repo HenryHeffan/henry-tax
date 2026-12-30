@@ -1,0 +1,19 @@
+{
+  "title": "Schedule 2 (Form 1040)",
+  "needed_if": "us.needs.schedule_2",
+  "lines": [
+    {"label": "1", "fact": "us.alternative_minimum_tax", "field": "form1[0].Page1[0].f1_03[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "3", "fact": "us.alternative_minimum_tax", "field": "form1[0].Page1[0].f1_05[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "8", "fact": "us.early_withdrawal_tax", "field": "form1[0].Page1[0].f1_10[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "11", "fact": "us.additional_medicare_tax", "field": "form1[0].Page1[0].f1_13[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "12", "fact": "us.net_investment_income_tax", "field": "form1[0].Page1[0].f1_14[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "21", "fact": "us.total_other_taxes", "field": "form1[0].Page2[0].f2_25[0]", "format": "dollars", "blank_if_zero": true}
+  ],
+  "unplaced": [
+    {"fact": "us.other_taxes", "why": "It mixes the other lines. Each needs a fact of its own.", "must_be_zero": true}
+  ],
+  "by_hand": [
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"},
+    {"label": "8, box", "what": "If there is an amount on this line, and code 1 is right on every 1099-R, mark that Form 5329 isn't required"}
+  ]
+}

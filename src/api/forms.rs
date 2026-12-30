@@ -80,11 +80,12 @@ impl FormStatus {
         Self {
             form: form.name(),
             title: form.title().to_owned(),
+            agency: form.agency(),
             of,
-            pdf: format!("{}.pdf", form.path),
+            pdf: form.sha256.is_some().then(|| format!("{}.pdf", form.path)),
             sha256: form.sha256.clone(),
             needed: placed.needed,
-            ready: placed.is_ready(),
+            ready: form.is_ready(placed),
             blocked: Blocker {
                 missing: blocked.map_or_else(Vec::new, |blocked| {
                     blocked.missing_facts().iter().map(About::new).collect()

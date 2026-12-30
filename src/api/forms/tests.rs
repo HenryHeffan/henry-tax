@@ -1,22 +1,37 @@
 use serde_json::Value as Reply;
 
 use super::*;
-use crate::forms::{FormMap, Put, fields, title};
+use crate::forms::{FormMap, Put, fields, title, unshown};
 use crate::rulebook;
 
 macro_rules! blanks {
     ($($path:literal)+) => {
-        &[$(($path, include_bytes!(concat!("../../../forms-src/", $path, ".pdf")))),+]
+        &[$((
+            $path,
+            include_bytes!(concat!("../../../forms-src/", $path, ".pdf")),
+            include_str!(concat!("../../../forms-src/", $path, ".map.json")),
+        )),+]
     };
 }
 
-const BLANKS: &[(&str, &[u8])] = blanks! {
-    "us/2023/f1040" "us/2024/f1040" "us/2025/f1040"
-    "ny/2023/it201" "ny/2024/it201" "ny/2025/it201"
+/// Every form that we can fill in, with its PDF and its map.
+const BLANKS: &[(&str, &[u8], &str)] = blanks! {
+    "us/2023/f1040" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
+    "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f8959"
+    "us/2023/f8960" "us/2024/f1040" "us/2024/f1040s2" "us/2024/f1040s3"
+    "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
+    "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1a"
+    "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f8959" "us/2025/f8960"
+    "ny/2023/it201" "ny/2023/it196" "ny/2024/it201" "ny/2024/it196"
+    "ny/2025/it201" "ny/2025/it196"
 };
 
+/// Forms that we can only name, for each year.
+const NAMED_ONLY: [&str; 3] = ["f6251", "it2", "it1099r"];
+
 fn blank(path: &str) -> &'static [u8] {
-    let found = BLANKS.iter().find(|(known, _)| *known == path);
+    let found = BLANKS.iter().find(|(known, ..)| *known == path);
     found.unwrap().1
 }
 
@@ -41,20 +56,21 @@ fn every_map_fits_its_pdf_and_its_rules() {
     let mut checked = 0;
     for year in rulebook::YEARS {
         let ruleset = rulebook::for_year(year).unwrap();
-        for form in forms::for_year(year).unwrap() {
-            let blank = blank(form.path);
-            assert_eq!(
-                form.problems(blank, &ruleset),
-                Vec::<String>::new(),
-                "{}",
-                form.path
-            );
+        let forms = forms::for_year(year).unwrap();
+        for form in &forms {
+            let blank = (!NAMED_ONLY.contains(&form.name())).then(|| blank(form.path));
+            let problems = form.problems(blank, &ruleset);
+            assert_eq!(problems, Vec::<String>::new(), "{}", form.path);
+            let Some(blank) = blank else {
+                continue;
+            };
             // The right form for the right year, as the PDF itself says.
             let (named, _) = title(blank).unwrap();
             assert!(named.contains(form.title()), "{named}");
             assert!(named.contains(&year.to_string()), "{named}");
             checked += 1;
         }
+        assert_eq!(unshown(&forms, &ruleset), Vec::<String>::new(), "{year}");
     }
     assert_eq!(checked, BLANKS.len());
 }
@@ -93,14 +109,19 @@ fn form_1040_for_2023() {
     let expected = [
         ("1.c1_3", "X 1"),
         ("1.f1_31", "60143"),                     // 1a
+        ("1.f1_40", "60143"),                     // 1z
         ("1.f1_42", "303"),                       // 2b
         ("1.Line4a-11_ReadOrder.f1_53", "60446"), // 9
         ("1.Line4a-11_ReadOrder.f1_55", "60446"), // 11
         ("1.f1_56", "13850"),                     // 12
+        ("1.f1_58", "13850"),                     // 14
         ("1.f1_59", "46596"),                     // 15
         ("2.f2_02", "5554"),                      // 16
+        ("2.f2_04", "5554"),                      // 18
+        ("2.f2_08", "5554"),                      // 22
         ("2.f2_10", "5554"),                      // 24
         ("2.f2_11", "5564"),                      // 25a
+        ("2.f2_14", "5564"),                      // 25d
         ("2.f2_22", "5564"),                      // 33
         ("2.f2_23", "10"),                        // 34
         ("2.f2_24", "10"),                        // 35a
@@ -114,14 +135,19 @@ fn form_1040_for_2024() {
     let expected = [
         ("1.FilingStatus_ReadOrder.c1_3", "X 1"),
         ("1.f1_32", "58955"),                     // 1a
+        ("1.f1_41", "58955"),                     // 1z
         ("1.f1_43", "395"),                       // 2b
         ("1.Line4a-11_ReadOrder.f1_54", "59350"), // 9
         ("1.Line4a-11_ReadOrder.f1_56", "59350"), // 11
         ("1.f1_57", "14600"),                     // 12
+        ("1.f1_59", "14600"),                     // 14
         ("1.f1_60", "44750"),                     // 15
         ("2.f2_02", "5141"),                      // 16
+        ("2.f2_04", "5141"),                      // 18
+        ("2.f2_08", "5141"),                      // 22
         ("2.f2_10", "5141"),                      // 24
         ("2.f2_11", "4819"),                      // 25a
+        ("2.f2_14", "4819"),                      // 25d
         ("2.f2_22", "4819"),                      // 33
         ("2.f2_28", "322"),                       // 37
     ];
@@ -133,15 +159,20 @@ fn form_1040_for_2025() {
     let expected = [
         ("1.Checkbox_ReadOrder.c1_8", "X 1"),
         ("1.f1_47", "67125"), // 1a
+        ("1.f1_57", "67125"), // 1z
         ("1.f1_59", "612"),   // 2b
         ("1.f1_73", "67737"), // 9
         ("1.f1_75", "67737"), // 11a
         ("2.f2_01", "67737"), // 11b
         ("2.f2_02", "15750"), // 12e
+        ("2.f2_05", "15750"), // 14
         ("2.f2_06", "51987"), // 15
         ("2.f2_08", "6349"),  // 16
+        ("2.f2_10", "6349"),  // 18
+        ("2.f2_14", "6349"),  // 22
         ("2.f2_16", "6349"),  // 24
         ("2.f2_17", "6101"),  // 25a
+        ("2.f2_20", "6101"),  // 25d
         ("2.f2_29", "6101"),  // 33
         ("2.f2_35", "248"),   // 37
     ];
@@ -160,9 +191,16 @@ fn it_201(
     let mut expected: Vec<_> = lines.into_iter().zip(amounts).collect();
     let same = [
         ("Line17", "Line19"),
+        ("Line24", "Line19"),
+        ("Line35", "Line37"),
         ("Line38", "Line37"),
         ("Line44", "Line39"),
+        ("Line46", "Line39"),
+        ("Line47", "Line37"),
+        ("Line49", "Line47a"),
+        ("Line52", "Line47a"),
         ("Line54", "Line47a"),
+        ("Line58", "Line47a"),
         ("Line62", "Line61"),
     ];
     for (line, as_on) in same {
@@ -173,6 +211,7 @@ fn it_201(
         ("TP_DOB", birth_date),
         ("Filing_status", "X 1 Single"),
         ("Itemized", "X no"),
+        ("34Deduction", "X Standard"),
         ("Dependent", "X no"),
         ("Foreign_account", "X no"),
     ]);
@@ -332,51 +371,123 @@ fn a_spouse_and_a_whole_form_can_be_left_out() {
     assert_eq!(needed("us.agi").needed, None);
 }
 
-/// Every amount that a blind-worked case expects is on each line that the map has for it.
-fn check_couple(case: &str, path: &str, map: &str) {
-    let form = path.rsplit('/').next().unwrap();
-    let pdf = pdf(&saved(case), form, "return/r1", false, blank(path)).unwrap();
-    let filled = fields(&pdf).unwrap();
-    let map: Reply = serde_json::from_str(map).unwrap();
+/// Which forms a case needs, and that each has every amount that the blind-worked case expects on
+/// each line that the map has for it.
+fn check_case(name: &str, case: &str, needed: &str) {
+    let saved = saved(case);
     let case: Reply = serde_json::from_str(case).unwrap();
+    let year = case["year"].as_u64().unwrap();
     let expected = case["expect"].as_array().unwrap();
+    let people = &case["household"]["returns"][0]["people"];
     let mut checked = 0;
-    for line in map["lines"].as_array().unwrap() {
-        let mut same = expected.iter().filter(|e| e["fact"] == line["fact"]);
-        let Some(expected) = same.next().filter(|_| line["format"] == "dollars") else {
+    let reply: Reply = serde_json::from_str(&forms(&saved).unwrap()).unwrap();
+    let mut found = Vec::new();
+    for status in reply["forms"].as_array().unwrap() {
+        let form = status["form"].as_str().unwrap();
+        let agency = if form.starts_with("it") { "ny" } else { "us" };
+        assert_eq!(status["agency"], agency);
+        let making = |draft, blank| pdf(&saved, form, "return/r1", draft, blank);
+        if status["needed"] == false {
+            assert_eq!(status["ready"], false, "{name} {form}");
             continue;
-        };
-        let amount = expected["value"].as_str().unwrap();
-        let blank = amount == "0" && line["blank_if_zero"] == true;
-        let expected = (!blank).then(|| Put::Text(amount.into()));
-        let field = line["field"].as_str().unwrap();
-        assert_eq!(filled[field].value, expected, "{path} {}", line["label"]);
-        checked += 1;
+        }
+        found.push(form);
+        if NAMED_ONLY.contains(&form) {
+            assert_eq!(status["ready"], false);
+            assert_eq!(status["pdf"], Reply::Null);
+            let error = making(true, b"").unwrap_err();
+            assert!(error.contains("we can't fill in Form"), "{error}");
+            continue;
+        }
+        assert_eq!(status["ready"], true, "{name} {status}");
+        let path = format!("{agency}/{year}/{form}");
+        let filled = fields(&making(false, blank(&path)).unwrap()).unwrap();
+        let (.., map) = BLANKS.iter().find(|(known, ..)| *known == path).unwrap();
+        let map: Reply = serde_json::from_str(map).unwrap();
+        for line in map["lines"].as_array().unwrap() {
+            // Someone who isn't on the return has no expected answers.
+            let of = line["person"].as_u64().map(|person| {
+                let id = &people[usize::try_from(person).unwrap() - 1];
+                format!("person/{}", id.as_str().unwrap_or_default())
+            });
+            let answers = (expected.iter())
+                .filter(|e| e["fact"] == line["fact"])
+                .filter(|e| of.as_ref().is_none_or(|of| e["of"] == **of));
+            let lines = match &line["field"] {
+                Reply::Array(rows) => rows.clone(),
+                field => vec![field.clone()],
+            };
+            for (answer, field) in answers.zip(lines) {
+                let put = match (&answer["value"], line["format"].as_str().unwrap()) {
+                    (Reply::String(amount), "dollars") => {
+                        let blank = amount == "0" && line["blank_if_zero"] == true;
+                        (!blank).then(|| Put::Text(amount.clone()))
+                    }
+                    (answer, "check") if *answer == line["when"] => {
+                        Some(Put::Check(line["box"].as_str().unwrap().into()))
+                    }
+                    _ => continue,
+                };
+                let on_form = &filled[field.as_str().unwrap()].value;
+                assert_eq!(*on_form, put, "{name} {form} {}", line["label"]);
+                checked += 1;
+            }
+        }
     }
-    assert!(checked > 15, "{path} only had {checked}");
+    assert!(checked > 30, "{name} only had {checked}");
+    assert_eq!(found.join(" "), needed, "{name}");
 }
 
-macro_rules! check_couples {
-    ($($case:literal $year:literal)+) => {$(
+macro_rules! check_cases {
+    ($($case:literal: $needed:literal)+) => {$(
         let case = include_str!(concat!("../../../cases/us-ny-", $case, ".json"));
-        check_couple(
-            case,
-            concat!("us/", $year, "/f1040"),
-            include_str!(concat!("../../../forms-src/us/", $year, "/f1040.map.json")),
-        );
-        check_couple(
-            case,
-            concat!("ny/", $year, "/it201"),
-            include_str!(concat!("../../../forms-src/ny/", $year, "/it201.map.json")),
-        );
+        check_case($case, case, $needed);
     )+};
 }
 
 #[test]
-fn couples_with_dividends_and_retirement_income() {
-    check_couples! {
-        "2023-retired-couple-iras-and-pensions" "2023"
-        "2024-couple-index-funds" "2024"
-        "2025-retired-couple-dividends" "2025"
+fn a_return_has_the_forms_it_needs() {
+    check_cases! {
+        "2023-city-two-jobs": "f1040 it201 it2"
+        "2023-city-household-credit": "f1040 it201 it2"
+        "2023-city-rollover-and-early-pension": "f1040 it201 it2"
+        "2023-couple-city-dividends-over-250000": "f1040 f1040s2 f1040s3 f1040sb f8995 f8960 it201 it2"
+        "2023-couple-homeowners": "f1040 f1040sa it201 it196 it2"
+        "2023-dividends-form-8995-a": "f1040 f1040s2 f1040sb f8995a f8959 f8960 it201 it2"
+        "2023-minimum-tax-while-itemizing": "f1040 f1040s2 f1040s3 f1040sa f1040sb f6251 f8995a f8960 it201 it196 it2"
+        "2023-retired-couple-iras-and-pensions": "f1040 f1040sb it201 it1099r"
+        "2023-retired-medical-costs": "f1040 f1040sa f1040sb it201 it196 it1099r"
+        "2024-city-government-pension": "f1040 it201 it2"
+        "2024-couple-index-funds": "f1040 f1040s3 f1040sb f8995 it201 it2"
+        "2024-early-withdrawal": "f1040 f1040s2 it201 it2"
+        "2024-high-income-old-mortgage": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it196 it2"
+        "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
+        "2025-city-itemizes-federal-only": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
+        "2025-couple-city-tax-limit-shrinks": "f1040 f1040s2 f1040sa f1040sb f8995a f8959 f8960 it201 it196 it2"
+        "2025-couple-early-ira": "f1040 f1040s2 it201 it2"
+        "2025-dividends-minimum-tax": "f1040 f1040s2 f1040s3 f1040sb f6251 f8995a f8960 it201 it2"
+        "2025-ira-rollover-to-plan": "f1040 it201 it2"
+        "2025-older-couple-itemizes": "f1040 f1040s1a f1040sa f1040sb f8995 it201 it196 it1099r"
+        "2025-retired-couple-dividends": "f1040 f1040s1a f1040s3 f1040sb f8995 it201"
+        "2025-roth-and-ira": "f1040 f1040s1a f1040sb it201 it1099r"
+        "2025-single-senior-deduction-phase-out": "f1040 f1040s1a f1040sb it201 it2"
     }
+}
+
+/// The parts of a schedule that a case's expected amounts don't name.
+#[test]
+fn schedule_b_lists_each_payer() {
+    let case = include_str!("../../../cases/us-ny-2025-older-couple-itemizes.json");
+    let expected = [
+        ("1.Line1_ReadOrder.f1_03", "Invented Savings Bank"), // 1
+        ("1.f1_04", "6110"),
+        ("1.f1_31", "6110"),                                 // 2
+        ("1.f1_33", "6110"),                                 // 4
+        ("1.ReadOrderControl.f1_34", "Invented Index Fund"), // 5
+        ("1.f1_35", "18241"),
+        ("1.f1_64", "18241"),                      // 6
+        ("1.TagcorrectingSubform.c1_1[1]", "X 2"), // 7a, No
+        ("1.c1_3[1]", "X 2"),                      // 8, No
+    ];
+    check(case, "us/2025/f1040sb", &expected);
 }

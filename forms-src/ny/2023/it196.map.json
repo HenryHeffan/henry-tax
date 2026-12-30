@@ -1,0 +1,43 @@
+{
+  "title": "Form IT-196",
+  "needed_if": "ny.itemizes",
+  "lines": [
+    {"label": "1", "fact": "us.medical_expenses", "field": "Line1", "format": "dollars"},
+    {"label": "2", "fact": "us.agi", "field": "Line2", "format": "dollars"},
+    {"label": "3", "fact": "ny.medical_floor", "field": "Line3", "format": "dollars"},
+    {"label": "4", "fact": "ny.medical_deduction", "field": "Line4", "format": "dollars", "blank_if_zero": true},
+    {"label": "5a, Income taxes", "fact": "ny.itemizes", "field": "Line5ab", "format": "check", "when": true, "box": "Income"},
+    {"label": "5", "fact": "us.state_income_tax_paid", "field": "Line5", "format": "dollars", "blank_if_zero": true},
+    {"label": "6", "fact": "us.property_tax_paid", "field": "Line6", "format": "dollars", "blank_if_zero": true},
+    {"label": "9", "fact": "us.state_taxes_paid", "field": "Line9", "format": "dollars", "blank_if_zero": true},
+    {"label": "10", "fact": "us.mortgage_interest", "field": "Line10", "format": "dollars", "blank_if_zero": true},
+    {"label": "15", "fact": "us.mortgage_interest", "field": "Line15", "format": "dollars", "blank_if_zero": true},
+    {"label": "16", "fact": "us.gifts_of_money", "field": "Line16", "format": "dollars", "blank_if_zero": true},
+    {"label": "17", "fact": "us.gifts_of_things", "field": "Line17", "format": "dollars", "blank_if_zero": true},
+    {"label": "19", "fact": "us.charitable_gifts", "field": "Line19", "format": "dollars", "blank_if_zero": true},
+    {"label": "21", "fact": "ny.union_dues", "field": "Line21", "format": "dollars", "blank_if_zero": true},
+    {"label": "25", "fact": "ny.union_dues", "field": "Line25", "format": "dollars", "blank_if_zero": true},
+    {"label": "26", "fact": "us.agi", "field": "Line26", "format": "dollars"},
+    {"label": "27", "fact": "ny.union_dues_floor", "field": "Line27", "format": "dollars"},
+    {"label": "28", "fact": "ny.union_dues_over_floor", "field": "Line28", "format": "dollars", "blank_if_zero": true},
+    {"label": "Over the limit, No", "fact": "ny.may_be_limited", "field": "Over_line19", "format": "check", "when": false, "box": "No"},
+    {"label": "Over the limit, Yes", "fact": "ny.may_be_limited", "field": "Over_line19", "format": "check", "when": true, "box": "Yes"},
+    {"label": "40", "fact": "ny.itemized_after_limit", "field": "Line40", "format": "dollars"},
+    {"label": "41", "fact": "ny.income_tax_taken_off", "field": "Line41", "format": "dollars", "blank_if_zero": true},
+    {"label": "42", "fact": "ny.itemized_after_income_tax", "field": "Line42", "format": "dollars"},
+    {"label": "44", "fact": "ny.union_dues_added_back", "field": "Line44", "format": "dollars", "blank_if_zero": true},
+    {"label": "45", "fact": "ny.itemized_before_cuts", "field": "Line45", "format": "dollars"},
+    {"label": "46", "fact": "ny.itemized_cut", "field": "Line46", "format": "dollars", "blank_if_zero": true},
+    {"label": "47", "fact": "ny.itemized_deductions", "field": "Line47", "format": "dollars"},
+    {"label": "49", "fact": "ny.itemized_deductions", "field": "Line49", "format": "dollars"}
+  ],
+  "unplaced": [
+    {"fact": "ny.itemized_with_limit", "why": "It is on the worksheet for line 40, which isn't filed."},
+    {"fact": "ny.itemized_over_limit", "why": "It is on the worksheet for line 40, which isn't filed."}
+  ],
+  "by_hand": [
+    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201"},
+    {"label": "Pages 2 and 3", "what": "Your Social Security number at the top of each"},
+    {"label": "44", "what": "If there is an amount on this line, list it on a separate sheet headed \"Itemized deduction schedule-addition adjustments\", beside the letter K, with your name and Social Security number"}
+  ]
+}

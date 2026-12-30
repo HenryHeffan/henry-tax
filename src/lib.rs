@@ -14,7 +14,7 @@ pub mod cases;
 )]
 mod engine;
 mod facts;
-#[cfg(feature = "pdf")]
+#[cfg(any(feature = "pdf", feature = "lint"))]
 mod forms;
 mod ga;
 #[cfg(feature = "lint")]

@@ -1,0 +1,12 @@
+{
+  "title": "Form 6251",
+  "needed_if": "us.needs.form_6251",
+  "lines": [],
+  "unplaced": [
+    {"fact": "us.minimum_tax_income", "why": "It is for line 4."},
+    {"fact": "us.minimum_tax_before_regular_tax", "why": "It is for lines 7 and 9."}
+  ],
+  "by_hand": [
+    {"label": "The whole form", "what": "We can't fill in this form yet. Fill it in for the alternative minimum tax, and attach it."}
+  ]
+}

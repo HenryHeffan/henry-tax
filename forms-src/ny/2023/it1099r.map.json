@@ -1,0 +1,8 @@
+{
+  "title": "Form IT-1099-R",
+  "needed_if": "ny.needs.it1099r",
+  "lines": [],
+  "by_hand": [
+    {"label": "The whole form", "what": "We can't fill in this form yet. Copy every 1099-R with New York tax withheld onto it, and attach it."}
+  ]
+}
