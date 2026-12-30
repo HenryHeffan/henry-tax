@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
 import { Forms, Kinds } from "./Forms";
+import { Pdfs } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { finalOf, Reasons, Summary, Working } from "./Results";
@@ -11,6 +12,11 @@ import { type States, store } from "./store";
 import { Progress, Welcome } from "./Welcome";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
+const PDFS: Screen = {
+  id: "pdfs",
+  title: "Official forms",
+  intro: "These are the forms you would send, filled in as far as we can. Names, addresses and Social Security numbers are always left for you.",
+};
 
 /** Everything about the year on the screen. The three always belong together. */
 type Open = { description: Description; saved: Saved; states: States };
@@ -18,6 +24,8 @@ type Open = { description: Description; saved: Saved; states: States };
 /** Which state each of the engine's returns is for. The federal one is for everybody. */
 const STATE_OF: { [name: string]: State } = { "New York State and City": "New York" };
 const STATES: readonly State[] = ["New York"];
+/** Where `forms-src` keeps each state's forms. */
+const FOLDERS: { [Name in State]: string } = { "New York": "ny" };
 
 export function App() {
   const [years, setYears] = useState<number[]>([]);
@@ -109,6 +117,7 @@ export function App() {
   const screens = [
     ...all.filter((screen) => (!screen.list || listed(screen.list.name)) && (!screen.state || states[screen.state])),
     REVIEW,
+    PDFS,
   ];
   const returns = description.returns.filter(({ name }) => {
     const state = STATE_OF[name];
@@ -208,6 +217,9 @@ export function App() {
           {now.list && <Forms description={description} saved={saved} onChange={change} states={states} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
             <Review description={description} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
+          )}
+          {now.id === PDFS.id && problems.length === 0 && (
+            <Pdfs saved={saved} agencies={["us", ...STATES.filter((state) => states[state]).map((state) => FOLDERS[state])]} />
           )}
           <div className="steps">
             {previous && (

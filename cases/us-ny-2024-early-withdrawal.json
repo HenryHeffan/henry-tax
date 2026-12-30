@@ -3,7 +3,7 @@
   "id": "us-ny-2024-early-withdrawal",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2024 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2024 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2024 New York State and City tax tables",
+  "source": "2024 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2024 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2024 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2024 New York State and City tax tables; 2024 Schedule B and its instructions; 2024 Schedules 2 and 3 and their instructions (in the Form 1040 instructions); 2024 Form IT-196 and its instructions; 2024 Form IT-201",
   "worked_by": "case-writer-1",
   "note": "Someone of 40 cashed out an old workplace plan. The payment is taxed, and the 10% extra tax applies. New York's exclusion can't apply at that age, so nothing about it is unclear.",
   "household": {
@@ -306,6 +306,112 @@
       "working": "Form 1040 line 37: 7,557 - 7,407"
     },
     {
+      "fact": "us.total_wages",
+      "value": "58200",
+      "working": "Form 1040 line 1z: 58,200 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i1",
+      "value": "88",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Savings Bank, boxes 1 and 3: 88.10, rounded to 88"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": false,
+      "working": "Schedule B instructions: taxable interest of 88 and ordinary dividends of 0; neither is over 1,500, and no other reason applies"
+    },
+    {
+      "fact": "us.ira_payments_shown",
+      "value": "0",
+      "working": "Form 1040 lines 4a and 4b: no IRA payment"
+    },
+    {
+      "fact": "us.ira_rollover",
+      "value": false,
+      "working": "Form 1040 line 4b, the word \"Rollover\": no IRA payment was rolled over"
+    },
+    {
+      "fact": "us.pension_payments_shown",
+      "value": "0",
+      "working": "Form 1040 lines 5a and 5b: every plan payment is fully taxable, so there is no entry on line 5a"
+    },
+    {
+      "fact": "us.pension_rollover",
+      "value": false,
+      "working": "Form 1040 line 5b, the word \"Rollover\": no plan payment was rolled over"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "14600",
+      "working": "Form 1040 line 14: 14,600 (line 12) + 0 (line 13)"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.needs.form_8995a",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 67,324 is not over 609,350, so 85,700; line 6: 0, so lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 0, not more than line 10, 6,653 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 6,653"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: Medicare wages (Form W-2 box 5) of 58,200.45, rounded to 58,200; no form shows more than 200,000, and the total is not over 200,000"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 67,324 is not over 200,000"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "6653",
+      "working": "Form 1040 line 18: 6,653 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "6653",
+      "working": "Form 1040 line 22: 6,653 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "904",
+      "working": "Form 1040 line 23, Schedule 2 line 21: 904 (line 8) + 0 (line 11) + 0 (line 12)"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 instructions: there is 0 for Form 1040 line 17 and 904 for line 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": false,
+      "working": "Schedule 3 instructions: there are no credits or other payments to report on it"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "7407",
+      "working": "Form 1040 line 25d: 5,600 (line 25a) + 1,807 (line 25b) + 0 (line 25c)"
+    },
+    {
       "fact": "ny.us_bond_interest",
       "value": "0",
       "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
@@ -432,6 +538,51 @@
       "fact": "ny.city.withheld",
       "value": "0",
       "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "67324",
+      "working": "IT-201 line 24: 67,324 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "0",
+      "working": "IT-201 line 32: 0 (line 26) + 0 (line 28) + 0 (line 29)"
+    },
+    {
+      "fact": "ny.itemizes",
+      "value": false,
+      "working": "IT-196 line 49 instructions: itemized deductions of 0 are not more than the standard deduction of 8,000"
+    },
+    {
+      "fact": "ny.income_after_deduction",
+      "value": "59324",
+      "working": "IT-201 line 35: 67,324 - 8,000"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "0",
+      "working": "IT-201 line 43: 0 (line 40) + 0 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.total_state_tax",
+      "value": "3098",
+      "working": "IT-201 line 46: 3,098 - 0 = 3,098 (line 44) + 0 (line 45)"
+    },
+    {
+      "fact": "ny.total_local_tax",
+      "value": "0",
+      "working": "IT-201 line 58: 0 (line 54), and nothing on lines 54e to 57"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no New York tax was withheld from pension or IRA payments"
     },
     {
       "fact": "ny.person.unclear_retirement_income",

@@ -185,3 +185,15 @@ fn payments_are_shown_only_if_some_are_not_taxed() {
     assert!(yes::<PensionRollover>(&rolled));
     assert!(!yes::<IraRollover>(&rolled));
 }
+
+#[test]
+fn a_roth_ira_is_an_ira_whatever_its_box_says() {
+    for marked in [false, true] {
+        let roth = with_retirement(worker(2025), "r1", Money::dollars(1_000))
+            .set_on::<Taxable>("retirement_forms/r1", Money::ZERO)
+            .set_on::<Ira>("retirement_forms/r1", marked)
+            .set_on::<Code>("retirement_forms/r1", RetirementCode::RothQ);
+        assert_eq!(dollars_of::<IraPaymentsShown>(&roth), Money::dollars(1_000));
+        assert_eq!(dollars_of::<PensionPaymentsShown>(&roth), Money::ZERO);
+    }
+}

@@ -3,7 +3,7 @@
   "id": "us-ny-2025-single-senior-deduction-phase-out",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2025 Form 8959 and Form 8960 and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2025 New York State and City tax tables",
+  "source": "2025 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2025 Form 8959 and Form 8960 and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2025 New York State and City tax tables; 2025 Schedule B and its instructions; 2025 Schedules 2 and 3 and their instructions (in the Form 1040 instructions); 2025 Form 6251 and its instructions; 2025 Form 8995 and its instructions; 2025 Form IT-196 and its instructions; 2025 Form IT-201",
   "worked_by": "case-writer-1",
   "note": "Just old enough to count as 65, with AGI that takes away part of the enhanced deduction for seniors.",
   "household": {
@@ -245,6 +245,129 @@
       "working": "Form 1040 line 37: tax of 12,091 is not more than payments of 12,100, so 0"
     },
     {
+      "fact": "us.total_wages",
+      "value": "92870",
+      "working": "Form 1040 line 1z: 92,870 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i1",
+      "value": "4120",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Treasury Account, boxes 1 and 3: 4,120.30, rounded to 4,120"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i2",
+      "value": "3330",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Savings Bank, boxes 1 and 3: 3,330.15, rounded to 3,330"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": true,
+      "working": "Schedule B instructions: taxable interest of 7,450 and ordinary dividends of 0; one is over 1,500"
+    },
+    {
+      "fact": "us.additional_deductions",
+      "value": "4481",
+      "working": "Schedule 1-A line 38 and Form 1040 line 13b: lines 13, 21 and 30 are blank, and line 37 is 4,481"
+    },
+    {
+      "fact": "us.needs.schedule_1a",
+      "value": true,
+      "working": "Schedule 1-A instructions: the deduction for seniors of 4,481 is claimed"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "22231",
+      "working": "Form 1040 line 14: 17,750 (line 12e) + 0 (line 13a) + 4,481 (line 13b)"
+    },
+    {
+      "fact": "us.senior_deduction_excess",
+      "value": "25320",
+      "working": "Schedule 1-A line 33: 100,320 - 75,000"
+    },
+    {
+      "fact": "us.senior_deduction_reduction",
+      "value": "1519",
+      "working": "Schedule 1-A line 34: 25,320 x 0.06 = 1,519.2, rounded to 1,519"
+    },
+    {
+      "fact": "us.senior_deduction_each",
+      "value": "4481",
+      "working": "Schedule 1-A line 35: 6,000 - 1,519"
+    },
+    {
+      "fact": "us.person.senior_deduction",
+      "of": "person/p1",
+      "value": "4481",
+      "working": "Schedule 1-A line 36a: born 1961-01-01, before January 2, 1961, with a valid Social Security number, so the 4,481 from line 35"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.needs.form_8995a",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "3177",
+      "working": "Form 6251 line 5: 100,320 is not over 626,350, so 88,100; line 6: 100,320 - 88,100 = 12,220; line 7: 12,220 x 0.26 = 3,177.2, rounded to 3,177"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 3,177, not more than line 10, 12,091 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 12,091"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: Medicare wages (Form W-2 box 5) of 92,870.45, rounded to 92,870; no form shows more than 200,000, and the total is not over 200,000"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 100,320 is not over 200,000"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "12091",
+      "working": "Form 1040 line 18: 12,091 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "12091",
+      "working": "Form 1040 line 22: 12,091 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "0",
+      "working": "Form 1040 line 23, Schedule 2 line 21: 0 (line 8) + 0 (line 11) + 0 (line 12)"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": false,
+      "working": "Schedule 2 instructions: there are no taxes for Form 1040 lines 17 and 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": false,
+      "working": "Schedule 3 instructions: there are no credits or other payments to report on it"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "12100",
+      "working": "Form 1040 line 25d: 12,100 (line 25a) + 0 (line 25b) + 0 (line 25c)"
+    },
+    {
       "fact": "ny.us_bond_interest",
       "value": "4120",
       "working": "IT-201 line 28, Form 1099-INT box 3: 4,120.30, rounded to 4,120"
@@ -348,6 +471,51 @@
       "fact": "us.alternative_minimum_tax",
       "value": "0",
       "working": "Form 6251 (2025) line 1a: 22,231 (Form 1040 line 14) - 4,481 (Schedule 1-A line 37) = 17,750; line 1b: 100,320 - 17,750 = 82,570; line 2a: 17,750; line 4: 100,320; line 5: line 4 is not over 626,350 (single), so 88,100; line 6: 100,320 - 88,100 = 12,220; line 7: 12,220 x 0.26 = 3,177.2, rounded to 3,177; line 9: 3,177; line 10: 12,091 (Form 1040 line 16); line 11: 3,177 is not more than 12,091, so 0"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "100320",
+      "working": "IT-201 line 24: 100,320 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "4120",
+      "working": "IT-201 line 32: 0 (line 26) + 4,120 (line 28) + 0 (line 29)"
+    },
+    {
+      "fact": "ny.itemizes",
+      "value": false,
+      "working": "IT-196 line 49 instructions: itemized deductions of 0 are not more than the standard deduction of 8,000"
+    },
+    {
+      "fact": "ny.income_after_deduction",
+      "value": "88200",
+      "working": "IT-201 line 35: 96,200 - 8,000"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "0",
+      "working": "IT-201 line 43: 0 (line 40) + 0 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.total_state_tax",
+      "value": "4724",
+      "working": "IT-201 line 46: 4,724 - 0 = 4,724 (line 44) + 0 (line 45)"
+    },
+    {
+      "fact": "ny.total_local_tax",
+      "value": "0",
+      "working": "IT-201 line 58: 0 (line 54), and nothing on lines 54e to 57"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no pension or IRA payments"
     },
     {
       "fact": "us.person.is_65",
