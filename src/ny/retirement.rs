@@ -4,7 +4,7 @@ use super::numbers::{PensionExclusionBirthYear, PensionExclusionLimit};
 use super::unhandled::UnclearPension;
 use super::{GovernmentPensions, PensionExclusion, found, person};
 use crate::engine::{
-    Date, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, any_known,
+    Date, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, any_known, join,
     outcomes, read_all, rule,
 };
 use crate::facts::person::BirthDate;
@@ -22,12 +22,13 @@ fn taxed(
         .only(Code, is_taxed)
         .only(Source, |source| source == from)
         .only(Ira, |yes| yes)
-        .sum(Gross)?;
+        .sum(Gross);
     let plans = plans
         .only(Code, is_taxed)
         .only(Source, |source| source == from)
         .only(Ira, |yes| !yes)
-        .sum(Taxable)?;
+        .sum(Taxable);
+    let (iras, plans) = join(iras, plans)?;
     Ok((iras + plans).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 

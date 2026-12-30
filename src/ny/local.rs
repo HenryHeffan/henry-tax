@@ -175,8 +175,10 @@ fn school_credit_rate_reduction(
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (rates, limit, status, taxable, _) = read_all!(rates, limit, status, taxable, claimed)?;
-    let (agi, iras) = read_all!(agi, iras)?;
+    let ((rates, limit, status, taxable, _), (agi, iras)) = join(
+        read_all!(rates, limit, status, taxable, claimed),
+        read_all!(agi, iras),
+    )?;
     let income = agi - iras;
     Ok(if income > limit {
         Money::ZERO

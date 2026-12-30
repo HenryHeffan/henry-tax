@@ -117,6 +117,13 @@ fn only_people_with_an_ira_payment_are_asked_about_it() {
         ["facts.person.has_taxed_ira_money of person/p1"]
     );
     stops(&scenario.set::<HasTaxedIraMoney>(true), "taxed_ira_money");
+
+    // It comes up with everything else that isn't answered yet, not after it.
+    let new = Scenario::new(2025).set::<retirement_forms::Complete>(true);
+    let new = with_retirement(new, "r1", Money::dollars(1)).set_on::<Ira>(FORM, true);
+    let asked = new.blocked::<Agi>();
+    let has = |fact: &str| asked.iter().any(|one| one.starts_with(fact));
+    assert!(has("facts.person.has_taxed_ira_money") && has("facts.has_other_income"));
 }
 
 #[test]

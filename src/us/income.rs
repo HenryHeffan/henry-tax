@@ -9,7 +9,7 @@ use super::{
     OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableInterest, TotalIncome,
     Wages,
 };
-use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
+use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
 
 // Cents are added first, and only the total is rounded.
@@ -125,8 +125,10 @@ fn total_income(
     gains: In<CapitalGainDistributions>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
-    let (wages, interest, dividends) = read_all!(wages, interest, dividends)?;
-    let (iras, pensions, gains, other) = read_all!(iras, pensions, gains, other)?;
+    let ((wages, interest, dividends), (iras, pensions, gains, other)) = join(
+        read_all!(wages, interest, dividends),
+        read_all!(iras, pensions, gains, other),
+    )?;
     Ok(wages + interest + dividends + iras + pensions + gains + other)
 }
 

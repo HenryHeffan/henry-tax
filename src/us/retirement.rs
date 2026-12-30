@@ -4,8 +4,8 @@ use super::numbers::EarlyWithdrawalTaxRate;
 use super::unhandled::{EarlyWithdrawalException, SpecialRetirement, TaxedIraMoney};
 use super::{EarlyWithdrawalTax, IraDistributions, Pensions, found, person};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, any_known, outcomes,
-    read_all, rule,
+    Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, any_known, join,
+    outcomes, read_all, rule,
 };
 use crate::facts::person::HasTaxedIraMoney;
 use crate::facts::retirement_forms::{
@@ -76,8 +76,9 @@ fn early_withdrawal_tax(
 ) -> Eval<Money> {
     let (rate, ..) = read_all!(rate, special, exception)?;
     let early = |code| code == RetirementCode::Early1;
-    let iras = iras.only(Code, early).only(Ira, |yes| yes).sum(Gross)?;
-    let plans = plans.only(Code, early).only(Ira, |yes| !yes).sum(Taxable)?;
+    let iras = iras.only(Code, early).only(Ira, |yes| yes).sum(Gross);
+    let plans = plans.only(Code, early).only(Ira, |yes| !yes).sum(Taxable);
+    let (iras, plans) = join(iras, plans)?;
     let taxable = (iras + plans).round(RoundTo::Dollar, Rounding::HalfUp);
     Ok((taxable * rate).round(RoundTo::Dollar, Rounding::HalfUp))
 }
@@ -175,7 +176,7 @@ fn special_retirement(
             .only(Ira, |yes| !yes)
             .any(TaxableNotDetermined, |yes| yes),
         blank,
-        ira_gross.and_then(|gross| Ok(gross != ira_taxable?)),
+        join(ira_gross, ira_taxable).map(|(gross, taxable)| gross != taxable),
         not_taxed
             .only(Code, |code| !is_taxed(code))
             .any(Taxable, filled),

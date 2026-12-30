@@ -14,7 +14,7 @@ use super::{
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
-    read_all, rule,
+    join, read_all, rule,
 };
 use crate::facts::{FilingStatus, InterestForms, interest_forms};
 use crate::us;
@@ -37,6 +37,10 @@ fn us_bond_interest(forms: List<InterestForms, interest_forms::UsBondInterest>) 
     years = 2023..,
     cite = "Form IT-201, lines 19 to 33",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each line, and three stop the return"
+)]
 fn agi(
     federal: In<us::Agi>,
     us_bonds: In<UsBondInterest>,
@@ -47,8 +51,10 @@ fn agi(
     added_back: In<AddedBack>,
     bond_funds: In<BondFundDividends>,
 ) -> Eval<Money> {
-    let (federal, other, ..) = read_all!(federal, other, resident, added_back, bond_funds)?;
-    let (us_bonds, government, excluded) = read_all!(us_bonds, government, excluded)?;
+    let ((federal, other, ..), (us_bonds, government, excluded)) = join(
+        read_all!(federal, other, resident, added_back, bond_funds),
+        read_all!(us_bonds, government, excluded),
+    )?;
     Ok(federal - (us_bonds + government + excluded) + other)
 }
 
