@@ -8,3 +8,4 @@ testReturns([
   "us-ny-2024-city-unemployment-and-student-loan",
   "us-ny-2024-retired-four-withheld-1099rs",
 ]);
+testReturns(["us-ma-2024-couple-public-pension-two-insurers", "us-ma-2024-single-tax-table-deductions"], "MA");

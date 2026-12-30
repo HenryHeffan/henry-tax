@@ -1,0 +1,30 @@
+{
+  "title": "Schedule 62-WH",
+  "needed_if": "ma.needs.schedule_62_wh",
+  "lines": [
+    {"label": "Part 1, 5", "fact": "ma.other_withheld", "field": "Part 1, line 5 Total Massachusetts personal income tax withheld from Form(s) 1099, or Form(s) PWH-WA. Add all amounts in column c and enter here. See instructions", "format": "dollars", "blank_if_zero": true},
+    {"label": "Part 1, 3 and 4, a", "fact": "ma.unemployment_form.payer", "field": ["Part 1, line 3a Payer name", "Part 1, line 4a Payer name"], "format": "text", "longest": 40},
+    {"label": "Part 1, 3 and 4, b", "fact": "ma.unemployment_form.payer_id", "field": ["Part 1, line 3b Payer ID number", "Part 1, line 4b Payer ID number"], "format": "digits"},
+    {"label": "Part 1, 3 and 4, c", "fact": "ma.unemployment_form.withheld", "field": ["Part 1, line 3c Massachusetts personal income tax withheld", "Part 1, line 4c Massachusetts personal income tax withheld"], "format": "dollars", "blank_if_zero": true},
+    {"label": "Names", "fact": "facts.identity.last_name", "field": "Name(s) as shown on return", "format": "names", "each_copy": true, "optional": true},
+    {"label": "Identification number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Identification number", "format": "ssn", "each_copy": true, "optional": true}
+  ],
+  "records": {
+    "list": "retirement_forms",
+    "having": {
+      "row": {
+        "fact": "facts.retirement_forms.states.state",
+        "codes": [
+          "MA"
+        ]
+      },
+      "amount": "facts.retirement_forms.states.withheld"
+    },
+    "per_copy": 2,
+    "lines": [
+      {"label": "a", "fact": "facts.retirement_forms.payer", "field": ["Part 1, line 1a Payer name", "Part 1, line 2a Payer name"], "format": "text", "longest": 40},
+      {"label": "b", "fact": "facts.retirement_forms.payer_id", "field": ["Part 1, line 1b Payer ID number", "Part 1, line 2b Payer ID number"], "format": "digits"},
+      {"label": "c", "fact": "ma.retirement_form_state.withheld", "field": [["Part 1, line 1c Massachusetts personal income tax withheld"], ["Part 1, line 2c Massachusetts personal income tax withheld"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["MA"]}}
+    ]
+  }
+}

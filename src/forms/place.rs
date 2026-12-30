@@ -234,7 +234,8 @@ impl Placed {
             }
             _ => self.detail(filer, &line.fact, &subject, line.may_be_blank),
         };
-        if let Some(value) = value {
+        if let Some(mut value) = value {
+            self.add_more(filer, line, &subject, &mut value);
             self.put_detail(copy, label, line, field, &value);
         }
     }
@@ -300,6 +301,16 @@ impl Placed {
             field,
             &Value::Text(parts.join(", ")),
         );
+    }
+
+    /// Puts the line's other fact after its own.
+    fn add_more(&mut self, filer: &Filer, line: &Line, subject: &Subject, value: &mut Value) {
+        if let Some(and) = &line.and
+            && let Some(Value::Text(and)) = self.detail(filer, and, subject, line.optional)
+            && let Value::Text(text) = value
+        {
+            *text = format!("{}, {}", text.trim(), and.trim());
+        }
     }
 
     fn first_and_middle(&mut self, filer: &Filer, person: &Subject) {
@@ -443,12 +454,7 @@ impl Placed {
             let Some(mut value) = value else {
                 continue;
             };
-            if let Some(and) = &line.and
-                && let Some(Value::Text(and)) = self.detail(filer, and, item, false)
-                && let Value::Text(text) = &mut value
-            {
-                *text = format!("{}, {}", text.trim(), and.trim());
-            }
+            self.add_more(filer, line, item, &mut value);
             for record in first..first + if line.again { taken } else { 1 } {
                 let (copy, at) = place(record);
                 let label = format!("{}, {}", name(record), line.label);
@@ -562,6 +568,13 @@ impl Line {
                 let (area, rest) = digits.split_at(3);
                 let (group, serial) = rest.split_at(2);
                 format!("{area}-{group}-{serial}")
+            }
+            (Format::Zip5, Value::Text(text)) => {
+                let digits = digits(text, None)?;
+                match digits.len() {
+                    5 | 9 => digits.split_at(5).0.into(),
+                    _ => return Err("the answer needs 5 or 9 digits".into()),
+                }
             }
             (Format::AreaCode, Value::Text(text)) => digits(text, Some(10))?.split_at(3).0.into(),
             (Format::PhoneAfterAreaCode, Value::Text(text)) => {

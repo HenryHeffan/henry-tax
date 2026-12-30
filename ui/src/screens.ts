@@ -12,6 +12,10 @@ export type Screen = {
   tick?: true;
   /** Details that no result depends on, which only go on the forms. The engine says which ones someone’s own forms show. */
   details?: true;
+  /** What to add to the intro for residents of a state. */
+  also?: Partial<Record<State, string>>;
+  /** Also shows what only a form needs, such as the name of an insurer. */
+  formsNeed?: true;
   /** Only when a return on the screen has a refund. */
   onlyRefund?: true;
   /** Asks which kinds of form there are. */
@@ -91,6 +95,7 @@ export const SCREENS: readonly Screen[] = [
     id: "deductions",
     title: "Other deductions",
     intro: "Add what you paid during the year. We’ll use these only if they come to more than the standard deduction, and we already count state tax taken from your pay.",
+    also: { MA: "Massachusetts takes off gifts to charity either way, so add those even if they are small." },
     list: { name: "deductions", kind: "Property tax, gifts to charity, large medical bills or other things to deduct", one: "deduction", add: "Add another deduction" },
   },
   {
@@ -146,6 +151,31 @@ export const SCREENS: readonly Screen[] = [
     ],
   },
   {
+    id: "massachusetts",
+    title: "Massachusetts",
+    state: "MA",
+    formsNeed: true,
+    facts: [
+      "facts.massachusetts_person.health_insurance",
+      "facts.massachusetts_person.insurer",
+      "facts.massachusetts_person.insurer_id",
+      "facts.massachusetts_person.subscriber_number",
+      "facts.massachusetts_person.second_insurer",
+      "facts.massachusetts_person.second_insurer_id",
+      "facts.massachusetts_person.second_subscriber_number",
+      "facts.massachusetts.rent",
+      "facts.massachusetts.gave_other_things",
+      "facts.massachusetts.has_bond_fund_dividends",
+      "facts.massachusetts.has_other_deductions",
+      "facts.massachusetts.has_other_credits",
+      "facts.massachusetts.has_high_housing_costs",
+      "facts.massachusetts.owes_use_tax",
+      "facts.massachusetts.refund_applied",
+      "facts.massachusetts.estimated_payments",
+      "facts.massachusetts.extension_payment",
+    ],
+  },
+  {
     id: "details",
     title: "Details for your forms",
     intro: "These only go on your forms, and don’t change your result. Without them the forms have blanks. Like all your answers, they are kept in this browser, unencrypted, and never sent anywhere. Don’t enter them on a computer that others use.",
@@ -173,6 +203,11 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york.county",
       "facts.new_york.school_district",
       "facts.new_york.school_district_code",
+      "facts.massachusetts_person.changed_name",
+      "facts.massachusetts.has_noncustodial_parent",
+      "facts.massachusetts_person.recent_veteran",
+      "facts.massachusetts_person.gives_to_campaign_fund",
+      "facts.massachusetts.got_digital_asset_form",
       "facts.designee.allowed",
       "facts.designee.name",
       "facts.designee.phone",
@@ -194,6 +229,8 @@ export const SCREENS: readonly Screen[] = [
 export const PRIVATE: ReadonlySet<string> = new Set([
   ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []),
   "facts.retirement_forms.account_number",
+  "facts.massachusetts_person.subscriber_number",
+  "facts.massachusetts_person.second_subscriber_number",
 ]);
 
 /** Details that can only be written one way, and what to say about any other. */
@@ -218,29 +255,33 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
 };
 
 /** Questions that only matter to one state's return, on a screen that others see. */
-export const STATE_FACTS: { readonly [fact: string]: State } = {
-  "facts.retirement_forms.source": "NY",
-  "facts.w2s.employer_name": "NY",
-  "facts.w2s.employer_street": "NY",
-  "facts.w2s.employer_city": "NY",
-  "facts.w2s.employer_state": "NY",
-  "facts.w2s.employer_zip_code": "NY",
-  "facts.w2s.corrected": "NY",
-  "facts.retirement_forms.payer_address": "NY",
-  "facts.retirement_forms.payer_id": "NY",
-  "facts.retirement_forms.account_number": "NY",
-  "facts.retirement_forms.corrected": "NY",
-  "facts.retirement_forms.total_distribution": "NY",
-  "facts.retirement_forms.percentage": "NY",
-  "facts.retirement_forms.employee_contributions": "NY",
-  "facts.retirement_forms.roth_year": "NY",
-  "facts.retirement_forms.names_locality": "NY",
-  "facts.retirement_forms.states.distribution": "NY",
+export const STATE_FACTS: { readonly [fact: string]: readonly State[] } = {
+  "facts.retirement_forms.source": ["NY"],
+  "facts.w2s.employer_name": ["NY"],
+  "facts.w2s.employer_street": ["NY"],
+  "facts.w2s.employer_city": ["NY"],
+  "facts.w2s.employer_state": ["NY"],
+  "facts.w2s.employer_zip_code": ["NY"],
+  "facts.w2s.corrected": ["NY"],
+  "facts.retirement_forms.payer_address": ["NY"],
+  "facts.retirement_forms.payer_id": ["NY", "MA"],
+  "facts.retirement_forms.account_number": ["NY"],
+  "facts.retirement_forms.corrected": ["NY"],
+  "facts.retirement_forms.total_distribution": ["NY"],
+  "facts.retirement_forms.percentage": ["NY"],
+  "facts.retirement_forms.employee_contributions": ["NY"],
+  "facts.retirement_forms.roth_year": ["NY"],
+  "facts.retirement_forms.names_locality": ["NY"],
+  "facts.retirement_forms.states.distribution": ["NY"],
+  "facts.retirement_forms.massachusetts_source": ["MA"],
+  "facts.unemployment_forms.payer": ["MA"],
+  "facts.unemployment_forms.payer_id": ["MA"],
+  "facts.interest_forms.massachusetts_bank": ["MA"],
 };
 
-/** What New York only wants to see of a 1099-R that has its own row in boxes 14 to 16. */
+/** What a state only wants to see of a 1099-R that has its row in boxes 14 to 16. */
 export const ON_STATE_FORM: ReadonlySet<string> = new Set(
-  Object.keys(STATE_FACTS).filter((fact) => fact.startsWith("facts.retirement_forms.") && fact !== "facts.retirement_forms.source"),
+  Object.keys(STATE_FACTS).filter((fact) => fact.startsWith("facts.retirement_forms.") && !/source$/.test(fact)),
 );
 
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
@@ -259,7 +300,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind"
+  "facts.filing_status" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -278,7 +319,7 @@ const CODES: Pick<
     PublicPension414h: "Public employee pension, 414(h)",
     FlexibleBenefits125: "Flexible benefits, IRC 125",
     DisabilityInsurance: "Disability insurance (such as SDI)",
-    FamilyLeaveInsurance: "Paid family leave insurance",
+    FamilyLeaveInsurance: "Paid family or medical leave insurance",
     UnionDues: "Union dues",
     SomethingElse: "Something else, or I don’t know",
   },
@@ -297,6 +338,24 @@ const CODES: Pick<
       "An IRA of your own, or regular payments from any other pension, 401(k), 403(b) or 457 plan, even if you worked for a government",
     SomethingElse:
       "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a former spouse’s private plan, the Thrift Savings Plan, or money you put in after retiring",
+  },
+  "facts.retirement_forms.massachusetts_source": {
+    GovernmentPension:
+      "A pension from the US government or military, or one that you paid into from Massachusetts or a city, town or county in it, including as a survivor. Not an IRA, the Thrift Savings Plan, or a 403(b) or 457 plan",
+    NeverTaxed:
+      "An IRA, 401(k) or other pension or plan, if everything paid into it was left out of your Massachusetts income. Massachusetts doesn’t leave out what you pay into an IRA yourself, even if your federal return did",
+    SomethingElse:
+      "Something else, such as a plan with money that Massachusetts already taxed, a pension from another state, the Thrift Savings Plan, or I don’t know",
+  },
+  "facts.massachusetts_person.health_insurance": {
+    Private: "Private insurance from one company, such as through a job or ConnectorCare, even if the employer is a government",
+    TwoPrivate: "Private insurance from two companies, one after the other",
+    MassHealth: "MassHealth, but not MassHealth Limited",
+    Medicare: "Medicare, with or without a plan that replaces or adds to it",
+    Military: "Military insurance, including Tricare and the VA",
+    OtherProgram: "Another government program, such as the Indian Health Service (but not the Health Safety Net, which isn’t insurance)",
+    Several: "More than one of these kinds, or more than two companies",
+    NotAllYear: "I didn’t have insurance that meets the standard for the whole year",
   },
   "facts.deductions.kind": {
     PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",

@@ -1,0 +1,901 @@
+{
+  "format": 1,
+  "id": "us-ma-2024-couple-public-pension-two-insurers",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2024 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2024 Form 1040, lines 1a to 11, and Schedule 1, as described in the working of the federal cases already in cases/",
+  "worked_by": "case-writer-ma-1",
+  "note": "A couple. One has a public pension contribution in box 14, so W-2 box 16 is more than box 1, no Social Security tax, and two insurers in the year. The other paid less than 2,000 into Social Security and Medicare, and the unused part isn't moved. Rent is under the cap. Gifts of used clothing count for the federal return only. They paid directly in three ways. They get a refund.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": true,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "massachusetts.rent": "6400.00",
+        "massachusetts.gave_other_things": false,
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false,
+        "had_digital_assets": false,
+        "estimated_payments": "0.00",
+        "paid_under_another_name": false,
+        "extension_payment": "0.00",
+        "massachusetts.refund_applied": "150.00",
+        "massachusetts.estimated_payments": "300.00",
+        "massachusetts.extension_payment": "100.00"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1979-03-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "TwoPrivate",
+        "massachusetts_person.insurer": "Invented Health Plan",
+        "massachusetts_person.subscriber_number": "INV0001",
+        "massachusetts_person.second_insurer": "Invented Second Health Plan",
+        "massachusetts_person.second_subscriber_number": "INV0003",
+        "massachusetts_person.gives_to_campaign_fund": true,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      },
+      {
+        "id": "p2",
+        "birth_date": "1981-11-19",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Private",
+        "massachusetts_person.insurer": "Invented Mutual Health",
+        "massachusetts_person.subscriber_number": "INV0002",
+        "massachusetts_person.gives_to_campaign_fund": true,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000003",
+          "wages": "64120.10",
+          "federal_withheld": "6100.00",
+          "social_security_wages": null,
+          "social_security_withheld": null,
+          "medicare_wages": "69890.60",
+          "medicare_withheld": "1013.41",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1o1",
+                "label": "MA RET",
+                "kind": "PublicPension414h",
+                "amount": "5770.50"
+              }
+            ]
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "69890.60",
+                "withheld": "2900.20"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000004",
+          "wages": "21060.20",
+          "federal_withheld": "700.00",
+          "social_security_wages": "21060.20",
+          "social_security_withheld": "1305.73",
+          "medicare_wages": "21060.20",
+          "medicare_withheld": "305.37",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2o2",
+                "label": "MAPFML",
+                "kind": "FamilyLeaveInsurance",
+                "amount": "96.88"
+              }
+            ]
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "MA",
+                "wages": "21060.20",
+                "withheld": "700.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "350.75",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null,
+          "massachusetts_bank": true
+        },
+        {
+          "id": "i2",
+          "owner": "p2",
+          "payer": "Invented Online Bank of Ohio",
+          "interest": "140.20",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null,
+          "massachusetts_bank": false
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": [
+        {
+          "id": "k1",
+          "owner": "p1",
+          "kind": "GiftOfMoney",
+          "paid_to": "Invented Shelter",
+          "amount": "900.00"
+        },
+        {
+          "id": "k2",
+          "owner": "p2",
+          "kind": "GiftOfThings",
+          "paid_to": "Invented Thrift Shop",
+          "amount": "250.00"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "85180",
+      "working": "Form 1040 line 1a, W-2 box 1: 64,120.10 + 21,060.20 = 85,180.30, rounded to 85,180"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "491",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 350.75 + 140.20 = 490.95, rounded to 491"
+    },
+    {
+      "fact": "us.ordinary_dividends",
+      "value": "0",
+      "working": "Form 1040 line 3b, Form 1099-DIV box 1a: no amount on any form: 0"
+    },
+    {
+      "fact": "us.capital_gain_distributions",
+      "value": "0",
+      "working": "Form 1040 line 7, Form 1099-DIV box 2a: no amount on any form: 0"
+    },
+    {
+      "fact": "us.ira_distributions",
+      "value": "0",
+      "working": "Form 1040 line 4b, Form 1099-R with the IRA box checked, all of it taxable: no amount on any form: 0"
+    },
+    {
+      "fact": "us.pensions",
+      "value": "0",
+      "working": "Form 1040 line 5b, Form 1099-R box 2a, not an IRA: no amount on any form: 0"
+    },
+    {
+      "fact": "us.unemployment",
+      "value": "0",
+      "working": "Schedule 1 line 7, Form 1099-G box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.taxable_benefits",
+      "value": "0",
+      "working": "Form 1040 line 6b: no Social Security benefits, 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "85671",
+      "working": "Form 1040 line 9: 85,180 (wages) + 491 (interest) + 0 (dividends) + 0 (IRAs) + 0 (pensions) + 0 (benefits) + 0 (capital gain distributions) + 0 (unemployment)"
+    },
+    {
+      "fact": "us.early_withdrawal_penalty",
+      "value": "0",
+      "working": "Schedule 1 line 18, Form 1099-INT box 2: no amount on any form: 0"
+    },
+    {
+      "fact": "us.student_loan_deduction",
+      "value": "0",
+      "working": "Schedule 1 line 21, Form 1098-E box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "85671",
+      "working": "Form 1040 line 11: 85,671 - 0 - 0"
+    },
+    {
+      "fact": "us.charitable_gifts",
+      "value": "1150",
+      "working": "Schedule A line 11: 900.00; line 12: 250.00; line 14: 900 + 250. It is worked out even when not itemizing"
+    },
+    {
+      "fact": "ma.wages",
+      "value": "90951",
+      "working": "2024 Form 1 line 3 (2024 Form 1 instructions, \"Line 3\", State or Local Employees Contributing to Pension Plans): W-2 box 16: 69,890.60 + 21,060.20 = 90,950.80, rounded to 90,951. It includes 5,770.50 paid into a public pension, which box 1 leaves out"
+    },
+    {
+      "fact": "ma.pensions",
+      "value": "0",
+      "working": "2024 Form 1 line 4 (2024 Form 1 instructions, \"Line 4\"): taxable pensions: no amount on any form: 0"
+    },
+    {
+      "fact": "ma.bank_interest",
+      "value": "351",
+      "working": "2024 Form 1 line 5 (2024 Form 1 instructions, \"Line 5\"): deposit accounts at Massachusetts banks: 350.75, rounded to 351"
+    },
+    {
+      "fact": "ma.taxed_bank_interest",
+      "value": "351",
+      "working": "2024 Form 1 line 5: all of it, 351. There is no exemption after 2023"
+    },
+    {
+      "fact": "ma.ira_distributions",
+      "value": "0",
+      "working": "2024 Schedule X line 2 worksheet: line 1, IRA payments: 0; line 2, contributions that Massachusetts taxed before: 0; line 7: 0. To Form 1 line 9"
+    },
+    {
+      "fact": "ma.income",
+      "value": "91302",
+      "working": "2024 Form 1 line 10: 90,951 (line 3) + 0 (line 4) + 351 (line 5) + 0 (line 8a) + 0 (line 9)"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2024 Form 1 line 11a (2024 Form 1 instructions, \"Line 11\"): Social Security and Medicare tax withheld and public pension contributions: 1,013.41 + 5,770.50 = 6,783.91, rounded to 6,784; not more than 2,000 each, and never moved between spouses"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p2",
+      "value": "1611",
+      "working": "2024 Form 1 line 11b (2024 Form 1 instructions, \"Line 11\"): Social Security and Medicare tax withheld and public pension contributions: 1,305.73 + 305.37 = 1,611.10, rounded to 1,611; not more than 2,000 each, and never moved between spouses"
+    },
+    {
+      "fact": "ma.rent",
+      "value": "6400",
+      "working": "2024 Form 1 line 14a: 6,400.00"
+    },
+    {
+      "fact": "ma.rent_deduction",
+      "value": "3200",
+      "working": "2024 Form 1 line 14 (2024 Form 1 instructions, \"Line 14\"): 6,400 / 2 = 3,200; not more than 4,000"
+    },
+    {
+      "fact": "ma.charitable_gifts",
+      "value": "900",
+      "working": "2024 Schedule Y line 9c (2024 Form 1 instructions): U.S. Schedule A line 14 without household goods and used clothing: 1,150 - 250"
+    },
+    {
+      "fact": "ma.other_deductions",
+      "value": "900",
+      "working": "2024 Schedule Y line 19: 0 (line 2, penalty) + 900 (line 9c, gifts) + 0 (line 10, student loan interest)"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "7711",
+      "working": "2024 Form 1 line 16: 2,000 + 1,611 (line 11) + 3,200 (line 14) + 900 (line 15)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "83591",
+      "working": "2024 Form 1 line 17: 91,302 - 7,711, not less than 0"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "8800",
+      "working": "2024 Form 1 line 2a: married filing jointly, 8,800"
+    },
+    {
+      "fact": "ma.person.is_over_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "2024 Form 1 line 2c (2024 Form 1 instructions, \"Line 2c\"), age 65 or over before January 1, 2025: born 1979-03-02, 65 on 2044-03-02"
+    },
+    {
+      "fact": "ma.person.is_over_65",
+      "of": "person/p2",
+      "value": false,
+      "working": "2024 Form 1 line 2c (2024 Form 1 instructions, \"Line 2c\"), age 65 or over before January 1, 2025: born 1981-11-19, 65 on 2046-11-19"
+    },
+    {
+      "fact": "ma.people_over_65",
+      "value": 0,
+      "working": "2024 Form 1 line 2c, number of ovals: 0"
+    },
+    {
+      "fact": "ma.senior_exemption",
+      "value": "0",
+      "working": "2024 Form 1 line 2c: 0 x 700"
+    },
+    {
+      "fact": "ma.blind_people",
+      "value": 0,
+      "working": "2024 Form 1 line 2d, number of ovals: 0"
+    },
+    {
+      "fact": "ma.blind_exemption",
+      "value": "0",
+      "working": "2024 Form 1 line 2d: 0 x 2,200"
+    },
+    {
+      "fact": "ma.medical_exemption",
+      "value": "0",
+      "working": "2024 Form 1 line 2e (2024 Form 1 instructions, \"Line 2e\"): no medical costs were itemized, 0"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "8800",
+      "working": "2024 Form 1 lines 2g and 18: 8,800 + 0 + 0 + 0"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "74791",
+      "working": "2024 Form 1 line 19: 83,591 - 8,800, not less than 0"
+    },
+    {
+      "fact": "ma.all_interest_and_dividends",
+      "value": "491",
+      "working": "2024 Schedule B line 4: 491 (line 1) + 0 (line 2)"
+    },
+    {
+      "fact": "ma.us_bond_interest",
+      "value": "0",
+      "working": "2024 Schedule B line 6a, interest on U.S. debt obligations, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ma.interest_and_dividends",
+      "value": "140",
+      "working": "2024 Schedule B lines 7, 9 and 35: 491 - 351 (line 5, Massachusetts banks) - 0 (line 6a)"
+    },
+    {
+      "fact": "ma.exemptions_on_interest",
+      "value": "0",
+      "working": "2024 Schedule B line 36 and Schedule D line 20 worksheet: line 1: 140; line 4: 8,800 - 83,591 = -74,791, 0 or less, so there is nothing left over"
+    },
+    {
+      "fact": "ma.exemptions_on_gains",
+      "value": "0",
+      "working": "2024 Schedule B line 36 and Schedule D line 20 worksheet: there is nothing left over"
+    },
+    {
+      "fact": "ma.uses_excess_exemptions",
+      "value": false,
+      "working": "2024 Form 1, the oval with line 24 (2024 Form 1 instructions, \"Excess Exemptions\"): 0 used on Schedule B and 0 on Schedule D"
+    },
+    {
+      "fact": "ma.taxed_interest_and_dividends",
+      "value": "140",
+      "working": "2024 Schedule B lines 37 and 38, Form 1 line 20: 140 - 0"
+    },
+    {
+      "fact": "ma.taxed_gains",
+      "value": "0",
+      "working": "2024 Schedule D lines 6, 19 and 21: 0 - 0"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "74931",
+      "working": "2024 Form 1 line 21: 74,791 + 140"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "3747",
+      "working": "2024 Form 1 line 22: 74,931 is more than 24,000, so 74,931 x 0.05 = 3,746.55, rounded to 3,747"
+    },
+    {
+      "fact": "ma.gains_tax",
+      "value": "0",
+      "working": "2024 Schedule D line 22, Form 1 line 24: 0 x 0.05 = 0"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "91442",
+      "working": "2024 Form 1 line 27, Massachusetts AGI worksheet: line 1: 91,302; line 2 (Schedule Y lines 2 to 9b and 10, not gifts on 9c): 0 + 0; line 3: 91,302; line 5: 140; line 6: 0; line 7: 91,442. Rent, line 11 and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2024 Form 1 line 27 (2024 Form 1 instructions, \"No Tax Status\"): 91,442 is not 16,400 or less (married filing jointly, no dependents)"
+    },
+    {
+      "fact": "ma.tax_before_credits",
+      "value": "3747",
+      "working": "2024 Form 1 line 28: 3,747 (line 22) + 0 (line 24), with no surtax"
+    },
+    {
+      "fact": "ma.limited_income_credit",
+      "value": "0",
+      "working": "2024 Form 1 line 29: AGI of 91,442 is over 28,700, so there is no credit"
+    },
+    {
+      "fact": "ma.tax_after_credits",
+      "value": "3747",
+      "working": "2024 Form 1 line 32: 3,747 - 0"
+    },
+    {
+      "fact": "ma.total_tax",
+      "value": "3747",
+      "working": "2024 Form 1 line 37: 3,747 (line 32) + 0 (line 34, use tax) + 0 (line 35, health care penalty)"
+    },
+    {
+      "fact": "ma.wages_withheld",
+      "value": "3600",
+      "working": "2024 Form 1 line 38a, W-2 box 17: 2,900.20 + 700.00 = 3,600.20, rounded to 3,600"
+    },
+    {
+      "fact": "ma.other_withheld",
+      "value": "0",
+      "working": "2024 Form 1 line 38b, Massachusetts tax withheld on Forms 1099: no amount on any form: 0"
+    },
+    {
+      "fact": "ma.total_withheld",
+      "value": "3600",
+      "working": "2024 Form 1 line 38: 3,600 + 0 + 0 (line 38c)"
+    },
+    {
+      "fact": "ma.refund_applied",
+      "value": "150",
+      "working": "2024 Form 1 line 39, last year's overpayment applied to this year: 150"
+    },
+    {
+      "fact": "ma.estimated_payments",
+      "value": "300",
+      "working": "2024 Form 1 line 40, estimated tax payments: 300"
+    },
+    {
+      "fact": "ma.extension_payment",
+      "value": "100",
+      "working": "2024 Form 1 line 41, payment made with an extension: 100"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "4150",
+      "working": "2024 Form 1 line 50: 3,600 (line 38) + 150 (line 39) + 300 (line 40) + 100 (line 41)"
+    },
+    {
+      "fact": "ma.refund",
+      "value": "403",
+      "working": "2024 Form 1 lines 51 and 53: 4,150 - 3,747"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2024 Form 1 line 54: tax of 3,747 is not more than payments of 4,150, so 0"
+    },
+    {
+      "fact": "ma.family_size",
+      "value": 2,
+      "working": "2024 Schedule HC line 1c: the couple, no dependents"
+    },
+    {
+      "fact": "ma.campaign_fund_gifts",
+      "value": 2,
+      "working": "2024 Form 1, State Election Campaign Fund, $1 for each person who wants it: 2. It changes nothing else"
+    },
+    {
+      "fact": "ma.person.full_year_resident",
+      "of": "person/p1",
+      "value": true,
+      "working": "A Massachusetts resident for the whole year"
+    },
+    {
+      "fact": "ma.person.overpaid_family_leave",
+      "of": "person/p1",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 49: for each person, amounts withheld for family and medical leave aren't over 775.56. p1: no amount on any form: 0"
+    },
+    {
+      "fact": "ma.person.insured_all_year",
+      "of": "person/p1",
+      "value": true,
+      "working": "2024 Schedule HC line 3: full-year coverage that meets the standard"
+    },
+    {
+      "fact": "ma.person.has_private_insurance",
+      "of": "person/p1",
+      "value": true,
+      "working": "2024 Schedule HC line 4a: private insurance"
+    },
+    {
+      "fact": "ma.person.insurer",
+      "of": "person/p1",
+      "value": "Invented Health Plan",
+      "working": "2024 Schedule HC line 4f: from Form MA 1099-HC"
+    },
+    {
+      "fact": "ma.person.subscriber_number",
+      "of": "person/p1",
+      "value": "INV0001",
+      "working": "2024 Schedule HC line 4f: from Form MA 1099-HC"
+    },
+    {
+      "fact": "ma.person.second_insurer",
+      "of": "person/p1",
+      "value": "Invented Second Health Plan",
+      "working": "2024 Schedule HC line 4f: from Form MA 1099-HC"
+    },
+    {
+      "fact": "ma.person.second_subscriber_number",
+      "of": "person/p1",
+      "value": "INV0003",
+      "working": "2024 Schedule HC line 4f: from Form MA 1099-HC"
+    },
+    {
+      "fact": "ma.person.full_year_resident",
+      "of": "person/p2",
+      "value": true,
+      "working": "A Massachusetts resident for the whole year"
+    },
+    {
+      "fact": "ma.person.overpaid_family_leave",
+      "of": "person/p2",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 49: for each person, amounts withheld for family and medical leave aren't over 775.56. p2: 96.88, rounded to 97"
+    },
+    {
+      "fact": "ma.person.insured_all_year",
+      "of": "person/p2",
+      "value": true,
+      "working": "2024 Schedule HC line 3: full-year coverage that meets the standard"
+    },
+    {
+      "fact": "ma.person.has_private_insurance",
+      "of": "person/p2",
+      "value": true,
+      "working": "2024 Schedule HC line 4a: private insurance"
+    },
+    {
+      "fact": "ma.person.insurer",
+      "of": "person/p2",
+      "value": "Invented Mutual Health",
+      "working": "2024 Schedule HC line 4g: from Form MA 1099-HC"
+    },
+    {
+      "fact": "ma.person.subscriber_number",
+      "of": "person/p2",
+      "value": "INV0002",
+      "working": "2024 Schedule HC line 4g: from Form MA 1099-HC"
+    },
+    {
+      "fact": "ma.person.second_insurer",
+      "of": "person/p2",
+      "value": "",
+      "working": "2024 Schedule HC line 4g: from Form MA 1099-HC; there was no second insurer"
+    },
+    {
+      "fact": "ma.person.second_subscriber_number",
+      "of": "person/p2",
+      "value": "",
+      "working": "2024 Schedule HC line 4g: from Form MA 1099-HC; there was no second insurer"
+    },
+    {
+      "fact": "ma.w2.unclear_wages",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 3: box 16 of 69,890.60 is box 1 of 64,120.10 plus 5,770.50 paid into a public pension"
+    },
+    {
+      "fact": "ma.w2.unclear_wages",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 3: box 16 of 21,060.20 is box 1 of 21,060.20"
+    },
+    {
+      "fact": "ma.needs.schedule_b",
+      "value": true,
+      "working": "2024 Schedule B instructions: there is interest from other than Massachusetts banks, dividends or capital gain"
+    },
+    {
+      "fact": "ma.needs.schedule_d",
+      "value": false,
+      "working": "2024 Schedule D instructions: capital gain distributions of 0"
+    },
+    {
+      "fact": "ma.needs.schedule_x",
+      "value": false,
+      "working": "2024 Form 1 line 9: taxable IRA payments of 0"
+    },
+    {
+      "fact": "ma.needs.schedule_y",
+      "value": true,
+      "working": "2024 Form 1 line 15: other deductions of 900"
+    },
+    {
+      "fact": "ma.found.not_resident_all_year",
+      "value": false,
+      "working": "2024 Form 1 instructions, who must file: every person was a Massachusetts resident all year"
+    },
+    {
+      "fact": "ma.found.other_state",
+      "value": false,
+      "working": "Every state named on a form is MA, or no form names a state"
+    },
+    {
+      "fact": "ma.found.unclear_wages",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 3: W-2 box 16 is box 1 plus the pension contribution in box 14 on every W-2, or there is no W-2"
+    },
+    {
+      "fact": "ma.found.unclear_retirement",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 4 and Schedule X line 2: no retirement money includes contributions that Massachusetts taxed before"
+    },
+    {
+      "fact": "ma.found.tax_exempt_interest",
+      "value": false,
+      "working": "2024 Schedule B line 1: Form 1040 line 2a is 0; Form 1099-INT box 8 and Form 1099-DIV box 12 are blank"
+    },
+    {
+      "fact": "ma.found.bond_fund_dividends",
+      "value": false,
+      "working": "2024 Schedule B instructions, line 6a: no dividends, or none from a fund with exempt bonds"
+    },
+    {
+      "fact": "ma.found.withheld_on_investments",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
+    },
+    {
+      "fact": "ma.found.unclear_age",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 2c: nobody was born on January 1, 1960. p1 born 1979-03-02; p2 born 1981-11-19"
+    },
+    {
+      "fact": "ma.found.young_filer",
+      "value": false,
+      "working": "2024 Schedule HC instructions, Turning 18: nobody was under 18 in 2024"
+    },
+    {
+      "fact": "ma.found.not_insured_all_year",
+      "value": false,
+      "working": "2024 Schedule HC line 3: everybody had full-year minimum creditable coverage"
+    },
+    {
+      "fact": "ma.found.mixed_insurance",
+      "value": false,
+      "working": "2024 Schedule HC line 4: nobody had more than one kind of insurance"
+    },
+    {
+      "fact": "ma.found.overpaid_family_leave",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 49: for each person, amounts withheld for family and medical leave aren't over 775.56"
+    },
+    {
+      "fact": "ma.found.gave_other_things",
+      "value": false,
+      "working": "2024 Schedule Y instructions, line 9c: nothing was given to charity except money, used clothing or household goods"
+    },
+    {
+      "fact": "ma.found.surtax",
+      "value": false,
+      "working": "2024 Schedule 4% Surtax line 4: 74,791 + 140 + 0 = 74,931, less than 1,053,750"
+    },
+    {
+      "fact": "ma.found.senior_credit",
+      "value": false,
+      "working": "2024 Schedule CB instructions: nobody is 65 or older"
+    },
+    {
+      "fact": "ma.unhandled.not_resident_all_year",
+      "value": false,
+      "working": "2024 Form 1 instructions, who must file: every person was a Massachusetts resident all year"
+    },
+    {
+      "fact": "ma.unhandled.other_state",
+      "value": false,
+      "working": "Every state named on a form is MA, or no form names a state"
+    },
+    {
+      "fact": "ma.unhandled.unclear_wages",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 3: W-2 box 16 is box 1 plus the pension contribution in box 14 on every W-2, or there is no W-2"
+    },
+    {
+      "fact": "ma.unhandled.unclear_retirement",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 4 and Schedule X line 2: no retirement money includes contributions that Massachusetts taxed before"
+    },
+    {
+      "fact": "ma.unhandled.tax_exempt_interest",
+      "value": false,
+      "working": "2024 Schedule B line 1: Form 1040 line 2a is 0; Form 1099-INT box 8 and Form 1099-DIV box 12 are blank"
+    },
+    {
+      "fact": "ma.unhandled.bond_fund_dividends",
+      "value": false,
+      "working": "2024 Schedule B instructions, line 6a: no dividends, or none from a fund with exempt bonds"
+    },
+    {
+      "fact": "ma.unhandled.withheld_on_investments",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
+    },
+    {
+      "fact": "ma.unhandled.unclear_age",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 2c: nobody was born on January 1, 1960. p1 born 1979-03-02; p2 born 1981-11-19"
+    },
+    {
+      "fact": "ma.unhandled.young_filer",
+      "value": false,
+      "working": "2024 Schedule HC instructions, Turning 18: nobody was under 18 in 2024"
+    },
+    {
+      "fact": "ma.unhandled.not_insured_all_year",
+      "value": false,
+      "working": "2024 Schedule HC line 3: everybody had full-year minimum creditable coverage"
+    },
+    {
+      "fact": "ma.unhandled.mixed_insurance",
+      "value": false,
+      "working": "2024 Schedule HC line 4: nobody had more than one kind of insurance"
+    },
+    {
+      "fact": "ma.unhandled.overpaid_family_leave",
+      "value": false,
+      "working": "2024 Form 1 instructions, line 49: for each person, amounts withheld for family and medical leave aren't over 775.56"
+    },
+    {
+      "fact": "ma.unhandled.gave_other_things",
+      "value": false,
+      "working": "2024 Schedule Y instructions, line 9c: nothing was given to charity except money, used clothing or household goods"
+    },
+    {
+      "fact": "ma.unhandled.surtax",
+      "value": false,
+      "working": "2024 Schedule 4% Surtax line 4: 74,931 is less than 1,053,750"
+    },
+    {
+      "fact": "ma.unhandled.senior_credit",
+      "value": false,
+      "working": "2024 Schedule CB instructions: nobody is 65 or older"
+    },
+    {
+      "fact": "ma.unhandled.other_deductions",
+      "value": false,
+      "working": "No other deduction from Schedule Y is claimed"
+    },
+    {
+      "fact": "ma.unhandled.other_credits",
+      "value": false,
+      "working": "No credit for lines 30, 31, 46 or 47 is claimed"
+    },
+    {
+      "fact": "ma.unhandled.use_tax",
+      "value": false,
+      "working": "Form 1 line 34: no use tax is due"
+    },
+    {
+      "fact": "ma.unhandled.earned_income_credit",
+      "value": false,
+      "working": "Form 1 line 43: the federal earned income credit doesn't apply"
+    }
+  ]
+}

@@ -15,6 +15,12 @@ codes! {
     RetirementSource { GovernmentPension, IraOrRegularPayments, SomethingElse }
 }
 
+codes! {
+    /// What Massachusetts needs to know about the money. It taxes what people pay into an IRA, and
+    /// some of what they pay into a pension, and then doesn't tax it again.
+    MassachusettsSource { GovernmentPension, NeverTaxed, SomethingElse }
+}
+
 list! {
     /// One Form 1099-R, copied as printed.
     #[ask("Have you listed every 1099-R?")]
@@ -30,7 +36,7 @@ list! {
         #[paper("Payer")]
         #[ask("What is the payer's address, all on one line?")]
         payer_address: String,
-        /// The payer's federal identification number.
+        /// The payer's federal identification number, which Massachusetts needs too.
         #[paper("Payer")]
         #[ask("What is the payer's TIN, on the left of the form?")]
         payer_id: String,
@@ -104,6 +110,9 @@ list! {
         /// Where the money came from. Only New York needs it.
         #[ask("Where did this money come from?")]
         source: RetirementSource,
+        /// Whether Massachusetts taxes the money. Only Massachusetts needs it.
+        #[ask("For Massachusetts, which of these is this money from?")]
+        massachusetts_source: MassachusettsSource,
         /// Tax withheld for one state.
         #[paper("14 to 16")]
         #[ask("Have you listed every state on this 1099-R?")]

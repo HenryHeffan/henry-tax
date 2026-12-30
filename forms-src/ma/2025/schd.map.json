@@ -1,0 +1,20 @@
+{
+  "title": "Schedule D",
+  "needed_if": "ma.needs.schedule_d",
+  "lines": [
+    {"label": "6", "fact": "us.capital_gain_distributions", "field": "Line 6. Enter amount from U.S. Schedule D, line 13, column h. If U.S. Schedule D not filed, enter he amount from U.S. Form 1040, line 7a. See instructions", "format": "dollars"},
+    {"label": "9", "fact": "us.capital_gain_distributions", "field": "Line 9. Combine lines 1 through 8", "format": "dollars"},
+    {"label": "11", "fact": "us.capital_gain_distributions", "field": "Line 11. Massachusetts capital gains and losses. Subtract line 10c from line 9. See instructions", "format": "dollars"},
+    {"label": "13", "fact": "us.capital_gain_distributions", "field": "Line 13. Subtotal. Subtract line 12 from line 11. See instructions", "format": "dollars"},
+    {"label": "15", "fact": "us.capital_gain_distributions", "field": "Line 15. Subtotal. If line 13 is greater than 0, subtract line 14 from line 13. If line 13 is less than 0, combine lines 13 and 14. If line 15 is a loss, see instructions", "format": "dollars"},
+    {"label": "17", "fact": "us.capital_gain_distributions", "field": "Line 17. Subtotal. Combine line 15 and line 16. See instructions", "format": "dollars"},
+    {"label": "19", "fact": "us.capital_gain_distributions", "field": "Line 19. Subtotal. Subtract line 18 from line 17. Not less than 0", "format": "dollars"},
+    {"label": "20", "fact": "ma.exemptions_on_gains", "field": "Line 20. Excess exemptions (from worksheet), only if single, head of household or married filing jointly", "format": "dollars", "blank_if_zero": true},
+    {"label": "21", "fact": "ma.taxed_gains", "field": "Line 21. Taxable long-term capital gains. Subtract line 20 from line 19. Not less than 0", "format": "dollars"},
+    {"label": "22", "fact": "ma.gains_tax", "field": "Line 22. Tax on long-term capital gains. Multiply line 21 by .05 and enter the result here and in Form 1, line 24 or Form 1-NR/PY, line 28. Note: If choosing the optional 5.85% tax rate, multiply line 21 by .0585", "format": "dollars"},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "First Name", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "Middle Initial", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "Last Name", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Social Security Number", "format": "digits", "exactly": 9, "optional": true}
+  ]
+}

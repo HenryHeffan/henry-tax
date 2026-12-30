@@ -60,8 +60,8 @@ export const STATE_NAMES: Readonly<Record<StateCode, string>> = {
 };
 
 /** The states that we can prepare a return for. */
-export type State = "NY";
-export const STATES: readonly State[] = ["NY"];
+export type State = "NY" | "MA";
+export const STATES: readonly State[] = ["NY", "MA"];
 
 /** What each person said about where they lived. */
 type Home = Codes["facts.person.home_state"];

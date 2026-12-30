@@ -17,7 +17,7 @@ import {
   setComplete,
   type Value,
 } from "./saved";
-import { ON_STATE_FORM, type Screen } from "./screens";
+import { ON_STATE_FORM, type Screen, STATE_FACTS } from "./screens";
 
 type Shared = {
   description: Description;
@@ -147,7 +147,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const wanted = (fact: string) => {
     const inner = description.lists.find((inner) => inner.inside === list.list && inner.name === "states");
     // The state gets a copy of this form only if it shows that state's tax.
-    return !ON_STATE_FORM.has(fact) || !inner || listIn(description, saved, inner, of).items.some((row) => row.state === "NY");
+    return !ON_STATE_FORM.has(fact) || !inner || listIn(description, saved, inner, of).items.some((row) => STATE_FACTS[fact]?.some((state) => state === row.state));
   };
   const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner && wanted(fact.fact));
   const owner = description.facts.find((fact) => fact.fact === list.owner);

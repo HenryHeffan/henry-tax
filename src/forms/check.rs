@@ -60,10 +60,7 @@ impl Form {
             if let Some(and) = &line.and {
                 let text = info(ruleset, and);
                 let same = text.zip(info(ruleset, &line.fact));
-                if list.is_none()
-                    || same
-                        .is_none_or(|(and, own)| (and.kind, and.scope) != (Kind::Text, own.scope))
-                {
+                if same.is_none_or(|(and, own)| (and.kind, and.scope) != (Kind::Text, own.scope)) {
                     problem(format!("`{and}` can't go after `{}`", line.fact));
                 }
             }
@@ -258,6 +255,7 @@ impl Line {
                 | Format::FirstAndMiddle
                 | Format::Names
                 | Format::AreaCode
+                | Format::Zip5
                 | Format::PhoneAfterAreaCode,
                 Kind::Text,
                 _,

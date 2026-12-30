@@ -639,6 +639,26 @@ const LARGEST: i64 = 1_000;
 /// Text that is too wide is made smaller, but not smaller than this.
 const SMALLEST: i64 = 400;
 
+/// How wide Helvetica's characters are, from the space to the last of Latin-1. These are the widths
+/// that New York's forms give for Arial.
+#[rustfmt::skip]
+const HELVETICA: [i64; 224] = [
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 350,
+    556, 350, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 350, 611, 350,
+    350, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 350, 500, 667,
+    278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 552,
+    400, 549, 333, 333, 333, 576, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611,
+    667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278,
+    722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611,
+    556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 549, 611, 556, 556, 556, 556, 500, 556, 500,
+];
+
 impl Style {
     /// The look that the form's designer chose for the field.
     fn of(document: &Document, field: &RawField) -> Result<Self, String> {
@@ -676,6 +696,16 @@ impl Style {
             Some(arial) => (arial, resolve(document, arial).as_dict().map_err(text)?),
             None => (font, about),
         };
+        if is_helvetica && !about.has(b"Widths") {
+            return Ok(Self {
+                font: font.clone(),
+                widths: HELVETICA.iter().map(|width| width * 100).collect(),
+                first: 32,
+                size,
+                color,
+                align: field.whole(b"Q").unwrap_or(0),
+            });
+        }
         let widths = about.get(b"Widths").map(|widths| resolve(document, widths));
         let widths = widths
             .and_then(Object::as_array)

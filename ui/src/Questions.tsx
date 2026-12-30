@@ -16,6 +16,8 @@ type Props = {
   tick?: true | undefined;
   /** For what only goes on the forms: the places of the questions that someone's forms show. */
   details?: ReadonlySet<string> | undefined;
+  /** The places of questions that no result needs, but that a form waits for. */
+  also?: ReadonlySet<string> | undefined;
   onChange: (change: (saved: Saved) => Saved) => void;
 };
 
@@ -30,7 +32,7 @@ function withState(description: Description, saved: Saved, last: StateCode | und
   return chosen === undefined || chosen === last ? answer(description, saved, state, of, stateOfZip(zip)) : saved;
 }
 
-export function Questions({ description, saved, evaluated, facts, tick, details, onChange }: Props) {
+export function Questions({ description, saved, evaluated, facts, tick, details, also, onChange }: Props) {
   // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
   const [editing, setEditing] = useState<string>();
   // A ZIP code isn't an answer while someone retypes it, so the state that the last one gave is kept here.
@@ -39,7 +41,7 @@ export function Questions({ description, saved, evaluated, facts, tick, details,
   const about = (of: string, kind: string): Asked[] =>
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
-      .filter((fact) => (details ? details.has(placeOf(fact.fact, of)) : fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of))))
+      .filter((fact) => (details ? details.has(placeOf(fact.fact, of)) : fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)) || also?.has(placeOf(fact.fact, of))))
       .map((fact) => ({ fact, of }));
   const people = peopleOn(saved);
   // In the order of the screen, with each person's questions together.

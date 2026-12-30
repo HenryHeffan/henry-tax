@@ -10,3 +10,4 @@ testReturns([
   "us-ny-2023-couple-city-student-loans-phase-out",
   "us-ny-2023-city-savings-penalties",
 ]);
+testReturns(["us-ma-2023-couple-public-pension-two-insurers", "us-ma-2023-single-tax-table-deductions"], "MA");

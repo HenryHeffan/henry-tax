@@ -51,5 +51,8 @@ list! {
         /// State tax withheld, for every state on the form.
         #[paper("17")]
         state_withheld: Money,
+        /// Whether box 1 is from an account at a Massachusetts bank. Only Massachusetts needs it.
+        #[ask("Is the interest in box 1 from a savings or checking account, savings shares, a CD or another deposit account at a bank or credit union in Massachusetts?")]
+        massachusetts_bank: bool,
     }
 }

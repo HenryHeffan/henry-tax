@@ -54,6 +54,7 @@ macro_rules! filings {
 const FILINGS: &[(&str, &str)] = filings! {
     "us/2023" "us/2024" "us/2025"
     "ny/2023" "ny/2024" "ny/2025"
+    "ma/2023" "ma/2024" "ma/2025"
 };
 
 /// The instructions for this agency and year.

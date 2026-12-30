@@ -54,6 +54,14 @@ export const detailsOn = ({ reply }: Found, agencies: readonly string[]): Readon
       .flatMap(({ details }) => details.map(({ fact, of }) => placeOf(fact, of))),
   );
 
+/** The places of the answers that these agencies' forms wait for. */
+export const missingOn = ({ reply }: Found, agencies: readonly string[]): ReadonlySet<string> =>
+  new Set(
+    reply.forms
+      .filter(({ agency, needed }) => agencies.includes(agency) && needed !== false)
+      .flatMap(({ blocked }) => blocked.missing.map(({ fact, of }) => placeOf(fact, of))),
+  );
+
 export function FormsDownload() {
   return (
     <div aria-busy="true">

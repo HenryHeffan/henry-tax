@@ -9,6 +9,7 @@ mod filing;
 mod interest;
 mod itemized;
 mod loans;
+mod ma;
 mod ny;
 mod retirement;
 mod unemployment;
@@ -23,6 +24,7 @@ pub use filing::*;
 pub use interest::*;
 pub use itemized::*;
 pub use loans::*;
+pub use ma::*;
 pub use ny::*;
 pub use retirement::*;
 pub use unemployment::*;
@@ -43,6 +45,8 @@ pub const MODULE: Module = Module {
         deductions::FACTS,
         new_york_person::FACTS,
         new_york::FACTS,
+        massachusetts_person::FACTS,
+        massachusetts::FACTS,
         identity::FACTS,
         contact::FACTS,
         designee::FACTS,

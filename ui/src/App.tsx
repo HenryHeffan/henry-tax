@@ -3,7 +3,7 @@ import { Copies } from "./Copies";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
 import { Forms, Kinds } from "./Forms";
-import { detailsOn, FormsDownload, Pdfs, useForms } from "./Pdfs";
+import { detailsOn, FormsDownload, missingOn, Pdfs, useForms } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
@@ -25,9 +25,9 @@ const PDFS: Screen = {
 type Open = { description: Description; saved: Saved };
 
 /** Which state each of the engine's returns is for. The federal one is for everybody. */
-const STATE_OF: { [name: string]: State } = { "New York State and City": "NY" };
+const STATE_OF: { [name: string]: State } = { "New York State and City": "NY", "Massachusetts": "MA" };
 /** What the engine calls each state's tax agency. */
-const AGENCIES: { [Name in State]: string } = { NY: "ny" };
+const AGENCIES: { [Name in State]: string } = { NY: "ny", MA: "ma" };
 
 export function App() {
   const [years, setYears] = useState<number[]>([]);
@@ -90,7 +90,7 @@ export function App() {
   }, [saved, fail]);
 
   // The screens that only fill in forms need to know what is on them.
-  const forForms = screen === PDFS.id || SCREENS.some(({ id, details }) => details && id === screen);
+  const forForms = screen === PDFS.id || SCREENS.some(({ id, details, formsNeed }) => (details || formsNeed) && id === screen);
   const forms = useForms(saved, forForms);
 
   const year = saved?.year;
@@ -142,8 +142,8 @@ export function App() {
   const described = {
     ...description,
     facts: description.facts.filter(({ fact }) => {
-      const state = STATE_FACTS[fact];
-      return state === undefined || residentOf(state);
+      const states = STATE_FACTS[fact];
+      return states === undefined || states.some(residentOf);
     }),
   };
   const refund = evaluated !== undefined && returns.some((about) => finalOf(evaluated.reply, about).state === "refund");
@@ -245,6 +245,7 @@ export function App() {
             {now.title}
           </h1>
           {now.intro && <p className="intro">{now.intro}</p>}
+          {STATES.filter(residentOf).map((state) => now.also?.[state] && <p className="intro" key={state}>{now.also[state]}</p>)}
           {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
           {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions
@@ -253,6 +254,7 @@ export function App() {
               evaluated={evaluated.reply}
               facts={now.facts}
               tick={now.tick}
+              also={now.formsNeed && forms.found && missingOn(forms.found, agencies)}
               details={now.details && forms.found && detailsOn(forms.found, agencies)}
               onChange={change}
             />

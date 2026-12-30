@@ -1,0 +1,29 @@
+{
+  "title": "Schedule B",
+  "needed_if": "ma.needs.schedule_b",
+  "lines": [
+    {"label": "1", "fact": "us.taxable_interest", "field": "00", "format": "dollars", "blank_if_zero": true},
+    {"label": "2", "fact": "us.ordinary_dividends", "field": "00_2", "format": "dollars", "blank_if_zero": true},
+    {"label": "4", "fact": "ma.all_interest_and_dividends", "field": "00_4", "format": "dollars", "blank_if_zero": true},
+    {"label": "5", "fact": "ma.bank_interest", "field": "00_5", "format": "dollars", "blank_if_zero": true},
+    {"label": "6a", "fact": "ma.us_bond_interest", "field": "00_6", "format": "dollars", "blank_if_zero": true},
+    {"label": "7", "fact": "ma.interest_and_dividends", "field": "00_8", "format": "dollars"},
+    {"label": "9", "fact": "ma.interest_and_dividends", "field": "00_10", "format": "dollars"},
+    {"label": "29", "fact": "ma.interest_and_dividends", "field": "00_34", "format": "dollars"},
+    {"label": "31", "fact": "ma.interest_and_dividends", "field": "00_36", "format": "dollars"},
+    {"label": "33", "fact": "ma.interest_and_dividends", "field": "00_38", "format": "dollars"},
+    {"label": "35", "fact": "ma.interest_and_dividends", "field": "00_40", "format": "dollars"},
+    {"label": "36", "fact": "ma.exemptions_on_interest", "field": "00_41", "format": "dollars", "blank_if_zero": true},
+    {"label": "37", "fact": "ma.taxed_interest_and_dividends", "field": "00_42", "format": "dollars"},
+    {"label": "38", "fact": "ma.taxed_interest_and_dividends", "field": "00_43", "format": "dollars"},
+    {"label": "Your first name", "fact": "facts.identity.first_name", "person": 1, "field": "fname", "format": "text", "optional": true},
+    {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "mi", "format": "text", "may_be_blank": true, "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "lname", "format": "text", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "SSN", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "6a statement, name", "fact": "facts.identity.last_name", "field": {"page": 3, "x": 72, "y": 720}, "format": "names", "blank_unless": "ma.us_bond_interest", "optional": true},
+    {"label": "6a statement, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 3, "x": 72, "y": 704}, "format": "ssn", "blank_unless": "ma.us_bond_interest", "optional": true},
+    {"label": "6a statement, heading", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 72, "y": 680}, "format": "text", "says": "Massachusetts Schedule B, 2023, statement for line 6a", "blank_unless": "ma.us_bond_interest"},
+    {"label": "6a statement, source", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 72, "y": 656}, "format": "text", "says": "Interest on US savings bonds and Treasury bills, notes and bonds", "blank_unless": "ma.us_bond_interest"},
+    {"label": "6a statement, amount", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 400, "y": 656}, "format": "dollars", "blank_unless": "ma.us_bond_interest"}
+  ]
+}

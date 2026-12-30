@@ -1,0 +1,84 @@
+{
+  "steps": [
+    {
+      "title": "Print it",
+      "what": "Print every page: all four of Form 1, Schedule HC, and the others in the download.",
+      "cite": "2025 Form 1 instructions, “Sign Here”"
+    },
+    {
+      "title": "Sign it",
+      "what": "Sign and date at the bottom of page 1 of Form 1. If you file jointly, your spouse must sign too.",
+      "cite": "2025 Form 1 instructions, “Sign Here”"
+    },
+    {
+      "title": "Add your W-2s",
+      "what": "Put in the state copy of each W-2 that shows Massachusetts tax withheld.",
+      "cite": "2025 Form 1 instructions, “Sign Here” and the list of what to enclose",
+      "with": "w2s"
+    },
+    {
+      "title": "Add some 1099-Rs",
+      "what": "Put in the state copy of each 1099-R that shows Massachusetts tax withheld. Schedule 62-WH, which is in the download, lists them.",
+      "cite": "2025 Form 1 instructions, the list of what to enclose",
+      "with": "retirement_forms"
+    },
+    {
+      "title": "Add some 1099-Gs",
+      "what": "Put in the state copy of each 1099-G that shows Massachusetts tax withheld. Schedule 62-WH, which is in the download, lists them.",
+      "cite": "2025 Form 1 instructions, the list of what to enclose",
+      "with": "unemployment_forms"
+    },
+    {
+      "title": "Add proof of insurance",
+      "what": "If you got a Form MA 1099-HC from an insurer, put it in with Schedule HC.",
+      "cite": "2025 Schedule HC, line 4"
+    },
+    {
+      "title": "If your name changed",
+      "what": "If either of you legally changed your name since your last Massachusetts return, put in a copy of a Social Security card or government ID that shows the new name.",
+      "cite": "2025 Form 1 instructions, “Name Change”"
+    },
+    {
+      "title": "Pay what you owe",
+      "what": "You can pay online at mass.gov/masstaxconnect. Then there is nothing more to put in the envelope. Or make out a check or money order to “Commonwealth of Massachusetts” for the amount on line 55 of Form 1, sign it, and write your Social Security number on the front, in the lower left corner. Put it in with your return.",
+      "cite": "2025 Form 1 instructions, “Pay in full with your return”",
+      "owed": true
+    },
+    {
+      "title": "If you paid too little during the year",
+      "what": "If you owe more than $400, and your withholding and estimated payments came to less than 80% of your tax, Massachusetts usually adds an amount for underpaying. We don’t work it out. Fill in Form M-2210, which also has the exceptions, add the amount to line 55, and put the form in with your return.",
+      "cite": "2025 Form 1 instructions, “Addition for underpayment of estimated tax”",
+      "owed": true
+    },
+    {
+      "title": "Keep a copy",
+      "what": "Keep a copy of the return and of everything you send with it.",
+      "cite": "General advice, not from the instructions"
+    },
+    {
+      "title": "Mail it",
+      "what": "Write your return address on the envelope, and check the postage. The return was due on April 15, 2026. If you are late, there may be penalties and interest, which we don’t work out.",
+      "cite": "2025 Form 1 instructions, “Filing Due Dates” and “Mailing”"
+    }
+  ],
+  "addresses": [
+    {
+      "states": [],
+      "without_payment": [
+        "Massachusetts Department of Revenue",
+        "PO Box 7000",
+        "Boston, MA 02204-7000"
+      ],
+      "with_payment": [
+        "Massachusetts Department of Revenue",
+        "PO Box 7003",
+        "Boston, MA 02204-7003"
+      ]
+    }
+  ],
+  "address_cite": "2025 Form 1 instructions, “Mailing”",
+  "check": {
+    "what": "Massachusetts’s website",
+    "url": "https://www.mass.gov/dor"
+  }
+}

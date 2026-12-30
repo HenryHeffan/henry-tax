@@ -1,1 +1,313 @@
 //! Massachusetts rules. May read federal facts.
+//!
+//! So far this covers a single person or a couple filing jointly who lived in Massachusetts and had
+//! health insurance all year. `detect` notices everything else, and `gaps` stops the return for it.
+//!
+//! Wages, pensions and interest from Massachusetts banks are one kind of income. Other interest and
+//! dividends are another, and long-term gains a third. All are taxed at the same rate, but
+//! deductions only lower the first, and only exemptions that it doesn't use up lower the others.
+
+mod deductions;
+mod detect;
+mod gaps;
+mod income;
+mod insurance;
+mod numbers;
+mod paperwork;
+mod payments;
+mod residency;
+mod tax;
+
+use crate::engine::{Module, Money, Person, Return, facts};
+use crate::facts::{UnemploymentForms, W2s, retirement_forms};
+
+facts! {
+    ma, scope = Return {
+        /// Wages, with what public employees paid into a pension.
+        wages: Money,
+        /// Pensions that Massachusetts taxes.
+        pensions: Money,
+        /// Interest from Massachusetts banks.
+        bank_interest: Money,
+        /// How much of it isn't taxed. Only in 2023.
+        bank_interest_exemption: Money,
+        /// What is left of it after that.
+        taxed_bank_interest: Money,
+        /// Money from IRAs.
+        ira_distributions: Money,
+        /// Wages, pensions, unemployment and interest from Massachusetts banks.
+        income: Money,
+        /// All interest and dividends, from every payer.
+        all_interest_and_dividends: Money,
+        /// Interest on US government bonds, which Massachusetts doesn't tax.
+        us_bond_interest: Money,
+        /// Interest and dividends, without US bonds and Massachusetts banks.
+        interest_and_dividends: Money,
+        /// Rent paid for a main home in Massachusetts.
+        rent: Money,
+        /// The part of the rent that can be deducted.
+        rent_deduction: Money,
+        /// Gifts to charity that Massachusetts counts.
+        charitable_gifts: Money,
+        /// Gifts, student loan interest and penalties for taking savings out early.
+        other_deductions: Money,
+        /// Everything that is deducted from income.
+        total_deductions: Money,
+        /// Income after deductions, before any exemption.
+        income_after_deductions: Money,
+        /// The exemption that everybody gets.
+        personal_exemption: Money,
+        /// How many people on the return are 65 or older.
+        people_over_65: u32,
+        /// The exemption for them.
+        senior_exemption: Money,
+        /// How many people on the return are blind.
+        blind_people: u32,
+        /// The exemption for them.
+        blind_exemption: Money,
+        /// The exemption for medical costs.
+        medical_exemption: Money,
+        /// Every exemption.
+        total_exemptions: Money,
+        /// Income after deductions and exemptions.
+        income_after_exemptions: Money,
+        /// Exemptions that income didn't use up, and that lower interest and dividends.
+        exemptions_on_interest: Money,
+        /// Exemptions that neither used up, and that lower capital gains.
+        exemptions_on_gains: Money,
+        /// Pensions that Massachusetts leaves out, because of which government paid them.
+        exempt_pensions: Money,
+        /// Whether there are any such exemptions.
+        uses_excess_exemptions: bool,
+        /// Interest and dividends after exemptions.
+        taxed_interest_and_dividends: Money,
+        /// Long-term capital gains after exemptions.
+        taxed_gains: Money,
+        /// Everything that is taxed, apart from capital gains.
+        taxable_income: Money,
+        /// The tax on it.
+        income_tax: Money,
+        /// The tax on capital gains.
+        gains_tax: Money,
+        /// Massachusetts adjusted gross income.
+        agi: Money,
+        /// Whether income is so low that there is no tax.
+        no_tax_status: bool,
+        /// All income tax, before credits.
+        tax_before_credits: Money,
+        /// The credit for income a little over the limit for no tax.
+        limited_income_credit: Money,
+        /// Income tax, after credits.
+        tax_after_credits: Money,
+        /// Income tax, use tax and the penalty for having no health insurance.
+        total_tax: Money,
+        /// Massachusetts tax withheld on W-2s.
+        wages_withheld: Money,
+        /// Massachusetts tax withheld on 1099s.
+        other_withheld: Money,
+        /// All of it.
+        total_withheld: Money,
+        /// Last year's refund that was applied to this year.
+        refund_applied: Money,
+        /// Estimated tax payments.
+        estimated_payments: Money,
+        /// What was paid for more time to file.
+        extension_payment: Money,
+        /// Total payments.
+        total_payments: Money,
+        /// The amount overpaid, all of which is refunded.
+        refund: Money,
+        /// The amount owed, before any interest or penalty.
+        amount_owed: Money,
+        /// How many people are on the return.
+        family_size: u32,
+        /// How many dollars go to election campaigns, one for each person who wants that.
+        campaign_fund_gifts: u32,
+    }
+}
+
+facts! {
+    ma.person, scope = Person {
+        /// Whether they were a Massachusetts resident for all of the year.
+        full_year_resident: bool,
+        /// What they paid into Social Security, Medicare and a public pension, up to the limit.
+        retirement_contributions: Money,
+        /// Whether they were 65 before the year ended.
+        is_over_65: bool,
+        /// Whether they paid too much for family and medical leave.
+        overpaid_family_leave: bool,
+        /// Whether they had insurance from a private company.
+        has_private_insurance: bool,
+        /// Whether they had insurance all year that meets the state's standard.
+        insured_all_year: bool,
+        /// Who insured them, if the form asks. Empty for the kinds that it doesn't ask about.
+        insurer: String,
+        /// The insurer's federal identification number.
+        insurer_id: String,
+        /// Their number with the insurer.
+        subscriber_number: String,
+        /// The other insurer. Empty for someone who had only one.
+        second_insurer: String,
+        /// The other insurer's federal identification number.
+        second_insurer_id: String,
+        /// Their number with the other insurer.
+        second_subscriber_number: String,
+    }
+}
+
+facts! {
+    ma.w2, scope = W2s {
+        /// Whether its Massachusetts wages are something other than its federal wages and what was
+        /// paid into a public pension.
+        unclear_wages: bool,
+    }
+}
+
+facts! {
+    ma.retirement_form_state, scope = retirement_forms::States {
+        /// One state's tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
+facts! {
+    // What the list of taxes withheld shows about one form. Empty and zero when it isn't on it.
+    ma.unemployment_form, scope = UnemploymentForms {
+        /// Who paid it.
+        payer: String,
+        /// The payer's federal identification number.
+        payer_id: String,
+        /// Massachusetts tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
+facts! {
+    // Which other forms the return has.
+    ma.needs, scope = Return {
+        /// For interest, dividends and capital gains.
+        schedule_b: bool,
+        /// For long-term capital gains.
+        schedule_d: bool,
+        /// For money from an IRA.
+        schedule_x: bool,
+        /// For other deductions.
+        schedule_y: bool,
+        /// For tax withheld on 1099s.
+        schedule_62_wh: bool,
+    }
+}
+
+facts! {
+    ma.found, scope = Return {
+        /// Whether anyone lived outside Massachusetts at any time.
+        not_resident_all_year: bool,
+        /// Whether a form is from another state.
+        other_state: bool,
+        /// Whether we can't explain the Massachusetts wages on a W-2.
+        unclear_wages: bool,
+        /// Whether Massachusetts may already have taxed some retirement money.
+        unclear_retirement: bool,
+        /// Whether there is interest that only the federal return leaves out.
+        tax_exempt_interest: bool,
+        /// Whether some dividends may come from bonds that Massachusetts doesn't tax.
+        bond_fund_dividends: bool,
+        /// Whether tax was withheld from interest or dividends.
+        withheld_on_investments: bool,
+        /// Whether someone turned 65 on the day after the year.
+        unclear_age: bool,
+        /// Whether anyone was under 18 at any time.
+        young_filer: bool,
+        /// Whether anyone was without the right health insurance at any time.
+        not_insured_all_year: bool,
+        /// Whether anyone had more than one kind of health insurance.
+        mixed_insurance: bool,
+        /// Whether anyone paid too much for family and medical leave.
+        overpaid_family_leave: bool,
+        /// Whether things given to charity may count.
+        gave_other_things: bool,
+        /// Whether the surtax applies.
+        surtax: bool,
+        /// Whether the credit for high housing costs may apply.
+        senior_credit: bool,
+    }
+}
+
+facts! {
+    // Each is always false. When it can't be, the return stops.
+    ma.unhandled, scope = Return {
+        /// Someone who wasn't a resident all year.
+        not_resident_all_year: bool,
+        /// Income from another state.
+        other_state: bool,
+        /// Massachusetts wages that we can't explain.
+        unclear_wages: bool,
+        /// Retirement money that may already have been taxed.
+        unclear_retirement: bool,
+        /// Interest that only the federal return leaves out.
+        tax_exempt_interest: bool,
+        /// Dividends from bonds that Massachusetts doesn't tax.
+        bond_fund_dividends: bool,
+        /// Tax withheld from interest or dividends.
+        withheld_on_investments: bool,
+        /// Someone who turned 65 on the day after the year.
+        unclear_age: bool,
+        /// Someone who was under 18.
+        young_filer: bool,
+        /// The penalty for having no health insurance.
+        not_insured_all_year: bool,
+        /// More than one kind of health insurance.
+        mixed_insurance: bool,
+        /// The credit for paying too much for family and medical leave.
+        overpaid_family_leave: bool,
+        /// Gifts of things that count.
+        gave_other_things: bool,
+        /// The surtax on high incomes.
+        surtax: bool,
+        /// The credit for older people with high housing costs.
+        senior_credit: bool,
+        /// Other deductions.
+        other_deductions: bool,
+        /// Other credits.
+        other_credits: bool,
+        /// Sales and use tax.
+        use_tax: bool,
+        /// The earned income credit.
+        earned_income_credit: bool,
+    }
+}
+
+pub const MODULE: Module = Module {
+    facts: &[
+        FACTS,
+        person::FACTS,
+        w2::FACTS,
+        retirement_form_state::FACTS,
+        unemployment_form::FACTS,
+        needs::FACTS,
+        found::FACTS,
+        unhandled::FACTS,
+    ],
+    rules: &[
+        residency::RULES,
+        income::RULES,
+        deductions::RULES,
+        tax::RULES,
+        payments::RULES,
+        paperwork::RULES,
+        insurance::RULES,
+        detect::RULES,
+        gaps::RULES,
+    ],
+    params: &[numbers::PARAMS],
+    outcomes: &[
+        detect::STATE_OUTCOMES,
+        detect::BOX14_KIND_OUTCOMES,
+        detect::HEALTH_INSURANCE_OUTCOMES,
+        income::MASSACHUSETTS_SOURCE_OUTCOMES,
+    ],
+    ..Module::EMPTY
+};
+
+#[cfg(test)]
+mod tests;

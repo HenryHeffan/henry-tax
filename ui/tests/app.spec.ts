@@ -28,6 +28,16 @@ async function addW2(page: Page) {
   await go(page, "Your W-2s");
 }
 
+/** Checks accessibility once the result has stopped fading, which it does while it is worked out again. */
+async function audit(page: Page) {
+  const summary = page.locator(".summary");
+  if ((await summary.count()) > 0) {
+    await expect(summary).toHaveAttribute("aria-busy", "false");
+    await expect(summary).toHaveCSS("opacity", "1");
+  }
+  return new AxeBuilder({ page }).analyze();
+}
+
 test("answers reach the engine, stay on the device and survive a refresh", async ({ page, context, baseURL }) => {
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
@@ -102,7 +112,7 @@ test("the page can't connect to anyone else", async ({ page }) => {
 });
 
 async function checkAccessible(page: Page, what: string) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await audit(page);
   expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html]), what).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, what).toBeLessThanOrEqual(0);
@@ -219,7 +229,7 @@ test("a finished return is one file for each government, with how to mail it", a
   expect(download.suggestedFilename()).toBe("2023-ny.pdf");
   expect(readFileSync(await download.path()).includes("/AcroForm")).toBe(false);
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
@@ -237,6 +247,8 @@ test("every blank on a form is a question, and only the forms that someone has a
   const buffer = Buffer.from(JSON.stringify({ format, year, household }));
   await page.getByText("Save or open a file").click();
   await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  // Until the file is open, it would replace whatever is chosen here.
+  await expect(page.getByLabel("Tax year")).toHaveValue("2023");
   await go(page, "About you");
   await page.locator('[data-fact="facts.person.home_state"] select').selectOption("CT");
   await go(page, "Details for your forms");
@@ -280,7 +292,7 @@ test("every blank on a form is a question, and only the forms that someone has a
   await expect(box("facts.designee.email")).toHaveCount(0);
   await choose(page, "facts.designee.allowed", "false");
   await expect(box("facts.designee.name")).toHaveCount(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
 
   // This return gets money back from the IRS.
@@ -350,7 +362,7 @@ test("a return can be saved to an encrypted file and opened again", async ({ pag
   await page.getByRole("button", { name: "Open it" }).click();
   await expect(page.locator('[data-fact="facts.person.blind"] input[value="true"]')).toBeChecked();
 
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
@@ -364,4 +376,30 @@ test("a file that isn't a return changes nothing", async ({ page }) => {
     await expect(page.getByRole("alert")).toBeVisible();
     await expect(page.locator('[data-fact="facts.person.blind"] input[value="true"]')).toBeChecked();
   }
+});
+
+test("a Massachusetts return asks for the insurer and says how to mail it", async ({ page }) => {
+  await start(page);
+  // An invented couple.
+  const { format, year, household } = JSON.parse(readFileSync("../cases/us-ma-2025-couple-public-pension-two-insurers.json", "utf8"));
+  const buffer = Buffer.from(JSON.stringify({ format, year, household }));
+  await page.getByText("Save or open a file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await expect(page.getByLabel("Tax year")).toHaveValue("2025");
+  // No tax depends on the insurer's name. Only Schedule HC waits for it.
+  await go(page, "Massachusetts");
+  await expect(page.locator('[data-fact="facts.massachusetts_person.insurer"]').first()).toBeVisible();
+  await expect(page.locator('[data-fact="facts.person.home_state"]')).toHaveCount(0);
+
+  await go(page, "Official forms");
+  const state = page.locator('[data-agency="ma"]');
+  await expect(state.getByText("PO Box 7000")).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
+  const button = state.getByRole("button", { name: "Download your Massachusetts return" });
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(download.suggestedFilename()).toBe("2025-ma.pdf");
+  expect(readFileSync(await download.path()).includes("/AcroForm")).toBe(false);
+
+  const { violations } = await audit(page);
+  expect(violations.map(({ id }) => id)).toEqual([]);
 });

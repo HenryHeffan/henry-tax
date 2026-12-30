@@ -23,7 +23,7 @@ test("nobody is asked about what doesn't apply to them", { timeout: 60_000 }, as
   expect(screen.queryByRole("button", { name: "New York" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Your W-2s" })).toBeNull();
   // Only people who are 65 are asked what kind of Social Security number they have.
-  expect(await fillIn(user, wanted, false)).toEqual(["facts.person.ssn_valid_for_work of person/p1"]);
+  expect(await fillIn(user, wanted, null)).toEqual(["facts.person.ssn_valid_for_work of person/p1"]);
   // Without New York its questions, its screen and its result aren't there.
   expect(card("New York State and City")).toBeUndefined();
   expect(screen.queryByRole("button", { name: "New York" })).toBeNull();
@@ -171,6 +171,30 @@ test("New York doesn't ask again where someone lived", async () => {
   expect(asked()).not.toContain("facts.new_york_person.days_in_city");
   await put(user, question("facts.new_york_person.has_city_living_quarters", "person/p1"), true);
   await waitFor(() => expect(asked()).toContain("facts.new_york_person.days_in_city"));
+});
+
+test("a Massachusetts resident gets its questions, and nobody else does", async () => {
+  const user = await open(2025);
+  const asked = (fact: string, of: string) => document.querySelector(`[data-fact="${fact}"][data-of="${of}"]`);
+  await go(user, "Your forms");
+  await user.click(screen.getByLabelText(/^1099-INT/));
+  await go(user, "Your 1099-INTs");
+  const bank = () => asked("facts.interest_forms.massachusetts_bank", "interest_forms/i1");
+  expect(bank()).toBeNull();
+  expect(screen.queryByRole("button", { name: "Massachusetts" })).toBeNull();
+
+  await go(user, "About you");
+  await put(user, question("facts.person.home_state", "person/p1"), "MA");
+  await waitFor(() => expect(card("Massachusetts")).toBeTruthy());
+  expect(card("New York State and City")).toBeUndefined();
+  await go(user, "Massachusetts");
+  await waitFor(() => expect(asked("facts.massachusetts.rent", "return/r1")).toBeTruthy());
+  // These wait until something shows that they matter.
+  expect(asked("facts.massachusetts.has_high_housing_costs", "return/r1")).toBeNull();
+  expect(asked("facts.massachusetts.has_bond_fund_dividends", "return/r1")).toBeNull();
+  expect(asked("facts.massachusetts.refund_applied", "return/r1")).toBeNull();
+  await go(user, "Your 1099-INTs");
+  await waitFor(() => expect(bank()).toBeTruthy());
 });
 
 test("removing a form only asks first when something would be lost", async () => {

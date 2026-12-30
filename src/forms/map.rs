@@ -104,7 +104,7 @@ pub struct Line {
     pub may_be_blank: bool,
     /// Write this instead of the value, which only has to be known. For a yes or no, only for a yes.
     pub says: Option<String>,
-    /// For text in a record: another fact about the same item, which goes after it.
+    /// For text: another fact about the same thing, which goes after it if there is one.
     pub and: Option<String>,
     /// For `amounts`: what each one is called on the form. The line's own fact isn't among them.
     #[serde(default)]
@@ -157,9 +157,11 @@ pub struct Part {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Format {
+    /// The first five digits of a ZIP code.
+    Zip5,
     /// Whole dollars, without commas. Refuses cents and negative amounts.
     Dollars,
-    /// Text, or a code.
+    /// Text, a code, or how many there are of something.
     Text,
     /// The digits of a number that is written with hyphens.
     Digits,
