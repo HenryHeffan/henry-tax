@@ -3,7 +3,7 @@
   "id": "us-ny-2024-union-dues-over-the-floor",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2024 Schedule A and its instructions; 2024 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2024 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2024 Form IT-196 and its instructions; 2024 New York State and City tax tables",
+  "source": "2024 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2024 Schedule A and its instructions; 2024 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2024 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2024 Form IT-196 and its instructions; 2024 New York State and City tax tables; 2024 Schedule B and its instructions; 2024 Schedules 2 and 3 and their instructions (in the Form 1040 instructions); 2024 Form IT-201",
   "worked_by": "case-writer-1",
   "note": "Union dues on a W-2 and paid directly, together partly over 2% of AGI. New York allows the part over the floor as a deduction and adds back the rest. They itemize only for New York.",
   "household": {
@@ -352,6 +352,91 @@
       "working": "Form 1040 line 37: 4,523 - 4,400"
     },
     {
+      "fact": "us.total_wages",
+      "value": "54200",
+      "working": "Form 1040 line 1z: 54,200 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": false,
+      "working": "Schedule B instructions: taxable interest of 0 and ordinary dividends of 0; neither is over 1,500, and no other reason applies"
+    },
+    {
+      "fact": "us.state_taxes_paid",
+      "value": "5656",
+      "working": "Schedule A line 5d: 2,550 (line 5a) + 3,106 (line 5b)"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "14600",
+      "working": "Form 1040 line 14: 14,600 (line 12) + 0 (line 13)"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.needs.form_8995a",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 54,200 is not over 609,350, so 85,700; line 6: 0, so lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 0, not more than line 10, 4,523 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 4,523"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: Medicare wages (Form W-2 box 5) of 54,200.45, rounded to 54,200; no form shows more than 200,000, and the total is not over 200,000"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 54,200 is not over 200,000"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "4523",
+      "working": "Form 1040 line 18: 4,523 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "4523",
+      "working": "Form 1040 line 22: 4,523 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "0",
+      "working": "Form 1040 line 23, Schedule 2 line 21: 0 (line 8) + 0 (line 11) + 0 (line 12)"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": false,
+      "working": "Schedule 2 instructions: there are no taxes for Form 1040 lines 17 and 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": false,
+      "working": "Schedule 3 instructions: there are no credits or other payments to report on it"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "4400",
+      "working": "Form 1040 line 25d: 4,400 (line 25a) + 0 (line 25b) + 0 (line 25c)"
+    },
+    {
       "fact": "ny.us_bond_interest",
       "value": "0",
       "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
@@ -503,6 +588,96 @@
       "fact": "ny.city.withheld",
       "value": "0",
       "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "54200",
+      "working": "IT-201 line 24: 54,200 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "0",
+      "working": "IT-201 line 32: 0 (line 26) + 0 (line 28) + 0 (line 29)"
+    },
+    {
+      "fact": "ny.union_dues_floor",
+      "value": "1084",
+      "working": "IT-196 line 27: 54,200 x 0.02 = 1,084"
+    },
+    {
+      "fact": "ny.union_dues_over_floor",
+      "value": "487",
+      "working": "IT-196 line 28: 1,571 - 1,084"
+    },
+    {
+      "fact": "ny.may_be_limited",
+      "value": false,
+      "working": "IT-196, question above line 40: IT-201 line 19 is 54,200, not over 198,100"
+    },
+    {
+      "fact": "ny.itemized_over_limit",
+      "value": "0",
+      "working": "IT-196 line 40: AGI of 54,200 is not over 330,200, so the deductions aren't limited"
+    },
+    {
+      "fact": "ny.itemized_after_limit",
+      "value": "10453",
+      "working": "IT-196 line 40: 0 (line 4) + 5,656 (line 9) + 4,310 (line 15) + 0 (line 19) + 487 (line 28)"
+    },
+    {
+      "fact": "ny.income_tax_taken_off",
+      "value": "2550",
+      "working": "IT-196 line 41: state and local income tax from line 5, 2,550, with no limit"
+    },
+    {
+      "fact": "ny.itemized_after_income_tax",
+      "value": "7903",
+      "working": "IT-196 line 42: 10,453 - 2,550"
+    },
+    {
+      "fact": "ny.union_dues_added_back",
+      "value": "1084",
+      "working": "IT-196 line 44, letter K: 487 / 1,571 = 0.3100; 1 - 0.3100 = 0.6900; 1,571 x 0.6900 = 1,083.9900, rounded to 1,084"
+    },
+    {
+      "fact": "ny.itemized_cut",
+      "value": "0",
+      "working": "IT-196 New York AGI of 54,200 is not over 100,000, so line 46 is blank"
+    },
+    {
+      "fact": "ny.itemizes",
+      "value": true,
+      "working": "IT-196 line 49 instructions: itemized deductions of 8,987 are more than the standard deduction of 8,000"
+    },
+    {
+      "fact": "ny.income_after_deduction",
+      "value": "45213",
+      "working": "IT-201 line 35: 54,200 - 8,987"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "0",
+      "working": "IT-201 line 43: 0 (line 40) + 0 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.total_state_tax",
+      "value": "2323",
+      "working": "IT-201 line 46: 2,323 - 0 = 2,323 (line 44) + 0 (line 45)"
+    },
+    {
+      "fact": "ny.total_local_tax",
+      "value": "0",
+      "working": "IT-201 line 58: 0 (line 54), and nothing on lines 54e to 57"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no pension or IRA payments"
     },
     {
       "fact": "us.found.other_status",

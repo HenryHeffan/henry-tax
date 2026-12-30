@@ -30,35 +30,54 @@ fn total_wages(wages: In<Wages>) -> Eval<Money> {
     wages.get()
 }
 
-// Only shown when some of it isn't taxed.
+// Only shown when some of it isn't taxed. Code Q is always a Roth IRA, but the IRA box isn't marked
+// for those.
 #[rule(
     fact = IraPaymentsShown,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, lines 4a to 5b",
+    cite = "Instructions for Form 1040, lines 4a and 4b; Instructions for Form 1099-R, box 7",
 )]
 fn ira_payments_shown(
-    forms: List<RetirementForms, (Ira, Gross)>,
+    roth: List<RetirementForms, (Code, Gross)>,
+    others: List<RetirementForms, (Code, Ira, Gross)>,
     taxable: In<IraDistributions>,
 ) -> Eval<Money> {
-    let (gross, taxable) = join(forms.only(Ira, |yes| yes).sum(Gross), taxable.get())?;
-    let gross = gross.round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok(if gross == taxable { Money::ZERO } else { gross })
+    let roth = roth.only(Code, is_roth).sum(Gross);
+    let others = others
+        .only(Code, |code| !is_roth(code))
+        .only(Ira, |yes| yes)
+        .sum(Gross);
+    let ((roth, others), taxable) = join(join(roth, others), taxable.get())?;
+    Ok(shown(roth + others, taxable))
 }
 
 #[rule(
     fact = PensionPaymentsShown,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, lines 4a to 5b",
+    cite = "Instructions for Form 1040, lines 5a and 5b",
 )]
 fn pension_payments_shown(
-    forms: List<RetirementForms, (Ira, Gross)>,
+    forms: List<RetirementForms, (Code, Ira, Gross)>,
     taxable: In<Pensions>,
 ) -> Eval<Money> {
-    let (gross, taxable) = join(forms.only(Ira, |yes| !yes).sum(Gross), taxable.get())?;
+    let gross = forms
+        .only(Code, |code| !is_roth(code))
+        .only(Ira, |yes| !yes)
+        .sum(Gross);
+    let (gross, taxable) = join(gross, taxable.get())?;
+    Ok(shown(gross, taxable))
+}
+
+fn is_roth(code: RetirementCode) -> bool {
+    code == RetirementCode::RothQ
+}
+
+/// The line is left blank when all of it is taxed.
+fn shown(gross: Money, taxable: Money) -> Money {
     let gross = gross.round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok(if gross == taxable { Money::ZERO } else { gross })
+    if gross == taxable { Money::ZERO } else { gross }
 }
 
 #[rule(

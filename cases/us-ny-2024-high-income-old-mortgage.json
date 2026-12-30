@@ -3,7 +3,7 @@
   "id": "us-ny-2024-high-income-old-mortgage",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2024 Schedule A and its instructions; 2024 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2024 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2024 Form IT-196 and its instructions; 2024 New York State and City tax tables",
+  "source": "2024 Form 1040, its instructions (lines 4a to 5b; Schedule 2, line 8), Tax Table, Tax Computation Worksheet and Qualified Dividends and Capital Gain Tax Worksheet; 2024 Schedule A and its instructions; 2024 Form 6251, Form 8959, Form 8960, Form 8995 and Form 8995-A and their instructions; 2024 Form IT-201 instructions (lines 26 to 80, tables, rate schedules and tax computation worksheets); 2024 Form IT-196 and its instructions; 2024 New York State and City tax tables; 2024 Schedule B and its instructions; 2024 Schedules 2 and 3 and their instructions (in the Form 1040 instructions); 2024 Form IT-201",
   "worked_by": "case-writer-1",
   "note": "High income with a mortgage of 880,000 from the last day that the old limit of 1,000,000 applies to, so all the interest counts. New York limits the total deductions and then cuts them with Worksheet 4.",
   "household": {
@@ -395,6 +395,163 @@
       "working": "Form 1040 line 37: 129,771 - 120,504"
     },
     {
+      "fact": "us.total_wages",
+      "value": "478201",
+      "working": "Form 1040 line 1z: 478,201 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i1",
+      "value": "14350",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Savings Bank, boxes 1 and 3: 14,350.20, rounded to 14,350"
+    },
+    {
+      "fact": "us.dividend_form.listed",
+      "of": "dividend_forms/d1",
+      "value": "5205",
+      "working": "Schedule B line 5, Form 1099-DIV from Invented Index Fund, box 1a: 5,205.35, rounded to 5,205"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": true,
+      "working": "Schedule B instructions: taxable interest of 14,350 and ordinary dividends of 5,205; one is over 1,500"
+    },
+    {
+      "fact": "us.capital_gains_without_schedule_d",
+      "value": false,
+      "working": "Form 1040 line 7 instructions, Exception 1: there are no capital gain distributions, so nothing goes on the line and its box isn't marked"
+    },
+    {
+      "fact": "us.state_taxes_paid",
+      "value": "49130",
+      "working": "Schedule A line 5d: 31,880 (line 5a) + 17,250 (line 5b)"
+    },
+    {
+      "fact": "us.gifts_of_money",
+      "value": "9000",
+      "working": "Schedule A line 11: 9,000.00"
+    },
+    {
+      "fact": "us.gifts_of_things",
+      "value": "0",
+      "working": "Schedule A line 12: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "48841",
+      "working": "Form 1040 line 14: 48,841 (line 12) + 0 (line 13)"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.needs.form_8995a",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "99223",
+      "working": "Form 6251 line 5: 458,915 is not over 609,350, so 85,700; line 6: 458,915 - 85,700 = 373,215. Part III, line 12: 373,215; lines 13 and 15: 4,810; line 16: 4,810; line 17: 368,405; line 18: 368,405 x 0.28 - 4,652 = 98,501.40, rounded to 98,501; line 19: 47,025; line 20: 444,105; line 21: 0; line 22: 4,810; line 23 (taxed at 0%): 0; line 24: 4,810; line 25: 518,900; line 28: 444,105; line 29: 74,795; line 30: 4,810; line 31: 4,810 x 0.15 = 721.5, rounded to 722; line 32: 4,810; line 33: 0; line 34: 0 x 0.2 = 0; line 38: 99,223; line 39: 373,215 x 0.28 - 4,652 = 99,848.20, rounded to 99,848; lines 40 and 7, the smaller: 99,223"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 99,223, not more than line 10, 126,534 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 126,534"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": true,
+      "working": "Form 8959 instructions, Who Must File: Medicare wages (Form W-2 box 5) of 478,200.70, rounded to 478,201; one form shows more than 200,000"
+    },
+    {
+      "fact": "us.medicare_wages",
+      "value": "478201",
+      "working": "Form 8959 lines 1 and 4: 478,200.70, rounded to 478,201"
+    },
+    {
+      "fact": "us.medicare_wages_limit",
+      "value": "200000",
+      "working": "Form 8959 line 5: single, 200,000"
+    },
+    {
+      "fact": "us.medicare_wages_over_limit",
+      "value": "278201",
+      "working": "Form 8959 line 6: 478,201 - 200,000"
+    },
+    {
+      "fact": "us.medicare_withheld",
+      "value": "9438",
+      "working": "Form 8959 line 19, Form W-2 box 6: 9,437.72, rounded to 9,438"
+    },
+    {
+      "fact": "us.regular_medicare_tax",
+      "value": "6934",
+      "working": "Form 8959 line 21: 478,201 x 0.0145 = 6,933.914, rounded to 6,934"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": true,
+      "working": "Form 8960 instructions, Who Must File: AGI of 497,756 is over 200,000"
+    },
+    {
+      "fact": "us.investment_income",
+      "value": "19555",
+      "working": "Form 8960 line 8: 14,350 (line 1) + 5,205 (line 2) + 0 (lines 5a and 5d)"
+    },
+    {
+      "fact": "us.investment_tax_agi_limit",
+      "value": "200000",
+      "working": "Form 8960 line 14: single, 200,000"
+    },
+    {
+      "fact": "us.agi_over_investment_tax_limit",
+      "value": "297756",
+      "working": "Form 8960 line 15: 497,756 - 200,000"
+    },
+    {
+      "fact": "us.taxed_investment_income",
+      "value": "19300",
+      "working": "Form 8960 line 16: the smaller of 19,300 (line 12) and 297,756 (line 15)"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "126534",
+      "working": "Form 1040 line 18: 126,534 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "126534",
+      "working": "Form 1040 line 22: 126,534 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "3237",
+      "working": "Form 1040 line 23, Schedule 2 line 21: 0 (line 8) + 2,504 (line 11) + 733 (line 12)"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 instructions: there is 0 for Form 1040 line 17 and 3,237 for line 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": false,
+      "working": "Schedule 3 instructions: there are no credits or other payments to report on it"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "120504",
+      "working": "Form 1040 line 25d: 118,000 (line 25a) + 0 (line 25b) + 2,504 (line 25c)"
+    },
+    {
       "fact": "ny.us_bond_interest",
       "value": "0",
       "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
@@ -546,6 +703,86 @@
       "fact": "ny.city.withheld",
       "value": "0",
       "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "497756",
+      "working": "IT-201 line 24: 497,756 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "0",
+      "working": "IT-201 line 32: 0 (line 26) + 0 (line 28) + 0 (line 29)"
+    },
+    {
+      "fact": "ny.may_be_limited",
+      "value": true,
+      "working": "IT-196, question above line 40: IT-201 line 19 is 497,756, over 198,100"
+    },
+    {
+      "fact": "ny.itemized_with_limit",
+      "value": "87971",
+      "working": "IT-196 line 40 worksheet, line 1: 0 + 49,130 + 29,841 + 9,000 = 87,971; line 3: 87,971 - 0"
+    },
+    {
+      "fact": "ny.itemized_over_limit",
+      "value": "5027",
+      "working": "IT-196 line 40 worksheet, line 4: 87,971 x 0.8 = 70,376.8, rounded to 70,377; line 7: 497,756 - 330,200 = 167,556; line 8: 167,556 x 0.03 = 5,026.68, rounded to 5,027; line 9: the smaller, 5,027"
+    },
+    {
+      "fact": "ny.itemized_after_limit",
+      "value": "82944",
+      "working": "IT-196 line 40: 87,971 - 5,027"
+    },
+    {
+      "fact": "ny.income_tax_taken_off",
+      "value": "30060",
+      "working": "IT-196 line 41, Worksheet 2: 5,027 / 87,971 = 0.0571; 31,880 x 0.0571 = 1,820.3480, rounded to 1,820; 31,880 - 1,820"
+    },
+    {
+      "fact": "ny.itemized_after_income_tax",
+      "value": "52884",
+      "working": "IT-196 line 42: 82,944 - 30,060"
+    },
+    {
+      "fact": "ny.itemized_cut",
+      "value": "19238",
+      "working": "IT-196 line 46, Worksheet 4: 497,756 - 475,000 = 22,756, / 50,000 = 0.4551; 52,884 x 0.25 = 13,221; 0.4551 x 13,221 = 6,017; 13,221 + 6,017 = 19,238"
+    },
+    {
+      "fact": "ny.itemizes",
+      "value": true,
+      "working": "IT-196 line 49 instructions: itemized deductions of 33,646 are more than the standard deduction of 8,000"
+    },
+    {
+      "fact": "ny.income_after_deduction",
+      "value": "464110",
+      "working": "IT-201 line 35: 497,756 - 33,646"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "0",
+      "working": "IT-201 line 43: 0 (line 40) + 0 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.total_state_tax",
+      "value": "31792",
+      "working": "IT-201 line 46: 31,792 - 0 = 31,792 (line 44) + 0 (line 45)"
+    },
+    {
+      "fact": "ny.total_local_tax",
+      "value": "0",
+      "working": "IT-201 line 58: 0 (line 54), and nothing on lines 54e to 57"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no pension or IRA payments"
     },
     {
       "fact": "us.found.other_status",

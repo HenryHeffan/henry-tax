@@ -3,7 +3,7 @@
   "id": "us-ny-2023-city-household-credit",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (lines 28 to 80), and the 2023 New York State and City tax tables",
+  "source": "2023 Form 1040, its instructions and Tax Table; 2023 Form IT-201 and its instructions (lines 28 to 80), and the 2023 New York State and City tax tables; 2023 Schedule B and its instructions; 2023 Schedules 2 and 3 and their instructions (in the Form 1040 instructions); 2023 Form 6251 and its instructions; 2023 Form 8959 and its instructions; 2023 Form 8960 and its instructions; 2023 Form 8995 and its instructions; 2023 Form IT-196 and its instructions",
   "worked_by": "case-writer-1",
   "note": "A city resident with federal AGI of exactly 25,000, the top of the 40 dollar household credit row.",
   "household": {
@@ -210,6 +210,92 @@
       "working": "Form 1040 line 37: tax of 1,121 is not more than payments of 1,150, so 0"
     },
     {
+      "fact": "us.total_wages",
+      "value": "24940",
+      "working": "Form 1040 line 1z: 24,940 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i1",
+      "value": "60",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Savings Bank, boxes 1 and 3: 59.80, rounded to 60"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": false,
+      "working": "Schedule B instructions: taxable interest of 60 and ordinary dividends of 0; neither is over 1,500, and no other reason applies"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "13850",
+      "working": "Form 1040 line 14: 13,850 (line 12) + 0 (line 13)"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.needs.form_8995a",
+      "value": false,
+      "working": "There are no REIT dividends and no business, so there is no deduction to claim"
+    },
+    {
+      "fact": "us.minimum_tax_before_regular_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 25,000 is not over 578,150, so 81,300; line 6: 0, so lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 0, not more than line 10, 1,121 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 1,121"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: Medicare wages (Form W-2 box 5) of 24,940.20, rounded to 24,940; no form shows more than 200,000, and the total is not over 200,000"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 25,000 is not over 200,000"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "1121",
+      "working": "Form 1040 line 18: 1,121 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "1121",
+      "working": "Form 1040 line 22: 1,121 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "0",
+      "working": "Form 1040 line 23, Schedule 2 line 21: 0 (line 8) + 0 (line 11) + 0 (line 12)"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": false,
+      "working": "Schedule 2 instructions: there are no taxes for Form 1040 lines 17 and 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": false,
+      "working": "Schedule 3 instructions: there are no credits or other payments to report on it"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "1150",
+      "working": "Form 1040 line 25d: 1,150 (line 25a) + 0 (line 25b) + 0 (line 25c)"
+    },
+    {
       "fact": "ny.us_bond_interest",
       "value": "0",
       "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
@@ -308,6 +394,61 @@
       "fact": "ny.city.withheld",
       "value": "590",
       "working": "IT-201 line 73, W-2 box 19: 590.00 = 590"
+    },
+    {
+      "fact": "ny.income_with_additions",
+      "value": "25000",
+      "working": "IT-201 line 24: 25,000 (line 19) + 0 additions"
+    },
+    {
+      "fact": "ny.total_subtractions",
+      "value": "0",
+      "working": "IT-201 line 32: 0 (line 26) + 0 (line 28) + 0 (line 29)"
+    },
+    {
+      "fact": "ny.itemizes",
+      "value": false,
+      "working": "IT-196 line 49 instructions: itemized deductions of 0 are not more than the standard deduction of 8,000"
+    },
+    {
+      "fact": "ny.income_after_deduction",
+      "value": "17000",
+      "working": "IT-201 line 35: 25,000 - 8,000"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "40",
+      "working": "IT-201 line 43: 40 (line 40) + 0 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.total_state_tax",
+      "value": "732",
+      "working": "IT-201 line 46: 772 - 40 = 732 (line 44) + 0 (line 45)"
+    },
+    {
+      "fact": "ny.city.taxable_income",
+      "value": "17000",
+      "working": "IT-201 line 47: no gift to the Charitable Gifts Trust Fund, so line 38, 17,000"
+    },
+    {
+      "fact": "ny.city.tax_after_household_credit",
+      "value": "558",
+      "working": "IT-201 lines 49 and 52: 558 (line 47a) - 0 (line 48), with nothing on lines 50 and 51"
+    },
+    {
+      "fact": "ny.total_local_tax",
+      "value": "558",
+      "working": "IT-201 line 58: 558 (line 54), and nothing on lines 54e to 57"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no pension or IRA payments"
     },
     {
       "fact": "us.found.other_status",
