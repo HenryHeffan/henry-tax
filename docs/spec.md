@@ -53,9 +53,10 @@ Returns for 2023 and 2024 will usually be late. The filing sheet must use the ri
 
 **Principles**
 
-- **Local only.** All calculation, storage and PDF filling happens in the browser. There is no server, account or analytics.
+- **Local only.** All calculation, storage and PDF filling happens on the user’s device. There is no server that receives answers, no account and no analytics.
 - **Clearly an experiment.** The app says so at the start, on the review page and on the filing sheet, and tells users to check every return before filing.
-- **No AI in the app’s calculations.** Agents write the code. The shipped app is ordinary, repeatable code.
+- **No AI in the calculations.** Agents write the code. What ships is ordinary, repeatable code.
+- **AI can help, but can’t vouch.** An assistant may fill in facts through the command or the MCP server. A person confirms them before a final PDF exists.
 - **Explainable.** Any number can be traced to the rules, facts and citations behind it.
 - **Honest about gaps.** The app finds out early whether it can handle someone’s situation, and says so.
 
@@ -105,7 +106,7 @@ The PDF choice needs a trial (task F7). Its documentation doesn’t mention WebA
 - No third-party scripts, fonts, analytics or error reporting.
 - A content security policy limits connections to the app’s own site.
 - Tests confirm that a full return can be completed with the network switched off, and that no answer appears in any request or web address.
-- The command line tool is for development and testing only.
+- The command and MCP server described below are optional and separate. They also make no network requests.
 
 ### Usable as a library
 
@@ -115,7 +116,7 @@ The calculations work without the web app. The app is just one user of the `henr
 | --- | --- | --- |
 | `henry-tax` (Rust crate) | Rust programs | Rules, optimizer, explanations, and optional PDF filling |
 | `henry-tax` (npm package) | Browsers and Node | The same library as WebAssembly, with TypeScript types |
-| `henry-tax` (command) | Testing and scripts | A thin wrapper around the crate |
+| `henry-tax` (command) | Scripts and AI assistants | A thin wrapper around the crate, with JSON in and out, and a local MCP server |
 
 ```rust
 let household = Household::from_json(&text)?;
@@ -131,9 +132,47 @@ result.explain("us.taxable_income");
 - It includes its own rules and parameters. PDF templates are an optional feature, because they are large.
 - Bad input returns an error. The library never panics on it.
 - Input and output are documented, versioned JSON, the same format the app uses for save files.
-- `henry-tax` is one crate. Its macros are published as `henry-tax-macros`, because Rust requires that, but nobody should use them directly. The WebAssembly, command line and `xtask` crates are never published.
+- `henry-tax` is one crate. Its macros are published as `henry-tax-macros`, because Rust requires that, but nobody should use them directly. The WebAssembly, developer tool and `xtask` crates are never published. The command is a separate program that depends on `henry-tax` like any other user.
 - Only what `henry-tax` exports is public. Its internal modules may change freely.
 - Automated checks build small example programs in Rust, Node and a plain web page, each outside the main workspace.
+
+### Scripts and AI assistants
+
+People can use henry-tax from a script, or let an AI assistant work with it. Both get the same six actions, first as a command and then as a local [MCP](https://modelcontextprotocol.io) server. Both use only the public library, so they can’t do anything the web app can’t, and they contain no tax logic.
+
+| Action | Takes | Gives |
+| --- | --- | --- |
+| `schema` | A year | The JSON schema for that year: every fact and choice, with its description, question, allowed codes and box label |
+| `needed` | A return, and optional goals | Facts needed now, facts that could matter and facts that no longer do, each with its question |
+| `evaluate` | A return, and optional goals | Each result, or what blocks it, plus every unconfirmed AI assumption |
+| `optimize` | A return | The allowed combinations of choices, ranked, or why they can’t be fully compared. It never changes a choice |
+| `explain` | A return and a fact | The rules, inputs, citations and sources behind the value |
+| `pdf` | A return, and draft or final | The filled forms and filing sheet, or everything that prevents them |
+
+```text
+henry-tax evaluate < return.json > result.json
+henry-tax pdf --final --out taxes/ < return.json
+henry-tax mcp --return return.json
+```
+
+**The command**
+
+- It reads one JSON request from standard input and writes one JSON response to standard output. A request is a saved return, as described in *Saving and restoring*, and anything else an action needs is an option.
+- Every response has a format version, the program version and the tax year. A preview year is labelled in every response.
+- A blocked result is an answer, not a failure. The exit code is 0 for an answer, 1 for bad input and 2 for anything else. Errors are JSON too, and say which part of the request is wrong.
+- A refused final PDF is an answer too. The response lists every reason, and no file is written.
+- It writes files only for `pdf`, and only in the folder it is given. It never replaces a file unless told to. The library still does no input or output.
+- The same request always gives the same response, with nothing taken from the clock or the machine.
+
+**The MCP server**
+
+- It is the same program, started as `henry-tax mcp`. It talks over standard input and output, and opens no network port.
+- Its six tools have the same names, requests and responses as the command, and share its code. Tool descriptions come from the library’s schema, so they can’t drift from it.
+- It can’t confirm anything. *Where each fact came from* explains how it treats what an assistant sends.
+- Tool descriptions tell the assistant to ask the user about anything in `needed`, and not to guess, fill in blanks or declare a list complete by itself.
+- Text copied from documents, such as an employer’s label, is returned as a marked field. It is never mixed into instructions to the assistant.
+
+**Privacy.** The program itself sends nothing anywhere. But an assistant usually sends what it reads to the company that runs it, so using one can share tax information with that company. The guide and the server’s first response say so plainly. Social Security numbers are never needed for a calculation, so responses hide them and `needed` marks them as “enter in the app”.
 
 ### Repository layout
 
@@ -153,7 +192,8 @@ src/               the public library, one crate with a module per namespace
 crates/
   macros/          #[rule], choice!, unsupported! (Rust requires a separate crate)
   wasm/            npm package, also used by the app
-  cli/             developer tool
+  command/         the henry-tax command and MCP server, using only the public library
+  cli/             developer tool for this repository, never published
 xtask/             repository checks, including which namespace may use which
 params/us/2025.toml      rates and limits, one file per year
 forms-src/us/2025/       official PDFs and field maps
@@ -233,6 +273,38 @@ This creates the facts `facts.w2s.wages`, `facts.w2s.states.withheld` and so on,
 - **Nesting stops at two levels** until a real form needs more.
 
 Interest, dividends, 1099-R forms, stock sales and expenses use the same pattern. An account can belong to both spouses. How that is divided between separate returns is a tax question for T1, and is unsupported until then.
+
+### Where each fact came from
+
+Every world fact, choice, blank box, “that’s all of them” answer and user-entered result has a **source**, stored beside the household:
+
+```json
+"sources": [
+  { "of": "w2s/w1", "from": "document", "note": "W-2 from Example Bakery" },
+  { "of": "w2s/w1", "fact": "facts.w2s.wages", "from": "ai",
+    "note": "Read from a photo, and the last digit was unclear", "confirmed": false },
+  { "fact": "facts.w2s.complete", "from": "ai",
+    "note": "The user mentioned only one job", "confirmed": false }
+]
+```
+
+| Source | Meaning |
+| --- | --- |
+| `user` | The person answered it |
+| `document` | Copied or imported from a named document without AI |
+| `prior_return` | Carried over from last year’s return |
+| `ai` | Supplied by an AI assistant, whether it guessed, worked it out or read it from a document |
+
+- **An entry can cover a whole item,** and a more specific entry wins.
+- **AI values are assumptions until a person confirms them.** Confirming keeps `ai` as the source and records that a person checked it. The web app is the only place we provide for this, and shows each value with its note.
+- **Changing a value cancels its confirmation.** The library ties each confirmation to the value that was confirmed.
+- **No source means unconfirmed.** It is treated as an AI assumption, so leaving the source out can’t avoid the check.
+- **Any unconfirmed assumption blocks a final PDF,** even one that doesn’t affect the result, because what looks irrelevant may depend on another assumption. The library enforces this, so the app, the command, the MCP server and other programs all get the same answer.
+- **Everything else still works.** Results can be calculated, compared and explained, and always list the assumptions they rest on. A draft PDF is marked “Draft, do not file” on every page.
+- **Sources never affect tax.** Rules can’t read them, and `explain` shows them.
+- **The MCP server doesn’t take an assistant’s word for a source.** Whatever arrives through a tool is recorded as unconfirmed AI input, unless the same value is already confirmed, or came from a person or document, in the return file the user started the server with.
+
+This guards against mistakes, not against dishonesty. A program that writes the return file itself can claim any source, so the filing sheet still tells the user to check every number.
 
 ### What an evaluation returns
 
@@ -448,7 +520,8 @@ People design the screens. The engine doesn’t decide wording, order or groupin
 - Each screen lists the facts it collects. Common topics get designed, batched screens. Uncommon ones stay hidden until relevant.
 - A state can add fields to an existing screen, such as the source state of tax-exempt interest. Anything left over goes on that state’s own screen.
 - Every world fact also has a plain fallback question. Before the review page, ask for anything still in `needed_now`.
-- Final PDFs are available only when nothing is missing or unsupported, apart from benefits the user has knowingly given up.
+- Final PDFs are available only when nothing is missing, unsupported or waiting for confirmation, apart from benefits the user has knowingly given up.
+- The review page lists every unconfirmed AI assumption with its value, note and question. The user confirms or corrects each one. There is no “confirm all” button.
 - Every answer is saved as it is entered, as described below.
 
 ### Saving and restoring
@@ -458,7 +531,8 @@ Refreshing the page or restarting the browser brings the user back to the same s
 - **Save automatically** to IndexedDB after each answer.
 - **Export and import one file,** encrypted with a passphrase through the browser’s built-in cryptography. A lost passphrase can’t be recovered, and the app says so.
 - **Remind users to export.** Browsers can clear stored data. Ask for persistent storage, but don’t rely on getting it.
-- **Store facts, choices and user-entered results only.** Recalculate everything else on loading, so that fixes take effect.
+- **Store facts, choices and user-entered results only,** each with its source. Recalculate everything else on loading, so that fixes take effect.
+- **Offer an unencrypted file for scripts and assistants,** after a warning. It is the same JSON, and importing it back keeps every source and confirmation.
 - **Show what changed** when a new app version gives a saved return a different result.
 - **Give the save format a version number.** Every release must open files from all earlier public releases, and tests keep an example of each.
 - **Support several households and years,** and let a new year start from last year’s facts and carryovers.
@@ -486,7 +560,7 @@ format = "dollars"      # an error if the amount has cents
 
 ## Linter
 
-`henry-tax lint` builds the graph for every supported year and jurisdiction without running a return. Any error blocks the merge.
+`cargo run -p henry-tax-cli -- lint` builds the graph for every supported year and jurisdiction without running a return. Any error blocks the merge.
 
 | Check | What it catches |
 | --- | --- |
@@ -538,6 +612,8 @@ Saved outputs from our own engine show that something changed. They never count 
 | PDF | Fill, read back and compare every field, then look at the page | Every form change |
 | Interview | Full journeys for example households, plus accessibility | Every interface change |
 | Saving and privacy | Refresh mid-interview, export and import, old save files, no network use | Every interface change |
+| Command and MCP server | Every action on example returns gives the same answer as the library, bad input gives a clear error, no network use | Every change |
+| Final PDF block | One unconfirmed assumption of each kind stops the final PDF through the library, app, command and MCP server | Every change |
 
 ### Testing part of the graph
 
@@ -607,6 +683,7 @@ The real schema must also confirm the absence of every other kind of income and 
 - Swapping the spouses on a joint return never changes the total.
 - The optimizer’s answer is never worse than any single combination it could have chosen.
 - Declared inputs match the inputs actually read.
+- Changing a source or a confirmation never changes a tax result, only whether a final PDF is allowed.
 
 ### Coverage every rule needs
 
@@ -659,7 +736,7 @@ Two agents build their lists of changes separately, then a third merges them. A 
 
 ### Steps
 
-1. **Open the year** with `henry-tax year open 2026`. This creates empty parameter, form and sign-off files, and lint fails until they are filled.
+1. **Open the year** with `cargo run -p henry-tax-cli -- year open 2026`. This creates empty parameter, form and sign-off files, and lint fails until they are filled.
 2. **Enter the numbers** when the inflation guidance arrives. For 2026 it was published on [October 9, 2025](https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill).
 3. **Work from drafts.** The 2026 Form 1040 draft was posted on [December 1, 2026](https://www.irs.gov/draft-tax-forms?find=1040). The IRS warns against relying on drafts, so a year built from drafts ships only as a preview.
 4. **Compare again with the final documents,** and resolve every change.
@@ -709,7 +786,9 @@ F1 comes first. F7, F8 and F10 can then run beside the engine work.
 | F8 Source tools | Download list, hashes, text and field comparison | F1 | Compares the 2024 and 2025 Form 1040 |
 | F9 Interface shell | WebAssembly bridge, screen format, automatic saving | F2 | One answer reaches the engine and survives a page refresh |
 | F10 Form inventory | Every 1040 and numbered schedule line listed | F1 | Reviewed against the PDFs by a second agent |
-| F11 Public library | The henry-tax crate and npm package, with a documented JSON format | F4 | Example programs in Rust, Node and a web page run outside the workspace |
+| F11 Public library | The henry-tax crate and npm package, with a documented JSON format | F4, F12 | Example programs in Rust, Node and a web page run outside the workspace |
+| F12 Sources | A source and confirmation for every answer, and the check that a final PDF needs | F4 | A changed value loses its confirmation, and an answer with no source counts as unconfirmed |
+| F13 Command | `henry-tax` with `schema`, `needed`, `evaluate` and `explain`, JSON in and out | F6, F11 | A script goes from an empty return to a result using only the command |
 
 **Gate 0:** write one calculation, one eligibility rule, one list total, one rule over the state rows of a W-2, one box 12 code and one year change using the real syntax. If any reads badly, fix the syntax now. Then freeze the interfaces.
 
@@ -727,9 +806,12 @@ A single filer with W-2 and interest income, for 2023, 2024 and 2025. Once A1 is
 | A6 Forms | Form 1040 and Schedule B maps, filing sheet | A1, F7 |
 | A7 Screens | Interview from start to review page | A1, F9 |
 | A8 Comparison | Nightly run against other engines | A2, A3, A4 |
-| A9 Save files | Encrypted export and import, format versions, delete everything | A1, F9 |
+| A9 Save files | Encrypted export and import, unencrypted file for scripts, sources, format versions, delete everything | A1, F9, F12 |
+| A10 PDF action | `henry-tax pdf`, draft and final, with the block on unconfirmed assumptions | A6, F13 |
+| A11 Confirming | Review page list where a person confirms or corrects each AI assumption | A7, A9 |
+| A12 MCP server | `henry-tax mcp`, with every action the command has so far, and the privacy notice | A10 |
 
-**Gate 1:** an agent that didn’t build it completes the interview in a real browser, refreshes the page partway through, and checks the PDF against the official instructions.
+**Gate 1:** an agent that didn’t build it completes the interview in a real browser, refreshes the page partway through, and checks the PDF against the official instructions. It then prepares the same return through the MCP server, and confirms that no final PDF can be made until a person has confirmed every assumption in the app.
 
 ### Milestone 2: federal topics
 
@@ -740,7 +822,7 @@ T1 comes first because it settles how households become returns. The rest are in
 | T1 Household | All filing statuses, building joint and separate returns | Gate 1 |
 | T2 Children | Dependents, child tax credit | T1 |
 | T3 Earned income credit | Tests, tables, investment income limit | T2’s shared tests |
-| T4 Optimizer | Search, ranking, explanation | T1 |
+| T4 Optimizer | Search, ranking, explanation, and the `optimize` action in the command and MCP server | T1, A12 |
 | T5 Itemized deductions | Schedule A | T1 |
 | T6 Investments | Dividends, capital gains, lower-rate tax worksheet | T1 |
 | T7 Retirement and other income | Pensions, IRAs, Social Security, unemployment | T1 |
@@ -883,6 +965,8 @@ accept:
 | Agents from different people duplicate or undo work | Claims that expire, one owner per file, frozen interfaces |
 | A contribution is malicious | Maintainers control merging, dependencies and workflows |
 | The browser clears saved data | Persistent storage request, reminders to export |
+| An AI assistant guesses, and the guess is filed | A source for every answer, and no final PDF until a person confirms each assumption |
+| An AI assistant shares tax information with its provider | A plain warning before use, and Social Security numbers kept out of responses |
 
 ### Decisions for the project owner
 
