@@ -18,6 +18,7 @@
       {"label": "14", "fact": "ny.retirement_form_state.withheld", "field": [["Page 1 Zone 48"], ["Page 1 Zone 114"], ["Page 2 Zone 41"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}},
       {"label": "B", "fact": "facts.retirement_forms.payer_id", "field": ["Page 1 Zone 17", "Page 1 Zone 83", "Page 2 Zone 10"], "format": "text", "longest": 11, "optional": true},
       {"label": "C", "fact": "facts.retirement_forms.account_number", "field": ["Page 1 Zone 43", "Page 1 Zone 109", "Page 2 Zone 22"], "format": "text", "optional": true},
+      {"label": "2b, Taxable amount not determined", "fact": "facts.retirement_forms.taxable_not_determined", "field": ["Page 1 Zone 25", "Page 1 Zone 91", "Page 2 Zone 18"], "format": "text", "says": "X"},
       {"label": "2b, Total distribution", "fact": "facts.retirement_forms.total_distribution", "field": ["Page 1 Zone 27", "Page 1 Zone 93", "Page 2 Zone 20"], "format": "text", "says": "X", "optional": true},
       {"label": "9a", "fact": "facts.retirement_forms.percentage", "field": ["Page 1 Zone 34", "Page 1 Zone 100", "Page 2 Zone 29"], "format": "text", "longest": 3, "optional": true},
       {"label": "9b", "fact": "ny.retirement_form.employee_contributions", "field": ["Page 1 Zone 37", "Page 1 Zone 103", "Page 2 Zone 32"], "format": "dollars", "blank_if_zero": true},
@@ -28,7 +29,8 @@
     "unplaced": [
       {"fact": "facts.retirement_forms.capital_gain", "why": "An amount in box 3 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.roth_rollover", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
-      {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
+      {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true},
+      {"fact": "facts.retirement_forms.names_locality", "why": "We don't copy boxes 18 and 19 yet.", "must_be_zero": true}
     ]
   }
 }

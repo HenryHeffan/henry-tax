@@ -34,6 +34,7 @@
     {"label": "49", "fact": "ny.itemized_deductions", "field": "Line49", "format": "dollars"},
     {"label": "Separate sheet, name", "fact": "facts.identity.last_name", "field": {"page": 4, "x": 72, "y": 720}, "format": "names", "optional": true, "blank_unless": "ny.union_dues_added_back"},
     {"label": "Separate sheet, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 4, "x": 72, "y": 704}, "format": "ssn", "optional": true, "blank_unless": "ny.union_dues_added_back"},
+    {"label": "Separate sheet, Social Security number, spouse", "fact": "facts.identity.social_security_number", "person": 2, "field": {"page": 4, "x": 160, "y": 704}, "format": "ssn", "optional": true, "blank_unless": "ny.union_dues_added_back"},
     {"label": "Separate sheet, year", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 72, "y": 688}, "format": "text", "says": "Form IT-196 for 2025", "blank_unless": "ny.union_dues_added_back"},
     {"label": "Separate sheet, heading", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 72, "y": 660}, "format": "text", "says": "Itemized deduction schedule-addition adjustments", "blank_unless": "ny.union_dues_added_back"},
     {"label": "Separate sheet, letter", "fact": "ny.union_dues_added_back", "field": {"page": 4, "x": 72, "y": 640}, "format": "text", "says": "K", "blank_unless": "ny.union_dues_added_back"},

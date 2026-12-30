@@ -183,7 +183,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "refund",
     title: "Your refund",
-    intro: "An account must be in the United States and in your own name, and a personal one. Check each number with your bank. New York mails checks, but since October 2025 the IRS mostly doesn’t. These are kept in this browser, unencrypted.",
+    intro: "An account must be a personal one, in your own name and in the United States. Otherwise choose a check. Check each number with your bank. New York mails checks, but since October 2025 the IRS mostly doesn’t. These are kept in this browser, unencrypted.",
     details: true,
     onlyRefund: true,
     facts: ["facts.refund.account_kind", "facts.refund.routing_number", "facts.refund.account_number"],
@@ -234,6 +234,7 @@ export const STATE_FACTS: { readonly [fact: string]: State } = {
   "facts.retirement_forms.percentage": "NY",
   "facts.retirement_forms.employee_contributions": "NY",
   "facts.retirement_forms.roth_year": "NY",
+  "facts.retirement_forms.names_locality": "NY",
   "facts.retirement_forms.states.distribution": "NY",
 };
 
@@ -270,7 +271,7 @@ const CODES: Pick<
   "facts.person.home_state": HOME_NAMES,
   "facts.new_york_person.city_residence": {
     AllYear: "Yes, for the whole year",
-    PartOfYear: "For only part of the year",
+    PartOfYear: "For only part of the year, or I was away from the city nearly all year and kept no home there",
     No: "No",
   },
   "facts.w2s.other.kind": {

@@ -2,7 +2,7 @@
 import { inWords, type Residency, STATES, type StateCode } from "./states";
 
 /** For residents of a state whose return we can't prepare. */
-export function NoReturnFor({ residency: { states, moved } }: { residency: Residency }) {
+export function NoReturnFor({ residency: { states, moved, abroad } }: { residency: Residency }) {
   const others = states.filter((state) => !STATES.some((ours) => ours === state));
   return (
     <>
@@ -13,7 +13,12 @@ export function NoReturnFor({ residency: { states, moved } }: { residency: Resid
       )}
       {moved && (
         <p className="note">
-          We can’t prepare state returns yet for someone who moved, or who had homes in more than one state. Check what each state asks you to file.
+          We can’t prepare state returns yet for someone who moved, or who had homes in more than one state or was away from theirs all year. Check what each state asks you to file.
+        </p>
+      )}
+      {abroad && (
+        <p className="note">
+          Someone whose permanent home wasn’t in any state doesn’t get a state return here. A state can still ask for one if they worked there, or had a place to live there for most of the year.
         </p>
       )}
     </>

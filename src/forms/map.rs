@@ -221,11 +221,13 @@ impl FormMap {
         !self.lines.is_empty() || self.records.is_some()
     }
 
-    /// The facts it shows, and the one it tests to see whether the form is needed.
+    /// The facts it shows, the ones that stop it unless they are zero, and the one that says whether
+    /// it is needed.
     #[cfg(feature = "lint")]
     pub fn facts(self) -> impl Iterator<Item = String> {
         let records = self.records.into_iter();
         let in_records = records.flat_map(|records| {
+            let refused = refused(&records.unplaced);
             let picks = records
                 .lines
                 .iter()
@@ -237,11 +239,18 @@ impl FormMap {
             let picks = picks.flatten().chain(rows);
             let picks: Vec<_> = picks.map(|pick| pick.fact.clone()).collect();
             let shown = records.lines.into_iter().flat_map(Line::facts);
-            shown.chain(picks).chain(amounts)
+            shown.chain(picks).chain(amounts).chain(refused)
         });
         let shown = self.lines.into_iter().flat_map(Line::facts);
         shown.chain(in_records).chain(self.needed_if)
     }
+}
+
+/// The facts that a form refuses to leave out quietly.
+#[cfg(feature = "lint")]
+fn refused(unplaced: &[Unplaced]) -> Vec<String> {
+    let refused = unplaced.iter().filter(|unplaced| unplaced.must_be_zero);
+    refused.map(|unplaced| unplaced.fact.clone()).collect()
 }
 
 #[cfg(feature = "lint")]

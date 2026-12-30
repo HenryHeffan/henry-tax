@@ -62,7 +62,7 @@ facts! {
         has_city_living_quarters: bool,
         /// The days they were in the city. Only matters if anyone on the return had living quarters
         /// there.
-        #[ask("On how many days were you in New York City, counting any part of a day, but not days when you only went through it to catch a plane, train or bus?")]
+        #[ask("On how many days were you in New York City for any reason, counting any part of a day, but not days when you only went through it to catch a plane, train or bus?")]
         days_in_city: u32,
         /// Whether they had anything to do with Yonkers.
         #[ask("Did you live or work in Yonkers, or have the use of living quarters there, at any time in the year?")]

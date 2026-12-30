@@ -142,6 +142,7 @@
           "employee_contributions": null,
           "roth_rollover": null,
           "local_withheld": null,
+          "names_locality": null,
           "moved_or_given": false,
           "source": "SomethingElse",
           "states": {
