@@ -110,7 +110,7 @@ unsupported! {
     applies_if = found::UnclearPension,
     otherwise = false,
     effect = MayOverpay,
-    reason = "New York may not tax some of your retirement income, but we can't tell how much. That happens in the year you turn 59½, and for payments that aren't an IRA, a pension or regular payments from a plan at work.",
+    reason = "New York may not tax some of your retirement income, but we can't tell how much. That happens in the year you turn 59½, for an IRA that holds money from a government pension, and for payments that aren't an IRA, a pension or regular payments from a plan at work.",
 }
 
 unsupported! {

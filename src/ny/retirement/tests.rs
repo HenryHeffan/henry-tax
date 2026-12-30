@@ -60,6 +60,16 @@ fn government_pensions_have_no_limit_or_age() {
     assert_eq!(dollars::<Agi>(&scenario), Money::dollars(60_120));
 }
 
+// Only part of it could be left out, and nothing on the form says which.
+#[test]
+fn a_government_pension_moved_to_an_ira() {
+    let scenario = retired(2025, (1990, 1, 1), GovernmentPension)
+        .set_on::<Ira>(FORM, true)
+        .set::<crate::facts::person::HasTaxedIraMoney>(false);
+    assert_eq!(dollars::<GovernmentPensions>(&scenario), Money::ZERO);
+    assert_eq!(scenario.blocked::<Refund>(), [gap("unclear_pension")]);
+}
+
 #[test]
 fn other_payments_only_matter_to_someone_old_enough() {
     let old = retired(2025, (1950, 1, 1), SomethingElse);

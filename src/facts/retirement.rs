@@ -62,7 +62,7 @@ list! {
         #[paper("17")]
         local_withheld: Money,
         /// Whether something happened to the money that can make less of it taxable.
-        #[ask("Did you put any of this money into another retirement account yourself, turn it into Roth money, have it sent straight from an IRA to a charity or a health savings account, or do you want to leave out insurance premiums as a retired public safety officer?")]
+        #[ask("Did you put any of this money back or into another retirement account yourself, turn it into Roth money, have it sent straight from an IRA to a charity or a health savings account, or do you want to leave out insurance premiums as a retired public safety officer?")]
         moved_or_given: bool,
         /// Where the money came from. Only New York needs it.
         #[ask("Where did this money come from?")]

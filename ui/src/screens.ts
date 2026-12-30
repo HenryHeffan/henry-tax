@@ -55,7 +55,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "retirement",
     title: "Your 1099-Rs",
-    intro: "Add a 1099-R for each payment from a pension, an IRA or another retirement plan, such as a 401(k). Include money you moved straight to another plan.",
+    intro: "Add a 1099-R for each payment from a pension, an IRA or another retirement plan, such as a 401(k). Include money you moved straight to another plan. Railroad retirement (Form RRB-1099-R) doesn’t go here.",
     list: { name: "retirement_forms", kind: "1099-R, from a pension, IRA or other retirement plan", one: "1099-R", add: "Add a 1099-R" },
   },
   {
@@ -149,10 +149,12 @@ const CODES: Pick<
     SomethingElse: "Another code, or more than one",
   },
   "facts.retirement_forms.source": {
-    GovernmentPension: "A pension from New York State, a local government in it, or the federal government or military",
-    IraOrRegularPayments: "An IRA of your own, or regular payments from a private pension, 401(k), 403(b) or 457 plan",
+    GovernmentPension:
+      "A pension from New York State, a local government in it, or the federal government or military, including as a former spouse or survivor. Not an IRA, or a 403(b), annuity or 457 plan that you paid into from your salary",
+    IraOrRegularPayments:
+      "An IRA of your own, or regular payments from any other pension, 401(k), 403(b) or 457 plan, even if you worked for a government",
     SomethingElse:
-      "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a divorce order, or money you put in after retiring",
+      "Something else, such as a one-time payment from a plan at work, an annuity you bought, an inherited account, a former spouse’s private plan, the Thrift Savings Plan, or money you put in after retiring",
   },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",

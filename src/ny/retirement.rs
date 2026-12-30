@@ -12,37 +12,22 @@ use crate::facts::retirement_forms::{Code, Gross, Ira, Source, Taxable};
 use crate::facts::{RetirementForms, RetirementSource};
 use crate::us::retirement::is_taxed;
 
-/// What the federal return taxes, from the forms with one kind of source.
-fn taxed(
-    iras: List<RetirementForms, (Code, Source, Ira, Gross)>,
-    plans: List<RetirementForms, (Code, Source, Ira, Taxable)>,
-    from: RetirementSource,
-) -> Eval<Money> {
-    let iras = iras
-        .only(Code, is_taxed)
-        .only(Source, |source| source == from)
-        .only(Ira, |yes| yes)
-        .sum(Gross);
-    let plans = plans
-        .only(Code, is_taxed)
-        .only(Source, |source| source == from)
-        .only(Ira, |yes| !yes)
-        .sum(Taxable);
-    let (iras, plans) = join(iras, plans)?;
-    Ok((iras + plans).round(RoundTo::Dollar, Rounding::HalfUp))
-}
-
+// An IRA isn't one, even if the money came from one. That stops the return below.
 #[rule(
     fact = GovernmentPensions,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form IT-201, line 26",
 )]
-fn government_pensions(
-    iras: List<RetirementForms, (Code, Source, Ira, Gross)>,
-    plans: List<RetirementForms, (Code, Source, Ira, Taxable)>,
-) -> Eval<Money> {
-    taxed(iras, plans, RetirementSource::GovernmentPension)
+fn government_pensions(forms: List<RetirementForms, (Code, Source, Ira, Taxable)>) -> Eval<Money> {
+    let total = forms
+        .only(Code, is_taxed)
+        .only(Source, |source| {
+            source == RetirementSource::GovernmentPension
+        })
+        .only(Ira, |yes| !yes)
+        .sum(Taxable)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
 #[rule(
@@ -55,7 +40,19 @@ fn other_retirement_income(
     iras: List<RetirementForms, (Code, Source, Ira, Gross)>,
     plans: List<RetirementForms, (Code, Source, Ira, Taxable)>,
 ) -> Eval<Money> {
-    taxed(iras, plans, RetirementSource::IraOrRegularPayments)
+    let regular = |source| source == RetirementSource::IraOrRegularPayments;
+    let iras = iras
+        .only(Code, is_taxed)
+        .only(Source, regular)
+        .only(Ira, |yes| yes)
+        .sum(Gross);
+    let plans = plans
+        .only(Code, is_taxed)
+        .only(Source, regular)
+        .only(Ira, |yes| !yes)
+        .sum(Taxable);
+    let (iras, plans) = join(iras, plans)?;
+    Ok((iras + plans).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
 /// How old someone was, as far as this exclusion is concerned.
@@ -144,7 +141,8 @@ fn unclear_pension(
     ])
 }
 
-// New York taxes all of it for someone who is too young, whatever it was.
+// Money of a government pension that was moved to an IRA can be partly left out at any age. The rest
+// only matters to someone who is old enough.
 #[rule(
     fact = person::UnclearRetirementIncome,
     scope = Person,
@@ -154,8 +152,18 @@ fn unclear_pension(
 fn unclear_retirement_income(
     birth_year: Param<PensionExclusionBirthYear>,
     born: In<BirthDate>,
+    iras: List<RetirementForms, (Code, Source, Ira)>,
     forms: List<RetirementForms, (Code, Source)>,
 ) -> Eval<bool> {
+    let moved = iras
+        .only(Code, is_taxed)
+        .only(Source, |source| {
+            source == RetirementSource::GovernmentPension
+        })
+        .any(Ira, |yes| yes)?;
+    if moved {
+        return Ok(true);
+    }
     let some = forms
         .only(Code, is_taxed)
         .any(Source, |source| source == RetirementSource::SomethingElse)?;

@@ -22,7 +22,7 @@ facts! {
         /// Whether there is income other than wages on a W-2, interest, dividends and retirement payments.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, Social Security payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
+        #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, Social Security or railroad retirement payments, unemployment, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing, or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct student loan interest, IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
@@ -51,7 +51,7 @@ facts! {
         has_partnership_loss: bool,
         /// Whether an exception to the tax on early withdrawals might apply. Only matters if a
         /// 1099-R says there was one.
-        #[ask("Was any early retirement withdrawal for medical bills, college, a first home, a birth or adoption, a disaster or an emergency, or were you 59½ or older, disabled or called to active duty at the time?")]
+        #[ask("Was any early retirement withdrawal for medical bills, college, a first home, a birth or adoption, a disaster, an emergency, health insurance while unemployed or a divorce order, one of a series of equal payments, taken after leaving the job at 55 or older (50 for public safety), taken when you were 59½ or older, disabled, very ill, abused or on active duty, or excused for any other reason that Form 5329 lists?")]
         may_avoid_early_withdrawal_tax: bool,
         /// Whether anyone had health insurance from a Marketplace.
         #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
@@ -90,7 +90,7 @@ facts! {
         #[ask("Was your Social Security number issued before this return is due (including any extension), on a card that doesn't say \"Not valid for employment\" or need a work authorization that has ended?")]
         ssn_valid_for_work: bool,
         /// Whether part of their IRA money was already taxed. Only matters if they took some out.
-        #[ask("Have you ever put money into a traditional IRA without deducting it, which Form 8606 keeps track of, or taken back a contribution to an IRA this year?")]
+        #[ask("Have you ever put money into a traditional IRA without deducting it, moved after-tax money into one from a plan at work, which Form 8606 keeps track of, or taken back a contribution to an IRA this year?")]
         has_taxed_ira_money: bool,
         /// Whether they were a nonresident for US tax at any time in the year.
         #[ask("Were you a nonresident alien for US tax at any time in the year, as many students, teachers and trainees on F, J, M or Q visas are, even if you chose to be taxed as a resident with your spouse?")]
