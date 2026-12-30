@@ -13,13 +13,13 @@ import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from 
 import { SCREENS, type Screen, screensFor } from "./screens";
 import { type Residency, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
-import { EngineDownload, Welcome } from "./Welcome";
+import { comingYears, EngineDownload, Welcome } from "./Welcome";
 
 const REVIEW: Screen = { id: "review", title: "Review" };
 const PDFS: Screen = {
   id: "pdfs",
   title: "Official forms",
-  intro: "These are the forms you would send, filled in as far as we can. Names, addresses and Social Security numbers are always left for you.",
+  intro: "One file to print for each return, with every form it needs, and how to mail it.",
 };
 
 /** Everything about the year on the screen. The three always belong together. */
@@ -173,6 +173,13 @@ export function App() {
   };
   const busy = problems.length === 0 && evaluated?.of !== saved;
   const next = screens[at + 1];
+  // Each kind of paper form sits under the screen where it was chosen.
+  const papers = screens.filter(({ list }) => list);
+  const link = ({ id, title }: Screen) => (
+    <button type="button" aria-current={id === now.id ? "step" : undefined} onClick={() => go(id)}>
+      {title}
+    </button>
+  );
   const previous = screens[at - 1];
 
   return (
@@ -189,6 +196,11 @@ export function App() {
             {years.map((year) => (
               <option key={year}>{year}</option>
             ))}
+            {comingYears(years).map((year) => (
+              <option key={year} disabled>
+                {year} (not ready yet)
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -196,13 +208,20 @@ export function App() {
       <div className="layout">
         <nav aria-label="Sections">
           <ol>
-            {screens.map(({ id, title }) => (
-              <li key={id}>
-                <button type="button" aria-current={id === now.id ? "step" : undefined} onClick={() => go(id)}>
-                  {title}
-                </button>
-              </li>
-            ))}
+            {screens
+              .filter(({ list }) => !list)
+              .map((top) => (
+                <li key={top.id}>
+                  {link(top)}
+                  {top.forms && papers.length > 0 && (
+                    <ol>
+                      {papers.map((paper) => (
+                        <li key={paper.id}>{link(paper)}</li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
           </ol>
         </nav>
         <main key={saved.year}>
@@ -229,7 +248,7 @@ export function App() {
             <Review description={description} states={states} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
           )}
           {now.id === PDFS.id && problems.length === 0 && (
-            <Pdfs saved={saved} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
+            <Pdfs saved={saved} states={states} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
           )}
           <div className="steps">
             {previous && (

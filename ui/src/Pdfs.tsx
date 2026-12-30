@@ -1,23 +1,32 @@
-// The official forms, filled in. The large files behind this only load when it is opened.
+// The official forms, filled in: one file for each government, and how to mail it. The large files
+// behind this only load when it is opened.
 import { useEffect, useState } from "react";
 import { download } from "./download";
-import type { FormStatus } from "./engine/generated/types";
+import type { Address, Filing, FormStatus, Forms, Gap } from "./engine/generated/types";
 import { pdfs } from "./engine/pdfs";
 import { formsDownload, type Loaded } from "./engine/progress";
 import { Download, Progress } from "./Progress";
 import { Reasons } from "./Results";
 import type { Saved } from "./saved";
+import { type Residency, STATE_NAMES, type StateCode } from "./states";
 
-/** `agencies` are the ones whose returns someone wants. */
-export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly string[] }) {
-  const [found, setFound] = useState<{ of: Saved; forms: FormStatus[] }>();
+type Props = {
+  saved: Saved;
+  /** The agencies whose returns someone wants. */
+  agencies: readonly string[];
+  /** Where they lived in the tax year, if they have said. */
+  states: Residency | undefined;
+};
+
+export function Pdfs({ saved, agencies, states }: Props) {
+  const [found, setFound] = useState<{ of: Saved; reply: Forms }>();
   const [problem, setProblem] = useState<string>();
   useEffect(() => {
     let current = true;
     pdfs.list(JSON.stringify(saved)).then(
       (reply) => {
         if (!current) return;
-        if ("forms" in reply) setFound({ of: saved, forms: reply.forms });
+        if ("forms" in reply) setFound({ of: saved, reply });
         else setProblem(reply.problems.map(({ what }) => what).join("; "));
       },
       (error: Error) => current && setProblem(error.message),
@@ -35,33 +44,47 @@ export function Pdfs({ saved, agencies }: { saved: Saved; agencies: readonly str
       </div>
     );
   }
-  const forms = found.forms.filter(({ agency, needed }) => needed !== false && agencies.includes(agency));
-  return forms.map((form) => <OneForm key={`${form.agency} ${form.form} ${form.of}`} saved={found.of} form={form} />);
+  const { forms, filings } = found.reply;
+  return filings
+    .filter(({ agency }) => agencies.includes(agency))
+    .map((filing) => (
+      <OneFiling
+        key={`${filing.agency} ${filing.of}`}
+        saved={found.of}
+        filing={filing}
+        forms={forms.filter(({ agency, of, needed }) => agency === filing.agency && of === filing.of && needed !== false)}
+        states={states}
+      />
+    ));
 }
 
-function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
+type FilingProps = { saved: Saved; filing: Filing; forms: readonly FormStatus[]; states: Residency | undefined };
+
+function OneFiling({ saved, filing, forms, states }: FilingProps) {
   const [busy, setBusy] = useState<Loaded>();
   const [problem, setProblem] = useState<string>();
-  const { title, needed, ready, blocked, problems, by_hand, pdf } = form;
+  const { agency, name, ready } = filing;
+  const included = forms.filter(({ needed, pdf }) => needed === true && pdf !== null);
   const make = async () => {
     setBusy({ loaded: 0 });
     setProblem(undefined);
     try {
-      const name = `${saved.year}-${form.form}${ready ? "" : "-draft"}.pdf`;
-      const bytes = await pdfs.make(JSON.stringify(saved), form, !ready, setBusy);
-      download(name, bytes as Uint8Array<ArrayBuffer>, "application/pdf");
+      const bytes = await pdfs.make(JSON.stringify(saved), filing, included, !ready, setBusy);
+      download(`${saved.year}-${agency}${ready ? "" : "-draft"}.pdf`, bytes as Uint8Array<ArrayBuffer>, "application/pdf");
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
     }
     setBusy(undefined);
   };
-  const missing = blocked.missing.length;
+  const missing = new Set(forms.flatMap(({ blocked }) => blocked.missing.map(({ fact, of }) => `${fact} ${of}`))).size;
+  const gaps = new Map<string, Gap>(forms.flatMap(({ blocked }) => blocked.unsupported.map((gap) => [gap.fact, gap])));
+  const problems = forms.flatMap(({ title, problems }) => problems.map((what) => `${title}: ${what}`));
+  const byHand = included.filter(({ by_hand }) => by_hand.length > 0);
   return (
-    <section className="form" data-form={form.form}>
-      <h2>{title}</h2>
-      {needed === null && <p>We don’t know yet whether you need this one.</p>}
+    <section className="form" data-agency={agency} aria-labelledby={`filing-${agency}`}>
+      <h2 id={`filing-${agency}`}>{name}</h2>
       {missing > 0 && <p className="waiting">{missing === 1 ? "1 answer" : `${missing} answers`} still needed</p>}
-      {blocked.unsupported.length > 0 && <Reasons gaps={blocked.unsupported} />}
+      {gaps.size > 0 && <Reasons gaps={[...gaps.values()]} />}
       {problems.length > 0 && (
         <ul className="reasons">
           {problems.map((what) => (
@@ -69,28 +92,125 @@ function OneForm({ saved, form }: { saved: Saved; form: FormStatus }) {
           ))}
         </ul>
       )}
-      {pdf === null ? (
-        needed && <p className="stopped">You need this form, but we can’t fill it in yet.</p>
-      ) : (
-        <button type="button" className={ready ? undefined : "secondary"} disabled={busy !== undefined} onClick={make}>
-          {ready ? `Download ${title}` : `Download a draft of ${title}`}
-        </button>
-      )}
-      {busy && <Progress what="Downloading the blank form" then="Filling it in" now={busy} />}
+      {forms
+        .filter(({ needed, pdf }) => needed === true && pdf === null)
+        .map(({ title }) => (
+          <p className="stopped" key={title}>
+            You need {title}, but we can’t fill it in yet.
+          </p>
+        ))}
+      <p>In the download: {included.map(({ title }) => title).join(", ")}.</p>
+      <button type="button" className={ready ? undefined : "secondary"} disabled={busy !== undefined} onClick={make}>
+        {ready ? "Download" : "Download a draft of"} your {name} return
+      </button>
+      {busy && <Progress what="Downloading the blank forms" then="Filling them in" now={busy} />}
       {problem && <p className="mistake" role="alert">{problem}</p>}
-      {by_hand.length > 0 && (
+      {byHand.length > 0 && (
         <details>
-          <summary>{title}: what to fill in yourself</summary>
-          <dl>
-            {by_hand.map(({ label, what }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{what}</dd>
-              </div>
-            ))}
-          </dl>
+          <summary>What to write in with a pen</summary>
+          {byHand.map(({ form, title, by_hand }) => (
+            <section key={form}>
+              <h3>{title}</h3>
+              <dl>
+                {by_hand.map(({ label, what }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{what}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
         </details>
       )}
+      <h3>How to file it by mail</h3>
+      {ready ? <Steps filing={filing} states={states} /> : <p>The steps and the address will be here once your return is finished.</p>}
     </section>
+  );
+}
+
+function Steps({ filing, states }: { filing: Filing; states: Residency | undefined }) {
+  return (
+    <>
+      <p>Check every page before you send it. This is an unfinished experiment.</p>
+      <ol className="filing">
+        {filing.steps.map(({ title, what, cite, link }) => (
+          <li key={title}>
+            <strong>{title}.</strong> {what}{" "}
+            {link && (
+              <a href={link.url} target="_blank" rel="noreferrer">
+                Get {link.what}
+              </a>
+            )}
+            <span className="cite">{cite}</span>
+          </li>
+        ))}
+      </ol>
+      <Mailing filing={filing} states={states} />
+    </>
+  );
+}
+
+/** The address, which for some agencies depends on where someone lives now. */
+function Mailing({ filing: { agency, addresses, address_cite, check, owed }, states }: { filing: Filing; states: Residency | undefined }) {
+  const everyone = addresses.find((address) => address.states.length === 0);
+  // Someone who lived in one state probably still does, and the choice is there to be changed.
+  const [home, setHome] = useState<string>(states?.length === 1 ? states[0]! : "");
+  const address = everyone ?? addresses.find((address) => address.states.includes(home));
+  return (
+    <div className="mailing">
+      <h4>Where to mail it</h4>
+      {!everyone && (
+        <label className="home">
+          The state you live in now
+          <select value={home} onChange={(event) => setHome(event.target.value)} name={`home-${agency}`}>
+            <option value="">Choose a state</option>
+            {Object.entries(STATE_NAMES).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {address && owed && <Where title="With a check or money order" lines={address.with_payment} home={home} check={check} />}
+      {address && (
+        <Where title={owed ? "If you pay online" : undefined} lines={address.without_payment} home={home} check={check} />
+      )}
+      {address && (
+        <p className="cite">
+          {address_cite}. Before you mail it, make sure that it is still the address on{" "}
+          <a href={check.url} target="_blank" rel="noreferrer">
+            {check.what}
+          </a>
+          .
+        </p>
+      )}
+    </div>
+  );
+}
+
+type WhereProps = { title: string | undefined; lines: Address["with_payment"]; home: string; check: Filing["check"] };
+
+function Where({ title, lines, home, check }: WhereProps) {
+  return (
+    <>
+      {title && <p className="when">{title}:</p>}
+      {lines ? (
+        <address>
+          {lines.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </address>
+      ) : (
+        <p>
+          The address for {STATE_NAMES[home as StateCode]} has changed since the instructions were printed. Use the one on{" "}
+          <a href={check.url} target="_blank" rel="noreferrer">
+            {check.what}
+          </a>
+          .
+        </p>
+      )}
+    </>
   );
 }

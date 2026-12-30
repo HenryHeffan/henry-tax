@@ -79,7 +79,7 @@ test("downloads show how far they have got", async ({ page }) => {
   await expect(page.getByRole("progressbar", { name: "Downloading what fills in the forms" })).toBeVisible();
   await expect.poll(() => held.length).toBe(2);
   held[1]!();
-  await expect(page.getByRole("button", { name: "Download a draft of Form 1040" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download a draft of your Federal return" })).toBeVisible();
   await expect(page.getByRole("progressbar")).toHaveCount(0);
 });
 
@@ -162,17 +162,59 @@ test("official forms load only when they are opened, and can be downloaded", asy
   expect(large()).toEqual([]);
 
   await go(page, "Official forms");
-  const button = page.getByRole("button", { name: "Download a draft of Form 1040" });
+  const button = page.getByRole("button", { name: "Download a draft of your Federal return" });
   await expect(button).toBeVisible();
   // Nobody asked for a New York return.
-  await expect(page.getByRole("button", { name: /IT-201/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /New York/ })).toHaveCount(0);
   const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
-  expect(download.suggestedFilename()).toBe("2025-f1040-draft.pdf");
+  expect(download.suggestedFilename()).toBe("2025-us-draft.pdf");
   const file = readFileSync(await download.path());
   expect(file.subarray(0, 5).toString()).toBe("%PDF-");
-  expect(file.length).toBeGreaterThan(100_000);
+  // Smaller than the blank form, which has fields to edit.
+  expect(file.length).toBeGreaterThan(50_000);
+  expect(file.includes("/AcroForm")).toBe(false);
   expect(large().length).toBeGreaterThan(0);
   expect(requests.filter((url) => !url.startsWith("blob:")).every((url) => url.startsWith(baseURL!))).toBe(true);
+});
+
+test("a finished return is one file for each government, with how to mail it", async ({ page }) => {
+  await start(page);
+  // An invented household, which owes New York and gets money back from the IRS.
+  const { format, year, household } = JSON.parse(readFileSync("../cases/us-ny-2023-city-two-jobs.json", "utf8"));
+  const buffer = Buffer.from(JSON.stringify({ format, year, household }));
+  await page.getByText("Save or open a file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await expect(page.getByLabel("Tax year")).toHaveValue("2023");
+  await go(page, "About you");
+  await page.getByLabel("State", { exact: true }).selectOption("NY");
+
+  await go(page, "Official forms");
+  const federal = page.locator('[data-agency="us"]');
+  const state = page.locator('[data-agency="ny"]');
+  // They lived in one state, so its address shows, and another can be chosen.
+  await expect(federal.getByText("Kansas City, MO 64999-0002")).toBeVisible();
+  await expect(federal.locator("address")).toHaveCount(1);
+  await federal.getByLabel("The state you live in now").selectOption("IL");
+  await expect(federal.locator("address")).toHaveCount(0);
+  await expect(federal.getByText(/The address for Illinois has changed/)).toBeVisible();
+  await expect(state.getByText("PO BOX 15555")).toBeVisible();
+  await expect(state.getByText("PO BOX 61000")).toBeVisible();
+
+  const button = state.getByRole("button", { name: "Download your New York State and City return" });
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(download.suggestedFilename()).toBe("2023-ny.pdf");
+  expect(readFileSync(await download.path()).includes("/AcroForm")).toBe(false);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
+test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: "2026 (not ready yet)" })).toBeDisabled();
+  await begin(page);
+  await expect(page.getByLabel("Tax year")).toHaveValue("2025");
+  await expect(page.getByRole("option", { name: "2026 (not ready yet)" })).toBeDisabled();
 });
 
 test("a return can be saved to an encrypted file and opened again", async ({ page }) => {

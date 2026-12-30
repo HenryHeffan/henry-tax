@@ -78,7 +78,7 @@
     {"label": "E", "what": "Whether you had living quarters in New York City, and the days spent there. Leave it blank if you were a city resident all year."},
     {"label": "F", "what": "City residents only: the months each of you lived in New York City"},
     {"label": "Pages 2 to 4", "what": "Your Social Security number at the top of each, and your name on page 3"},
-    {"label": "72, attachment", "what": "If a 1099-G shows New York tax withheld, attach it to the return"},
+    {"label": "72, attachment", "what": "If a 1099-G shows New York tax withheld, put it in the envelope with the return"},
     {"label": "Refund choice", "what": "If there is a refund, direct deposit or paper check"},
     {"label": "83", "what": "For direct deposit or electronic payment, the bank account"},
     {"label": "Third-party designee", "what": "Yes or No"},

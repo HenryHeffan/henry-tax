@@ -11,7 +11,7 @@ use super::reply::{
     Failed, Gap, GapEffect, ListDescription, Outcome, Problem, ResultDescription, Return, Source,
 };
 #[cfg(feature = "pdf")]
-use super::reply::{ByHand, FormStatus, Forms};
+use super::reply::{Address, ByHand, Filing, FormStatus, Forms, Link, Step};
 use super::{description, years};
 use crate::rulebook;
 
@@ -74,6 +74,10 @@ pub fn typescript() -> Result<String, String> {
     #[cfg(feature = "pdf")]
     for declaration in [
         ByHand::decl(&config),
+        Link::decl(&config),
+        Step::decl(&config),
+        Address::decl(&config),
+        Filing::decl(&config),
         FormStatus::decl(&config),
         Forms::decl(&config),
     ] {

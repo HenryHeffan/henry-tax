@@ -9,6 +9,8 @@
 #[cfg(all(test, feature = "pdf"))]
 mod check;
 #[cfg(feature = "pdf")]
+mod filing;
+#[cfg(feature = "pdf")]
 mod form;
 #[cfg_attr(
     not(feature = "pdf"),
@@ -23,7 +25,9 @@ mod place;
 #[cfg(all(test, feature = "pdf"))]
 pub use check::unshown;
 #[cfg(feature = "pdf")]
-pub use form::{Form, for_year};
+pub use filing::{Link, filing};
+#[cfg(feature = "pdf")]
+pub use form::{Form, bind, for_year};
 #[cfg(all(test, feature = "pdf"))]
 pub use map::FormMap;
 #[cfg(all(test, feature = "pdf"))]

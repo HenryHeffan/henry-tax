@@ -826,3 +826,103 @@ fn schedule_b_lists_each_payer() {
     ];
     check(case, "us/2025/f1040sb", &expected);
 }
+
+/// Each agency's return is one file, with only the forms that the return needs.
+#[test]
+fn a_return_is_one_file_for_each_agency() {
+    let owes = include_str!("../../../cases/us-ny-2023-city-two-jobs.json");
+    let refund = include_str!("../../../cases/us-ny-2025-couple-city-three-w2s.json");
+    let retired = include_str!("../../../cases/us-ny-2024-retired-four-withheld-1099rs.json");
+    for (case, year, agency, names, pages) in [
+        (owes, 2023, "us", "f1040", 2),
+        (owes, 2023, "ny", "it201 it2", 6),
+        (refund, 2025, "ny", "it201 it2", 8),
+        (retired, 2024, "ny", "it201 it1099r", 8),
+    ] {
+        let saved = saved(case);
+        let bound = |names: &str, draft| {
+            let blanks: Vec<_> = (names.split(' '))
+                .map(|name| (name.to_owned(), blank(&format!("{agency}/{year}/{name}"))))
+                .collect();
+            package(&saved, agency, "return/r1", draft, &blanks)
+        };
+        let pdf = bound(names, false).unwrap();
+        assert_eq!(title(&pdf).unwrap().1, pages, "{year} {agency}");
+        assert_eq!(
+            bound(names, true).map(|draft| title(&draft).unwrap().1),
+            Ok(pages)
+        );
+        assert!(fields(&pdf).is_err(), "nothing can be edited");
+        let error = package(&saved, agency, "return/r1", false, &[]).unwrap_err();
+        assert!(error.contains("is missing"), "{error}");
+    }
+
+    // Until everything is known there is only a draft.
+    let mut unfinished: Reply = serde_json::from_str(&saved(owes)).unwrap();
+    let person = &mut unfinished["household"]["people"][0];
+    person.as_object_mut().unwrap().remove("birth_date");
+    let unfinished = unfinished.to_string();
+    let blanks = [("f1040".to_owned(), blank("us/2023/f1040"))];
+    assert!(package(&unfinished, "us", "return/r1", false, &blanks).is_err());
+    assert!(package(&unfinished, "us", "return/r1", true, &blanks).is_ok());
+    let filing = filing(&unfinished, "us");
+    assert_eq!(
+        (&filing["ready"], &filing["owed"]),
+        (&false.into(), &Reply::Null)
+    );
+    assert_eq!(filing["steps"], serde_json::json!([]));
+}
+
+fn filing(saved: &str, agency: &str) -> Reply {
+    let reply: Reply = serde_json::from_str(&forms(saved).unwrap()).unwrap();
+    let mut filings = reply["filings"].as_array().unwrap().iter();
+    let found = filings.find(|filing| filing["agency"] == agency);
+    found.unwrap().clone()
+}
+
+#[test]
+fn the_steps_are_the_ones_that_apply() {
+    let titles = |case: &str, agency: &str| -> Vec<String> {
+        let filing = filing(&saved(case), agency);
+        assert_eq!(filing["ready"], true);
+        let steps = filing["steps"].as_array().unwrap().iter();
+        steps
+            .map(|step| step["title"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let has = |titles: &[String], title: &str| titles.iter().any(|known| known == title);
+    let owes = titles(
+        include_str!("../../../cases/us-ny-2023-city-two-jobs.json"),
+        "ny",
+    );
+    assert!(has(&owes, "Pay what you owe") && has(&owes, "Leave out your W-2s"));
+    assert!(!has(&owes, "Leave out your 1099-Rs") && !has(&owes, "Add some 1099-Gs"));
+    let retired = titles(
+        include_str!("../../../cases/us-ny-2024-retired-four-withheld-1099rs.json"),
+        "us",
+    );
+    assert!(has(&retired, "Attach some 1099-Rs"));
+    assert!(!has(&retired, "Pay what you owe") && !has(&retired, "Attach your W-2s"));
+}
+
+/// Each state is in the list of federal addresses once. New York's is the same for everyone.
+#[test]
+fn everyone_has_an_address_or_is_told_where_to_look() {
+    for year in [2023, 2024, 2025] {
+        let federal = crate::forms::filing("us", year).unwrap();
+        let states = federal.addresses.iter().flat_map(|address| &address.states);
+        let mut states: Vec<_> = states.collect();
+        states.sort();
+        let all = states.len();
+        states.dedup();
+        assert_eq!((all, states.len()), (51, 51), "{year}");
+        // The state we prepare returns for has both.
+        let mut addresses = federal.addresses.iter();
+        let ours = addresses.find(|address| address.states.contains(&"NY".into()));
+        let ours = ours.unwrap();
+        assert!(ours.with_payment.is_some() && ours.without_payment.is_some());
+        let state = crate::forms::filing("ny", year).unwrap();
+        assert_eq!(state.addresses.len(), 1);
+        assert!(state.addresses[0].states.is_empty());
+    }
+}

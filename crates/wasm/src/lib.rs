@@ -31,17 +31,27 @@ pub fn forms(saved: &str) -> Result<String, String> {
     api::forms(saved)
 }
 
-/// One official form, filled in. `blank` is the agency's own PDF.
+/// Every form that one agency gets, as one PDF to print. `names` are the forms, and `blanks` is each
+/// one's official PDF, one after another, with their `sizes` in bytes.
 #[cfg(feature = "pdf")]
 #[wasm_bindgen]
-pub fn pdf(
+pub fn bind(
     saved: &str,
-    form: &str,
+    agency: &str,
     of: &str,
     draft: bool,
-    blank: &[u8],
+    names: Vec<String>,
+    sizes: &[u32],
+    mut blanks: &[u8],
 ) -> Result<Vec<u8>, String> {
-    api::pdf(saved, form, of, draft, blank)
+    let mut each = Vec::new();
+    for (name, size) in names.into_iter().zip(sizes) {
+        let size = usize::try_from(*size).map_err(|error| error.to_string())?;
+        let (blank, rest) = blanks.split_at_checked(size).ok_or("a form is cut off")?;
+        each.push((name, blank));
+        blanks = rest;
+    }
+    api::package(saved, agency, of, draft, &each)
 }
 
 /// How one result was worked out.
