@@ -197,6 +197,7 @@ impl Line {
         match (self.format, kind, &self.when) {
             (Format::Dollars, Kind::Money, _)
             | (Format::Text | Format::Digits, Kind::Text, _)
+            | (Format::Text, Kind::Count, _)
             | (Format::Date, Kind::Date, _)
             | (Format::Check, Kind::Bool, Some(Answer::YesNo(_))) => true,
             // A code without a word can't be written, and then the form can't be final.

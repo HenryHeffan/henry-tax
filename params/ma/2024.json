@@ -1,0 +1,84 @@
+{
+  "personal_exemption_single": {
+    "source": "Form 1 (2024), line 2a",
+    "value": 4400
+  },
+  "personal_exemption_joint": {
+    "source": "Form 1 (2024), line 2a",
+    "value": 8800
+  },
+  "senior_exemption": {
+    "source": "Form 1 Instructions (2024), line 2c, Age 65 or Over Before 2025",
+    "note": "For each person.",
+    "value": 700
+  },
+  "born_before_for_65": {
+    "source": "Form 1 Instructions (2024), line 2c, Age 65 or Over Before 2025",
+    "note": "Someone born before January 1 of this year was 65 before January 1, 2025. The instructions don't say whether someone born on that day was.",
+    "value": 1960
+  },
+  "blind_exemption": {
+    "source": "Form 1 Instructions (2024), line 2d",
+    "note": "For each person.",
+    "value": 2200
+  },
+  "born_before_for_adults": {
+    "source": "Schedule HC Instructions (2024), Special Circumstances During 2024, Turning 18",
+    "note": "Someone born before January 1 of this year was 18 or older for all of 2024.",
+    "value": 2006
+  },
+  "retirement_contribution_limit": {
+    "source": "Form 1 Instructions (2024), line 11",
+    "note": "For each person.",
+    "value": 2000
+  },
+  "rent_share": {
+    "source": "Form 1 Instructions (2024), line 14, Rental Deduction",
+    "value": "0.5"
+  },
+  "rent_deduction_limit": {
+    "source": "Form 1 Instructions (2024), line 14, Rental Deduction",
+    "note": "For one return.",
+    "value": 4000
+  },
+  "tax_rate": {
+    "source": "Form 1 (2024), line 22; Schedule D (2024), line 22",
+    "value": "0.05"
+  },
+  "tax_table_limit": {
+    "source": "Form 1 Instructions (2024), Massachusetts Income Tax Table at the 5.0% Rate",
+    "note": "The table is for income of not more than this.",
+    "value": 24000
+  },
+  "surtax_threshold": {
+    "source": "Schedule 4% Surtax (2024), line 5",
+    "value": 1053750
+  },
+  "no_tax_limit_single": {
+    "source": "Form 1 Instructions (2024), line 27, Massachusetts AGI Worksheet",
+    "value": 8000
+  },
+  "no_tax_limit_joint": {
+    "source": "Form 1 Instructions (2024), line 27, No Tax Status/Limited Income Credit Chart",
+    "note": "For a couple with no dependents.",
+    "value": 16400
+  },
+  "limited_credit_limit_single": {
+    "source": "Form 1 Instructions (2024), line 27, Massachusetts AGI Worksheet",
+    "value": 14000
+  },
+  "limited_credit_limit_joint": {
+    "source": "Form 1 Instructions (2024), line 27, No Tax Status/Limited Income Credit Chart",
+    "note": "For a couple with no dependents.",
+    "value": 28700
+  },
+  "limited_credit_rate": {
+    "source": "Form 1 Instructions (2024), line 29 worksheet, line 5",
+    "value": "0.10"
+  },
+  "family_leave_limit": {
+    "source": "Form 1 Instructions (2024), line 49, Excess Paid Family and Medical Leave",
+    "note": "The most that one person pays in the year.",
+    "value": "775.56"
+  }
+}

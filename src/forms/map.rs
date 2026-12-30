@@ -120,7 +120,7 @@ pub enum Place {
 pub enum Format {
     /// Whole dollars, without commas. Refuses cents and negative amounts.
     Dollars,
-    /// Text, or a code.
+    /// Text, a code, or how many there are of something.
     Text,
     /// The digits of a number that is written with hyphens.
     Digits,

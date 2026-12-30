@@ -4,6 +4,7 @@ use std::ops::RangeInclusive;
 
 use crate::engine::{Fact, FactKey, Module, Ruleset};
 use crate::facts;
+use crate::ma;
 use crate::ny;
 use crate::us;
 
@@ -11,7 +12,7 @@ use crate::us;
 pub const YEARS: RangeInclusive<u16> = 2023..=2025;
 
 /// Every namespace's facts and rules. Each arrives with its own task.
-pub const MODULES: &[Module] = &[facts::MODULE, us::MODULE, ny::MODULE];
+pub const MODULES: &[Module] = &[facts::MODULE, us::MODULE, ny::MODULE, ma::MODULE];
 
 /// A return we prepare, and the two facts that say how it ends.
 #[derive(Clone, Copy, Debug)]
@@ -32,6 +33,11 @@ pub const RESULTS: &[FinalResult] = &[
         name: "New York State and City",
         refund: ny::Refund::KEY,
         owed: ny::AmountOwed::KEY,
+    },
+    FinalResult {
+        name: "Massachusetts",
+        refund: ma::Refund::KEY,
+        owed: ma::AmountOwed::KEY,
     },
 ];
 

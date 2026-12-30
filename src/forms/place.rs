@@ -344,6 +344,7 @@ impl Line {
                 dollars.to_owned()
             }
             (Format::Text, Value::Text(text)) => plain(text),
+            (Format::Text, Value::Count(count)) => count.to_string(),
             (Format::Text, Value::Code(code)) => match &self.words {
                 None => (*code).to_owned(),
                 Some(words) => words
@@ -398,7 +399,7 @@ fn plain(text: &str) -> String {
 }
 
 fn is_zero(value: &Value) -> bool {
-    matches!(value, Value::Bool(false)) || *value == Value::Money(Money::ZERO)
+    matches!(value, Value::Bool(false) | Value::Count(0)) || *value == Value::Money(Money::ZERO)
 }
 
 pub fn info<'a>(ruleset: &'a Ruleset, fact: &str) -> Option<&'a FactInfo> {
