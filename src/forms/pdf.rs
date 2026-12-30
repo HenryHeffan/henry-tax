@@ -1,0 +1,604 @@
+//! Fills in the fields of a PDF form, and reads them back.
+//!
+//! Knows nothing about tax. The rest of the library never touches the PDF library, so that it can
+//! be replaced. `docs/decisions/pdf-library.md` says why it was chosen.
+
+use std::collections::BTreeMap;
+
+use lopdf::{Dictionary, Document, Object, ObjectId, SaveOptions, Stream, StringFormat};
+
+/// What to put in a field.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Put {
+    Text(String),
+    /// Mark the box that has this name in the PDF. Fields with several boxes give each one a name.
+    Check(String),
+}
+
+/// A field that the form has.
+#[cfg(test)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Field {
+    pub kind: FieldKind,
+    /// What is in it now. `None` if it is empty.
+    pub value: Option<Put>,
+}
+
+#[cfg(test)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FieldKind {
+    Text {
+        max_length: Option<usize>,
+    },
+    /// The name of each box.
+    Boxes(Vec<String>),
+    Other,
+}
+
+/// Every field, by its full name.
+#[cfg(test)]
+pub fn fields(pdf: &[u8]) -> Result<BTreeMap<String, Field>, String> {
+    let document = load(pdf)?;
+    let raw = raw_fields(&document)?;
+    Ok(raw
+        .into_iter()
+        .map(|(name, raw)| (name, raw.describe(&document)))
+        .collect())
+}
+
+/// What the PDF says it is called, and how many pages it has.
+#[cfg(test)]
+pub fn title(pdf: &[u8]) -> Result<(String, usize), String> {
+    let document = load(pdf)?;
+    let about = document.trailer.get(b"Info").map_err(text)?;
+    let about = resolve(&document, about).as_dict().map_err(text)?;
+    let title = resolve(&document, about.get(b"Title").map_err(text)?);
+    let title = lopdf::decode_text_string(title).map_err(text)?;
+    Ok((title, document.page_iter().count()))
+}
+
+/// Fills in fields. With `stamp`, writes that across every page.
+///
+/// Fails if any field isn't there, is given twice, or can't hold its value, so that nothing is
+/// ever left out quietly.
+pub fn fill(pdf: &[u8], values: &[(String, Put)], stamp: Option<&str>) -> Result<Vec<u8>, String> {
+    let mut document = load(pdf)?;
+    let mut raw = raw_fields(&document)?;
+    for (name, put) in values {
+        let field = raw
+            .remove(name)
+            .ok_or_else(|| format!("the PDF has no field `{name}`, or it was filled twice"))?;
+        let filled = match put {
+            Put::Text(text) => write_text(&mut document, &field, text),
+            Put::Check(state) => check(&mut document, &field, state),
+        };
+        filled.map_err(|error| format!("field `{name}`: {error}"))?;
+    }
+    if let Some(stamp) = stamp {
+        stamp_pages(&mut document, stamp)?;
+    }
+    remove_active_parts(&mut document)?;
+    // What nothing refers to any more, such as the XFA copy of the form.
+    document.prune_objects();
+    let options = SaveOptions::builder()
+        .use_object_streams(true)
+        .use_xref_streams(true)
+        .build();
+    let mut filled = Vec::new();
+    document
+        .save_with_options(&mut filled, options)
+        .map_err(|error| format!("the PDF can't be written: {error}"))?;
+    Ok(filled)
+}
+
+fn load(pdf: &[u8]) -> Result<Document, String> {
+    let document = Document::load_mem(pdf).map_err(|error| format!("not a usable PDF: {error}"))?;
+    if document.is_encrypted() || document.was_encrypted() {
+        return Err("the PDF is encrypted".into());
+    }
+    Ok(document)
+}
+
+/// Removes everything that could show or do something other than what we filled in:
+///
+/// - XFA is a second copy of an IRS form. Viewers that understand it ignore our values.
+/// - The usage rights signature no longer matches, and some viewers then refuse the file.
+/// - Scripts reformat fields, and on IRS forms offer to fetch updates from Adobe.
+fn remove_active_parts(document: &mut Document) -> Result<(), String> {
+    let form = form_id(document)?;
+    let form = dictionary_mut(document, form)?;
+    for key in ["XFA", "SigFlags", "CO", "NeedAppearances"] {
+        form.remove(key.as_bytes());
+    }
+    let catalog = document.catalog_mut().map_err(text)?;
+    for key in ["Perms", "OpenAction", "AA"] {
+        catalog.remove(key.as_bytes());
+    }
+    let names = catalog.get(b"Names").ok().cloned();
+    if let Some(names) = names {
+        let mut names = resolve(document, &names).as_dict().map_err(text)?.clone();
+        names.remove(b"JavaScript");
+        document.catalog_mut().map_err(text)?.set("Names", names);
+    }
+    for object in document.objects.values_mut() {
+        if let Object::Dictionary(dictionary) = object {
+            // Only pages and fields have additional actions.
+            dictionary.remove(b"AA");
+            let script = |action: &Object| {
+                action
+                    .as_dict()
+                    .is_ok_and(|action| name_of(action, b"S").as_deref() == Some("JavaScript"))
+            };
+            if dictionary.get(b"A").is_ok_and(script) {
+                dictionary.remove(b"A");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A field as it is in the file. A field can show in several places, each a widget.
+struct RawField {
+    id: ObjectId,
+    widgets: Vec<ObjectId>,
+    /// Its own entries, and those it inherits.
+    entries: Dictionary,
+}
+
+/// The entries that a field inherits from the fields it is inside.
+const INHERITED: &[&[u8]] = &[b"FT", b"Ff", b"V", b"MaxLen", b"DA", b"Q"];
+
+impl RawField {
+    #[cfg(test)]
+    fn describe(&self, document: &Document) -> Field {
+        let value = self.entries.get(b"V").ok();
+        let value = value.map(|value| resolve(document, value));
+        match name_of(&self.entries, b"FT").as_deref() {
+            Some("Tx") => Field {
+                kind: FieldKind::Text {
+                    max_length: self.whole(b"MaxLen").and_then(|max| max.try_into().ok()),
+                },
+                value: match value {
+                    Some(Object::String(bytes, _)) if !bytes.is_empty() => {
+                        Some(Put::Text(from_latin_1(bytes)))
+                    }
+                    _ => None,
+                },
+            },
+            Some("Btn") => Field {
+                kind: FieldKind::Boxes(
+                    (self.widgets.iter())
+                        .flat_map(|widget| states(document, *widget))
+                        .collect(),
+                ),
+                value: match value {
+                    Some(Object::Name(name)) if name != b"Off" => {
+                        Some(Put::Check(from_latin_1(name)))
+                    }
+                    _ => None,
+                },
+            },
+            _ => Field {
+                kind: FieldKind::Other,
+                value: None,
+            },
+        }
+    }
+
+    fn whole(&self, key: &[u8]) -> Option<i64> {
+        self.entries.get(key).ok()?.as_i64().ok()
+    }
+}
+
+/// The form's fields, by full name.
+fn raw_fields(document: &Document) -> Result<BTreeMap<String, RawField>, String> {
+    // Far more than any real form has, so that a file whose fields contain each other still ends.
+    const DEEPEST: usize = 32;
+
+    let form = document.get_dictionary(form_id(document)?).map_err(text)?;
+    let mut found = BTreeMap::new();
+    let mut next: Vec<(ObjectId, String, Dictionary, usize)> =
+        references(document, form, b"Fields")
+            .into_iter()
+            .map(|id| (id, String::new(), Dictionary::new(), 0))
+            .collect();
+    while let Some((id, parent, inherited, depth)) = next.pop() {
+        if depth > DEEPEST {
+            return Err("the PDF's fields are inside each other".into());
+        }
+        let own = document.get_dictionary(id).map_err(text)?;
+        let mut entries = inherited;
+        for key in INHERITED {
+            if let Ok(value) = own.get(key) {
+                entries.set(*key, value.clone());
+            }
+        }
+        let name = match own.get(b"T").map(|name| resolve(document, name)) {
+            Ok(name) => {
+                let name = lopdf::decode_text_string(name).map_err(text)?;
+                if parent.is_empty() {
+                    name
+                } else {
+                    format!("{parent}.{name}")
+                }
+            }
+            Err(_) => parent,
+        };
+        let kids = references(document, own, b"Kids");
+        let (inner, widgets): (Vec<_>, Vec<_>) = kids.into_iter().partition(|kid| {
+            let kid = document.get_dictionary(*kid);
+            kid.is_ok_and(|kid| kid.has(b"T"))
+        });
+        if inner.is_empty() {
+            let widgets = if widgets.is_empty() {
+                vec![id]
+            } else {
+                widgets
+            };
+            let field = RawField {
+                id,
+                widgets,
+                entries,
+            };
+            if found.insert(name.clone(), field).is_some() {
+                return Err(format!("the PDF has two fields called `{name}`"));
+            }
+        } else {
+            next.extend(
+                inner
+                    .into_iter()
+                    .map(|kid| (kid, name.clone(), entries.clone(), depth + 1)),
+            );
+        }
+    }
+    Ok(found)
+}
+
+/// Marks one box and clears the field's others.
+fn check(document: &mut Document, field: &RawField, state: &str) -> Result<(), String> {
+    if name_of(&field.entries, b"FT").as_deref() != Some("Btn") {
+        return Err("isn't a box to mark".into());
+    }
+    let mut marked = 0;
+    for widget in &field.widgets {
+        let has_it = states(document, *widget).iter().any(|name| name == state);
+        let shows = if has_it { state } else { "Off" };
+        marked += usize::from(has_it);
+        let shows = Object::Name(to_name(shows)?);
+        dictionary_mut(document, *widget)?.set("AS", shows);
+    }
+    if marked != 1 {
+        return Err(format!("has {marked} boxes called `{state}`"));
+    }
+    let value = Object::Name(to_name(state)?);
+    dictionary_mut(document, field.id)?.set("V", value);
+    Ok(())
+}
+
+/// The names of a box's marked looks. There is almost always one.
+fn states(document: &Document, widget: ObjectId) -> Vec<String> {
+    let looks = || {
+        let widget = document.get_dictionary(widget).ok()?;
+        let looks = resolve(document, widget.get(b"AP").ok()?).as_dict().ok()?;
+        resolve(document, looks.get(b"N").ok()?).as_dict().ok()
+    };
+    let names = looks().into_iter().flat_map(Dictionary::iter);
+    names
+        .map(|(name, _)| from_latin_1(name))
+        .filter(|name| name != "Off")
+        .collect()
+}
+
+/// Sets a text field, and draws the text everywhere the field shows. Viewers aren't asked to draw
+/// it, because printing and previews often don't.
+fn write_text(document: &mut Document, field: &RawField, value: &str) -> Result<(), String> {
+    const COMB: i64 = 1 << 24;
+
+    if name_of(&field.entries, b"FT").as_deref() != Some("Tx") {
+        return Err("isn't a text field".into());
+    }
+    let bytes = to_latin_1(value)?;
+    let max_length = field.whole(b"MaxLen");
+    let length = i64::try_from(bytes.len()).map_err(text)?;
+    if max_length.is_some_and(|max| length > max) {
+        return Err(format!("`{value}` is too long"));
+    }
+    let comb = field.whole(b"Ff").unwrap_or(0) & COMB != 0;
+    let cells = max_length.filter(|_| comb);
+    let style = Style::of(document, field)?;
+    for widget in &field.widgets {
+        let (width, height) = size(document, *widget)?;
+        let content = style.draw(&bytes, width, height, cells)?;
+        let font = Dictionary::from_iter([("F", style.font.clone())]);
+        let look = Dictionary::from_iter([
+            ("Type", Object::from("XObject")),
+            ("Subtype", "Form".into()),
+            // Hundredths of a point. Viewers scale this to the size of the field.
+            (
+                "BBox",
+                vec![0.into(), 0.into(), width.into(), height.into()].into(),
+            ),
+            (
+                "Resources",
+                Dictionary::from_iter([("Font", Object::from(font))]).into(),
+            ),
+        ]);
+        let look = document.add_object(Stream::new(look, content));
+        let looks = Dictionary::from_iter([("N", Object::Reference(look))]);
+        dictionary_mut(document, *widget)?.set("AP", looks);
+    }
+    let value = Object::String(bytes, StringFormat::Literal);
+    dictionary_mut(document, field.id)?.set("V", value);
+    Ok(())
+}
+
+/// How a field's text looks. Every length is in hundredths of a point, so that all of it is exact.
+struct Style {
+    font: Object,
+    /// The width of each character, from `first`, in hundred-thousandths of the font's size.
+    widths: Vec<i64>,
+    first: i64,
+    size: i64,
+    /// Everything else in the field's default look, which is its color.
+    color: String,
+    /// 0 is left, 1 is the middle and 2 is right.
+    align: i64,
+}
+
+/// The space between a field's edge and its text.
+const PADDING: i64 = 200;
+
+impl Style {
+    /// The look that the form's designer chose for the field.
+    fn of(document: &Document, field: &RawField) -> Result<Self, String> {
+        let form = document.get_dictionary(form_id(document)?).map_err(text)?;
+        let look = field.entries.get(b"DA").or_else(|_| form.get(b"DA"));
+        let look = look.and_then(Object::as_str).map_err(text)?;
+        let look = from_latin_1(look);
+        let words: Vec<&str> = look.split_whitespace().collect();
+        let at = words.iter().position(|word| *word == "Tf");
+        let [font, size, _] = at
+            .and_then(|at| words.get(at.checked_sub(2)?..=at))
+            .and_then(|found| <[&str; 3]>::try_from(found).ok())
+            .ok_or("doesn't say which font to use")?;
+        let color = look.replacen(&[font, size, "Tf"].join(" "), "", 1);
+        let size = hundredths(size).filter(|size| *size > 0);
+        let size = size.ok_or("doesn't say how large its text is")?;
+
+        let fonts = form.get(b"DR").and_then(|all| {
+            let all = resolve(document, all).as_dict()?;
+            resolve(document, all.get(b"Font")?).as_dict()
+        });
+        let name = font.trim_start_matches('/');
+        let font = fonts.and_then(|fonts| fonts.get(name.as_bytes()));
+        let font = font.map_err(|_| format!("the form doesn't have the font `{name}`"))?;
+        let about = resolve(document, font).as_dict().map_err(text)?;
+        let widths = about.get(b"Widths").map(|widths| resolve(document, widths));
+        let widths = widths
+            .and_then(Object::as_array)
+            .map_err(|_| format!("the font `{name}` doesn't give its widths"))?;
+        Ok(Self {
+            font: font.clone(),
+            widths: (widths.iter())
+                .map(|width| points(resolve(document, width)))
+                .collect::<Option<_>>()
+                .ok_or("the font's widths aren't numbers")?,
+            first: about
+                .get(b"FirstChar")
+                .and_then(Object::as_i64)
+                .unwrap_or(0),
+            size,
+            color,
+            align: field.whole(b"Q").unwrap_or(0),
+        })
+    }
+
+    fn width(&self, bytes: &[u8]) -> Result<i64, String> {
+        let mut total = 0;
+        for byte in bytes {
+            let at = usize::try_from(i64::from(*byte) - self.first).ok();
+            let width = at.and_then(|at| self.widths.get(at));
+            total += width.ok_or("the font doesn't have one of the characters")?;
+        }
+        Ok(total * self.size / 100_000)
+    }
+
+    /// The drawing commands. `cells` splits the field into that many places for one character each.
+    fn draw(
+        &self,
+        bytes: &[u8],
+        width: i64,
+        height: i64,
+        cells: Option<i64>,
+    ) -> Result<Vec<u8>, String> {
+        // Capitals and digits are about seven tenths of a font's size.
+        let baseline = (height - self.size * 7 / 10) / 2;
+        let mut places = Vec::new();
+        if let Some(cells) = cells.filter(|cells| *cells > 0) {
+            for (cell, byte) in (0_i64..).zip(bytes) {
+                let middle = width * (2 * cell + 1) / (2 * cells);
+                let letter = std::slice::from_ref(byte);
+                places.push((middle - self.width(letter)? / 2, letter));
+            }
+        } else {
+            let room = width - 2 * PADDING - self.width(bytes)?;
+            if room < 0 {
+                return Err(format!("`{}` doesn't fit", from_latin_1(bytes)));
+            }
+            let from = match self.align {
+                1 => room / 2,
+                2 => room,
+                _ => 0,
+            };
+            places.push((PADDING + from, bytes));
+        }
+        let (color, size) = (self.color.trim(), self.size);
+        let mut content = format!("q BT {color} /F {size} Tf\n").into_bytes();
+        for (x, bytes) in places {
+            content.extend(format!("1 0 0 1 {x} {baseline} Tm <").bytes());
+            content.extend(
+                bytes
+                    .iter()
+                    .flat_map(|byte| format!("{byte:02x}").into_bytes()),
+            );
+            content.extend(b"> Tj\n");
+        }
+        content.extend(b"ET Q");
+        Ok(content)
+    }
+}
+
+/// Writes large outlined words up the page, and again along its bottom edge.
+fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
+    let hex: String = (to_latin_1(words)?.iter())
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let font = document.add_object(Dictionary::from_iter([
+        ("Type", Object::from("Font")),
+        ("Subtype", "Type1".into()),
+        ("BaseFont", "Helvetica-Bold".into()),
+        ("Encoding", "WinAnsiEncoding".into()),
+    ]));
+    let before = document.add_object(Stream::new(Dictionary::new(), b"q".to_vec()));
+    let after = format!(
+        "Q q BT 1 Tr 1 w 0.8 0.3 0.3 RG /HenryTaxStamp 64 Tf 0.6 0.8 -0.8 0.6 150 170 Tm <{hex}> Tj\n\
+         0 Tr 0.8 0 0 rg /HenryTaxStamp 11 Tf 1 0 0 1 250 8 Tm <{hex}> Tj ET Q"
+    );
+    let after = document.add_object(Stream::new(Dictionary::new(), after.into_bytes()));
+
+    let pages: Vec<ObjectId> = document.page_iter().collect();
+    for page in pages {
+        let mut resources = inherited(document, page, b"Resources").unwrap_or_default();
+        let fonts = resources.get(b"Font");
+        let fonts = fonts.and_then(|fonts| resolve(document, fonts).as_dict());
+        let mut fonts = fonts.cloned().unwrap_or_default();
+        fonts.set("HenryTaxStamp", font);
+        resources.set("Font", fonts);
+
+        // A page may leave the drawing state changed, so ours goes outside a saved one.
+        let mut contents = vec![Object::Reference(before)];
+        contents.extend(
+            document
+                .get_page_contents(page)
+                .into_iter()
+                .map(Object::Reference),
+        );
+        contents.push(Object::Reference(after));
+        let page = dictionary_mut(document, page)?;
+        page.set("Resources", resources);
+        page.set("Contents", contents);
+    }
+    Ok(())
+}
+
+/// A page's own dictionary under this key, or the one it inherits.
+fn inherited(document: &Document, page: ObjectId, key: &[u8]) -> Option<Dictionary> {
+    const DEEPEST: usize = 32;
+    let mut at = document.get_dictionary(page).ok()?;
+    for _ in 0..DEEPEST {
+        if let Ok(found) = at.get(key) {
+            return resolve(document, found).as_dict().ok().cloned();
+        }
+        at = resolve(document, at.get(b"Parent").ok()?).as_dict().ok()?;
+    }
+    None
+}
+
+fn form_id(document: &Document) -> Result<ObjectId, String> {
+    let form = document
+        .catalog()
+        .and_then(|catalog| catalog.get(b"AcroForm")?.as_reference());
+    form.map_err(|_| "the PDF has no form to fill in".into())
+}
+
+/// The width and height of a widget, in hundredths of a point.
+fn size(document: &Document, widget: ObjectId) -> Result<(i64, i64), String> {
+    let widget = document.get_dictionary(widget).map_err(text)?;
+    let corners = widget
+        .get(b"Rect")
+        .map(|corners| resolve(document, corners));
+    let corners = corners.and_then(Object::as_array).map_err(text)?;
+    let corners: Option<Vec<i64>> = corners.iter().map(points).collect();
+    match corners.as_deref() {
+        // Either corner can come first.
+        Some([x1, y1, x2, y2]) if x1 != x2 && y1 != y2 => Ok(((x2 - x1).abs(), (y2 - y1).abs())),
+        _ => Err("has no size".into()),
+    }
+}
+
+/// A number from the PDF, in hundredths.
+fn points(number: &Object) -> Option<i64> {
+    match number {
+        Object::Integer(whole) => whole.checked_mul(100),
+        Object::Real(real) => hundredths(&real.to_string()),
+        _ => None,
+    }
+}
+
+/// Reads a decimal number exactly, leaving out anything smaller than a hundredth.
+fn hundredths(number: &str) -> Option<i64> {
+    let (sign, number) = match number.strip_prefix('-') {
+        Some(rest) => (-1, rest),
+        None => (1, number),
+    };
+    let (whole, part) = number.split_once('.').unwrap_or((number, ""));
+    let digits = |text: &str| text.bytes().all(|byte| byte.is_ascii_digit());
+    if !digits(whole) || !digits(part) || (whole.is_empty() && part.is_empty()) {
+        return None;
+    }
+    let part: String = part.chars().chain("00".chars()).take(2).collect();
+    let number: i64 = format!("0{whole}{part}").parse().ok()?;
+    Some(sign * number)
+}
+
+/// Text for a field. For these characters, the encodings of the field and of its font agree.
+fn to_latin_1(text: &str) -> Result<Vec<u8>, String> {
+    let byte = |letter: char| match letter {
+        ' '..='~' | '\u{a1}'..='\u{ac}' | '\u{ae}'..='\u{ff}' => u8::try_from(letter).ok(),
+        _ => None,
+    };
+    text.chars()
+        .map(|letter| byte(letter).ok_or_else(|| format!("can't write `{letter}`")))
+        .collect()
+}
+
+/// The name of a box, which can be any bytes. New York's have some from an old encoding.
+fn to_name(name: &str) -> Result<Vec<u8>, String> {
+    let bytes = name.chars().map(u8::try_from).collect::<Result<_, _>>();
+    bytes.map_err(|_| format!("`{name}` can't be a box's name"))
+}
+
+fn from_latin_1(bytes: &[u8]) -> String {
+    bytes.iter().copied().map(char::from).collect()
+}
+
+/// Follows a reference to what it stands for.
+fn resolve<'a>(document: &'a Document, object: &'a Object) -> &'a Object {
+    let found = document.dereference(object);
+    found.map_or(&Object::Null, |(_, object)| object)
+}
+
+/// The references in an array.
+fn references(document: &Document, dictionary: &Dictionary, key: &[u8]) -> Vec<ObjectId> {
+    let list = dictionary.get(key).map(|list| resolve(document, list));
+    let list = list.and_then(Object::as_array).map(Vec::as_slice);
+    let list = list.unwrap_or_default().iter();
+    list.filter_map(|object| object.as_reference().ok())
+        .collect()
+}
+
+fn name_of(dictionary: &Dictionary, key: &[u8]) -> Option<String> {
+    let name = dictionary.get(key).and_then(Object::as_name).ok()?;
+    Some(from_latin_1(name))
+}
+
+fn dictionary_mut(document: &mut Document, id: ObjectId) -> Result<&mut Dictionary, String> {
+    document.get_dictionary_mut(id).map_err(text)
+}
+
+fn text(error: impl std::fmt::Display) -> String {
+    error.to_string()
+}
+
+#[cfg(test)]
+mod tests;

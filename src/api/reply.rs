@@ -7,6 +7,10 @@ use ts_rs::TS;
 use crate::engine::{self, Effect, FactRef, Kind};
 use crate::save::Json;
 
+/// The replies about PDF forms, which are only there with the `pdf` feature.
+#[cfg(feature = "pdf")]
+pub use forms::{ByHand, FormStatus, Forms};
+
 /// Declares structs that become both JSON and TypeScript.
 macro_rules! replies {
     ($($item:item)+) => {$(
@@ -175,6 +179,60 @@ replies! {
         MayOverpay,
         MayUnderpay,
         Unclear,
+    }
+}
+
+#[cfg(feature = "pdf")]
+mod forms {
+    use serde::Serialize;
+    #[cfg(feature = "types")]
+    use ts_rs::TS;
+
+    use super::Blocker;
+
+    replies! {
+        pub struct Forms {
+            /// In the order they are filed.
+            pub forms: Vec<FormStatus>,
+        }
+
+        /// One official form for one return.
+        pub struct FormStatus {
+            /// Its short name, such as `f1040`.
+            pub form: &'static str,
+            pub title: String,
+            /// The return it is for, such as `return/r1`.
+            pub of: String,
+            /// Where the official PDF is, inside `forms-src`.
+            pub pdf: String,
+            /// The hash of that PDF. No other file can be filled in.
+            pub sha256: String,
+            /// Whether the return needs this form. `null` if that isn't known yet.
+            pub needed: Option<bool>,
+            /// Whether a final PDF can be made. A draft always can.
+            pub ready: bool,
+            pub blocked: Blocker,
+            /// Results that the form can't show.
+            pub problems: Vec<String>,
+            /// What the PDF leaves blank for the user to fill in, even when it is final.
+            pub by_hand: Vec<ByHand>,
+        }
+
+        pub struct ByHand {
+            /// The line or section of the form.
+            pub label: String,
+            pub what: String,
+        }
+    }
+}
+
+#[cfg(feature = "pdf")]
+impl Failed {
+    /// Every problem, for a reply that isn't JSON.
+    pub fn lines(&self) -> String {
+        let line = |problem: &Problem| format!("{} {}", problem.at, problem.what);
+        let lines: Vec<_> = self.problems.iter().map(line).collect();
+        lines.join("; ").trim().to_owned()
     }
 }
 

@@ -24,6 +24,26 @@ pub fn evaluate(saved: &str) -> Result<String, String> {
     api::evaluate(saved)
 }
 
+/// Every official form for a saved return, and what stops each from being final.
+#[cfg(feature = "pdf")]
+#[wasm_bindgen]
+pub fn forms(saved: &str) -> Result<String, String> {
+    api::forms(saved)
+}
+
+/// One official form, filled in. `blank` is the agency's own PDF.
+#[cfg(feature = "pdf")]
+#[wasm_bindgen]
+pub fn pdf(
+    saved: &str,
+    form: &str,
+    of: &str,
+    draft: bool,
+    blank: &[u8],
+) -> Result<Vec<u8>, String> {
+    api::pdf(saved, form, of, draft, blank)
+}
+
 /// How one result was worked out.
 #[wasm_bindgen]
 pub fn explain(saved: &str, fact: &str, of: &str) -> Result<String, String> {

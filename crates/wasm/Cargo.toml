@@ -10,6 +10,10 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# Fills official PDF forms. Off by default, because it more than doubles the WebAssembly.
+pdf = ["henry-tax/pdf"]
+
 [dependencies]
 henry-tax.workspace = true
 # The same version as the `wasm-bindgen` program, which refuses to work with any other.

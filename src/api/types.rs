@@ -10,6 +10,8 @@ use super::reply::{
     About, AnswerKind, Blocker, Description, Evaluated, Explained, ExplainedStep, FactDescription,
     Failed, Gap, GapEffect, ListDescription, Outcome, Problem, ResultDescription, Return, Source,
 };
+#[cfg(feature = "pdf")]
+use super::reply::{ByHand, FormStatus, Forms};
 use super::{description, years};
 use crate::rulebook;
 
@@ -66,6 +68,14 @@ pub fn typescript() -> Result<String, String> {
         Source::decl(&config),
         ExplainedStep::decl(&config),
         Explained::decl(&config),
+    ] {
+        let _ = writeln!(text, "\nexport {declaration}");
+    }
+    #[cfg(feature = "pdf")]
+    for declaration in [
+        ByHand::decl(&config),
+        FormStatus::decl(&config),
+        Forms::decl(&config),
     ] {
         let _ = writeln!(text, "\nexport {declaration}");
     }

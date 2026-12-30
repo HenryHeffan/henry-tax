@@ -3,6 +3,8 @@
 //! The web app uses this through WebAssembly, and the command will use it too. Nothing here
 //! panics on bad input: problems with a return are part of the answer.
 
+#[cfg(feature = "pdf")]
+mod forms;
 mod reply;
 #[cfg(test)]
 mod tests;
@@ -12,6 +14,8 @@ mod types;
 use crate::engine::{Basis, By, Evaluation, FactRef, Kind, Ruleset, Scope, Step, Subject, Value};
 use crate::rulebook::{self, RESULTS};
 use crate::save::{self, FORMAT, Saved, layout};
+#[cfg(feature = "pdf")]
+pub use forms::{forms, pdf};
 use reply::{
     About, Blocker, Description, Evaluated, Explained, ExplainedStep, FactDescription, Failed,
     ListDescription, Outcome, Problem, Return, Source,

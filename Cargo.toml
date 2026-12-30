@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-include = ["/src", "/params", "/LICENSE"]
+include = ["/src", "/params", "/forms-src/**/*.json", "/LICENSE"]
 # examples/ holds separate programs that use the published library.
 autoexamples = false
 
@@ -17,11 +17,17 @@ lint = ["cases"]
 cases = []
 # TypeScript types for the replies in `api`, used to build the web app.
 types = ["dep:ts-rs"]
+# Fills official PDF forms. Off by default, because it more than doubles the WebAssembly.
+pdf = ["dep:lopdf", "dep:sha2"]
 
 [dependencies]
 henry-tax-macros.workspace = true
+# `wasm_js` is where its encryption gets random numbers in a browser. We never encrypt, but it
+# doesn't build without it.
+lopdf = { version = "0.48.0", optional = true, default-features = false, features = ["wasm_js"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+sha2 = { version = "0.11.0", optional = true, default-features = false }
 ts-rs = { version = "12.0.1", optional = true, default-features = false, features = ["serde-compat"] }
 
 [dev-dependencies]

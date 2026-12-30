@@ -14,6 +14,7 @@ pub mod cases;
 )]
 mod engine;
 mod facts;
+#[cfg(feature = "pdf")]
 mod forms;
 mod ga;
 #[cfg(feature = "lint")]
