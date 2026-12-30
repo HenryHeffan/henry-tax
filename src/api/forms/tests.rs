@@ -523,7 +523,9 @@ fn a_return_has_the_forms_it_needs_in_2023() {
         "2023-city-two-jobs": "f1040 it201 it2"
         "2023-city-household-credit": "f1040 it201 it2"
         "2023-city-rollover-and-early-pension": "f1040 it201 it2"
+        "2023-city-savings-penalties": "f1040 f1040s1 f1040sb it201 it2"
         "2023-couple-city-dividends-over-250000": "f1040 f1040s2 f1040s3 f1040sb f8995 f8960 it201 it2"
+        "2023-couple-city-student-loans-phase-out": "f1040 f1040s1 it201 it2"
         "2023-couple-homeowners": "f1040 f1040sa it201 it196 it2"
         "2023-dividends-form-8995-a": "f1040 f1040s2 f1040sb f8995a f8959 f8960 it201 it2"
         "2023-minimum-tax-while-itemizing": "f1040 f1040s2 f1040s3 f1040sa f1040sb f6251 f8995a f8960 it201 it196 it2"
@@ -536,9 +538,12 @@ fn a_return_has_the_forms_it_needs_in_2023() {
 fn a_return_has_the_forms_it_needs_in_2024() {
     check_cases! {
         "2024-city-government-pension": "f1040 it201 it2"
+        "2024-city-unemployment-and-student-loan": "f1040 f1040s1 it201 it2"
         "2024-couple-index-funds": "f1040 f1040s3 f1040sb f8995 it201 it2"
         "2024-early-withdrawal": "f1040 f1040s2 it201 it2"
         "2024-high-income-old-mortgage": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it196 it2"
+        "2024-investment-tax-savings-penalty": "f1040 f1040s1 f1040s2 f1040sb f8959 f8960 it201 it2"
+        "2024-student-loan-phased-out": "f1040 it201 it2"
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
     }
 }
@@ -546,6 +551,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
 #[test]
 fn a_return_has_the_forms_it_needs_in_2025() {
     check_cases! {
+        "2025-benefits-penalty-and-student-loan": "f1040 f1040s1 it201 it2"
         "2025-city-itemizes-federal-only": "f1040 f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
         "2025-couple-city-tax-limit-shrinks": "f1040 f1040s2 f1040sa f1040sb f8995a f8959 f8960 it201 it196 it2"
         "2025-couple-early-ira": "f1040 f1040s2 it201 it2"
@@ -555,6 +561,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-retired-couple-dividends": "f1040 f1040s1a f1040s3 f1040sb f8995 it201"
         "2025-roth-and-ira": "f1040 f1040s1a f1040sb it201 it1099r"
         "2025-single-senior-deduction-phase-out": "f1040 f1040s1a f1040sb it201 it2"
+        "2025-student-loan-phase-out": "f1040 f1040s1 it201 it2"
     }
 }
 

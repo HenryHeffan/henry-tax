@@ -6,7 +6,6 @@
   "source": "2025 Form 1040 instructions (line 25b; Schedule 1, lines 7 and 21); 2025 Form IT-201 instructions",
   "worked_by": "case-writer-1",
   "note": "Some of the unemployment was paid back during the year, so Form 1099-G box 1 is not the taxable amount.",
-  "pending": true,
   "household": {
     "returns": [
       {
@@ -118,7 +117,8 @@
           "federal_withheld": "630.00",
           "state": "NY",
           "state_withheld": "157.50",
-          "adjusted": true
+          "adjusted": true,
+          "special": false
         }
       ]
     },
@@ -277,44 +277,32 @@
     },
     {
       "fact": "us.agi",
-      "unsupported": [
-        "us.unhandled.unusual_unemployment"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.unusual_unemployment" }],
       "working": "The amount for Schedule 1 line 7 is not known, so income is not known"
     },
     {
       "fact": "us.taxable_income",
-      "unsupported": [
-        "us.unhandled.unusual_unemployment"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.unusual_unemployment" }],
       "working": "The amount for Schedule 1 line 7 is not known, so income is not known"
     },
     {
       "fact": "us.total_tax",
-      "unsupported": [
-        "us.unhandled.unusual_unemployment"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.unusual_unemployment" }],
       "working": "The amount for Schedule 1 line 7 is not known, so income is not known"
     },
     {
       "fact": "us.refund",
-      "unsupported": [
-        "us.unhandled.unusual_unemployment"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.unusual_unemployment" }],
       "working": "The amount for Schedule 1 line 7 is not known, so income is not known"
     },
     {
       "fact": "ny.agi",
-      "unsupported": [
-        "us.unhandled.unusual_unemployment"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.unusual_unemployment" }],
       "working": "The amount for Schedule 1 line 7 is not known, so income is not known"
     },
     {
       "fact": "ny.refund",
-      "unsupported": [
-        "us.unhandled.unusual_unemployment"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.unusual_unemployment" }],
       "working": "The amount for Schedule 1 line 7 is not known, so income is not known"
     }
   ]

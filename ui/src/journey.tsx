@@ -96,9 +96,13 @@ export const go = (user: UserEvent, title: string) =>
 
 const noneOfTheRest = async (user: UserEvent) => {
   await settled();
-  const rest = screen.queryByRole("button", { name: /^None of the/ });
-  if (rest) await user.click(rest);
-  await settled();
+  // An answer can bring up one more question on the same screen, but not without end.
+  for (let times = 0; times < 3; times++) {
+    const rest = screen.queryByRole("button", { name: /^None of the/ });
+    if (!rest) return;
+    await user.click(rest);
+    await settled();
+  }
 };
 
 /** Answers what is asked, and returns the questions that never came up. */
@@ -148,7 +152,13 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
       if (people.length > 1) await user.click(question(owner.fact, to).querySelector(`[value="${item[owner.name]}"]`)!);
       await copyForm(user, description, item, list.name, to);
       const boxes = description.facts.some((fact) => fact.of === list.name && fact.paper);
-      if (boxes) await user.click(screen.getByRole("button", { name: `That’s everything on ${list.one} ${index + 1}` }));
+      if (boxes) {
+        // A form with something in every box is already copied, so there is nothing to click.
+        const done = screen.queryByRole("button", { name: `That’s everything on ${list.one} ${index + 1}` });
+        if (done) await user.click(done);
+        const form = document.querySelector<HTMLElement>(`[data-item="${to}"]`)!;
+        await waitFor(() => expect(within(form).getByText(/^Copied\./)).toBeTruthy());
+      }
     }
     await put(user, question(about.complete, "household"), true);
   }

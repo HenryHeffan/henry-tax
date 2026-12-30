@@ -7,4 +7,5 @@ testReturns([
   "us-ny-2025-couple-one-without-work-ssn",
   "us-ny-2025-retired-couple-dividends",
   "us-ny-2025-city-all-direct-payments",
+  "us-ny-2025-benefits-penalty-and-student-loan",
 ]);

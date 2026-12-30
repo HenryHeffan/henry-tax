@@ -5,12 +5,13 @@ use crate::engine::Fact;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
     self, Box14Kind, FilingStatus, State, TaxPlace, dividend_forms, interest_forms, new_york,
-    new_york_person,
+    new_york_person, unemployment_forms,
 };
 use crate::scenario::Scenario;
 use crate::us;
 use crate::us::tests::{
-    filer, married, with_deduction, with_dividends, with_interest, with_w2, worker,
+    filer, married, with_deduction, with_dividends, with_interest, with_unemployment, with_w2,
+    worker,
 };
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
@@ -282,6 +283,17 @@ fn forms_that_stop_the_return() {
     );
     stops(
         |s| with_state(s, "s2", State::NJ, dollar),
+        "unhandled.other_state",
+    );
+    let unemployed = |s| with_unemployment(s, "u1", dollar);
+    let usual = city_worker(2025);
+    let before = dollars::<StateWithheld>(&usual);
+    let withheld = unemployed(usual)
+        .set_on::<unemployment_forms::StateWithheld>("unemployment_forms/u1", dollar);
+    assert!(withheld.blocked::<Refund>().is_empty());
+    assert_eq!(dollars::<StateWithheld>(&withheld) - before, dollar);
+    stops(
+        |s| unemployed(s).set_on::<unemployment_forms::State>("unemployment_forms/u1", State::NJ),
         "unhandled.other_state",
     );
     stops(

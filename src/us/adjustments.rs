@@ -7,7 +7,7 @@ use super::{
     TotalAdjustments, TotalIncome, Unemployment, found,
 };
 use crate::engine::{
-    Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, read_all, rule,
+    Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, any_known, read_all, rule,
 };
 use crate::facts::{
     FilingStatus, InterestForms, StudentLoans, UnemploymentForms, interest_forms, student_loans,
@@ -21,9 +21,13 @@ use crate::facts::{
     cite = "Instructions for Form 1040, Schedule 1, line 7",
 )]
 fn unusual_unemployment(
-    forms: List<UnemploymentForms, unemployment_forms::Adjusted>,
+    adjusted: List<UnemploymentForms, unemployment_forms::Adjusted>,
+    special: List<UnemploymentForms, unemployment_forms::Special>,
 ) -> Eval<bool> {
-    forms.any(unemployment_forms::Adjusted, |adjusted| adjusted)
+    any_known([
+        adjusted.any(unemployment_forms::Adjusted, |yes| yes),
+        special.any(unemployment_forms::Special, |yes| yes),
+    ])
 }
 
 #[rule(
@@ -60,10 +64,17 @@ fn early_withdrawal_penalty(
     fact = found::LimitedStudentLoan,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, Schedule 1, line 21, \"Qualified student loan\"",
+    cite = "Instructions for Form 1040, Schedule 1, line 21, \"Qualified student loan\"; \
+            Publication 970, chapter 4, \"No Double Benefit Allowed\"",
 )]
-fn limited_student_loan(loans: List<StudentLoans, student_loans::Limited>) -> Eval<bool> {
-    loans.any(student_loans::Limited, |limited| limited)
+fn limited_student_loan(
+    limited: List<StudentLoans, student_loans::Limited>,
+    paid_by_others: List<StudentLoans, student_loans::PaidByOthers>,
+) -> Eval<bool> {
+    any_known([
+        limited.any(student_loans::Limited, |yes| yes),
+        paid_by_others.any(student_loans::PaidByOthers, |yes| yes),
+    ])
 }
 
 #[rule(

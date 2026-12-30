@@ -6,7 +6,6 @@
   "source": "2023 Form 1040, its instructions (line 25b; Schedule 1, lines 7, 18 and 21, with the Student Loan Interest Deduction Worksheet) and Tax Table or Tax Computation Worksheet; 2023 Schedule 1; 2023 Form 6251, Form 8959 and Form 8960 and the Form 8960 instructions (line 10); 2023 Form IT-201 and its instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2023 New York State and City tax tables",
   "worked_by": "case-writer-1",
   "note": "Two certificates of deposit were cashed early. Cents are added before rounding: the penalties and the interest each end in 50 cents in total, though no single form does. One penalty is more than that form's interest.",
-  "pending": true,
   "household": {
     "returns": [
       {

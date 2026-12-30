@@ -16,8 +16,9 @@ list! {
         /// Federal income tax withheld.
         #[paper("4")]
         federal_withheld: Money,
-        /// The state.
-        #[paper("10a")]
+        /// The state that paid it.
+        // Box 10a can be blank when nothing was withheld, so this isn't copied from it.
+        #[ask("Which state paid it?")]
         state: State,
         /// State income tax withheld.
         #[paper("11")]
@@ -25,5 +26,8 @@ list! {
         /// Whether less than box 1 might be taxable.
         #[ask("Did you pay any unemployment back during the year, is box 1 wrong, or did you pay into the program that this came from?")]
         adjusted: bool,
+        /// Whether it is taxed in another way, or has other income on it.
+        #[ask("Is this for railroad unemployment or paid family leave, or is there an amount in box 5, 6, 7 or 9?")]
+        special: bool,
     }
 }

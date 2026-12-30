@@ -26,7 +26,7 @@ facts! {
         #[ask("Did you have any other income, such as from selling stock or crypto, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn't taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year's tax instead of getting it), or an investment loss carried over from an earlier year?")]
         has_other_income: bool,
         /// Whether there are adjustments to income.
-        #[ask("Do you want to deduct IRA or HSA contributions, teacher expenses, or anything else that adjusts income?")]
+        #[ask("Apart from student loan interest and the penalty for taking savings out early, do you want to deduct IRA or HSA contributions, teacher expenses, unemployment from an earlier year that you paid back, or anything else that adjusts income?")]
         has_adjustments: bool,
         /// Whether any of the deductions that started in 2025 might apply.
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]

@@ -1,7 +1,8 @@
 //! Federal rules, one file per topic. Can't read a state.
 //!
 //! So far this covers a single filer, or a couple filing jointly, with W-2 wages, interest,
-//! dividends and simple retirement payments who take the standard deduction. `detect` notices everything else, and `gaps` stops the return for it.
+//! dividends, simple retirement payments, Social Security and unemployment. `detect` notices
+//! everything else, and `gaps` stops the return for it.
 
 mod adjustments;
 mod benefits;

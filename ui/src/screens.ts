@@ -75,7 +75,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "student-loans",
     title: "Your 1098-Es",
-    intro: "Add a 1098-E for each lender that you paid student loan interest to. If one didn’t send you a form, add one anyway with the interest you paid.",
+    intro: "Add a 1098-E for each lender that you paid interest to on your own or your spouse’s student loan. If one didn’t send you a form, add one anyway with the interest you paid.",
     list: { name: "student_loans", kind: "1098-E, for interest on a student loan", one: "1098-E", add: "Add a 1098-E" },
   },
   {

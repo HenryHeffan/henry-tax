@@ -56,6 +56,22 @@ publish = false
 henry-tax = { path = "." }
 henry-tax-macros = { path = "crates/macros" }
 
+# Reading and hashing whole PDFs is slow without these. The rest of a debug build stays as it is.
+[profile.dev.package.flate2]
+opt-level = 2
+
+[profile.dev.package.lopdf]
+opt-level = 2
+
+[profile.dev.package.miniz_oxide]
+opt-level = 2
+
+[profile.dev.package.nom]
+opt-level = 2
+
+[profile.dev.package.sha2]
+opt-level = 2
+
 # Library crates opt in to these. The cli and xtask don't, because they do input and output.
 [workspace.lints.rust]
 unsafe_code = "deny"

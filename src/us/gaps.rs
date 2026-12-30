@@ -13,7 +13,7 @@ unsupported! {
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
     effect = Unclear,
-    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments and Social Security so far.",
+    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments, Social Security and unemployment so far.",
 }
 
 unsupported! {
@@ -22,7 +22,7 @@ unsupported! {
     applies_if = facts::HasAdjustments,
     otherwise = Money::ZERO,
     effect = MayOverpay,
-    reason = "We can't work out adjustments to income yet.",
+    reason = "The only adjustments to income we can work out so far are student loan interest and the penalty for taking savings out early.",
 }
 
 unsupported! {
@@ -139,8 +139,8 @@ unsupported! {
     years = 2023..,
     applies_if = found::UnusualUnemployment,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "We can only tax all of box 1 of a 1099-G. Less may be taxable when you paid some back, the amount is wrong, or you paid into the program.",
+    effect = Unclear,
+    reason = "We can only tax all of box 1 of a 1099-G for ordinary unemployment. We can't handle amounts you paid back, a wrong form, a program you paid into, railroad unemployment, paid family leave or amounts in boxes 5 to 9.",
 }
 
 unsupported! {

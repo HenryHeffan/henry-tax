@@ -7,4 +7,6 @@ testReturns([
   "us-ny-2023-couple-city-both-65-one-blind",
   "us-ny-2023-retired-couple-iras-and-pensions",
   "us-ny-2023-couple-homeowners",
+  "us-ny-2023-couple-city-student-loans-phase-out",
+  "us-ny-2023-city-savings-penalties",
 ]);

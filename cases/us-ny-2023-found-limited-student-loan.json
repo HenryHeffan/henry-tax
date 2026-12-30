@@ -6,7 +6,6 @@
   "source": "2023 Form 1040 instructions (line 25b; Schedule 1, lines 7 and 21); 2023 Form IT-201 instructions",
   "worked_by": "case-writer-1",
   "note": "Part of the student loan was used for something other than the costs of college.",
-  "pending": true,
   "household": {
     "returns": [
       {
@@ -120,7 +119,8 @@
           "owner": "p1",
           "lender": "Invented Loan Servicer",
           "interest": "1275.40",
-          "limited": true
+          "limited": true,
+          "paid_by_others": false
         }
       ]
     },
@@ -290,44 +290,32 @@
     },
     {
       "fact": "us.agi",
-      "unsupported": [
-        "us.unhandled.limited_student_loan"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
       "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
     },
     {
       "fact": "us.taxable_income",
-      "unsupported": [
-        "us.unhandled.limited_student_loan"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
       "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
     },
     {
       "fact": "us.total_tax",
-      "unsupported": [
-        "us.unhandled.limited_student_loan"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
       "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
     },
     {
       "fact": "us.refund",
-      "unsupported": [
-        "us.unhandled.limited_student_loan"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
       "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
     },
     {
       "fact": "ny.agi",
-      "unsupported": [
-        "us.unhandled.limited_student_loan"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
       "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
     },
     {
       "fact": "ny.refund",
-      "unsupported": [
-        "us.unhandled.limited_student_loan"
-      ],
+      "unsupported": [{ "fact": "us.unhandled.limited_student_loan" }],
       "working": "The amount for Schedule 1 line 21 is not known, so adjustments are not known"
     }
   ]

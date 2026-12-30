@@ -6,7 +6,6 @@
   "source": "2024 Form 1040, its instructions (line 25b; Schedule 1, lines 7, 18 and 21, with the Student Loan Interest Deduction Worksheet) and Tax Table or Tax Computation Worksheet; 2024 Schedule 1; 2024 Form 6251, Form 8959 and Form 8960 and the Form 8960 instructions (line 10); 2024 Form IT-201 and its instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2024 New York State and City tax tables",
   "worked_by": "case-writer-1",
   "note": "A New York City resident who lost a job. Federal and New York State tax were withheld from the unemployment. The student loan interest is under the limit and income is below the phase-out.",
-  "pending": true,
   "household": {
     "returns": [
       {
@@ -126,7 +125,8 @@
           "federal_withheld": "987.24",
           "state": "NY",
           "state_withheld": "246.50",
-          "adjusted": false
+          "adjusted": false,
+          "special": false
         }
       ]
     },
@@ -138,7 +138,8 @@
           "owner": "p1",
           "lender": "Invented Loan Servicer",
           "interest": "684.50",
-          "limited": false
+          "limited": false,
+          "paid_by_others": false
         }
       ]
     },

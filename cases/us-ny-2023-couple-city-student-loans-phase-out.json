@@ -6,7 +6,6 @@
   "source": "2023 Form 1040, its instructions (line 25b; Schedule 1, lines 7, 18 and 21, with the Student Loan Interest Deduction Worksheet) and Tax Table or Tax Computation Worksheet; 2023 Schedule 1; 2023 Form 6251, Form 8959 and Form 8960 and the Form 8960 instructions (line 10); 2023 Form IT-201 and its instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2023 New York State and City tax tables",
   "worked_by": "case-writer-1",
   "note": "A New York City couple, each with a student loan from a different lender. Neither paid 2,500 but together they paid more, and the limit is for the return. One was unemployed for a time, and income is inside the phase-out range.",
-  "pending": true,
   "household": {
     "returns": [
       {
@@ -210,7 +209,8 @@
           "federal_withheld": "487.03",
           "state": "NY",
           "state_withheld": null,
-          "adjusted": false
+          "adjusted": false,
+          "special": false
         }
       ]
     },
@@ -222,14 +222,16 @@
           "owner": "p1",
           "lender": "Invented Loan Servicer",
           "interest": "1450.25",
-          "limited": false
+          "limited": false,
+          "paid_by_others": false
         },
         {
           "id": "l2",
           "owner": "p2",
           "lender": "Invented Education Lender",
           "interest": "1212.50",
-          "limited": false
+          "limited": false,
+          "paid_by_others": false
         }
       ]
     },

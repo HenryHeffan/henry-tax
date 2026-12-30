@@ -73,31 +73,35 @@ test("the page can't connect to anyone else", async ({ page }) => {
   await expect(blocked).toHaveAttribute("content", /connect-src 'self'/);
 });
 
-test("every screen is accessible, on a wide and a narrow page", async ({ page }) => {
-  const check = async (what: string) => {
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html]), what).toEqual([]);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, what).toBeLessThanOrEqual(0);
-  };
+async function checkAccessible(page: Page, what: string) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html]), what).toEqual([]);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow, what).toBeLessThanOrEqual(0);
+}
+
+test("the first page is accessible", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Start" })).toBeEnabled();
-  await check("the first page");
-  await start(page);
-  await choose(page, "facts.filing_status", "married_joint");
-  await page.locator('[data-state="New York"] input[value="true"]').check();
-  await go(page, "Your forms");
-  for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
-  const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
-  expect(titles.length).toBeGreaterThan(6);
-  for (const width of [1280, 390]) {
+  await checkAccessible(page, "the first page");
+});
+
+for (const [name, width] of [["wide", 1280], ["narrow", 390]] as const) {
+  test(`every screen is accessible on a ${name} page`, async ({ page }) => {
+    await start(page);
+    await choose(page, "facts.filing_status", "married_joint");
+    await page.locator('[data-state="New York"] input[value="true"]').check();
+    await go(page, "Your forms");
+    for (const kind of await page.locator("label[data-list] input").all()) await kind.check();
+    const titles = await page.getByRole("navigation").getByRole("button").allTextContents();
+    expect(titles.length).toBeGreaterThan(6);
     await page.setViewportSize({ width, height: 900 });
     for (const title of titles) {
       await go(page, title);
-      await check(`${title} at ${width}`);
+      await checkAccessible(page, title);
     }
-  }
-});
+  });
+}
 
 test("only one tab can change a return", async ({ page, context }) => {
   await start(page);

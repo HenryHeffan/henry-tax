@@ -179,6 +179,7 @@ pub fn with_unemployment(scenario: Scenario, name: &str, compensation: Money) ->
         .set_on::<unemployment_forms::State>(about, facts::State::NY)
         .set_on::<unemployment_forms::StateWithheld>(about, Money::ZERO)
         .set_on::<unemployment_forms::Adjusted>(about, false)
+        .set_on::<unemployment_forms::Special>(about, false)
 }
 
 /// Adds a 1098-E.
@@ -189,6 +190,7 @@ pub fn with_student_loan(scenario: Scenario, name: &str, interest: Money) -> Sce
         .set_on::<student_loans::Owner>(about, id("p1"))
         .set_on::<student_loans::Interest>(about, interest)
         .set_on::<student_loans::Limited>(about, false)
+        .set_on::<student_loans::PaidByOthers>(about, false)
 }
 
 /// Adds a 1098 for a mortgage of $300,000 from 2020, and every other box blank.
@@ -659,6 +661,11 @@ fn limits() {
             filer(year)
                 .set::<person::BirthDate>(young)
                 .set::<TaxableInterest>(amount)
+        });
+        starts_over::<found::ChildWithInvestmentIncome>(Money::dollars(interest), |amount| {
+            filer(year)
+                .set::<person::BirthDate>(young)
+                .set::<Unemployment>(amount)
         });
         starts_over::<found::ExcessSocialSecurity>(Money::cents(social_security), |amount| {
             worker(year).set_on::<w2s::SocialSecurityWithheld>("w2s/w1", amount)
