@@ -2,7 +2,26 @@
   "title": "Form IT-1099-R",
   "needed_if": "ny.needs.it1099r",
   "lines": [],
+  "records": {
+    "list": "retirement_forms",
+    "having": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]},
+    "per_copy": 3,
+    "lines": [
+      {"label": "A", "fact": "facts.retirement_forms.payer", "field": ["Payer's Name & Addr-1", "Payer's Name & Addr-12", "Payer's Name & Addr-13"], "format": "text", "longest": 65},
+      {"label": "1", "fact": "facts.retirement_forms.gross", "field": ["Box 1 Dollar", "Box 1 Dollar2", "Box 1 Dollar3"], "format": "dollars", "blank_if_zero": true},
+      {"label": "2a", "fact": "facts.retirement_forms.taxable", "field": ["Box 2a Dollar", "Box 2a Dollar2", "Box 2a Dollar3"], "format": "dollars", "blank_if_zero": true},
+      {"label": "2b, Taxable amount not determined", "fact": "facts.retirement_forms.taxable_not_determined", "field": ["Box 2b", "Box 2b2", "Box 2b3"], "format": "check", "when": true, "box": "Not Determine"},
+      {"label": "3", "fact": "facts.retirement_forms.capital_gain", "field": ["Box 3 Dollar", "Box 3 Dollar2", "Box 3 Dollar3"], "format": "dollars", "blank_if_zero": true},
+      {"label": "7", "fact": "facts.retirement_forms.code", "field": ["Dist-Code", "Dist-Code2", "Dist-Code3"], "format": "text", "words": {"Early1": "1", "EarlyWithException2": "2", "Normal7": "7", "DirectRolloverG": "G", "RothQ": "Q"}},
+      {"label": "10", "fact": "facts.retirement_forms.roth_rollover", "field": ["Box 10 Dollar", "Box 10 Dollar2", "Box 10 Dollar3"], "format": "dollars", "blank_if_zero": true},
+      {"label": "14", "fact": "facts.retirement_forms.states.withheld", "field": [["Box 12a Dollar"], ["Box 12a Dollar2"], ["Box 12a Dollar3"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}}
+    ],
+    "unplaced": [
+      {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
+    ],
+    "by_hand": "The recipient\u2019s number, which is the Social Security number of {whose}. The payer\u2019s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11 and 16, if they aren\u2019t blank on the 1099-R. Mark the boxes for a total distribution and a corrected form if they are marked on it"
+  },
   "by_hand": [
-    {"label": "The whole form", "what": "We can't fill in this form yet. Copy every 1099-R with New York tax withheld onto it, and attach it."}
+    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy"}
   ]
 }

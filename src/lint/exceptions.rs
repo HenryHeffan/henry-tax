@@ -16,33 +16,8 @@ pub const EXCEPTIONS: &[Exception] = &[
     },
     Exception {
         check: Check::EverythingIsUsed,
-        about: "facts.retirement_forms.payer",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.employer_ein",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
         about: "facts.w2s.localities.name",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.localities.wages",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.other.label",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.retirement_plan",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
+        reason: "Helps people check their entries. Form IT-2 takes a set name for each place",
     },
     Exception {
         check: Check::EverythingIsUsed,
@@ -52,16 +27,6 @@ pub const EXCEPTIONS: &[Exception] = &[
     Exception {
         check: Check::EverythingIsUsed,
         about: "facts.w2s.social_security_wages",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.states.wages",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.third_party_sick_pay",
         reason: "Copied from the form, for the forms and screens of A6 and A7",
     },
 ];

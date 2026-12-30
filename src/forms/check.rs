@@ -1,12 +1,12 @@
 //! Checks a form map against the official PDF and the year's rules.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::form::Form;
-use super::map::{Answer, Format, Line, Place};
+use super::map::{Answer, Format, Line, Place, Records};
 use super::pdf::{self, FieldKind};
 use super::place::{Placed, info};
-use crate::engine::{FactInfo, Kind, Ruleset, Scope};
+use crate::engine::{FactInfo, Kind, ListKey, Ruleset, Scope};
 
 impl Form {
     /// Every mistake in the map. `blank` is the PDF, if there is one.
@@ -22,7 +22,7 @@ impl Form {
             if self.map.needed_if.is_none() || self.map.by_hand.is_empty() {
                 problems.push("a form without a PDF must say who needs it, and what to do".into());
             }
-            if self.sha256.is_some() || !self.map.lines.is_empty() {
+            if self.sha256.is_some() || self.map.has_lines() {
                 problems.push("this form needs its PDF".into());
             }
             return problems;
@@ -30,6 +30,7 @@ impl Form {
         // Refused if the hash is wrong, whatever is on it.
         let nothing = Placed {
             needed: Some(true),
+            copies: vec![Vec::new()],
             ..Placed::default()
         };
         problems.extend(self.fill(blank, &nothing, false).err());
@@ -38,8 +39,15 @@ impl Form {
             Err(error) => return vec![error],
         };
 
+        let records = self.map.records.as_ref();
+        if let Some(records) = records {
+            problems.extend(records.problems(ruleset));
+        }
+        let list = records.map(|records| records.list.as_str());
+        let on_form = self.map.lines.iter().map(|line| (line, None));
+        let in_records = records.iter().flat_map(|records| &records.lines);
         let mut filled = BTreeSet::new();
-        for line in &self.map.lines {
+        for (line, list) in on_form.chain(in_records.map(|line| (line, list))) {
             let mut problem = |what: String| problems.push(format!("line {}: {what}", line.label));
             if line.blank_unless.is_some() && matches!(line.field, Place::Rows(_)) {
                 problem("rows can't use `blank_unless`".into());
@@ -50,7 +58,7 @@ impl Form {
                     if !line.fits(info.kind, ruleset.year()) {
                         problem(format!("`{}` can't be written this way", line.fact));
                     }
-                    if !line.reaches(info) {
+                    if !line.reaches(info, list) {
                         problem(format!("doesn't say whose `{}` it is", line.fact));
                     }
                 }
@@ -58,6 +66,7 @@ impl Form {
             let names = match &line.field {
                 Place::One(name) => std::slice::from_ref(name),
                 Place::Rows(names) => names,
+                Place::RowsInRecords(names) => &names.concat(),
             };
             for name in names {
                 match fields.get(name).map(|field| &field.kind) {
@@ -110,6 +119,66 @@ pub fn unshown(forms: &[Form], ruleset: &Ruleset) -> Vec<String> {
     problems
 }
 
+impl Records {
+    fn problems(&self, ruleset: &Ruleset) -> Vec<String> {
+        let mut problems = Vec::new();
+        for line in &self.lines {
+            let mut problem = |what: &str| problems.push(format!("line {}: {what}", line.label));
+            let (records, same_size) = match &line.field {
+                Place::One(_) => (0, true),
+                Place::Rows(fields) => (fields.len(), true),
+                Place::RowsInRecords(fields) => {
+                    let mut sizes = fields.iter().map(Vec::len);
+                    let first = sizes.next();
+                    (fields.len(), sizes.all(|size| Some(size) == first))
+                }
+            };
+            if records != self.per_copy || !same_size {
+                problem("needs the same fields in each record");
+            }
+            let in_rows = matches!(line.field, Place::RowsInRecords(_));
+            let for_rows = line.goes_on || line.only.is_some() || line.except.is_some();
+            if (for_rows && !in_rows) || (line.again && in_rows) {
+                problem("mixes what is for rows and what isn't");
+            }
+        }
+        let lines = self.lines.iter().flat_map(|line| {
+            let picks = [&line.only, &line.except].into_iter().flatten();
+            // A row can only be picked by its own code.
+            let own = info(ruleset, &line.fact).map(|info| info.scope);
+            picks.map(move |pick| (pick, own))
+        });
+        let having = self.having.iter().map(|pick| (pick, None));
+        for (pick, scope) in lines.chain(having) {
+            let found = info(ruleset, &pick.fact);
+            let right = found.is_some_and(|info| {
+                let known = |code: &String| match info.kind {
+                    Kind::Code(codes) => codes.iter().any(|known| known.text == code),
+                    _ => false,
+                };
+                scope.is_none_or(|scope| info.scope == scope)
+                    && matches!(info.scope, Scope::Item(key) if is_in(key, &self.list))
+                    && pick.codes.iter().all(known)
+            });
+            if !right {
+                problems.push(format!("`{}` can't pick rows with these codes", pick.fact));
+            }
+        }
+        for unplaced in &self.unplaced {
+            let scope = info(ruleset, &unplaced.fact).map(|info| info.scope);
+            if !matches!(scope, Some(Scope::Item(key)) if key.as_str() == self.list) {
+                problems.push(format!("there is no fact `{}` in this list", unplaced.fact));
+            }
+        }
+        problems
+    }
+}
+
+/// Whether a list is directly inside each item of another.
+fn is_in(inner: ListKey, outer: &str) -> bool {
+    (inner.parent()).is_some_and(|parent| parent.as_str() == outer)
+}
+
 impl Line {
     /// Whether every value of this kind can be written this way.
     fn fits(&self, kind: Kind, year: u16) -> bool {
@@ -118,9 +187,13 @@ impl Line {
         }
         match (self.format, kind, &self.when) {
             (Format::Dollars, Kind::Money, _)
-            | (Format::Text, Kind::Text, _)
+            | (Format::Text | Format::Digits, Kind::Text, _)
             | (Format::Date, Kind::Date, _)
             | (Format::Check, Kind::Bool, Some(Answer::YesNo(_))) => true,
+            // A code without a word can't be written, and then the form can't be final.
+            (Format::Text, Kind::Code(codes), _) => (self.words.iter())
+                .flat_map(BTreeMap::keys)
+                .all(|word| codes.iter().any(|code| code.text == word)),
             (Format::Check, Kind::Code(codes), Some(Answer::Code(when))) => codes
                 .iter()
                 .any(|code| code.text == when && code.years.contain(year)),
@@ -128,7 +201,15 @@ impl Line {
         }
     }
 
-    fn reaches(&self, info: &FactInfo) -> bool {
+    /// Whether the line says whose fact it is. `list` is the one that has the records it is in.
+    fn reaches(&self, info: &FactInfo, list: Option<&str>) -> bool {
+        if let Some(list) = list {
+            return match (info.scope, &self.field) {
+                (Scope::Item(key), Place::Rows(_)) => key.as_str() == list,
+                (Scope::Item(key), Place::RowsInRecords(_)) => is_in(key, list),
+                _ => false,
+            };
+        }
         match (info.scope, &self.field, self.person) {
             (Scope::Person, Place::One(_), Some(person)) => (1..=2).contains(&person),
             (Scope::Household | Scope::Return, Place::One(_), None)

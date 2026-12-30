@@ -1,6 +1,6 @@
 //! Puts the facts about one return on a form, as its map says.
 
-use super::map::{Answer, FormMap, Format, Line, Place};
+use super::map::{Answer, ByHand, FormMap, Format, Line, Pick, Place, Records};
 use super::pdf::Put;
 use crate::engine::{
     Blocked, Evaluation, FactInfo, FactRef, Money, Ruleset, Scope, Source, Subject, TaxReturn,
@@ -12,11 +12,14 @@ use crate::engine::{
 pub struct Placed {
     /// Whether the return needs the form. `None` if that isn't known yet.
     pub needed: Option<bool>,
-    pub values: Vec<(String, Put)>,
+    /// The field and value of everything on each copy of the form.
+    pub copies: Vec<Vec<(String, Put)>>,
     /// Why some values aren't known.
     pub blocked: Option<Blocked>,
     /// Known values that the form can't show.
     pub problems: Vec<String>,
+    /// What the user must fill in.
+    pub by_hand: Vec<ByHand>,
 }
 
 /// One return, and where its values come from.
@@ -31,6 +34,8 @@ impl FormMap {
     pub fn place(&self, filer: &Filer) -> Placed {
         let mut placed = Placed {
             needed: Some(true),
+            copies: vec![Vec::new()],
+            by_hand: self.by_hand.clone(),
             ..Placed::default()
         };
         if let Some(fact) = &self.needed_if {
@@ -48,6 +53,9 @@ impl FormMap {
         }
         for line in &self.lines {
             placed.line(filer, line);
+        }
+        if let Some(records) = &self.records {
+            placed.records(filer, records);
         }
         for unplaced in self.unplaced.iter().filter(|fact| fact.must_be_zero) {
             let value = placed.value(filer, "this form", &unplaced.fact, None);
@@ -119,6 +127,7 @@ impl Placed {
         let field = match &line.field {
             Place::One(field) => field,
             Place::Rows(fields) => return self.rows(filer, line, fields),
+            Place::RowsInRecords(_) => return self.problem(label, "isn't in a record"),
         };
         if (line.person).is_some_and(|person| person > filer.tax_return.people.len()) {
             return;
@@ -133,7 +142,7 @@ impl Placed {
             }
         }
         if let Some(value) = self.value(filer, label, &line.fact, line.person) {
-            self.put(line, field, &value);
+            self.put(0, label, line, field, &value);
         }
     }
 
@@ -155,16 +164,152 @@ impl Placed {
         }
         for (item, field) in found.items.into_iter().zip(fields) {
             if let Some(value) = self.about(filer, &line.fact, item) {
-                self.put(line, field, &value);
+                self.put(0, &line.label, line, field, &value);
             }
         }
     }
 
-    fn put(&mut self, line: &Line, field: &str, value: &Value) {
+    /// One record for each item, and more for an item whose rows go on.
+    fn records(&mut self, filer: &Filer, records: &Records) {
+        let mut lists = filer.ruleset.lists().iter().map(|list| list.scope);
+        let scope = lists.find(|scope| matches!(scope, Scope::Item(key) if key.as_str() == records.list));
+        let Some(scope) = scope.filter(|_| records.per_copy > 0) else {
+            return self.problem("records", format!("there is no list `{}`", records.list));
+        };
+        let holder = Subject::Return(filer.tax_return.id.clone());
+        let found = filer.evaluation.below(&holder, scope);
+        if let Some(blocked) = found.unfinished {
+            self.block(blocked);
+        }
+        let mut next = 0;
+        for item in found.items {
+            if let Some(having) = &records.having
+                && self.picked(filer, &item, &having.fact, Some(having), None).is_empty()
+            {
+                continue;
+            }
+            next += self.record(filer, records, &item, next);
+        }
+    }
+
+    /// Fills in the records for one item, from the one with this number, and says how many it took.
+    fn record(&mut self, filer: &Filer, records: &Records, item: &Subject, first: usize) -> usize {
+        let place = |record: usize| (record / records.per_copy, record % records.per_copy);
+        let name = |record: usize| match place(record) {
+            (0, at) => format!("Record {}", at + 1),
+            (copy, at) => format!("Copy {}, record {}", copy + 1, at + 1),
+        };
+        let mut taken = 1;
+        for line in &records.lines {
+            let Place::RowsInRecords(fields) = &line.field else {
+                continue;
+            };
+            let label = format!("{}, {}", name(first), line.label);
+            let (only, except) = (line.only.as_ref(), line.except.as_ref());
+            let rows = self.picked(filer, item, &line.fact, only, except);
+            let size = fields.first().map_or(1, Vec::len).max(1);
+            if line.goes_on {
+                taken = taken.max(rows.len().div_ceil(size));
+            } else if rows.len() > size {
+                self.problem(&label, "there are more of these than the form has rows");
+            }
+            for (number, row) in rows.into_iter().enumerate() {
+                let (copy, at) = place(first + number / size);
+                let field = fields.get(at).and_then(|fields| fields.get(number % size));
+                if number >= size && !line.goes_on {
+                    break;
+                }
+                if let (Some(field), Some(value)) = (field, self.about(filer, &line.fact, row)) {
+                    self.put(copy, &label, line, field, &value);
+                }
+            }
+        }
+        for line in &records.lines {
+            let Place::Rows(fields) = &line.field else {
+                continue;
+            };
+            let Some(value) = self.about(filer, &line.fact, item.clone()) else {
+                continue;
+            };
+            for record in first..first + if line.again { taken } else { 1 } {
+                let (copy, at) = place(record);
+                if let Some(field) = fields.get(at) {
+                    self.put(copy, &format!("{}, {}", name(record), line.label), line, field, &value);
+                }
+            }
+        }
+        for unplaced in records.unplaced.iter().filter(|fact| fact.must_be_zero) {
+            let value = self.about(filer, &unplaced.fact, item.clone());
+            if value.is_some_and(|value| !is_zero(&value)) {
+                self.problem(
+                    &format!("{}, {}", name(first), unplaced.fact),
+                    "isn't zero, and this form can't show it yet",
+                );
+            }
+        }
+        let whose = match filer.evaluation.above(item, Scope::Person) {
+            Ok(Some(Subject::Person(owner))) if filer.tax_return.people.first() == Some(&owner) => {
+                "the first person on the return"
+            }
+            Ok(Some(_)) => "the second person on the return",
+            _ => "the person it belongs to",
+        };
+        for record in first..first + taken {
+            let what = records.by_hand.replace("{whose}", whose);
+            self.by_hand.push(ByHand {
+                label: name(record),
+                what: if record == first {
+                    what
+                } else {
+                    format!("This goes on with {}. {what}", name(first).to_lowercase())
+                },
+            });
+        }
+        taken
+    }
+
+    /// The rows in an item that hold this fact, if their codes are the right ones.
+    fn picked(
+        &mut self,
+        filer: &Filer,
+        item: &Subject,
+        fact: &str,
+        only: Option<&Pick>,
+        except: Option<&Pick>,
+    ) -> Vec<Subject> {
+        let Some(info) = info(filer.ruleset, fact) else {
+            self.problem(fact, "there is no such fact");
+            return Vec::new();
+        };
+        let found = filer.evaluation.below(item, info.scope);
+        if let Some(blocked) = found.unfinished {
+            self.block(blocked);
+        }
+        let mut rows = found.items;
+        for (pick, wanted) in [(only, true), (except, false)] {
+            let Some(pick) = pick else {
+                continue;
+            };
+            rows.retain(|row| match self.about(filer, &pick.fact, row.clone()) {
+                Some(Value::Code(code)) => pick.codes.iter().any(|known| known == code) == wanted,
+                _ => false,
+            });
+        }
+        rows
+    }
+
+    fn put(&mut self, copy: usize, label: &str, line: &Line, field: &str, value: &Value) {
         match line.write(value) {
-            Ok(Some(put)) => self.values.push((field.to_owned(), put)),
+            Ok(Some(put)) => {
+                if self.copies.len() <= copy {
+                    self.copies.resize(copy + 1, Vec::new());
+                }
+                if let Some(values) = self.copies.get_mut(copy) {
+                    values.push((field.to_owned(), put));
+                }
+            }
             Ok(None) => {}
-            Err(problem) => self.problem(&line.label, problem),
+            Err(problem) => self.problem(label, problem),
         }
     }
 }
@@ -187,6 +332,20 @@ impl Line {
                 dollars.to_owned()
             }
             (Format::Text, Value::Text(text)) => text.clone(),
+            (Format::Text, Value::Code(code)) => match &self.words {
+                None => (*code).to_owned(),
+                Some(words) => words
+                    .get(*code)
+                    .ok_or_else(|| format!("we don't know how to write `{code}` here"))?
+                    .clone(),
+            },
+            (Format::Digits, Value::Text(text)) => {
+                let digits = text.replace(['-', ' '], "");
+                if !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+                    return Err(format!("`{text}` isn't a number"));
+                }
+                digits
+            }
             (Format::Date, Value::Date(date)) => {
                 format!("{:02}{:02}{:04}", date.month(), date.day(), date.year())
             }
@@ -201,7 +360,13 @@ impl Line {
             }
             _ => return Err("the fact is of another kind".into()),
         };
-        Ok(Some(Put::Text(text)))
+        if let Some(longest) = self.longest
+            && text.chars().count() > longest
+        {
+            return Err(format!("`{text}` is longer than the {longest} characters that fit"));
+        }
+        // A box that is blank on the paper is blank here.
+        Ok((!text.is_empty()).then_some(Put::Text(text)))
     }
 }
 

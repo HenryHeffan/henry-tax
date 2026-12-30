@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use super::map::{ByHand, FormMap};
+use super::map::FormMap;
 use super::place::{Filer, Placed};
 use super::{MAPS, pdf};
 use crate::engine::{FactKey, FactRef, Subject};
@@ -40,7 +40,7 @@ pub fn for_year(year: u16) -> Result<Vec<Form>, String> {
     maps.map(|(path, text)| {
         let map = FormMap::read(text).map_err(|error| format!("{path}: {error}"))?;
         let source = sources.iter().find(|source| source.path == *path);
-        if source.is_none() && !map.lines.is_empty() {
+        if source.is_none() && map.has_lines() {
             return Err(format!("sources.json doesn't have {path}"));
         }
         Ok(Form {
@@ -65,11 +65,6 @@ impl Form {
 
     pub fn title(&self) -> &str {
         &self.map.title
-    }
-
-    /// What the user must fill in.
-    pub fn by_hand(&self) -> &[ByHand] {
-        &self.map.by_hand
     }
 
     /// Everything the form shows about a return. `results` are how the returns end. The form isn't
@@ -121,6 +116,6 @@ impl Form {
                 self.title()
             ));
         }
-        pdf::fill(blank, &placed.values, draft.then_some("Draft, do not file"))
+        pdf::fill(blank, &placed.copies, draft.then_some("Draft, do not file"))
     }
 }

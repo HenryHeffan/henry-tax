@@ -2,7 +2,25 @@
   "title": "Form IT-1099-R",
   "needed_if": "ny.needs.it1099r",
   "lines": [],
+  "records": {
+    "list": "retirement_forms",
+    "having": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]},
+    "per_copy": 3,
+    "lines": [
+      {"label": "A", "fact": "facts.retirement_forms.payer", "field": ["Page 1 Zone 15", "Page 1 Zone 81", "Page 2 Zone 8"], "format": "text", "longest": 65},
+      {"label": "1", "fact": "facts.retirement_forms.gross", "field": ["Page 1 Zone 19", "Page 1 Zone 85", "Page 2 Zone 12"], "format": "dollars", "blank_if_zero": true},
+      {"label": "2a", "fact": "facts.retirement_forms.taxable", "field": ["Page 1 Zone 22", "Page 1 Zone 88", "Page 2 Zone 15"], "format": "dollars", "blank_if_zero": true},
+      {"label": "3", "fact": "facts.retirement_forms.capital_gain", "field": ["Page 1 Zone 29", "Page 1 Zone 95", "Page 2 Zone 24"], "format": "dollars", "blank_if_zero": true},
+      {"label": "7", "fact": "facts.retirement_forms.code", "field": ["Page 1 Zone 32", "Page 1 Zone 98", "Page 2 Zone 27"], "format": "text", "words": {"Early1": "1", "EarlyWithException2": "2", "Normal7": "7", "DirectRolloverG": "G", "RothQ": "Q"}},
+      {"label": "10", "fact": "facts.retirement_forms.roth_rollover", "field": ["Page 1 Zone 40", "Page 1 Zone 106", "Page 2 Zone 35"], "format": "dollars", "blank_if_zero": true},
+      {"label": "14", "fact": "facts.retirement_forms.states.withheld", "field": [["Page 1 Zone 48"], ["Page 1 Zone 114"], ["Page 2 Zone 41"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}}
+    ],
+    "unplaced": [
+      {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
+    ],
+    "by_hand": "The recipient\u2019s number, which is the Social Security number of {whose}. The payer\u2019s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11 and 16, if they aren\u2019t blank on the 1099-R. Mark the box in 2b if the taxable amount wasn\u2019t determined, and the ones for a total distribution or a corrected form if they are marked on it"
+  },
   "by_hand": [
-    {"label": "The whole form", "what": "We can't fill in this form yet. Copy every 1099-R with New York tax withheld onto it, and attach it."}
+    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy"}
   ]
 }

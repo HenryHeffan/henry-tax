@@ -59,9 +59,39 @@ pub fn title(pdf: &[u8]) -> Result<(String, usize), String> {
 
 /// Fills in fields. With `stamp`, writes that across every page.
 ///
+/// Each of `copies` is the values on one copy of the form. All of them go in one file, where the
+/// fields of the second are inside one called `Copy 2`, and so on.
+///
 /// Fails if any field isn't there, is given twice, or can't hold its value, so that nothing is
 /// ever left out quietly.
-pub fn fill(pdf: &[u8], values: &[(String, Put)], stamp: Option<&str>) -> Result<Vec<u8>, String> {
+pub fn fill(
+    pdf: &[u8],
+    copies: &[Vec<(String, Put)>],
+    stamp: Option<&str>,
+) -> Result<Vec<u8>, String> {
+    let (first, others) = copies.split_first().ok_or("there is nothing to fill in")?;
+    let mut document = filled(pdf, first)?;
+    for (number, values) in (2..).zip(others) {
+        add_copy(&mut document, filled(pdf, values)?, number)?;
+    }
+    if let Some(stamp) = stamp {
+        stamp_pages(&mut document, stamp)?;
+    }
+    remove_active_parts(&mut document)?;
+    // What nothing refers to any more, such as the XFA copy of the form.
+    document.prune_objects();
+    let options = SaveOptions::builder()
+        .use_object_streams(true)
+        .use_xref_streams(true)
+        .build();
+    let mut saved = Vec::new();
+    document
+        .save_with_options(&mut saved, options)
+        .map_err(|error| format!("the PDF can't be written: {error}"))?;
+    Ok(saved)
+}
+
+fn filled(pdf: &[u8], values: &[(String, Put)]) -> Result<Document, String> {
     let mut document = load(pdf)?;
     let mut raw = raw_fields(&document)?;
     for (name, put) in values {
@@ -74,21 +104,58 @@ pub fn fill(pdf: &[u8], values: &[(String, Put)], stamp: Option<&str>) -> Result
         };
         filled.map_err(|error| format!("field `{name}`: {error}"))?;
     }
-    if let Some(stamp) = stamp {
-        stamp_pages(&mut document, stamp)?;
+    Ok(document)
+}
+
+/// Adds the pages and fields of another copy of the same form to the end of a file.
+fn add_copy(document: &mut Document, mut copy: Document, number: usize) -> Result<(), String> {
+    copy.renumber_objects_with(document.max_id + 1);
+    let pages: Vec<ObjectId> = copy.page_iter().collect();
+    let form = copy.get_dictionary(form_id(&copy)?).map_err(text)?;
+    let fields = references(&copy, form, b"Fields");
+
+    let tree = document.catalog().and_then(|catalog| catalog.get(b"Pages")?.as_reference());
+    let tree = tree.map_err(text)?;
+    for page in &pages {
+        // What a page inherits stays behind with the pages it was inside.
+        for key in [&b"Resources"[..], b"MediaBox", b"CropBox", b"Rotate"] {
+            if let Some(value) = inherited(&copy, *page, key) {
+                dictionary_mut(&mut copy, *page)?.set(key, value);
+            }
+        }
+        let page = dictionary_mut(&mut copy, *page)?;
+        page.set("Parent", tree);
+        // Its place in the outline for screen readers, which the copy doesn't bring along.
+        page.remove(b"StructParents");
     }
-    remove_active_parts(&mut document)?;
-    // What nothing refers to any more, such as the XFA copy of the form.
-    document.prune_objects();
-    let options = SaveOptions::builder()
-        .use_object_streams(true)
-        .use_xref_streams(true)
-        .build();
-    let mut filled = Vec::new();
-    document
-        .save_with_options(&mut filled, options)
-        .map_err(|error| format!("the PDF can't be written: {error}"))?;
-    Ok(filled)
+    document.max_id = copy.max_id;
+    document.objects.extend(copy.objects);
+    append(document, tree, "Kids", &pages)?;
+    let count = document.get_pages().len();
+    let count = i64::try_from(count).map_err(text)?;
+    dictionary_mut(document, tree)?.set("Count", count);
+
+    // The copy's fields have the same names as the first one's, so they go inside another.
+    let kids = fields.iter().copied().map(Object::Reference).collect();
+    let holder = document.add_object(Dictionary::from_iter([
+        ("T", Object::string_literal(format!("Copy {number}"))),
+        ("Kids", Object::Array(kids)),
+    ]));
+    for field in fields {
+        dictionary_mut(document, field)?.set("Parent", holder);
+    }
+    let form = form_id(document)?;
+    append(document, form, "Fields", &[holder])
+}
+
+/// Adds references to the end of an array.
+fn append(document: &mut Document, id: ObjectId, key: &str, new: &[ObjectId]) -> Result<(), String> {
+    let list = document.get_dictionary(id).map_err(text)?;
+    let mut list = references(document, list, key.as_bytes());
+    list.extend(new);
+    let list: Vec<Object> = list.into_iter().map(Object::Reference).collect();
+    dictionary_mut(document, id)?.set(key, list);
+    Ok(())
 }
 
 fn load(pdf: &[u8]) -> Result<Document, String> {
@@ -468,7 +535,9 @@ fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
 
     let pages: Vec<ObjectId> = document.page_iter().collect();
     for page in pages {
-        let mut resources = inherited(document, page, b"Resources").unwrap_or_default();
+        let resources = inherited(document, page, b"Resources");
+        let resources = resources.as_ref().and_then(|found| found.as_dict().ok());
+        let mut resources = resources.cloned().unwrap_or_default();
         let fonts = resources.get(b"Font");
         let fonts = fonts.and_then(|fonts| resolve(document, fonts).as_dict());
         let mut fonts = fonts.cloned().unwrap_or_default();
@@ -491,13 +560,13 @@ fn stamp_pages(document: &mut Document, words: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// A page's own dictionary under this key, or the one it inherits.
-fn inherited(document: &Document, page: ObjectId, key: &[u8]) -> Option<Dictionary> {
+/// A page's own value under this key, or the one it inherits.
+fn inherited(document: &Document, page: ObjectId, key: &[u8]) -> Option<Object> {
     const DEEPEST: usize = 32;
     let mut at = document.get_dictionary(page).ok()?;
     for _ in 0..DEEPEST {
         if let Ok(found) = at.get(key) {
-            return resolve(document, found).as_dict().ok().cloned();
+            return Some(resolve(document, found).clone());
         }
         at = resolve(document, at.get(b"Parent").ok()?).as_dict().ok()?;
     }

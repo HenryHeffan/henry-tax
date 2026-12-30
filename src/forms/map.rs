@@ -5,6 +5,11 @@
 //!
 //! A form that we can't fill in yet has a map with no lines and no PDF. It is there so that a return
 //! that needs it can say so.
+//!
+//! A form can also have records, each a copy of one item in a list, such as a W-2. When there are more
+//! items than one copy of the form has records, there are more copies.
+
+use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
@@ -16,12 +21,40 @@ pub struct FormMap {
     /// The yes or no fact that says whether the return needs this form. Without one, it always does.
     pub needed_if: Option<String>,
     pub lines: Vec<Line>,
+    pub records: Option<Records>,
     /// Facts about the return that this form doesn't show.
     #[serde(default)]
     pub unplaced: Vec<Unplaced>,
     /// What the user must fill in.
     #[serde(default)]
     pub by_hand: Vec<ByHand>,
+}
+
+/// The part of a form that repeats for each item of a list.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Records {
+    /// The list, such as `w2s`.
+    pub list: String,
+    /// Only an item with a row like this gets a record.
+    pub having: Option<Pick>,
+    /// How many records one copy of the form has.
+    pub per_copy: usize,
+    /// Facts about an item, and about the rows in it.
+    pub lines: Vec<Line>,
+    /// Facts about an item that a record doesn't show.
+    #[serde(default)]
+    pub unplaced: Vec<Unplaced>,
+    /// What the user must fill in on each record. `{whose}` stands for the person whose it is.
+    pub by_hand: String,
+}
+
+/// Picks the rows whose code is one of these.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pick {
+    pub fact: String,
+    pub codes: Vec<String>,
 }
 
 /// One fact, and where it goes.
@@ -45,6 +78,20 @@ pub struct Line {
     /// For a box to mark: its name in the PDF, because one field can have several boxes.
     #[serde(rename = "box")]
     pub mark: Option<String>,
+    /// For a code: what the form calls each one. Without this, it is written as it is.
+    pub words: Option<BTreeMap<String, String>>,
+    /// The most characters the field takes, if a value could have more.
+    pub longest: Option<usize>,
+    /// For the rows in a record: only these.
+    pub only: Option<Pick>,
+    /// For the rows in a record: all but these.
+    pub except: Option<Pick>,
+    /// For the rows in a record: the ones that don't fit go on in another record.
+    #[serde(default)]
+    pub goes_on: bool,
+    /// For a record: write it again on each record that the item goes on in.
+    #[serde(default)]
+    pub again: bool,
 }
 
 /// Names of fields in the PDF.
@@ -53,7 +100,10 @@ pub struct Line {
 pub enum Place {
     One(String),
     /// For a fact about the items of a list: the field in each row, from the top.
+    /// In a record, the field in each of a copy's records.
     Rows(Vec<String>),
+    /// For a fact about the rows in an item: the fields in each of a copy's records.
+    RowsInRecords(Vec<Vec<String>>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -61,7 +111,10 @@ pub enum Place {
 pub enum Format {
     /// Whole dollars, without commas. Refuses cents and negative amounts.
     Dollars,
+    /// Text, or a code.
     Text,
+    /// The digits of a number that is written with hyphens.
+    Digits,
     /// A date, as `mmddyyyy`.
     Date,
     /// A mark in a box.
@@ -100,10 +153,24 @@ impl FormMap {
         serde_json::from_str(json).map_err(|error| error.to_string())
     }
 
+    /// Whether it says how to fill in a PDF.
+    #[cfg(feature = "pdf")]
+    pub fn has_lines(&self) -> bool {
+        !self.lines.is_empty() || self.records.is_some()
+    }
+
     /// The facts it shows, and the one it tests to see whether the form is needed.
     #[cfg(feature = "lint")]
     pub fn facts(self) -> impl Iterator<Item = String> {
+        let records = self.records.into_iter();
+        let in_records = records.flat_map(|records| {
+            let picks = records.lines.iter().flat_map(|line| [&line.only, &line.except]);
+            let picks = picks.chain([&records.having]).flatten();
+            let picks: Vec<_> = picks.map(|pick| pick.fact.clone()).collect();
+            let shown = records.lines.into_iter().map(|line| line.fact);
+            shown.chain(picks)
+        });
         let shown = self.lines.into_iter().map(|line| line.fact);
-        shown.chain(self.needed_if)
+        shown.chain(in_records).chain(self.needed_if)
     }
 }

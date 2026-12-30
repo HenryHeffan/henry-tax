@@ -95,7 +95,7 @@ impl FormStatus {
                 }),
             },
             problems: placed.problems.clone(),
-            by_hand: (form.by_hand().iter())
+            by_hand: (placed.by_hand.iter())
                 .map(|line| ByHand {
                     label: line.label.clone(),
                     what: line.what.clone(),

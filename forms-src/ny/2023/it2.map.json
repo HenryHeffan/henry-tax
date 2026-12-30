@@ -2,7 +2,31 @@
   "title": "Form IT-2",
   "needed_if": "ny.needs.it2",
   "lines": [],
-  "by_hand": [
-    {"label": "The whole form", "what": "We can't fill in this form yet. Copy every W-2 onto it, and attach it."}
-  ]
+  "records": {
+    "list": "w2s",
+    "per_copy": 2,
+    "lines": [
+      {"label": "b", "fact": "facts.w2s.employer_ein", "field": ["Page 1 Zone 9", "Page 1 Zone 127"], "format": "digits", "longest": 9, "again": true},
+      {"label": "1", "fact": "facts.w2s.wages", "field": ["Page 1 Zone 24", "Page 1 Zone 142"], "format": "dollars", "blank_if_zero": true},
+      {"label": "8", "fact": "facts.w2s.allocated_tips", "field": ["Page 1 Zone 27", "Page 1 Zone 145"], "format": "dollars", "blank_if_zero": true},
+      {"label": "10", "fact": "facts.w2s.dependent_care_benefits", "field": ["Page 1 Zone 30", "Page 1 Zone 148"], "format": "dollars", "blank_if_zero": true},
+      {"label": "11", "fact": "facts.w2s.nonqualified_plans", "field": ["Page 1 Zone 33", "Page 1 Zone 151"], "format": "dollars", "blank_if_zero": true},
+      {"label": "12, amount", "fact": "facts.w2s.coded.amount", "field": [["Page 1 Zone 36", "Page 1 Zone 41", "Page 1 Zone 44", "Page 1 Zone 47"], ["Page 1 Zone 154", "Page 1 Zone 159", "Page 1 Zone 164", "Page 1 Zone 169"]], "format": "dollars", "goes_on": true},
+      {"label": "12, code", "fact": "facts.w2s.coded.code", "field": [["Page 1 Zone 39", "Page 1 Zone 50", "Page 1 Zone 52", "Page 1 Zone 54"], ["Page 1 Zone 157", "Page 1 Zone 162", "Page 1 Zone 167", "Page 1 Zone 172"]], "format": "text", "goes_on": true},
+      {"label": "13, Statutory employee", "fact": "facts.w2s.statutory_employee", "field": ["Page 1 Zone 76", "Page 1 Zone 194"], "format": "check", "when": true, "box": "Yes"},
+      {"label": "13, Retirement plan", "fact": "facts.w2s.retirement_plan", "field": ["Page 1 Zone 78", "Page 1 Zone 196"], "format": "check", "when": true, "box": "Yes"},
+      {"label": "13, Third-party sick pay", "fact": "facts.w2s.third_party_sick_pay", "field": ["Page 1 Zone 80", "Page 1 Zone 198"], "format": "check", "when": true, "box": "Yes"},
+      {"label": "14, amount", "fact": "facts.w2s.other.amount", "field": [["Page 1 Zone 56", "Page 1 Zone 59", "Page 1 Zone 62", "Page 1 Zone 71"], ["Page 1 Zone 174", "Page 1 Zone 179", "Page 1 Zone 182", "Page 1 Zone 185"]], "format": "dollars", "goes_on": true},
+      {"label": "14, description", "fact": "facts.w2s.other.label", "field": [["Page 1 Zone 65", "Page 1 Zone 67", "Page 1 Zone 69", "Page 1 Zone 74"], ["Page 1 Zone 177", "Page 1 Zone 190", "Page 1 Zone 192", "Page 1 Zone 188"]], "format": "text", "longest": 20, "goes_on": true},
+      {"label": "16a", "fact": "facts.w2s.states.wages", "field": [["Page 1 Zone 87"], ["Page 1 Zone 205"]], "format": "dollars", "only": {"fact": "facts.w2s.states.state", "codes": ["NY"]}, "blank_if_zero": true},
+      {"label": "17a", "fact": "facts.w2s.states.withheld", "field": [["Page 1 Zone 90"], ["Page 1 Zone 208"]], "format": "dollars", "only": {"fact": "facts.w2s.states.state", "codes": ["NY"]}, "blank_if_zero": true},
+      {"label": "15b", "fact": "facts.w2s.states.state", "field": [["Page 1 Zone 94"], ["Page 1 Zone 212"]], "format": "text", "except": {"fact": "facts.w2s.states.state", "codes": ["NY"]}},
+      {"label": "16b", "fact": "facts.w2s.states.wages", "field": [["Page 1 Zone 96"], ["Page 1 Zone 214"]], "format": "dollars", "except": {"fact": "facts.w2s.states.state", "codes": ["NY"]}},
+      {"label": "17b", "fact": "facts.w2s.states.withheld", "field": [["Page 1 Zone 99"], ["Page 1 Zone 217"]], "format": "dollars", "except": {"fact": "facts.w2s.states.state", "codes": ["NY"]}},
+      {"label": "18", "fact": "facts.w2s.localities.wages", "field": [["Page 1 Zone 104", "Page 1 Zone 107"], ["Page 1 Zone 222", "Page 1 Zone 225"]], "format": "dollars", "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
+      {"label": "19", "fact": "facts.w2s.localities.withheld", "field": [["Page 1 Zone 111", "Page 1 Zone 114"], ["Page 1 Zone 229", "Page 1 Zone 232"]], "format": "dollars", "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}},
+      {"label": "20", "fact": "facts.w2s.localities.place", "field": [["Page 1 Zone 118", "Page 1 Zone 120"], ["Page 1 Zone 236", "Page 1 Zone 238"]], "format": "text", "words": {"NewYorkCity": "NYC", "Yonkers": "Yonkers"}, "only": {"fact": "facts.w2s.localities.place", "codes": ["NewYorkCity", "Yonkers"]}}
+    ],
+    "by_hand": "Box a, the Social Security number of {whose}. Box c, the employer\u2019s name and address. If this is from a Form W-2c, mark the Corrected box"
+  }
 }
