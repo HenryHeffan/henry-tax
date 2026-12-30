@@ -206,3 +206,55 @@ fn a_year_comparison_lists_only_what_differs() {
         "{error:?}"
     );
 }
+
+#[test]
+fn the_real_rules_are_used() {
+    // They have no facts yet, so the bake sale means nothing to them.
+    let report = run(CASE);
+    assert_eq!(report.id, "bake-sale");
+    assert!(
+        report
+            .failures
+            .iter()
+            .any(|line| line.contains("there is no fact `town.costs`"))
+    );
+    let problems = compare(CASE, 2024).unwrap_err();
+    assert!(
+        problems[0].starts_with("in 2025, household"),
+        "{problems:?}"
+    );
+    assert!(
+        schema(2025)
+            .unwrap()
+            .contains("A henry-tax return for 2025")
+    );
+    assert!(schema(1999).is_err());
+}
+
+#[test]
+fn every_kind_of_evidence_needs_a_source() {
+    let source = "\"source\": \"Invented rules for a bake sale, not tax law\",";
+    for evidence in ["official", "blind-worked", "other-engine"] {
+        let case = CASE.replace("blind-worked", evidence);
+        assert!(run_with(&case, rules).broken.is_empty(), "{evidence}");
+        let report = run_with(&case.replace(source, ""), rules);
+        assert_eq!(report.broken.len(), 1, "{evidence}: {report:?}");
+        assert!(report.broken[0].starts_with("needs a `source`"));
+    }
+    // Spaces don't count as an answer.
+    let report = with("\"the test author\"", "\"  \"");
+    assert!(
+        report
+            .broken
+            .contains(&"`worked_by` must be text".to_owned()),
+        "{report:?}"
+    );
+}
+
+#[test]
+fn a_blocked_result_is_not_a_test_of_the_rule() {
+    let expected: Vec<_> = expects(CASE).into_iter().map(|(_, fact)| fact).collect();
+    assert!(expected.contains(&"town.costs".to_owned()));
+    // The case only expects this to be unsupported.
+    assert!(!expected.contains(&"town.postage_refund".to_owned()));
+}
