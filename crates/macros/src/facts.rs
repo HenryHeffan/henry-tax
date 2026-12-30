@@ -234,6 +234,8 @@ struct Output {
     outside: TokenStream,
     /// The `INFO` of every fact.
     infos: Vec<TokenStream>,
+    /// A `ListInfo` for this list and each one inside it.
+    lists: Vec<TokenStream>,
 }
 
 impl Nested {
@@ -276,6 +278,19 @@ impl Nested {
             }
         });
         output.add(&complete, &inside, &prefix, parent);
+        // Only an outermost list says whose its items are, in the constant written beside this.
+        let owner = if outer.is_none() {
+            quote!(BELONGS_TO)
+        } else {
+            quote!(None)
+        };
+        output.lists.push(quote! {
+            crate::engine::ListInfo {
+                scope: #scope,
+                complete: <super::#inside Complete as crate::engine::Fact>::KEY,
+                belongs_to: #owner,
+            }
+        });
         for field in &self.fields.facts {
             types.extend(field.define());
             output.add(field, &inside, &prefix, &scope);
@@ -334,10 +349,13 @@ pub fn list(input: TokenStream) -> Result<TokenStream> {
         &quote!(),
         &mut first,
     );
-    let infos = &first.infos;
+    let (infos, lists) = (&first.infos, &first.lists);
     let extra = quote! {
         /// Every fact in this list and the lists inside it.
         pub const FACTS: &[crate::engine::FactInfo] = &[#(#infos),*];
+
+        /// This list and the lists inside it.
+        pub const LISTS: &[crate::engine::ListInfo] = &[#(#lists),*];
 
         /// The fact that says which person an item belongs to.
         pub const BELONGS_TO: Option<crate::engine::FactKey> = #owner;

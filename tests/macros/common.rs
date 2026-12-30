@@ -4,32 +4,32 @@
 #[path = "../../src/engine/mod.rs"]
 pub mod engine;
 
-pub mod facts {
+pub mod sale {
     use crate::engine::{Dependent, EntityId, Money, Return, facts, list};
 
     facts! {
-        facts, scope = Return {
-            /// Total income.
-            income: Money,
+        sale, scope = Return {
+            /// What is left at the end.
+            profit: Money,
             /// Whether something unusual happened.
             unusual: bool,
         }
     }
 
     facts! {
-        facts.dependent, scope = Dependent {
+        sale.helper, scope = Dependent {
             /// Money they earned.
             earned: Money,
         }
     }
 
     list! {
-        /// One Form W-2.
-        facts.w2s, belongs_to = owner {
+        /// One tray.
+        sale.trays, belongs_to = owner {
             /// Whose it is.
             owner: EntityId,
-            /// Wages.
-            wages: Money,
+            /// What it sold for.
+            takings: Money,
             /// Tips.
             tips: Money,
         }

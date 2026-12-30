@@ -2,7 +2,7 @@ error: `applies_if` is missing. Name the yes-or-no fact that detects this, so th
   --> tests/macros/wrong_unsupported.rs:11:1
    |
 11 | / unsupported! {
-12 | |     fact = Income,
+12 | |     fact = Profit,
 13 | |     years = 2023..,
 14 | |     otherwise = Money::ZERO,
 15 | |     effect = MayOverpay,

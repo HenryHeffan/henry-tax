@@ -2,20 +2,20 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::w2s::{Tips, Wages};
-use facts::{Income, W2s};
+use sale::trays::{Tips, Takings};
+use sale::{Profit, Trays};
 
-#[rule(fact = Income, scope = Return, years = 2023.., cite = "Sample")]
-fn income(w2s: List<W2s, Wages>) -> Eval<Money> {
-    w2s.sum(Wages)
+#[rule(fact = Profit, scope = Return, years = 2023.., cite = "Sample")]
+fn profit(trays: List<Trays, Takings>) -> Eval<Money> {
+    trays.sum(Takings)
 }
 
 choice! {
     /// The smallest possible choice.
-    facts.which, scope = Return { This, That }
+    sale.which, scope = Return { This, That }
 }
 
 fn main() {}

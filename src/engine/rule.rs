@@ -2,6 +2,7 @@
 
 use super::blocked::{Blocked, Effect, Eval, Gap};
 use super::fact::{Fact, FactKey, FactRef, Scope, Subject};
+use super::param::ParamInfo;
 use super::value::{FactValue, Value};
 
 /// The tax years something applies to. `last` is `None` until the law changes.
@@ -27,6 +28,8 @@ pub struct Rule {
     pub basis: Basis,
     /// What each parameter of the rule reads.
     pub inputs: &'static [&'static [Read]],
+    /// The yearly numbers that each parameter of the rule reads.
+    pub params: &'static [&'static [ParamInfo]],
     pub run: fn(&dyn Source, &Subject) -> Eval<Value>,
 }
 
@@ -93,12 +96,14 @@ pub const fn check_scope(rule: Scope, fact: Scope) {
 
 /// Where rules get facts from. The evaluator implements this.
 pub trait Source {
+    fn year(&self) -> u16;
+
     /// The value of one fact, or what blocks it.
     fn value(&self, fact: &FactRef) -> Eval<Value>;
 
     /// The one thing of this scope at or above a subject, such as the W-2 that holds a state row,
-    /// or the return that a person is on.
-    fn above(&self, subject: &Subject, scope: Scope) -> Eval<Subject>;
+    /// or the return that a person is on. `None` if there isn't one.
+    fn above(&self, subject: &Subject, scope: Scope) -> Eval<Option<Subject>>;
 
     /// Everything of this scope below a subject, such as the W-2s of the people on a return.
     fn below(&self, subject: &Subject, scope: Scope) -> Found;
@@ -115,10 +120,11 @@ pub struct Found {
 #[diagnostic::on_unimplemented(
     message = "a rule can't take `{Self}`",
     label = "not a rule input",
-    note = "a rule reads facts through `In<fact>` or `List<list, (field, field)>`"
+    note = "a rule reads `In<fact>`, `List<list, (field, field)>` or `Param<number>`"
 )]
 pub trait Input: Sized {
     const READS: &'static [Read];
+    const PARAMS: &'static [ParamInfo] = &[];
 
     fn read(source: &dyn Source, subject: &Subject) -> Self;
 }
@@ -146,7 +152,13 @@ impl<F: Fact> Input for In<F> {
 }
 
 pub(super) fn read_value<F: Fact>(source: &dyn Source, subject: &Subject) -> Eval<Value> {
-    let owner = source.above(subject, F::SCOPE)?;
+    let Some(owner) = source.above(subject, F::SCOPE)? else {
+        return Err(Blocked::unsupported(Gap {
+            fact: FactRef::unchecked(F::KEY, subject.clone()),
+            reason: "this belongs to someone who isn't on a return",
+            effect: Effect::Unclear,
+        }));
+    };
     match FactRef::new::<F>(owner) {
         Some(fact) => source.value(&fact),
         None => Err(our_mistake::<F>(subject)),

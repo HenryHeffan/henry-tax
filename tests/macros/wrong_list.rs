@@ -2,16 +2,16 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::w2s::{Tips, Wages};
-use facts::{Income, W2s};
+use sale::trays::{Tips, Takings};
+use sale::{Profit, Trays};
 
 mod too_deep {
     crate::engine::list! {
         /// One thing.
-        facts.things {
+        sale.things {
             /// Inside it.
             inner: {
                 /// Inside that.
@@ -24,7 +24,7 @@ mod too_deep {
 mod no_owner {
     crate::engine::list! {
         /// One thing.
-        facts.things, belongs_to = owner {
+        sale.things, belongs_to = owner {
             /// Its name.
             name: String,
         }

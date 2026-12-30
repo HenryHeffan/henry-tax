@@ -2,34 +2,34 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::w2s::{Tips, Wages};
-use facts::{Income, W2s};
+use sale::trays::{Tips, Takings};
+use sale::{Profit, Trays};
 
 mod undescribed {
     crate::engine::facts! {
-        us, scope = crate::engine::Return {
-            agi: crate::engine::Money,
+        town, scope = crate::engine::Return {
+            fee: crate::engine::Money,
         }
     }
 }
 
 mod badly_named {
     crate::engine::facts! {
-        us, scope = crate::engine::Return {
-            /// Adjusted gross income.
-            AGI: crate::engine::Money,
+        town, scope = crate::engine::Return {
+            /// What it costs.
+            FEE: crate::engine::Money,
         }
     }
 }
 
 mod floating {
     crate::engine::facts! {
-        us, scope = crate::engine::Return {
-            /// Adjusted gross income.
-            agi: f64,
+        town, scope = crate::engine::Return {
+            /// What it costs.
+            fee: f64,
         }
     }
 }

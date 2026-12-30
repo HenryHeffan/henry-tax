@@ -2,14 +2,14 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::w2s::{Tips, Wages};
-use facts::{Income, W2s};
+use sale::trays::{Tips, Takings};
+use sale::{Profit, Trays};
 
 unsupported! {
-    fact = Income,
+    fact = Profit,
     years = 2023..,
     otherwise = Money::ZERO,
     effect = MayOverpay,

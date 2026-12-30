@@ -2,15 +2,15 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::w2s::{Tips, Wages};
-use facts::{Income, W2s};
+use sale::trays::{Tips, Takings};
+use sale::{Profit, Trays};
 
-#[rule(fact = Income, scope = Return, years = 2023.., cite = "Sample")]
-fn income(wages: In<Wages>) -> Eval<Money> {
-    wages.get()
+#[rule(fact = Profit, scope = Return, years = 2023.., cite = "Sample")]
+fn profit(takings: In<Takings>) -> Eval<Money> {
+    takings.get()
 }
 
 fn main() {}

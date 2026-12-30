@@ -1,5 +1,5 @@
 error: `cite` is missing. Name the section of the official source that this rule follows
   --> tests/macros/wrong_no_citation.rs:12:4
    |
-12 | fn income(w2s: List<W2s, Wages>) -> Eval<Money> {
+12 | fn profit(trays: List<Trays, Takings>) -> Eval<Money> {
    |    ^^^^^^

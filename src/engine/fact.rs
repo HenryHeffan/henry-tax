@@ -268,6 +268,21 @@ impl Subject {
     }
 }
 
+impl fmt::Display for Subject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Household => f.write_str("household"),
+            Self::Return(id) => write!(f, "return {}", id.0),
+            Self::Person(id) => write!(f, "person {}", id.0),
+            Self::Dependent(id) => write!(f, "dependent {}", id.0),
+            Self::Item(item) => {
+                f.write_str(item.list.0)?;
+                item.ids.iter().try_for_each(|id| write!(f, "/{}", id.0))
+            }
+        }
+    }
+}
+
 /// One fact about one subject, such as the birth date of `p1`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct FactRef {
@@ -294,6 +309,12 @@ impl FactRef {
 
     pub fn subject(&self) -> &Subject {
         &self.subject
+    }
+}
+
+impl fmt::Display for FactRef {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} of {}", self.key, self.subject)
     }
 }
 

@@ -51,7 +51,7 @@ pub fn rule(about: TokenStream, function: TokenStream) -> Result<TokenStream> {
         }
     }
     if inputs.is_empty() {
-        let message = "a rule needs at least one input. Yearly numbers belong in params/";
+        let message = "a rule needs at least one input. Declare yearly numbers with `params!`";
         return Err(Error::new(span, message));
     }
     let ReturnType::Type(_, returns) = &function.sig.output else {
@@ -82,6 +82,7 @@ pub fn rule(about: TokenStream, function: TokenStream) -> Result<TokenStream> {
         years: &years,
         basis: quote!(crate::engine::Basis::Cite(#cite)),
         inputs: quote!(&[#(<#inputs as crate::engine::Input>::READS),*]),
+        params: quote!(&[#(<#inputs as crate::engine::Input>::PARAMS),*]),
         body,
     }))
 }
@@ -145,6 +146,7 @@ pub fn unsupported(input: TokenStream) -> Result<TokenStream> {
             }
         },
         inputs: quote!(&[<crate::engine::In<#applies_if> as crate::engine::Input>::READS]),
+        params: quote!(&[]),
         body: quote! {
             crate::engine::run_unsupported::<#fact, #applies_if>(
                 source, subject, #otherwise, #reason, #effect,
@@ -161,6 +163,7 @@ struct Constant<'a> {
     years: &'a Years,
     basis: TokenStream,
     inputs: TokenStream,
+    params: TokenStream,
     body: TokenStream,
 }
 
@@ -173,10 +176,13 @@ fn constant(parts: &Constant) -> TokenStream {
         years,
         basis,
         inputs,
+        params,
         body,
     } = parts;
     let years = years.tokens();
     let text = name.to_string();
+    // Uppercase, so that another rule here can still have an input with the same name.
+    let constant = Ident::new(&text.to_uppercase(), name.span());
     let same_scope = quote_spanned! {fact.span()=>
         const _: () = crate::engine::check_scope(#scope, <#fact as crate::engine::Fact>::SCOPE);
     };
@@ -184,8 +190,7 @@ fn constant(parts: &Constant) -> TokenStream {
         const _: () = crate::engine::check_reads(#scope, #inputs);
     };
     quote! {
-        #[allow(non_upper_case_globals)]
-        #vis const #name: crate::engine::Rule = {
+        #vis const #constant: crate::engine::Rule = {
             #same_scope
             #can_read
             fn run(
@@ -201,6 +206,7 @@ fn constant(parts: &Constant) -> TokenStream {
                 years: #years,
                 basis: #basis,
                 inputs: #inputs,
+                params: #params,
                 run,
             }
         };

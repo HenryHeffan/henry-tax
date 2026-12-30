@@ -1,8 +1,8 @@
 error: a choice needs at least two options
-  --> tests/macros/wrong_choice.rs:13:15
+  --> tests/macros/wrong_choice.rs:13:14
    |
-13 |         facts.only, scope = crate::engine::Return { This }
-   |               ^^^^
+13 |         sale.only, scope = crate::engine::Return { This }
+   |              ^^^^
 
 error: start the name with its namespace, as in `facts.which`
   --> tests/macros/wrong_choice.rs:20:9
@@ -11,13 +11,13 @@ error: start the name with its namespace, as in `facts.which`
    |         ^^^^^
 
 error: `This` is listed twice
-  --> tests/macros/wrong_choice.rs:27:60
+  --> tests/macros/wrong_choice.rs:27:59
    |
-27 |         facts.which, scope = crate::engine::Return { This, This }
-   |                                                            ^^^^
+27 |         sale.which, scope = crate::engine::Return { This, This }
+   |                                                           ^^^^
 
-error: `agi` is declared twice
+error: `fee` is declared twice
   --> tests/macros/wrong_choice.rs:37:13
    |
-37 |             agi: crate::engine::Money,
+37 |             fee: crate::engine::Money,
    |             ^^^

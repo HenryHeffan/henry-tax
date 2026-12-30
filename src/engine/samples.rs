@@ -1,452 +1,514 @@
 //! Sample rules in the real syntax, for gate 0, and tests that run them.
 //!
-//! They show how rules read. They are not the project's tax rules: those are written from the
-//! sources by a rule writer, and checked by someone else.
+//! The rules are for an invented bake sale, so that nobody mistakes them for tax law. `sale` holds
+//! what we are told, `town` the town's rules, and `club` the rules of a club that reads the town's
+//! facts. The engine's own words stay: a return is a stall, a dependent is a helper, and a list
+//! holds trays.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::*;
 
-mod facts {
-    use crate::engine::{Dependent, EntityId, Money, Return, choice, codes, facts, list};
+mod evaluation;
+mod ruleset;
+
+mod sale {
+    use crate::engine::{
+        Dependent, EntityId, Fact, Household, ListInfo, Module, Money, Return, Scope, choice,
+        codes, facts, list,
+    };
 
     facts! {
-        facts, scope = Return {
-            /// Whether anyone on this return paid income tax to a foreign country.
-            paid_foreign_tax: bool,
+        sale, scope = Return {
+            /// Whether this stall sold anything by post.
+            sold_by_post: bool,
         }
     }
 
     choice! {
-        /// How this return is filed.
-        facts.filing_status, scope = Return {
-            Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
+        /// How big the stall is.
+        sale.stall_size, scope = Return {
+            Small, DoubleWidth, Medium, Large, Corner,
         }
     }
 
     codes! {
-        /// Some of the codes in box 12 of Form W-2.
-        W2Code { D, Q, W, II: 2024.., TP: 2026.. }
+        /// The stickers a tray can have.
+        Sticker { G, N, V, GF: 2024.., EF: 2026.. }
     }
 
     codes! {
-        /// Some of the states.
-        UsState { GA, MA, NY }
+        /// The days of the sale.
+        Day { Fri, Sat, Sun }
     }
 
     list! {
-        /// One Form W-2, copied as printed.
-        facts.w2s, belongs_to = owner {
-            /// Whose W-2 it is.
-            #[paper("a")]
-            owner: EntityId,
-            /// The employer's identification number.
-            #[paper("b")]
-            employer_ein: String,
-            /// Wages, tips and other compensation.
+        /// One tray, copied from its card.
+        sale.trays, belongs_to = owner {
+            /// Who baked it.
             #[paper("1")]
-            wages: Money,
-            /// Social Security tax withheld.
+            owner: EntityId,
+            /// What it tastes of.
+            #[paper("2")]
+            flavor: String,
+            /// What it sold for.
+            #[paper("3")]
+            takings: Money,
+            /// What the ingredients cost.
             #[paper("4")]
-            social_security_withheld: Money,
-            /// Whether the statutory employee box is checked.
-            #[paper("13")]
-            statutory_employee: bool,
-            /// One amount with a code.
-            #[paper("12")]
-            coded: {
-                /// The code, which gives the amount its meaning.
-                code: W2Code,
-                /// The amount beside the code.
+            ingredients: Money,
+            /// Whether it was given away.
+            #[paper("5")]
+            given_away: bool,
+            /// One extra charge, with its sticker.
+            #[paper("6")]
+            extras: {
+                /// The sticker, which says what the charge is for.
+                code: Sticker,
+                /// The amount beside the sticker.
                 amount: Money,
             },
-            /// Something the employer chose to report.
-            #[paper(2023..=2025 => "14", 2026.. => "14a")]
+            /// Something the baker chose to add.
+            #[paper(2023..=2025 => "7", 2026.. => "7a")]
             other: {
-                /// The label the employer printed.
+                /// The label the baker wrote.
                 label: String,
                 /// The amount beside the label.
                 amount: Money,
             },
-            /// One state's wages and tax.
-            #[paper("15 to 17")]
-            states: {
-                /// The state.
-                state: UsState,
-                /// The wages that state counts.
-                wages: Money,
-                /// The state income tax withheld.
-                withheld: Money,
+            /// One day's sales.
+            #[paper("8 to 10")]
+            sales: {
+                /// The day.
+                day: Day,
+                /// What was sold that day.
+                takings: Money,
+                /// Tips left that day.
+                spent: Money,
             },
         }
     }
 
     facts! {
-        facts.dependent, scope = Dependent {
-            /// Whether they are related to you in one of the ways that count.
-            relationship: bool,
-            /// Whether they lived with you for more than half the year.
-            lived_with_you: bool,
+        sale.helpers, scope = Household {
+            /// Whether every helper is listed.
+            complete: bool,
+        }
+    }
+
+    pub const MODULE: Module = Module {
+        facts: &[
+            FACTS,
+            helper::FACTS,
+            helpers::FACTS,
+            trays::FACTS,
+            &[StallSize::INFO],
+        ],
+        lists: &[
+            trays::LISTS,
+            &[ListInfo {
+                scope: Scope::Dependent,
+                complete: helpers::Complete::KEY,
+                belongs_to: None,
+            }],
+        ],
+        rules: &[],
+    };
+
+    facts! {
+        sale.helper, scope = Dependent {
+            /// Whether they wore an apron.
+            wore_apron: bool,
+            /// Whether they stayed all day.
+            stayed_all_day: bool,
         }
     }
 }
 
-mod us {
+mod town {
     use std::num::NonZeroU32;
 
-    use super::facts::w2s::coded::{Amount, Code};
-    use super::facts::w2s::{EmployerEin, SocialSecurityWithheld, StatutoryEmployee, Wages};
-    use super::facts::{self, FilingStatus, W2Code, W2s};
+    use super::sale::trays::extras::{Amount, Code};
+    use super::sale::trays::{Flavor, GivenAway, Ingredients, Takings};
+    use super::sale::{self, StallSize, Sticker, Trays};
     use crate::engine::{
-        Dependent, Eval, In, List, Money, Person, Return, RoundTo, Rounding, Rule, all_of, facts,
-        read_all, rule, unsupported,
+        Brackets, Dependent, Eval, In, List, Module, Money, Param, Person, Return, RoundTo,
+        Rounding, Rule, all_of, facts, params, read_all, rule, unsupported,
     };
 
     facts! {
-        us, scope = Return {
-            /// Wages from every W-2 that count as wages on the return.
-            wages_from_w2s: Money,
-            /// Everything subtracted from income.
-            total_deductions: Money,
-            /// Income that is taxed.
-            taxable_income: Money,
-            /// The credit for tax paid to a foreign country.
-            foreign_tax_credit: Money,
-            /// Social Security tax withheld above the yearly limit, for everyone on the return.
-            excess_social_security: Money,
+        town, scope = Return {
+            /// Takings from every tray that was sold.
+            takings_from_trays: Money,
+            /// What the stall pays to take part.
+            costs: Money,
+            /// The town's share of the profit.
+            town_share: Money,
+            /// How many helpers count as full helpers.
+            full_helpers: u32,
+            /// Takings after costs.
+            profit: Money,
+            /// What the town pays back for postage.
+            postage_refund: Money,
+            /// What the town pays back for ingredients, for everyone on the stall.
+            ingredients_refund: Money,
         }
     }
 
     facts! {
-        us.person, scope = Person {
-            /// Nontaxable combat pay.
-            combat_pay: Money,
-            /// The most that any one employer withheld for Social Security.
-            most_from_one_employer: Money,
+        town.person, scope = Person {
+            /// What was charged extra for nuts.
+            nut_charges: Money,
+            /// The most spent on ingredients for any one flavor.
+            most_on_one_flavor: Money,
         }
     }
 
     facts! {
-        us.dependent, scope = Dependent {
-            /// Whether they pass every test that this sample checks.
+        town.helper, scope = Dependent {
+            /// Whether they count as a full helper.
             qualifies: bool,
         }
     }
 
+    params! {
+        sample, from = "src/engine/samples", years = 2023..=2025 {
+            /// What a pitch costs.
+            pitch_fee: Money by StallSize,
+            /// The town's share of each slice of the profit.
+            share_rates: Brackets by StallSize,
+            /// A charge for electricity, which started in 2025.
+            power_fee: Money in 2025..,
+        }
+    }
+
+    // A yearly number that depends on the size of the stall.
+    #[rule(fact = Costs, scope = Return, years = 2023..=2024, cite = "Sample")]
+    pub fn costs_v2023(amount: Param<PitchFee>, size: In<StallSize>) -> Eval<Money> {
+        let (amount, size) = read_all!(amount, size)?;
+        Ok(amount(size))
+    }
+
+    // A rule that changed: 2025 adds a charge.
+    #[rule(fact = Costs, scope = Return, years = 2025.., cite = "Sample")]
+    fn costs_v2025(
+        amount: Param<PitchFee>,
+        extra: Param<PowerFee>,
+        size: In<StallSize>,
+    ) -> Eval<Money> {
+        let (amount, extra, size) = read_all!(amount, extra, size)?;
+        Ok(amount(size) + extra)
+    }
+
+    // Rates that apply to slices of an amount.
+    #[rule(fact = TownShare, scope = Return, years = 2023.., cite = "Sample")]
+    pub fn town_share(
+        rates: Param<ShareRates>,
+        size: In<StallSize>,
+        profit: In<Profit>,
+    ) -> Eval<Money> {
+        let (rates, size, profit) = read_all!(rates, size, profit)?;
+        let rates: Brackets = rates(size);
+        Ok(rates.tax(profit).round(RoundTo::Dollar, Rounding::HalfUp))
+    }
+
     // A total over a list.
     #[rule(
-        fact = WagesFromW2s,
+        fact = TakingsFromTrays,
         scope = Return,
         years = 2023..,
-        cite = "Form 1040 instructions, Line 1a; Were You a Statutory Employee?",
+        cite = "Sample, with a longer citation",
     )]
-    fn wages_from_w2s(w2s: List<W2s, (Wages, StatutoryEmployee)>) -> Eval<Money> {
-        let total = w2s.only(StatutoryEmployee, |yes| !yes).sum(Wages)?;
+    fn takings_from_trays(trays: List<Trays, (Takings, GivenAway)>) -> Eval<Money> {
+        let total = trays.only(GivenAway, |yes| !yes).sum(Takings)?;
         Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
     }
 
-    // A calculation, and a law that changed. The change here is invented.
-    #[rule(fact = TaxableIncome, scope = Return, years = 2023..=2024, cite = "Sample")]
-    fn taxable_income_v2023(
-        wages: In<WagesFromW2s>,
-        deductions: In<TotalDeductions>,
-    ) -> Eval<Money> {
-        let (wages, deductions) = read_all!(wages, deductions)?;
-        Ok((wages - deductions).max(Money::ZERO))
+    // A calculation.
+    #[rule(fact = Profit, scope = Return, years = 2023.., cite = "Sample")]
+    fn profit(takings: In<TakingsFromTrays>, costs: In<Costs>) -> Eval<Money> {
+        let (takings, costs) = read_all!(takings, costs)?;
+        Ok((takings - costs).max(Money::ZERO))
     }
 
-    #[rule(fact = TaxableIncome, scope = Return, years = 2025.., cite = "Sample")]
-    fn taxable_income_v2025(
-        wages: In<WagesFromW2s>,
-        deductions: In<TotalDeductions>,
-        status: In<FilingStatus>,
-    ) -> Eval<Money> {
-        let (wages, deductions, status) = read_all!(wages, deductions, status)?;
-        let extra = match status {
-            FilingStatus::MarriedJoint | FilingStatus::SurvivingSpouse => Money::dollars(200),
-            FilingStatus::Single
-            | FilingStatus::MarriedSeparate
-            | FilingStatus::HeadOfHousehold => Money::dollars(100),
-        };
-        Ok((wages - deductions - extra).max(Money::ZERO))
-    }
-
-    // One box 12 code.
+    // One of the stickers.
     #[rule(
-        fact = person::CombatPay,
+        fact = person::NutCharges,
         scope = Person,
         years = 2023..,
-        cite = "Form W-2 instructions, Box 12, Code Q",
+        cite = "Sample",
     )]
-    fn combat_pay(coded: List<facts::w2s::Coded, (Code, Amount)>) -> Eval<Money> {
-        coded.only(Code, |code| code == W2Code::Q).sum(Amount)
+    fn nut_charges(extras: List<sale::trays::Extras, (Code, Amount)>) -> Eval<Money> {
+        extras.only(Code, |code| code == Sticker::N).sum(Amount)
     }
 
-    // Groups, because one employer can issue two W-2s.
-    #[rule(fact = person::MostFromOneEmployer, scope = Person, years = 2023.., cite = "Sample")]
-    fn most_from_one_employer(
-        w2s: List<W2s, (EmployerEin, SocialSecurityWithheld)>,
-    ) -> Eval<Money> {
-        let employers = w2s.by(EmployerEin).sum(SocialSecurityWithheld)?;
-        Ok(employers.into_values().max().unwrap_or(Money::ZERO))
+    // Groups, because one baker can bring two trays of a flavor.
+    #[rule(fact = person::MostOnOneFlavor, scope = Person, years = 2023.., cite = "Sample")]
+    fn most_on_one_flavor(trays: List<Trays, (Flavor, Ingredients)>) -> Eval<Money> {
+        let flavors = trays.by(Flavor).sum(Ingredients)?;
+        Ok(flavors.into_values().max().unwrap_or(Money::ZERO))
     }
 
-    // A return that adds up a result for each person on it.
-    #[rule(fact = ExcessSocialSecurity, scope = Return, years = 2023.., cite = "Sample")]
-    fn excess_social_security(people: List<Person, person::MostFromOneEmployer>) -> Eval<Money> {
+    // A stall that adds up a result for each person on it.
+    #[rule(fact = IngredientsRefund, scope = Return, years = 2023.., cite = "Sample")]
+    fn ingredients_refund(people: List<Person, person::MostOnOneFlavor>) -> Eval<Money> {
         const HUNDRED: RoundTo = RoundTo::Dollars(NonZeroU32::MIN.saturating_add(99));
         Ok(people
-            .sum(person::MostFromOneEmployer)?
+            .sum(person::MostOnOneFlavor)?
             .round(HUNDRED, Rounding::Down))
     }
 
     // An eligibility test.
-    #[rule(fact = dependent::Qualifies, scope = Dependent, years = 2023.., cite = "Sample")]
+    #[rule(fact = helper::Qualifies, scope = Dependent, years = 2023.., cite = "Sample")]
     fn qualifies(
-        relationship: In<facts::dependent::Relationship>,
-        lived_with_you: In<facts::dependent::LivedWithYou>,
+        wore_apron: In<sale::helper::WoreApron>,
+        stayed_all_day: In<sale::helper::StayedAllDay>,
     ) -> Eval<bool> {
-        all_of![relationship, lived_with_you]
+        all_of![wore_apron, stayed_all_day]
+    }
+
+    // A count of the helpers who pass.
+    #[rule(fact = FullHelpers, scope = Return, years = 2023.., cite = "Sample")]
+    fn full_helpers(all: List<Dependent, helper::Qualifies>) -> Eval<u32> {
+        let count = all.only(helper::Qualifies, |yes| yes).count()?;
+        Ok(u32::try_from(count).unwrap_or(u32::MAX))
     }
 
     unsupported! {
-        fact = ForeignTaxCredit,
+        fact = PostageRefund,
         years = 2023..,
-        applies_if = facts::PaidForeignTax,
+        applies_if = sale::SoldByPost,
         otherwise = Money::ZERO,
         effect = MayOverpay,
-        reason = "We can't work out the foreign tax credit yet.",
+        reason = "We can't work out postage yet.",
     }
 
-    pub const RULES: &[Rule] = &[
-        wages_from_w2s,
-        taxable_income_v2023,
-        taxable_income_v2025,
-        combat_pay,
-        most_from_one_employer,
-        excess_social_security,
-        qualifies,
-        foreign_tax_credit,
+    const RULES: &[Rule] = &[
+        TAKINGS_FROM_TRAYS,
+        COSTS_V2023,
+        COSTS_V2025,
+        PROFIT,
+        TOWN_SHARE,
+        FULL_HELPERS,
+        NUT_CHARGES,
+        MOST_ON_ONE_FLAVOR,
+        INGREDIENTS_REFUND,
+        QUALIFIES,
+        POSTAGE_REFUND,
     ];
+
+    pub const MODULE: Module = Module {
+        facts: &[FACTS, person::FACTS, helper::FACTS],
+        lists: &[],
+        rules: RULES,
+    };
 }
 
-mod ma {
-    use super::facts::w2s::EmployerEin;
-    use super::facts::w2s::states::{State, Wages};
-    use super::facts::{UsState, W2s, w2s};
-    use crate::engine::{Eval, In, List, Money, Rule, facts, read_all, rule};
+mod club {
+    use super::sale::trays::Flavor;
+    use super::sale::trays::sales;
+    use super::sale::trays::sales::Takings;
+    use super::sale::{Day, Trays, trays};
+    use crate::engine::{Eval, In, List, Module, Money, Rule, facts, read_all, rule};
 
     facts! {
-        ma.w2, scope = W2s {
-            /// The Massachusetts wages on one W-2.
-            wages: Money,
-            /// The employer and Massachusetts wages, as one line of text.
+        club.tray, scope = Trays {
+            /// The Saturday takings from one tray.
+            takings: Money,
+            /// The flavor and Saturday takings, as one line of text.
             line: String,
         }
     }
 
-    // The state rows on one W-2.
-    #[rule(fact = w2::Wages, scope = W2s, years = 2023.., cite = "Sample")]
-    fn wages_on_w2(rows: List<w2s::States, (State, Wages)>) -> Eval<Money> {
-        rows.only(State, |state| state == UsState::MA).sum(Wages)
+    // The days on one tray.
+    #[rule(fact = tray::Takings, scope = Trays, years = 2023.., cite = "Sample")]
+    fn saturday_takings(rows: List<trays::Sales, (sales::Day, Takings)>) -> Eval<Money> {
+        rows.only(sales::Day, |day| day == Day::Sat).sum(Takings)
     }
 
-    // A result for each W-2, which reads another.
-    #[rule(fact = w2::Line, scope = W2s, years = 2023.., cite = "Sample")]
-    fn line(employer: In<EmployerEin>, wages: In<w2::Wages>) -> Eval<String> {
-        let (employer, wages) = read_all!(employer, wages)?;
-        Ok(format!("{employer} {wages}"))
+    // A result for each tray, which reads another.
+    #[rule(fact = tray::Line, scope = Trays, years = 2023.., cite = "Sample")]
+    fn line(flavor: In<Flavor>, takings: In<tray::Takings>) -> Eval<String> {
+        let (flavor, takings) = read_all!(flavor, takings)?;
+        Ok(format!("{flavor} {takings}"))
     }
 
-    pub const RULES: &[Rule] = &[wages_on_w2, line];
+    const RULES: &[Rule] = &[SATURDAY_TAKINGS, LINE];
+
+    pub const MODULE: Module = Module {
+        facts: &[tray::FACTS],
+        lists: &[],
+        rules: RULES,
+    };
 }
 
-/// A stand-in for the evaluator that F4 will build: one return, `r`, holding everyone.
+const MODULES: [Module; 3] = [sale::MODULE, town::MODULE, club::MODULE];
+
+/// An invented household for tests: two people on one stall, `r`, with one helper.
 struct Sample {
     year: u16,
-    facts: BTreeMap<(String, Subject), Value>,
-    items: Vec<Subject>,
+    answers: Answers,
 }
 
 fn id(text: &str) -> EntityId {
     EntityId::new(text).unwrap()
 }
 
-/// `w2s/w1` is a W-2 and `w2s.states/w1/s1` is a row on it. `p1` is a person and `d1` a dependent.
-fn subject(text: &str) -> Subject {
+fn item(text: &str) -> ItemRef {
     let mut parts = text.split('/');
-    let first = parts.next().unwrap();
-    let ids: Vec<_> = parts.map(id).collect();
-    match first {
-        "household" => Subject::Household,
-        "r" => Subject::Return(id("r")),
-        _ if first.starts_with('p') => Subject::Person(id(first)),
-        _ if first.starts_with('d') => Subject::Dependent(id(first)),
-        _ => {
-            let list = ListKey::declared(String::leak(first.to_owned()));
-            Subject::Item(ItemRef::new(list, ids).unwrap())
-        }
+    let list = String::leak(parts.next().unwrap().to_owned());
+    ItemRef::new(ListKey::declared(list), parts.map(id).collect()).unwrap()
+}
+
+/// `trays/t1` is a tray and `trays.sales/t1/s1` is a row on it. `p1` is a person, `d1` a dependent
+/// (a helper) and `r` a return (a stall).
+fn subject(text: &str) -> Subject {
+    match text.chars().next().unwrap() {
+        'h' => Subject::Household,
+        'r' => Subject::Return(id(text)),
+        'p' => Subject::Person(id(text)),
+        'd' => Subject::Dependent(id(text)),
+        _ => Subject::Item(item(text)),
+    }
+}
+
+fn key(text: &str) -> FactKey {
+    FactKey::declared(String::leak(text.to_owned()))
+}
+
+fn joint() -> TaxReturn {
+    TaxReturn {
+        id: id("r"),
+        people: vec![id("p1"), id("p2")],
+        dependents: vec![id("d1")],
     }
 }
 
 impl Sample {
-    /// Two people. The first has two W-2s from one employer, and the second has one.
+    /// Two people. The first has two trays of one flavor, and the second has one.
     fn new() -> Self {
-        let mut sample = Self {
-            year: 2025,
-            facts: BTreeMap::new(),
-            items: Vec::new(),
-        };
-        for item in ["p1", "p2", "d1"] {
-            sample.items.push(subject(item));
+        Self::with_items(|_| {})
+    }
+
+    /// The same, with the items put in another order.
+    fn with_items(arrange: impl Fn(&mut Vec<&str>)) -> Self {
+        let mut sample = Self::empty();
+        let mut items = vec![
+            "trays/t1",
+            "trays/t2",
+            "trays/t3",
+            "trays.sales/t1/s1",
+            "trays.sales/t1/s2",
+            "trays.sales/t2/s1",
+            "trays.extras/t1/c1",
+            "trays.extras/t1/c2",
+            "trays.extras/t3/c1",
+        ];
+        arrange(&mut items);
+        for about in items {
+            sample.answers.add_item(item(about));
         }
-        sample.set("facts.w2s.complete", "household", true);
-        for (w2, owner, employer, wages, withheld) in [
-            ("w1", "p1", "11-1", 1_000, 60),
-            ("w2", "p1", "11-1", 500, 70),
-            ("w3", "p2", "22-2", 300, 90),
+
+        sample.set("sale.trays.complete", "household", true);
+        for (about, owner, flavor, takings, spent) in [
+            ("trays/t1", "p1", "lemon", 1_000, 60),
+            ("trays/t2", "p1", "lemon", 500, 70),
+            ("trays/t3", "p2", "plain", 300, 90),
         ] {
-            let about = format!("w2s/{w2}");
-            sample.items.push(subject(&about));
-            sample.set("facts.w2s.owner", &about, id(owner));
-            sample.set("facts.w2s.employer_ein", &about, employer.to_owned());
-            sample.set("facts.w2s.wages", &about, Money::dollars(wages));
-            sample.set(
-                "facts.w2s.social_security_withheld",
-                &about,
-                Money::dollars(withheld),
-            );
-            sample.set("facts.w2s.statutory_employee", &about, false);
-            sample.set("facts.w2s.states.complete", &about, true);
-            sample.set("facts.w2s.coded.complete", &about, true);
+            sample.set("sale.trays.owner", about, id(owner));
+            sample.set("sale.trays.flavor", about, flavor.to_owned());
+            sample.set("sale.trays.takings", about, Money::dollars(takings));
+            sample.set("sale.trays.ingredients", about, Money::dollars(spent));
+            sample.set("sale.trays.given_away", about, false);
+            sample.set("sale.trays.sales.complete", about, true);
+            sample.set("sale.trays.extras.complete", about, true);
         }
-        for (row, state, wages) in [
-            ("w1/s1", "MA", 600),
-            ("w1/s2", "NY", 400),
-            ("w2/s1", "MA", 500),
+        for (about, day, takings) in [
+            ("trays.sales/t1/s1", sale::Day::Sat, 600),
+            ("trays.sales/t1/s2", sale::Day::Sun, 400),
+            ("trays.sales/t2/s1", sale::Day::Sat, 500),
         ] {
-            let about = format!("w2s.states/{row}");
-            sample.items.push(subject(&about));
-            let state = facts::UsState::from_value(Value::Code(state)).unwrap();
-            sample.set("facts.w2s.states.state", &about, state);
-            sample.set("facts.w2s.states.wages", &about, Money::dollars(wages));
+            sample.set("sale.trays.sales.day", about, day);
+            sample.set("sale.trays.sales.takings", about, Money::dollars(takings));
         }
-        for (row, code, amount) in [("w1/c1", "D", 40), ("w1/c2", "Q", 20), ("w3/c1", "Q", 5)] {
-            let about = format!("w2s.coded/{row}");
-            sample.items.push(subject(&about));
-            let code = facts::W2Code::from_value(Value::Code(code)).unwrap();
-            sample.set("facts.w2s.coded.code", &about, code);
-            sample.set("facts.w2s.coded.amount", &about, Money::dollars(amount));
+        for (about, code, amount) in [
+            ("trays.extras/t1/c1", sale::Sticker::G, 40),
+            ("trays.extras/t1/c2", sale::Sticker::N, 20),
+            ("trays.extras/t3/c1", sale::Sticker::N, 5),
+        ] {
+            sample.set("sale.trays.extras.code", about, code);
+            sample.set("sale.trays.extras.amount", about, Money::dollars(amount));
         }
         sample
     }
 
+    /// The people and the return, with nothing answered.
+    fn empty() -> Self {
+        let mut answers = Answers::default();
+        answers.add_person(id("p1"));
+        answers.add_person(id("p2"));
+        answers.add_dependent(id("d1"));
+        answers.add_return(joint());
+        Self {
+            year: 2025,
+            answers,
+        }
+    }
+
+    /// Every fact that the sample rules read.
+    fn complete() -> Self {
+        let mut sample = Self::new();
+        sample.set("sale.stall_size", "r", sale::StallSize::DoubleWidth);
+        sample.set("sale.sold_by_post", "r", false);
+        sample.set("sale.helpers.complete", "household", true);
+        sample.set("sale.helper.wore_apron", "d1", true);
+        sample.set("sale.helper.stayed_all_day", "d1", true);
+        sample
+    }
+
     fn set(&mut self, fact: &str, about: &str, value: impl FactValue) {
-        let key = (fact.to_owned(), subject(about));
-        self.facts.insert(key, value.into_value());
+        self.answers
+            .set_value(key(fact), subject(about), value.into_value());
     }
 
     fn unset(&mut self, fact: &str, about: &str) {
-        let known = self.facts.remove(&(fact.to_owned(), subject(about)));
-        assert!(known.is_some(), "{fact} of {about} was never set");
+        let fact = FactRef::unchecked(key(fact), subject(about));
+        assert!(self.answers.unset(&fact).is_some(), "{fact} was never set");
     }
 
+    fn ruleset(&self) -> Ruleset {
+        Ruleset::new(self.year, &MODULES, &[]).unwrap()
+    }
+
+    /// The value, or the names of what blocks it.
     fn get<F: Fact>(&self, about: &str) -> Result<F::Value, Vec<String>> {
-        let fact = FactRef::new::<F>(subject(about)).unwrap();
-        let value = self.value(&fact).map_err(|blocked| {
-            let missing = blocked.missing_facts().iter().map(FactRef::key);
-            let gaps = blocked.gaps().iter().map(|gap| gap.fact.key());
-            missing
-                .map(|key| key.to_string())
-                .chain(gaps.map(|key| format!("can't do {key}")))
-                .collect::<Vec<_>>()
-        })?;
-        Ok(F::Value::from_value(value).unwrap())
-    }
-
-    fn person_of(&self, item: &ItemRef) -> Eval<Subject> {
-        let list = ListKey::declared("w2s");
-        let w2 = Subject::Item(ItemRef::new(list, item.ids()[..1].to_vec()).unwrap());
-        let owner = self.value(&FactRef::new::<facts::w2s::Owner>(w2).unwrap())?;
-        Ok(Subject::Person(EntityId::from_value(owner).unwrap()))
+        let ruleset = self.ruleset();
+        let evaluation = Evaluation::new(&ruleset, &self.answers).unwrap();
+        evaluation
+            .get::<F>(subject(about))
+            .unwrap()
+            .map_err(|blocked| {
+                let missing = blocked
+                    .missing_facts()
+                    .iter()
+                    .map(|fact| fact.key().to_string());
+                let gaps = blocked.gaps().iter();
+                missing
+                    .chain(gaps.map(|gap| format!("can't do {}", gap.fact.key())))
+                    .collect()
+            })
     }
 }
 
-impl Source for Sample {
-    fn value(&self, fact: &FactRef) -> Eval<Value> {
-        let key = fact.key();
-        if let Some(value) = self.facts.get(&(key.to_string(), fact.subject().clone())) {
-            return Ok(value.clone());
-        }
-        let rule = us::RULES
-            .iter()
-            .chain(ma::RULES)
-            .find(|rule| rule.fact == key && rule.years.contain(self.year));
-        match rule {
-            Some(rule) => (rule.run)(self, fact.subject()),
-            None => Err(Blocked::missing(fact.clone())),
-        }
-    }
-
-    fn above(&self, about: &Subject, scope: Scope) -> Eval<Subject> {
-        match (about, scope) {
-            (_, Scope::Household) => Ok(Subject::Household),
-            (_, Scope::Return) => Ok(subject("r")),
-            (Subject::Item(item), Scope::Person) => self.person_of(item),
-            (Subject::Item(item), Scope::Item(list)) if item.list() != list => {
-                Ok(Subject::Item(item.parent().unwrap()))
-            }
-            _ => Ok(about.clone()),
-        }
-    }
-
-    fn below(&self, about: &Subject, scope: Scope) -> Found {
-        let mut items = Vec::new();
-        let mut blocked = None;
-        let mut check = |complete: Eval<Value>| match complete {
-            Ok(Value::Bool(true)) => {}
-            Ok(_) => panic!("only ever set to true"),
-            Err(more) => blocked = Some(rule::and(blocked.take(), more)),
-        };
-        if let Scope::Item(list) = scope {
-            if !matches!(about, Subject::Item(_)) {
-                check(
-                    self.value(&FactRef::new::<facts::w2s::Complete>(Subject::Household).unwrap()),
-                );
-            }
-            if let Some(outer) = list.parent() {
-                let key =
-                    FactKey::declared(String::leak(format!("facts.{}.complete", list.as_str())));
-                let holders = match about {
-                    Subject::Item(_) => vec![about.clone()],
-                    _ => self.below(about, Scope::Item(outer)).items,
-                };
-                for holder in holders {
-                    check(self.value(&FactRef::unchecked(key, holder)));
-                }
-            }
-        }
-        for item in self.items.iter().filter(|item| item.scope() == scope) {
-            let inside = match (about, item) {
-                (Subject::Item(about), Subject::Item(item)) => item.ids().starts_with(about.ids()),
-                (Subject::Person(_), Subject::Item(item)) => {
-                    self.person_of(item).as_ref() == Ok(about)
-                }
-                _ => true,
-            };
-            if inside {
-                items.push(item.clone());
-            }
-        }
-        Found {
-            items,
-            unfinished: blocked,
-        }
-    }
+/// Reads an input as a rule about `about` would.
+fn read<T: Input, R>(sample: &Sample, about: &str, then: impl Fn(T) -> R) -> R {
+    let ruleset = sample.ruleset();
+    let evaluation = Evaluation::new(&ruleset, &sample.answers).unwrap();
+    then(T::read(&evaluation, &subject(about)))
 }
 
 mod tests {
-    use super::facts::w2s::{Coded, States, coded, states};
+    use super::sale::trays::{Extras, Sales, extras, sales};
     use super::*;
 
     fn missing(facts: &[&str]) -> Vec<String> {
@@ -457,21 +519,21 @@ mod tests {
     fn a_total_over_a_list() {
         let mut sample = Sample::new();
         assert_eq!(
-            sample.get::<us::WagesFromW2s>("r"),
+            sample.get::<town::TakingsFromTrays>("r"),
             Ok(Money::dollars(1_800))
         );
 
         // Cents are added first and the total rounded.
-        sample.set("facts.w2s.wages", "w2s/w1", Money::cents(100_030));
-        sample.set("facts.w2s.wages", "w2s/w2", Money::cents(50_030));
+        sample.set("sale.trays.takings", "trays/t1", Money::cents(100_030));
+        sample.set("sale.trays.takings", "trays/t2", Money::cents(50_030));
         assert_eq!(
-            sample.get::<us::WagesFromW2s>("r"),
+            sample.get::<town::TakingsFromTrays>("r"),
             Ok(Money::dollars(1_801))
         );
 
-        sample.set("facts.w2s.statutory_employee", "w2s/w3", true);
+        sample.set("sale.trays.given_away", "trays/t3", true);
         assert_eq!(
-            sample.get::<us::WagesFromW2s>("r"),
+            sample.get::<town::TakingsFromTrays>("r"),
             Ok(Money::dollars(1_501))
         );
     }
@@ -479,52 +541,55 @@ mod tests {
     #[test]
     fn a_list_reports_only_what_matters() {
         let mut sample = Sample::new();
-        sample.set("facts.w2s.statutory_employee", "w2s/w1", true);
-        sample.unset("facts.w2s.wages", "w2s/w1");
-        // The first W-2 is left out, so its missing wages don't matter.
-        assert_eq!(sample.get::<us::WagesFromW2s>("r"), Ok(Money::dollars(800)));
+        sample.set("sale.trays.given_away", "trays/t1", true);
+        sample.unset("sale.trays.takings", "trays/t1");
+        // The first tray is left out, so its missing takings don't matter.
+        assert_eq!(
+            sample.get::<town::TakingsFromTrays>("r"),
+            Ok(Money::dollars(800))
+        );
 
         // Until we know whether it counts, ask only that.
-        sample.unset("facts.w2s.statutory_employee", "w2s/w1");
-        let expected = missing(&["facts.w2s.statutory_employee"]);
-        assert_eq!(sample.get::<us::WagesFromW2s>("r"), Err(expected));
+        sample.unset("sale.trays.given_away", "trays/t1");
+        let expected = missing(&["sale.trays.given_away"]);
+        assert_eq!(sample.get::<town::TakingsFromTrays>("r"), Err(expected));
 
         // Everything known to be missing is reported together.
-        sample.set("facts.w2s.statutory_employee", "w2s/w1", false);
-        sample.unset("facts.w2s.complete", "household");
-        let expected = missing(&["facts.w2s.complete", "facts.w2s.wages"]);
-        assert_eq!(sample.get::<us::WagesFromW2s>("r"), Err(expected));
+        sample.set("sale.trays.given_away", "trays/t1", false);
+        sample.unset("sale.trays.complete", "household");
+        let expected = missing(&["sale.trays.complete", "sale.trays.takings"]);
+        assert_eq!(sample.get::<town::TakingsFromTrays>("r"), Err(expected));
     }
 
     #[test]
-    fn rows_on_one_document() {
+    fn rows_on_one_tray() {
         let mut sample = Sample::new();
-        let wages = |sample: &Sample, w2| sample.get::<ma::w2::Wages>(w2);
-        assert_eq!(wages(&sample, "w2s/w1"), Ok(Money::dollars(600)));
-        assert_eq!(wages(&sample, "w2s/w2"), Ok(Money::dollars(500)));
-        assert_eq!(wages(&sample, "w2s/w3"), Ok(Money::ZERO));
+        let takings = |sample: &Sample, tray| sample.get::<club::tray::Takings>(tray);
+        assert_eq!(takings(&sample, "trays/t1"), Ok(Money::dollars(600)));
+        assert_eq!(takings(&sample, "trays/t2"), Ok(Money::dollars(500)));
+        assert_eq!(takings(&sample, "trays/t3"), Ok(Money::ZERO));
         assert_eq!(
-            sample.get::<ma::w2::Line>("w2s/w1"),
-            Ok("11-1 600.00".to_owned())
+            sample.get::<club::tray::Line>("trays/t1"),
+            Ok("lemon 600.00".to_owned())
         );
 
-        sample.unset("facts.w2s.states.complete", "w2s/w1");
+        sample.unset("sale.trays.sales.complete", "trays/t1");
         assert_eq!(
-            wages(&sample, "w2s/w1"),
-            Err(missing(&["facts.w2s.states.complete"]))
+            takings(&sample, "trays/t1"),
+            Err(missing(&["sale.trays.sales.complete"]))
         );
-        assert_eq!(wages(&sample, "w2s/w2"), Ok(Money::dollars(500)));
+        assert_eq!(takings(&sample, "trays/t2"), Ok(Money::dollars(500)));
     }
 
     #[test]
     fn a_code_counts_only_for_its_owner() {
         let sample = Sample::new();
         assert_eq!(
-            sample.get::<us::person::CombatPay>("p1"),
+            sample.get::<town::person::NutCharges>("p1"),
             Ok(Money::dollars(20))
         );
         assert_eq!(
-            sample.get::<us::person::CombatPay>("p2"),
+            sample.get::<town::person::NutCharges>("p2"),
             Ok(Money::dollars(5))
         );
     }
@@ -532,55 +597,73 @@ mod tests {
     #[test]
     fn groups_and_people() {
         let mut sample = Sample::new();
-        // Two W-2s from one employer count together: 60 + 70.
-        let most = |sample: &Sample, who| sample.get::<us::person::MostFromOneEmployer>(who);
+        // Two trays of one flavor count together: 60 + 70.
+        let most = |sample: &Sample, who| sample.get::<town::person::MostOnOneFlavor>(who);
         assert_eq!(most(&sample, "p1"), Ok(Money::dollars(130)));
         assert_eq!(most(&sample, "p2"), Ok(Money::dollars(90)));
         // 130 + 90, down to the hundred.
         assert_eq!(
-            sample.get::<us::ExcessSocialSecurity>("r"),
+            sample.get::<town::IngredientsRefund>("r"),
             Ok(Money::dollars(200))
         );
 
-        sample.unset("facts.w2s.employer_ein", "w2s/w1");
-        sample.unset("facts.w2s.social_security_withheld", "w2s/w2");
-        let expected = missing(&[
-            "facts.w2s.employer_ein",
-            "facts.w2s.social_security_withheld",
-        ]);
+        sample.unset("sale.trays.flavor", "trays/t1");
+        sample.unset("sale.trays.ingredients", "trays/t2");
+        let expected = missing(&["sale.trays.flavor", "sale.trays.ingredients"]);
         assert_eq!(most(&sample, "p1"), Err(expected));
     }
 
     #[test]
-    fn a_law_that_changed() {
+    fn yearly_numbers_and_a_rule_that_changed() {
         let mut sample = Sample::new();
-        let taxable = |sample: &Sample| sample.get::<us::TaxableIncome>("r");
-        // The 2025 rule asks for one more fact, and both are reported together.
-        let both = missing(&["facts.filing_status", "us.total_deductions"]);
-        assert_eq!(taxable(&sample), Err(both));
-        sample.set(
-            "facts.filing_status",
-            "r",
-            facts::FilingStatus::MarriedJoint,
-        );
-        sample.set("us.total_deductions", "r", Money::dollars(800));
-        assert_eq!(taxable(&sample), Ok(Money::dollars(800)));
-        sample.set("facts.filing_status", "r", facts::FilingStatus::Single);
-        assert_eq!(taxable(&sample), Ok(Money::dollars(900)));
-        for year in [2023, 2024] {
+        let costs = |sample: &Sample| sample.get::<town::Costs>("r");
+        assert_eq!(costs(&sample), Err(missing(&["sale.stall_size"])));
+        sample.set("sale.stall_size", "r", sale::StallSize::DoubleWidth);
+        // Takings are 1,800 every year. The rates are 10%, then 20% over 500.
+        for (year, cost, profit, town_share) in [
+            (2023, 1_000, 800, 110),
+            (2024, 1_100, 700, 90),
+            (2025, 1_200 + 50, 550, 60),
+        ] {
             sample.year = year;
-            assert_eq!(taxable(&sample), Ok(Money::dollars(1_000)));
+            assert_eq!(costs(&sample), Ok(Money::dollars(cost)));
+            assert_eq!(sample.get::<town::Profit>("r"), Ok(Money::dollars(profit)));
+            assert_eq!(
+                sample.get::<town::TownShare>("r"),
+                Ok(Money::dollars(town_share))
+            );
+        }
+    }
+
+    #[test]
+    fn every_sample_rule_runs_for_all_three_years() {
+        let mut sample = Sample::complete();
+        for year in [2023, 2024, 2025] {
+            sample.year = year;
+            let ruleset = sample.ruleset();
+            let evaluation = Evaluation::new(&ruleset, &sample.answers).unwrap();
+            let rules = town::MODULE.rules.iter().chain(club::MODULE.rules);
+            let rules: Vec<_> = rules.filter(|rule| rule.years.contain(year)).collect();
+            assert_eq!(rules.len(), 12);
+            for rule in rules {
+                let about = match rule.scope {
+                    Scope::Return => "r",
+                    Scope::Person => "p1",
+                    Scope::Dependent => "d1",
+                    _ => "trays/t1",
+                };
+                let fact = FactRef::unchecked(rule.fact, subject(about));
+                assert!(evaluation.value(&fact).is_ok(), "{fact} in {year}");
+                assert!(matches!(evaluation.explain(&fact)[0].by, By::Rule(_)));
+            }
         }
     }
 
     #[test]
     fn an_eligibility_test() {
         let mut sample = Sample::new();
-        let qualifies = |sample: &Sample| sample.get::<us::dependent::Qualifies>("d1");
-        let (first, second) = (
-            "facts.dependent.lived_with_you",
-            "facts.dependent.relationship",
-        );
+        let qualifies = |sample: &Sample| sample.get::<town::helper::Qualifies>("d1");
+        let (first, second) = ("sale.helper.stayed_all_day", "sale.helper.wore_apron");
         assert_eq!(qualifies(&sample), Err(missing(&[first, second])));
         sample.set(second, "d1", true);
         assert_eq!(qualifies(&sample), Err(missing(&[first])));
@@ -595,172 +678,176 @@ mod tests {
     #[test]
     fn something_unsupported() {
         let mut sample = Sample::new();
-        let credit = |sample: &Sample| sample.get::<us::ForeignTaxCredit>("r");
-        assert_eq!(credit(&sample), Err(missing(&["facts.paid_foreign_tax"])));
-        sample.set("facts.paid_foreign_tax", "r", false);
-        assert_eq!(credit(&sample), Ok(Money::ZERO));
-        sample.set("facts.paid_foreign_tax", "r", true);
+        let refund = |sample: &Sample| sample.get::<town::PostageRefund>("r");
+        assert_eq!(refund(&sample), Err(missing(&["sale.sold_by_post"])));
+        sample.set("sale.sold_by_post", "r", false);
+        assert_eq!(refund(&sample), Ok(Money::ZERO));
+        sample.set("sale.sold_by_post", "r", true);
         assert_eq!(
-            credit(&sample),
-            Err(missing(&["can't do us.foreign_tax_credit"]))
+            refund(&sample),
+            Err(missing(&["can't do town.postage_refund"]))
         );
         let Basis::Unsupported {
             applies_if, effect, ..
-        } = us::foreign_tax_credit.basis
+        } = town::POSTAGE_REFUND.basis
         else {
             panic!("not declared as unsupported");
         };
-        assert_eq!(applies_if.as_str(), "facts.paid_foreign_tax");
+        assert_eq!(applies_if.as_str(), "sale.sold_by_post");
         assert_eq!(effect, Effect::MayOverpay);
-    }
-
-    /// Reads a list the way a rule about `about` would.
-    fn read<T: Input>(sample: &Sample, about: &str) -> T {
-        T::read(sample, &subject(about))
     }
 
     #[test]
     fn the_other_list_operations() {
-        type W2s = List<facts::W2s, (facts::w2s::Wages, facts::w2s::StatutoryEmployee)>;
-        use super::facts::w2s::{StatutoryEmployee, Wages};
+        type Trays = List<sale::Trays, (sale::trays::Takings, sale::trays::GivenAway)>;
+        use super::sale::trays::{GivenAway, Takings};
         let mut sample = Sample::new();
-        let list = |sample: &Sample| read::<W2s>(sample, "r");
-        let big = |wages| wages >= Money::dollars(1_000);
-        let positive = |wages| wages > Money::ZERO;
+        let list = |sample: &Sample| read::<Trays, _>(sample, "r", |list| list);
+        let big = |takings| takings >= Money::dollars(1_000);
+        let positive = |takings| takings > Money::ZERO;
 
         assert_eq!(list(&sample).count(), Ok(3));
         assert_eq!(
-            list(&sample).largest(Wages),
+            list(&sample).largest(Takings),
             Ok(Some(Money::dollars(1_000)))
         );
-        assert_eq!(list(&sample).smallest(Wages), Ok(Some(Money::dollars(300))));
         assert_eq!(
-            list(&sample).only(Wages, |_| false).largest(Wages),
+            list(&sample).smallest(Takings),
+            Ok(Some(Money::dollars(300)))
+        );
+        assert_eq!(
+            list(&sample).only(Takings, |_| false).largest(Takings),
             Ok(None)
         );
-        assert_eq!(list(&sample).any(Wages, big), Ok(true));
-        assert_eq!(list(&sample).all(Wages, big), Ok(false));
-        assert_eq!(list(&sample).all(Wages, positive), Ok(true));
+        assert_eq!(list(&sample).any(Takings, big), Ok(true));
+        assert_eq!(list(&sample).all(Takings, big), Ok(false));
+        assert_eq!(list(&sample).all(Takings, positive), Ok(true));
         assert_eq!(
-            list(&sample).any(Wages, |wages| wages == Money::ZERO),
+            list(&sample).any(Takings, |takings| takings == Money::ZERO),
             Ok(false)
         );
 
         // One item settles `any` and `all`, but nothing else can be known.
-        sample.unset("facts.w2s.complete", "household");
-        assert_eq!(list(&sample).any(Wages, big), Ok(true));
-        assert_eq!(list(&sample).all(Wages, big), Ok(false));
-        assert!(list(&sample).all(Wages, positive).is_err());
+        sample.unset("sale.trays.complete", "household");
+        assert_eq!(list(&sample).any(Takings, big), Ok(true));
+        assert_eq!(list(&sample).all(Takings, big), Ok(false));
+        assert!(list(&sample).all(Takings, positive).is_err());
         assert!(list(&sample).count().is_err());
 
         // An item that might not count can't settle anything.
-        sample.set("facts.w2s.complete", "household", true);
-        sample.unset("facts.w2s.statutory_employee", "w2s/w1");
-        let counted = |sample: &Sample| list(sample).only(StatutoryEmployee, |yes| !yes);
-        assert!(counted(&sample).any(Wages, big).is_err());
+        sample.set("sale.trays.complete", "household", true);
+        sample.unset("sale.trays.given_away", "trays/t1");
+        let counted = |sample: &Sample| list(sample).only(GivenAway, |yes| !yes);
+        assert!(counted(&sample).any(Takings, big).is_err());
         assert!(counted(&sample).count().is_err());
     }
 
     #[test]
     fn nested_rows_from_further_up() {
-        type Rows = List<States, (facts::w2s::EmployerEin, states::State, states::Wages)>;
+        type Rows = List<Sales, (sale::trays::Flavor, sales::Day, sales::Takings)>;
         let mut sample = Sample::new();
         let rows = |sample: &Sample| {
-            read::<Rows>(sample, "r").only(states::State, |state| state == facts::UsState::MA)
+            read::<Rows, _>(sample, "r", |list| list).only(sales::Day, |day| day == sale::Day::Sat)
         };
-        assert_eq!(rows(&sample).sum(states::Wages), Ok(Money::dollars(1_100)));
-        // A row can use a box from the form it is on.
-        let by_employer = rows(&sample).by(facts::w2s::EmployerEin).sum(states::Wages);
-        let expected = BTreeMap::from([("11-1".to_owned(), Money::dollars(1_100))]);
-        assert_eq!(by_employer, Ok(expected));
-        // Any W-2 with unfinished rows blocks the total.
-        sample.unset("facts.w2s.states.complete", "w2s/w3");
-        assert!(rows(&sample).sum(states::Wages).is_err());
+        assert_eq!(rows(&sample).sum(sales::Takings), Ok(Money::dollars(1_100)));
+        // A row can use a fact from the tray it is on.
+        let by_flavor = rows(&sample).by(sale::trays::Flavor).sum(sales::Takings);
+        let expected = BTreeMap::from([("lemon".to_owned(), Money::dollars(1_100))]);
+        assert_eq!(by_flavor, Ok(expected));
+        // More trays could mean more rows, but not on a tray we have.
+        sample.unset("sale.trays.complete", "household");
+        let blocked = rows(&sample).sum(sales::Takings).unwrap_err();
+        let expected = FactRef::unchecked(key("sale.trays.complete"), Subject::Household);
+        assert_eq!(blocked.missing_facts(), &BTreeSet::from([expected]));
+        let saturday = sample.get::<club::tray::Takings>("trays/t1");
+        assert_eq!(saturday, Ok(Money::dollars(600)));
+        sample.set("sale.trays.complete", "household", true);
+        // Any tray with unfinished rows blocks the total.
+        sample.unset("sale.trays.sales.complete", "trays/t3");
+        assert!(rows(&sample).sum(sales::Takings).is_err());
     }
 
     #[test]
     fn the_order_of_items_never_matters() {
         let sample = Sample::new();
-        let mut reversed = Sample::new();
-        reversed.items.reverse();
+        let reversed = Sample::with_items(|items| items.reverse());
         assert_eq!(
-            sample.get::<us::WagesFromW2s>("r"),
-            reversed.get::<us::WagesFromW2s>("r")
+            sample.get::<town::TakingsFromTrays>("r"),
+            reversed.get::<town::TakingsFromTrays>("r")
         );
-        type Codes = List<Coded, coded::Amount>;
-        let amounts = |sample| read::<Codes>(sample, "r").sum(coded::Amount);
+        type Codes = List<Extras, extras::Amount>;
+        let amounts = |sample| read::<Codes, _>(sample, "r", |list| list).sum(extras::Amount);
         assert_eq!(amounts(&sample), amounts(&reversed));
     }
 
     #[test]
-    fn a_value_of_the_wrong_kind_stops_the_return() {
-        let mut sample = Sample::new();
-        sample.set("facts.w2s.wages", "w2s/w1", true);
-        assert_eq!(
-            sample.get::<us::WagesFromW2s>("r"),
-            Err(missing(&["can't do facts.w2s.wages"]))
-        );
-    }
-
-    #[test]
     fn what_the_macros_record() {
-        let named = |name| us::RULES.iter().find(|rule| rule.name == name).unwrap();
-        let rule = named("taxable_income_v2023");
-        assert_eq!(rule.name, "taxable_income_v2023");
-        assert_eq!(rule.fact.as_str(), "us.taxable_income");
+        let named = |name| {
+            town::MODULE
+                .rules
+                .iter()
+                .find(|rule| rule.name == name)
+                .unwrap()
+        };
+        let rule = named("costs_v2023");
+        assert_eq!(rule.name, "costs_v2023");
+        assert_eq!(rule.fact.as_str(), "town.costs");
+        let numbers = rule.params.concat();
+        assert_eq!(numbers.len(), 1);
+        assert_eq!(numbers[0].key.as_str(), "sample.pitch_fee");
+        assert_eq!(numbers[0].source(2024), Some("Invented"));
+        assert_eq!(numbers[0].source(2026), None);
+        assert_eq!(town::PARAMS.len(), 3);
         assert_eq!(rule.scope, Scope::Return);
         assert_eq!(rule.basis, Basis::Cite("Sample"));
         assert!(rule.years.contain(2023) && rule.years.contain(2024));
         assert!(!rule.years.contain(2022) && !rule.years.contain(2025));
-        assert!(named("taxable_income_v2025").years.contain(2030));
+        assert!(named("costs_v2025").years.contain(2030));
 
-        let w2s = Scope::Item(ListKey::declared("w2s"));
-        let reads: Vec<_> = named("wages_from_w2s").inputs.concat();
+        let trays = Scope::Item(ListKey::declared("trays"));
+        let reads: Vec<_> = named("takings_from_trays").inputs.concat();
         let read = |fact| Read {
             fact: FactKey::declared(fact),
-            scope: w2s,
-            each: Some(w2s),
+            scope: trays,
+            each: Some(trays),
         };
-        let expected = [
-            read("facts.w2s.wages"),
-            read("facts.w2s.statutory_employee"),
-        ];
+        let expected = [read("sale.trays.takings"), read("sale.trays.given_away")];
         assert_eq!(reads, expected);
 
-        let keys: Vec<_> = facts::w2s::FACTS
+        let keys: Vec<_> = sale::trays::FACTS
             .iter()
             .map(|fact| fact.key.as_str())
             .collect();
         assert_eq!(keys.len(), 16);
-        assert_eq!(keys[0], "facts.w2s.complete");
-        assert!(keys.contains(&"facts.w2s.states.withheld"));
-        assert_eq!(facts::w2s::BELONGS_TO, Some(facts::w2s::Owner::KEY));
-        assert_eq!(facts::w2s::Complete::SCOPE, Scope::Household);
-        assert_eq!(facts::w2s::states::Complete::SCOPE, w2s);
-        assert_eq!(us::person::FACTS.len(), 2);
+        assert_eq!(keys[0], "sale.trays.complete");
+        assert!(keys.contains(&"sale.trays.sales.spent"));
+        assert_eq!(sale::trays::BELONGS_TO, Some(sale::trays::Owner::KEY));
+        assert_eq!(sale::trays::Complete::SCOPE, Scope::Household);
+        assert_eq!(sale::trays::sales::Complete::SCOPE, trays);
+        assert_eq!(town::person::FACTS.len(), 2);
 
-        let wages = facts::w2s::Wages::INFO;
-        assert_eq!(wages.about, "Wages, tips and other compensation.");
-        assert_eq!(wages.paper[0].1, "1");
-        assert!(wages.paper[0].0.contain(2023));
+        let takings = sale::trays::Takings::INFO;
+        assert_eq!(takings.about, "What it sold for.");
+        assert_eq!(takings.paper[0].1, "3");
+        assert!(takings.paper[0].0.contain(2023));
         let label = |year| {
-            facts::w2s::other::PAPER
+            sale::trays::other::PAPER
                 .iter()
                 .find(|(years, _)| years.contain(year))
         };
-        assert_eq!(label(2025).map(|(_, label)| *label), Some("14"));
-        assert_eq!(label(2026).map(|(_, label)| *label), Some("14a"));
+        assert_eq!(label(2025).map(|(_, label)| *label), Some("7"));
+        assert_eq!(label(2026).map(|(_, label)| *label), Some("7a"));
 
-        assert!(facts::FilingStatus::INFO.choice && !wages.choice);
+        assert!(sale::StallSize::INFO.choice && !takings.choice);
         assert_eq!(
-            facts::FilingStatus::MarriedJoint.into_value(),
-            Value::Code("married_joint")
+            sale::StallSize::DoubleWidth.into_value(),
+            Value::Code("double_width")
         );
-        let Kind::Code(codes) = facts::W2Code::KIND else {
+        let Kind::Code(codes) = sale::Sticker::KIND else {
             panic!("not a set of codes");
         };
-        let ii = codes.iter().find(|code| code.text == "II").unwrap();
-        assert!(!ii.years.contain(2023) && ii.years.contain(2024));
+        let gluten_free = codes.iter().find(|code| code.text == "GF").unwrap();
+        assert!(!gluten_free.years.contain(2023) && gluten_free.years.contain(2024));
     }
 
     #[test]
@@ -769,6 +856,6 @@ mod tests {
         assert_eq!(bool::BLANK, Some(false));
         // There is no sensible meaning for these.
         assert_eq!(String::BLANK, None);
-        assert_eq!(facts::UsState::BLANK, None);
+        assert_eq!(sale::Day::BLANK, None);
     }
 }

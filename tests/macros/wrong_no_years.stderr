@@ -1,5 +1,5 @@
 error: `years` is missing. Say which tax years this covers, as in `years = 2018..`
   --> tests/macros/wrong_no_years.rs:12:4
    |
-12 | fn income(w2s: List<W2s, Wages>) -> Eval<Money> {
+12 | fn profit(trays: List<Trays, Takings>) -> Eval<Money> {
    |    ^^^^^^

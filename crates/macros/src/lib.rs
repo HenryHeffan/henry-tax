@@ -5,6 +5,8 @@
 
 mod codes;
 mod facts;
+mod json;
+mod params;
 mod parse;
 mod rule;
 
@@ -17,7 +19,7 @@ use proc_macro::TokenStream;
 /// fn taxable_income(agi: In<us::Agi>, deductions: In<us::TotalDeductions>) -> Eval<Money> {
 /// ```
 ///
-/// This makes a `Rule` constant with the function's name.
+/// This makes a `Rule` constant with the function's name in capitals, here `TAXABLE_INCOME`.
 #[proc_macro_attribute]
 pub fn rule(about: TokenStream, function: TokenStream) -> TokenStream {
     finish(rule::rule(about.into(), function.into()))
@@ -36,7 +38,7 @@ pub fn rule(about: TokenStream, function: TokenStream) -> TokenStream {
 /// }
 /// ```
 ///
-/// This makes a `Rule` constant with the fact's name, here `foreign_tax_credit`.
+/// This makes a `Rule` constant with the fact's name in capitals, here `FOREIGN_TAX_CREDIT`.
 #[proc_macro]
 pub fn unsupported(input: TokenStream) -> TokenStream {
     finish(rule::unsupported(input.into()))
@@ -89,6 +91,26 @@ pub fn facts(input: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn list(input: TokenStream) -> TokenStream {
     finish(facts::list(input.into()))
+}
+
+/// Declares yearly numbers, which are read from `<from>/<year>.json` when the project builds.
+///
+/// ```ignore
+/// params! {
+///     us, from = "params/us", years = 2023..=2025 {
+///         /// The basic standard deduction.
+///         standard_deduction: Money by FilingStatus,
+///         /// A limit that started in 2025.
+///         car_loan_limit: Money in 2025..,
+///     }
+/// }
+/// ```
+///
+/// A rule reads one with `Param<StandardDeduction>`. A number that is missing, has no source or
+/// would be floating point stops the build.
+#[proc_macro]
+pub fn params(input: TokenStream) -> TokenStream {
+    finish(params::params(input.into()))
 }
 
 /// Declares a closed set of codes printed on a document, and the years each can appear.

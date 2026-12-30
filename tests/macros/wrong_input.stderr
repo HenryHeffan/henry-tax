@@ -1,15 +1,15 @@
 error[E0277]: a rule can't take `money::Money`
-  --> tests/macros/wrong_input.rs:12:18
+  --> tests/macros/wrong_input.rs:12:20
    |
-12 | fn income(wages: Money) -> Eval<Money> {
-   |                  ^^^^^ not a rule input
+12 | fn profit(takings: Money) -> Eval<Money> {
+   |                    ^^^^^ not a rule input
    |
 help: the trait `Input` is not implemented for `money::Money`
   --> tests/macros/../../src/engine/money.rs
    |
    | pub struct Money {
    | ^^^^^^^^^^^^^^^^
-   = note: a rule reads facts through `In<fact>` or `List<list, (field, field)>`
+   = note: a rule reads `In<fact>`, `List<list, (field, field)>` or `Param<number>`
 help: the following other types implement trait `Input`
   --> tests/macros/../../src/engine/list.rs
    |
@@ -20,3 +20,8 @@ help: the following other types implement trait `Input`
    |
    | impl<F: Fact> Input for In<F> {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `In<F>`
+   |
+  ::: tests/macros/../../src/engine/param.rs
+   |
+   | impl<P: Parameter> Input for Param<P> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Param<P>`

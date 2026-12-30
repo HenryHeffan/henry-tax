@@ -1,0 +1,18 @@
+{
+  "pitch_fee": {
+    "source": "Invented",
+    "small": 500,
+    "double_width": 1000,
+    "medium": 500,
+    "large": 750,
+    "corner": 1000
+  },
+  "share_rates": {
+    "source": "Invented",
+    "small": [[0, "0.1"], [250, "0.2"]],
+    "double_width": [[0, "0.1"], [500, "0.2"]],
+    "medium": [[0, "0.1"], [250, "0.2"]],
+    "large": [[0, "0.1"], [400, "0.2"]],
+    "corner": [[0, "0.1"], [500, "0.2"]]
+  }
+}

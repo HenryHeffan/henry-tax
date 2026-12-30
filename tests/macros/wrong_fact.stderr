@@ -1,10 +1,10 @@
-error[E0425]: cannot find type `Incme` in module `facts`
-  --> tests/macros/wrong_fact.rs:11:22
+error[E0425]: cannot find type `Proft` in module `sale`
+  --> tests/macros/wrong_fact.rs:11:21
    |
-11 | #[rule(fact = facts::Incme, scope = Return, years = 2023.., cite = "Sample")]
-   |                      ^^^^^ not found in `facts`
+11 | #[rule(fact = sale::Proft, scope = Return, years = 2023.., cite = "Sample")]
+   |                     ^^^^^ not found in `sale`
    |
-note: similarly named struct `Income` defined here
+note: similarly named struct `Profit` defined here
   --> tests/macros/common.rs
    |
    |     facts! {
@@ -12,5 +12,5 @@ note: similarly named struct `Income` defined here
    = note: this error originates in the macro `facts` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: a struct with a similar name exists
    |
-11 | #[rule(fact = facts::Income, scope = Return, years = 2023.., cite = "Sample")]
+11 | #[rule(fact = sale::Profit, scope = Return, years = 2023.., cite = "Sample")]
    |                         +

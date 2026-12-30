@@ -109,6 +109,12 @@ impl Rate {
         billionths: RATE_ONE,
     };
 
+    pub const fn billionths(billionths: i64) -> Self {
+        Self {
+            billionths: billionths as i128,
+        }
+    }
+
     /// `part / whole`, rounded to a number of decimal places the way a worksheet asks.
     ///
     /// `None` if `whole` is zero, or if there are more than 9 places.

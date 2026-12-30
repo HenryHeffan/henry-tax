@@ -7,7 +7,7 @@
     dead_code,
     unused_imports,
     unused_macros,
-    reason = "nothing uses the core types until F4"
+    reason = "no rules use the engine until milestone 1"
 )]
 mod engine;
 mod facts;

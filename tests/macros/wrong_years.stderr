@@ -1,5 +1,5 @@
 error: write `..=` before the last year, so that it's clearly included
   --> tests/macros/wrong_years.rs:11:51
    |
-11 | #[rule(fact = Income, scope = Return, years = 2023..2025, cite = "Sample")]
+11 | #[rule(fact = Profit, scope = Return, years = 2023..2025, cite = "Sample")]
    |                                                   ^

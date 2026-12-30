@@ -84,7 +84,7 @@ The engine is Rust and the interview is TypeScript, joined by WebAssembly. Rust 
 | Engine, rules, optimizer, forms | Rust, one Cargo workspace | Strict types, WebAssembly target |
 | Interview | TypeScript, React, Vite | Large contributor pool, quick iteration |
 | Engine to browser | `wasm-bindgen` with generated TypeScript types | No hand-written duplicate types |
-| Yearly numbers | TOML files, checked when the project builds | Easy to review and compare, and allows comments |
+| Yearly numbers, form maps and sign-offs | JSON files, checked when the project builds | One strict format for all our data, the same as test cases and saved returns |
 | Test cases and saved returns | JSON, checked against a schema generated from the fact declarations | One format and one reader for both. Nothing is guessed from how a value looks |
 | Rust tests | `cargo nextest`, `proptest`, `insta`, `trybuild` | Fast runs, random inputs, saved results, macro errors |
 | Test quality | `cargo-mutants`, `cargo-llvm-cov` | Shows whether tests would notice a wrong rule |
@@ -196,10 +196,10 @@ crates/
   command/         the henry-tax command and MCP server, using only the public library
   cli/             developer tool for this repository, never published
 xtask/             repository checks, including which namespace may use which
-params/us/2025.toml      rates and limits, one file per year
+params/us/2025.json      rates and limits, one file per year
 forms-src/us/2025/       official PDFs and field maps
 cases/us/2025/           test cases with expected answers
-review/us/2025.toml      yearly sign-off for every rule
+review/us/2025.json      yearly sign-off for every rule
 sources/                 list of official documents and hashes
 oracles/                 Python comparison scripts
 examples/                programs that use the library
@@ -217,7 +217,7 @@ A rule is a pure function that turns some facts into one new fact. The examples 
 | --- | --- | --- |
 | World fact | Birth date, W-2 wages, months lived together | The user or an import |
 | Choice | Joint or separate, standard or itemized | The user, helped by the optimizer |
-| Parameter | Standard deduction amount | A yearly TOML file |
+| Parameter | Standard deduction amount | A yearly JSON file |
 | Derived fact | Adjusted gross income | Exactly one rule per year |
 
 ### Who a fact belongs to
@@ -423,19 +423,36 @@ Share the small tests, not the conclusion. The earned income credit reuses the a
 
 ### Parameters
 
-```toml
-# params/us/2025.toml
-[standard_deduction]
-source = "IR-2025-103"
-single = 15750
-married_joint = 31500
-married_separate = 15750
-head_of_household = 23625
+In `params/us/2025.json`, with one status left out for length:
+
+```json
+{
+  "standard_deduction": {
+    "source": "IR-2025-103",
+    "single": 15750,
+    "married_joint": 31500,
+    "married_separate": 15750,
+    "head_of_household": 23625
+  }
+}
 ```
 
-Write rates and amounts with cents in quotes, such as `"0.0765"`. TOML reads an unquoted `0.0765` as floating point, so the loader rejects it. Amounts in whole dollars need no quotes.
+```rust
+params! {
+    us, from = "params/us", years = 2023..=2025 {
+        /// The basic standard deduction.
+        standard_deduction: Money by FilingStatus,
+        /// A limit that started in 2025.
+        car_loan_limit: Money in 2025..,
+    }
+}
+```
 
-Each table has a source. A number missing for a year stops the build, and there is no fallback to the year before.
+A rule reads one with `Param<StandardDeduction>`, like any other input. The files are read while compiling, so a mistake in one stops the build, including a filing status with no number. A number is `Money`, `Rate`, `u32` or `Brackets`.
+
+Write rates and amounts with cents in quotes, such as `"0.0765"`. Most programs read an unquoted `0.0765` as floating point, so it is rejected. Amounts in whole dollars need no quotes. JSON has no comments, so an entry can have a `note`. Giving the same key twice is an error.
+
+Each entry has a source. A number missing for a year stops the build, and there is no fallback to the year before.
 
 ### Naming
 
@@ -574,15 +591,22 @@ Refreshing the page or restarting the browser brings the user back to the same s
 
 A form map connects facts to fields for one form and year. It may format, split and place values, but it can’t calculate.
 
-```toml
-# forms-src/us/2025/f1040.map.toml
-[[line]]
-label = "15"
-fact = "us.taxable_income"
-field = "<field name found in the official PDF>"
-format = "dollars"      # an error if the amount has cents
+In `forms-src/us/2025/f1040.map.json`:
+
+```json
+{
+  "lines": [
+    {
+      "label": "15",
+      "fact": "us.taxable_income",
+      "field": "<field name found in the official PDF>",
+      "format": "dollars"
+    }
+  ]
+}
 ```
 
+- The `dollars` format refuses an amount with cents.
 - Fill the agency’s own PDF. Don’t redraw it. Some states require prior approval for computer-generated substitutes, as [Wisconsin](https://www.revenue.wi.gov/Documents/subformreqs.pdf) does. Its page doesn’t say whether filling in the official PDF counts, so each state task must check.
 - A map can repeat for a list, one item per row or per page. Codes and nested rows are placed the same way.
 - Record the source address and hash of every PDF.
@@ -753,7 +777,7 @@ The 1040 schema files need an [e-Services account and an e-file application](htt
 
 ### Every change gets an outcome
 
-Each difference becomes a record in `review/us/2026.changes.toml` with one outcome:
+Each difference becomes a record in `review/us/2026.changes.json` with one outcome:
 
 - **Number:** parameter file updated
 - **Logic:** old rule ended, new version added

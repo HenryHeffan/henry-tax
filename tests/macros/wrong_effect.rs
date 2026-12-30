@@ -2,15 +2,15 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::Income;
+use sale::Profit;
 
 unsupported! {
-    fact = Income,
+    fact = Profit,
     years = 2023..,
-    applies_if = facts::Unusual,
+    applies_if = sale::Unusual,
     otherwise = Money::ZERO,
     effect = MightOverpay,
     reason = "Not built yet.",

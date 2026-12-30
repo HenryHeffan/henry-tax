@@ -2,15 +2,15 @@
 
 #[path = "common.rs"]
 mod common;
-pub use common::{engine, facts};
+pub use common::{engine, sale};
 
 use engine::*;
-use facts::Income;
+use sale::Profit;
 
 mod one_option {
     crate::engine::choice! {
         /// Not much of a choice.
-        facts.only, scope = crate::engine::Return { This }
+        sale.only, scope = crate::engine::Return { This }
     }
 }
 
@@ -24,17 +24,17 @@ mod no_namespace {
 mod repeated {
     crate::engine::choice! {
         /// Which one.
-        facts.which, scope = crate::engine::Return { This, This }
+        sale.which, scope = crate::engine::Return { This, This }
     }
 }
 
 mod repeated_fact {
     crate::engine::facts! {
-        us, scope = crate::engine::Return {
-            /// Adjusted gross income.
-            agi: crate::engine::Money,
+        town, scope = crate::engine::Return {
+            /// What it costs.
+            fee: crate::engine::Money,
             /// The same again.
-            agi: crate::engine::Money,
+            fee: crate::engine::Money,
         }
     }
 }

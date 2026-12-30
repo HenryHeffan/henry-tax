@@ -5,7 +5,7 @@ error: lists can only be nested two deep
    |                 ^^^^^^^^^
 
 error: there is no field called `owner`
-  --> tests/macros/wrong_list.rs:27:36
+  --> tests/macros/wrong_list.rs:27:35
    |
-27 |         facts.things, belongs_to = owner {
-   |                                    ^^^^^
+27 |         sale.things, belongs_to = owner {
+   |                                   ^^^^^

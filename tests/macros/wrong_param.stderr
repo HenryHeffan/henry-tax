@@ -1,0 +1,83 @@
+error[E0277]: `Profit` isn't a yearly number
+  --> tests/macros/wrong_param.rs:11:18
+   |
+11 | fn profit(limit: Param<Profit>) -> Eval<Money> {
+   |                  ^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Parameter` is not implemented for `Profit`
+  --> tests/macros/common.rs
+   |
+   | /     facts! {
+   | |         sale, scope = Return {
+   | |             /// What is left at the end.
+   | |             profit: Money,
+   | |__________________^
+   = note: declare it with `params!`
+help: this trait has no implementations, consider adding one
+  --> tests/macros/../../src/engine/param.rs
+   |
+   | pub trait Parameter {
+   | ^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `param::Param`
+  --> tests/macros/../../src/engine/param.rs
+   |
+   | pub struct Param<P: Parameter>(Eval<P::Value>);
+   |                     ^^^^^^^^^ required by this bound in `Param`
+   = note: this error originates in the macro `facts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `Profit` isn't a yearly number
+  --> tests/macros/wrong_param.rs:11:18
+   |
+11 | fn profit(limit: Param<Profit>) -> Eval<Money> {
+   |                  ^^^^^ unsatisfied trait bound
+   |
+help: the trait `Parameter` is not implemented for `Profit`
+  --> tests/macros/common.rs
+   |
+   | /     facts! {
+   | |         sale, scope = Return {
+   | |             /// What is left at the end.
+   | |             profit: Money,
+   | |__________________^
+   = note: declare it with `params!`
+help: this trait has no implementations, consider adding one
+  --> tests/macros/../../src/engine/param.rs
+   |
+   | pub trait Parameter {
+   | ^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `param::Param`
+  --> tests/macros/../../src/engine/param.rs
+   |
+   | pub struct Param<P: Parameter>(Eval<P::Value>);
+   |                     ^^^^^^^^^ required by this bound in `Param`
+   = note: this error originates in the macro `facts` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `get` exists for struct `param::Param<Profit>`, but its trait bounds were not satisfied
+  --> tests/macros/wrong_param.rs:12:11
+   |
+12 |       limit.get()
+   |             ^^^ method cannot be called on `param::Param<Profit>` due to unsatisfied trait bounds
+   |
+  ::: tests/macros/common.rs
+   |
+   | /     facts! {
+   | |         sale, scope = Return {
+   | |             /// What is left at the end.
+   | |             profit: Money,
+   | |__________________- doesn't satisfy `Profit: Parameter`
+   |
+  ::: tests/macros/../../src/engine/param.rs
+   |
+   |   pub struct Param<P: Parameter>(Eval<P::Value>);
+   |   ------------------------------ method `get` not found for this struct
+   |
+   = note: the following trait bounds were not satisfied:
+           `Profit: Parameter`
+note: the trait `Parameter` must be implemented
+  --> tests/macros/../../src/engine/param.rs
+   |
+   | pub trait Parameter {
+   | ^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `get`, perhaps you need to implement it:
+           candidate #1: `SliceIndex`

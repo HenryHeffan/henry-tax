@@ -1,5 +1,5 @@
 error: this can't be empty
   --> tests/macros/wrong_empty_citation.rs:11:62
    |
-11 | #[rule(fact = Income, scope = Return, years = 2023.., cite = " ")]
+11 | #[rule(fact = Profit, scope = Return, years = 2023.., cite = " ")]
    |                                                              ^^^

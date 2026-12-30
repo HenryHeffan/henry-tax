@@ -49,11 +49,12 @@ These arrive with task F1. Until then, creating them is part of the work.
 
 - A rule is a small pure function that produces one fact. It declares its inputs, scope, years and citation.
 - Name facts for the concept, never the form line: `us.agi`, not `us.form1040_line11`. Two values that can ever differ get two names.
-- Rates and limits go in `params/<jurisdiction>/<year>.toml`, each with a source.
+- Rates and limits go in `params/<jurisdiction>/<year>.json`, each with a source.
 - When the law changes, end the old rule's years and add a new version beside it. Don't test for the year inside a rule.
 - Share a rule only when it is the same law. Similar-looking code in two states stays separate.
 - Follow the official worksheet's order and rounding.
 - Anything we don't handle is declared with `unsupported!` and has a question that detects it.
+- Sample rules that test the engine or macros are about the invented bake sale in `src/engine/samples.rs`, never about tax.
 
 ## Tax sources
 
