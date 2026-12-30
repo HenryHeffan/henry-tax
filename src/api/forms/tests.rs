@@ -175,7 +175,6 @@ fn it_201(
         ("Itemized", "X no"),
         ("Dependent", "X no"),
         ("Foreign_account", "X no"),
-        ("34Deduction", "X Standard"),
     ]);
     expected
 }
@@ -224,12 +223,12 @@ fn a_final_form_is_refused_while_something_is_missing_or_unsupported() {
     let make = |saved: &str, draft| pdf(saved, "f1040", "return/r1", draft, blank(path));
     let ready = saved(TWO_JOBS_2025);
     let missing = ready.replace(r#""blind":false,"#, "");
-    let unsupported = ready.replace(r#""blind":false"#, r#""blind":true"#);
+    let unsupported = ready.replace(r#""someone_died":false"#, r#""someone_died":true"#);
     // Nothing on a form shows this answer, but the result still depends on it.
     let hidden = ready.replace(r#""had_marketplace_insurance":false,"#, "");
     for (changed, list, fact) in [
         (&missing, "missing", "facts.person.blind"),
-        (&unsupported, "unsupported", "us.unhandled.older_or_blind"),
+        (&unsupported, "unsupported", "us.unhandled.someone_died"),
         (&hidden, "missing", "facts.had_marketplace_insurance"),
     ] {
         assert_ne!(*changed, ready);
@@ -331,4 +330,53 @@ fn a_spouse_and_a_whole_form_can_be_left_out() {
     let filed = needed("ny.city.resident");
     assert_eq!((filed.needed, filed.values.len()), (Some(true), 1));
     assert_eq!(needed("us.agi").needed, None);
+}
+
+/// Every amount that a blind-worked case expects is on each line that the map has for it.
+fn check_couple(case: &str, path: &str, map: &str) {
+    let form = path.rsplit('/').next().unwrap();
+    let pdf = pdf(&saved(case), form, "return/r1", false, blank(path)).unwrap();
+    let filled = fields(&pdf).unwrap();
+    let map: Reply = serde_json::from_str(map).unwrap();
+    let case: Reply = serde_json::from_str(case).unwrap();
+    let expected = case["expect"].as_array().unwrap();
+    let mut checked = 0;
+    for line in map["lines"].as_array().unwrap() {
+        let mut same = expected.iter().filter(|e| e["fact"] == line["fact"]);
+        let Some(expected) = same.next().filter(|_| line["format"] == "dollars") else {
+            continue;
+        };
+        let amount = expected["value"].as_str().unwrap();
+        let blank = amount == "0" && line["blank_if_zero"] == true;
+        let expected = (!blank).then(|| Put::Text(amount.into()));
+        let field = line["field"].as_str().unwrap();
+        assert_eq!(filled[field].value, expected, "{path} {}", line["label"]);
+        checked += 1;
+    }
+    assert!(checked > 15, "{path} only had {checked}");
+}
+
+macro_rules! check_couples {
+    ($($case:literal $year:literal)+) => {$(
+        let case = include_str!(concat!("../../../cases/us-ny-", $case, ".json"));
+        check_couple(
+            case,
+            concat!("us/", $year, "/f1040"),
+            include_str!(concat!("../../../forms-src/us/", $year, "/f1040.map.json")),
+        );
+        check_couple(
+            case,
+            concat!("ny/", $year, "/it201"),
+            include_str!(concat!("../../../forms-src/ny/", $year, "/it201.map.json")),
+        );
+    )+};
+}
+
+#[test]
+fn couples_with_dividends_and_retirement_income() {
+    check_couples! {
+        "2023-retired-couple-iras-and-pensions" "2023"
+        "2024-couple-index-funds" "2024"
+        "2025-retired-couple-dividends" "2025"
+    }
 }

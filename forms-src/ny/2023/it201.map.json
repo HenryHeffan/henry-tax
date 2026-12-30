@@ -8,18 +8,24 @@
     {"label": "A, Married filing separate return", "fact": "facts.filing_status", "field": "Filing_status", "format": "check", "when": "married_separate", "box": "3 Married Filing Seperate Return (enter spouse\u0090s social security number above)"},
     {"label": "A, Head of household", "fact": "facts.filing_status", "field": "Filing_status", "format": "check", "when": "head_of_household", "box": "Head of Household (with qualifying person)"},
     {"label": "A, Qualifying surviving spouse", "fact": "facts.filing_status", "field": "Filing_status", "format": "check", "when": "surviving_spouse", "box": "Qualifying widow(er) with dependent child"},
-    {"label": "B, No", "fact": "facts.itemizes", "field": "Itemized", "format": "check", "when": false, "box": "no"},
-    {"label": "C, Yes", "fact": "facts.person.can_be_claimed", "person": 1, "field": "Dependent", "format": "check", "when": true, "box": "yes"},
-    {"label": "C, No", "fact": "facts.person.can_be_claimed", "person": 1, "field": "Dependent", "format": "check", "when": false, "box": "no"},
+    {"label": "B, Yes", "fact": "us.itemizes", "field": "Itemized", "format": "check", "when": true, "box": "yes"},
+    {"label": "B, No", "fact": "us.itemizes", "field": "Itemized", "format": "check", "when": false, "box": "no"},
+    {"label": "C, Yes", "fact": "us.found.claimed_by_someone", "field": "Dependent", "format": "check", "when": true, "box": "yes"},
+    {"label": "C, No", "fact": "us.found.claimed_by_someone", "field": "Dependent", "format": "check", "when": false, "box": "no"},
     {"label": "D1, No", "fact": "facts.has_foreign_accounts", "field": "Foreign_account", "format": "check", "when": false, "box": "no"},
     {"label": "1", "fact": "us.wages", "field": "Line1", "format": "dollars"},
     {"label": "2", "fact": "us.taxable_interest", "field": "Line2", "format": "dollars", "blank_if_zero": true},
+    {"label": "3", "fact": "us.ordinary_dividends", "field": "Line3", "format": "dollars", "blank_if_zero": true},
+    {"label": "7", "fact": "us.capital_gain_distributions", "field": "Line7", "format": "dollars", "blank_if_zero": true},
+    {"label": "9", "fact": "us.ira_distributions", "field": "Line9", "format": "dollars", "blank_if_zero": true},
+    {"label": "10", "fact": "us.pensions", "field": "Line10", "format": "dollars", "blank_if_zero": true},
     {"label": "17", "fact": "us.total_income", "field": "Line17", "format": "dollars"},
     {"label": "19", "fact": "us.agi", "field": "Line19", "format": "dollars"},
+    {"label": "26", "fact": "ny.government_pensions", "field": "Line26", "format": "dollars", "blank_if_zero": true},
     {"label": "28", "fact": "ny.us_bond_interest", "field": "Line28", "format": "dollars", "blank_if_zero": true},
+    {"label": "29", "fact": "ny.pension_exclusion", "field": "Line29", "format": "dollars", "blank_if_zero": true},
     {"label": "33", "fact": "ny.agi", "field": "Line33", "format": "dollars"},
-    {"label": "34, Standard", "fact": "facts.itemizes", "field": "34Deduction", "format": "check", "when": false, "box": "Standard"},
-    {"label": "34", "fact": "ny.standard_deduction", "field": "Line34", "format": "dollars"},
+    {"label": "34", "fact": "ny.deduction", "field": "Line34", "format": "dollars"},
     {"label": "37", "fact": "ny.taxable_income", "field": "Line37", "format": "dollars"},
     {"label": "38", "fact": "ny.taxable_income", "field": "Line38", "format": "dollars"},
     {"label": "39", "fact": "ny.income_tax", "field": "Line39", "format": "dollars"},
@@ -42,10 +48,15 @@
     {"label": "80", "fact": "ny.amount_owed", "field": "Line80", "format": "dollars", "blank_if_zero": true}
   ],
   "unplaced": [
-    {"fact": "us.other_income", "why": "It mixes lines 3 to 16. Each needs a fact of its own.", "must_be_zero": true},
+    {"fact": "us.other_income", "why": "It mixes lines 4 to 16. Each needs a fact of its own.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "Line 18 also needs their names.", "must_be_zero": true},
     {"fact": "ny.other_changes", "why": "It mixes additions on lines 20 to 23 with subtractions on lines 25 to 31.", "must_be_zero": true},
     {"fact": "ny.refundable_credits", "why": "It mixes lines 63 to 71. Each needs a fact of its own.", "must_be_zero": true},
+    {"fact": "ny.standard_deduction", "why": "It is for line 34."},
+    {"fact": "ny.medical_deduction", "why": "It is for Form IT-196."},
+    {"fact": "ny.union_dues", "why": "It is for Form IT-196."},
+    {"fact": "ny.itemized_before_cuts", "why": "It is for Form IT-196."},
+    {"fact": "ny.itemized_deductions", "why": "It is for Form IT-196."},
     {"fact": "ny.recaptured_benefit", "why": "It is part of the tax on line 39."}
   ],
   "by_hand": [
@@ -56,6 +67,7 @@
     {"label": "Pages 2 to 4", "what": "Your Social Security number at the top of each, and your name on page 3"},
     {"label": "24", "what": "Lines 19 to 23 added together"},
     {"label": "32", "what": "Lines 25 to 31 added together"},
+    {"label": "34", "what": "Mark Standard or Itemized"},
     {"label": "35", "what": "Line 33 less line 34. Leave it blank if that is less than zero"},
     {"label": "43", "what": "Lines 40 to 42 added together"},
     {"label": "46", "what": "Lines 44 and 45 added together"},
@@ -67,6 +79,6 @@
     {"label": "83", "what": "For direct deposit or electronic payment, the bank account"},
     {"label": "Third-party designee", "what": "Yes or No"},
     {"label": "Sign here", "what": "Signature, occupation, date, phone number and email address"},
-    {"label": "Form IT-2", "what": "Copies your W-2s, and is filed instead of them. We can't fill it in yet."}
+    {"label": "Other forms", "what": "We can't fill these in yet: Form IT-2, which copies your W-2s, Form IT-1099-R if state tax was withheld from retirement payments, and Form IT-196 if you itemize"}
   ]
 }
