@@ -1,24 +1,27 @@
 // The official forms, filled in: one file for each government, and how to mail it. The large files
 // behind this only load when it is opened.
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { download } from "./download";
-import type { Address, Filing, FormStatus, Forms, Gap } from "./engine/generated/types";
+import type { About, Address, Filing, FormStatus, Forms, Gap } from "./engine/generated/types";
 import { pdfs } from "./engine/pdfs";
 import { formsDownload, type Loaded } from "./engine/progress";
 import { Download, Progress } from "./Progress";
 import { Reasons } from "./Results";
 import type { Saved } from "./saved";
-import { type Residency, STATE_NAMES, type StateCode } from "./states";
+import { STATE_NAMES, type StateCode } from "./states";
 
 type Props = {
   saved: Saved;
   /** The agencies whose returns someone wants. */
   agencies: readonly string[];
-  /** Where they lived in the tax year, if they have said. */
-  states: Residency | undefined;
+  /** Where they live now, as far as we know. */
+  home: StateCode | undefined;
+  /** Goes to a question. */
+  link: Link;
 };
+type Link = (about: About) => ReactNode;
 
-export function Pdfs({ saved, agencies, states }: Props) {
+export function Pdfs({ saved, agencies, home, link }: Props) {
   const [found, setFound] = useState<{ of: Saved; reply: Forms }>();
   const [problem, setProblem] = useState<string>();
   useEffect(() => {
@@ -53,19 +56,23 @@ export function Pdfs({ saved, agencies, states }: Props) {
         saved={found.of}
         filing={filing}
         forms={forms.filter(({ agency, of, needed }) => agency === filing.agency && of === filing.of && needed !== false)}
-        states={states}
+        home={home}
+        link={link}
       />
     ));
 }
 
-type FilingProps = { saved: Saved; filing: Filing; forms: readonly FormStatus[]; states: Residency | undefined };
+type FilingProps = { saved: Saved; filing: Filing; forms: readonly FormStatus[]; home: StateCode | undefined; link: Link };
 
-function OneFiling({ saved, filing, forms, states }: FilingProps) {
+function OneFiling({ saved, filing, forms, home, link }: FilingProps) {
   const [busy, setBusy] = useState<Loaded>();
   const [problem, setProblem] = useState<string>();
   const { agency, name, ready } = filing;
   const included = forms.filter(({ needed, pdf }) => needed === true && pdf !== null);
+  const missing = new Map<string, About>(forms.flatMap(({ blocked }) => blocked.missing.map((about) => [`${about.fact} ${about.of}`, about])));
   const make = async () => {
+    const answers = missing.size === 1 ? "1 answer" : `${missing.size} answers`;
+    if (missing.size > 0 && !window.confirm(`Your ${name} return still needs ${answers}. A draft leaves those lines blank, and can’t be filed. Download it anyway?`)) return;
     setBusy({ loaded: 0 });
     setProblem(undefined);
     try {
@@ -76,14 +83,22 @@ function OneFiling({ saved, filing, forms, states }: FilingProps) {
     }
     setBusy(undefined);
   };
-  const missing = new Set(forms.flatMap(({ blocked }) => blocked.missing.map(({ fact, of }) => `${fact} ${of}`))).size;
   const gaps = new Map<string, Gap>(forms.flatMap(({ blocked }) => blocked.unsupported.map((gap) => [gap.fact, gap])));
   const problems = forms.flatMap(({ title, problems }) => problems.map((what) => `${title}: ${what}`));
   const byHand = included.filter(({ by_hand }) => by_hand.length > 0);
   return (
     <section className="form" data-agency={agency} aria-labelledby={`filing-${agency}`}>
       <h2 id={`filing-${agency}`}>{name}</h2>
-      {missing > 0 && <p className="waiting">{missing === 1 ? "1 answer" : `${missing} answers`} still needed</p>}
+      {missing.size > 0 && (
+        <>
+          <p className="waiting">{missing.size === 1 ? "1 answer" : `${missing.size} answers`} still needed:</p>
+          <ul className="needed">
+            {[...missing].map(([key, about]) => (
+              <li key={key}>{link(about)}</li>
+            ))}
+          </ul>
+        </>
+      )}
       {gaps.size > 0 && <Reasons gaps={[...gaps.values()]} />}
       {problems.length > 0 && (
         <ul className="reasons">
@@ -124,12 +139,12 @@ function OneFiling({ saved, filing, forms, states }: FilingProps) {
         </details>
       )}
       <h3>How to file it by mail</h3>
-      {ready ? <Steps filing={filing} states={states} /> : <p>The steps and the address will be here once your return is finished.</p>}
+      {ready ? <Steps filing={filing} home={home} /> : <p>The steps and the address will be here once your return is finished.</p>}
     </section>
   );
 }
 
-function Steps({ filing, states }: { filing: Filing; states: Residency | undefined }) {
+function Steps({ filing, home }: { filing: Filing; home: StateCode | undefined }) {
   return (
     <>
       <p>Check every page before you send it. This is an unfinished experiment.</p>
@@ -146,16 +161,16 @@ function Steps({ filing, states }: { filing: Filing; states: Residency | undefin
           </li>
         ))}
       </ol>
-      <Mailing filing={filing} states={states} />
+      <Mailing filing={filing} home={home} />
     </>
   );
 }
 
 /** The address, which for some agencies depends on where someone lives now. */
-function Mailing({ filing: { agency, addresses, address_cite, check, owed }, states }: { filing: Filing; states: Residency | undefined }) {
+function Mailing({ filing: { agency, addresses, address_cite, check, owed }, home: known }: { filing: Filing; home: StateCode | undefined }) {
   const everyone = addresses.find((address) => address.states.length === 0);
-  // Someone who lived in one state probably still does, and the choice is there to be changed.
-  const [home, setHome] = useState<string>(states?.length === 1 ? states[0]! : "");
+  // This can be a guess from where they lived in the tax year, so it is there to be changed.
+  const [home, setHome] = useState<string>(known ?? "");
   const address = everyone ?? addresses.find((address) => address.states.includes(home));
   return (
     <div className="mailing">

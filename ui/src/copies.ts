@@ -1,6 +1,8 @@
 // A return as one file, to keep or to move to another browser. The browser's own cryptography
 // does the work, and nothing leaves the device.
-import type { Saved } from "./saved";
+import type { Description } from "./engine/generated/types";
+import type { Holder, Saved } from "./saved";
+import { PRIVATE } from "./screens";
 import { type Residency, residencyFrom } from "./states";
 
 /** What a file holds. `states` are the ones that someone was a resident of, if they have said. */
@@ -41,8 +43,18 @@ export async function lock(copy: Copy, passphrase: string): Promise<string> {
   return JSON.stringify(file, undefined, 2);
 }
 
-/** The same JSON that the engine reads, for scripts and assistants. */
-export const plain = ({ saved }: Copy) => JSON.stringify(saved, undefined, 2);
+/**
+ * The same JSON that the engine reads, for scripts and assistants. It leaves out names, addresses and
+ * the numbers of people and bank accounts, which nobody needs to work out a tax.
+ */
+export function plain({ saved }: Copy, description: Description): string {
+  const copy = structuredClone(saved);
+  for (const { fact, name, of } of description.facts) {
+    if (!PRIVATE.has(fact)) continue;
+    for (const holder of copy.household[of === "return" ? "returns" : "people"] as Holder[]) delete holder[name];
+  }
+  return JSON.stringify(copy, undefined, 2);
+}
 
 const NOT_OURS = "This isn’t a file that henry-tax made.";
 

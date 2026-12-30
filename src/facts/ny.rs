@@ -19,6 +19,15 @@ facts! {
         /// Everything paid directly for the year. Only matters if anything was paid directly.
         #[ask("How much New York State, New York City and Yonkers income tax did you (and your spouse, if you file jointly) pay directly for this year (0 if none), counting estimated payments (even one made the next January), any of last year's New York refund that you applied to this year, and anything you paid when asking for more time to file?")]
         payments: Money,
+        /// The county of the home at the end of the year. It only goes on the form.
+        #[ask("In which New York county did you live on December 31 (Bronx, Kings for Brooklyn, New York for Manhattan, Queens, or Richmond for Staten Island)?")]
+        county: String,
+        /// The school district of the home at the end of the year. It only goes on the form.
+        #[ask("What is the name of the public school district where you lived on December 31, even if nobody in your home went to school?")]
+        school_district: String,
+        /// The number of that school district. It only goes on the form.
+        #[ask("What is that school district's code number, from the list on New York's website?")]
+        school_district_code: String,
     }
 }
 

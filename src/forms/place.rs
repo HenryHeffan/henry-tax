@@ -7,6 +7,10 @@ use crate::engine::{
     Value,
 };
 
+const FIRST_NAME: &str = "facts.identity.first_name";
+const MIDDLE_INITIAL: &str = "facts.identity.middle_initial";
+const LAST_NAME: &str = "facts.identity.last_name";
+
 /// What goes on a form.
 #[derive(Clone, Debug, Default)]
 pub struct Placed {
@@ -35,7 +39,6 @@ impl FormMap {
         let mut placed = Placed {
             needed: Some(true),
             copies: vec![Vec::new()],
-            by_hand: self.by_hand.clone(),
             ..Placed::default()
         };
         if let Some(fact) = &self.needed_if {
@@ -51,11 +54,24 @@ impl FormMap {
                 return placed;
             }
         }
-        for line in &self.lines {
-            placed.line(filer, line);
+        let people = &filer.tax_return.people;
+        let everyone: Vec<_> = people.iter().cloned().map(Subject::Person).collect();
+        for note in &self.by_hand {
+            if !filer.knows_all(&note.until, &everyone) {
+                placed.by_hand.push(note.clone());
+            }
+        }
+        // How many copies there are depends on the records.
+        for line in self.lines.iter().filter(|line| !line.each_copy) {
+            placed.line(filer, line, 0);
         }
         if let Some(records) = &self.records {
             placed.records(filer, records);
+        }
+        for line in self.lines.iter().filter(|line| line.each_copy) {
+            for copy in 0..placed.copies.len() {
+                placed.line(filer, line, copy);
+            }
         }
         for unplaced in self.unplaced.iter().filter(|fact| fact.must_be_zero) {
             let value = placed.value(filer, "this form", &unplaced.fact, None);
@@ -67,6 +83,56 @@ impl FormMap {
             }
         }
         placed
+    }
+}
+
+impl Filer<'_> {
+    /// A detail that nothing depends on. `None` if it was left out, or is blank.
+    fn detail(&self, fact: &str, subject: &Subject) -> Option<Value> {
+        let fact = FactRef::about(info(self.ruleset, fact)?, subject.clone())?;
+        let value = self.evaluation.result(&fact).ok()?;
+        (!matches!(&value, Value::Text(text) if text.trim().is_empty())).then_some(value)
+    }
+
+    /// Whether all of these are known, about the return and each of these people.
+    fn knows_all(&self, facts: &[String], people: &[Subject]) -> bool {
+        let own = Subject::Return(self.tax_return.id.clone());
+        let known = |fact: &String| match info(self.ruleset, fact).map(|info| info.scope) {
+            Some(Scope::Person) => {
+                let mut people = people.iter();
+                people.len() > 0 && people.all(|person| self.detail(fact, person).is_some())
+            }
+            Some(Scope::Return) => self.detail(fact, &own).is_some(),
+            _ => false,
+        };
+        !facts.is_empty() && facts.iter().all(known)
+    }
+
+    /// Someone's first name and middle initial.
+    fn first_and_middle(&self, person: &Subject) -> Option<String> {
+        let Value::Text(mut name) = self.detail(FIRST_NAME, person)? else {
+            return None;
+        };
+        if let Some(Value::Text(middle)) = self.detail(MIDDLE_INITIAL, person) {
+            name = format!("{} {}", name.trim(), middle.trim());
+        }
+        Some(name)
+    }
+
+    /// The full names of everyone on the return. `None` if any part of one is missing.
+    fn names(&self) -> Option<String> {
+        let people = self.tax_return.people.iter().cloned().map(Subject::Person);
+        let names = people.map(|person| {
+            let Value::Text(last) = self.detail(LAST_NAME, &person)? else {
+                return None;
+            };
+            Some(format!(
+                "{} {}",
+                self.first_and_middle(&person)?,
+                last.trim()
+            ))
+        });
+        Some(names.collect::<Option<Vec<_>>>()?.join(" & "))
     }
 }
 
@@ -122,7 +188,7 @@ impl Placed {
         }
     }
 
-    fn line(&mut self, filer: &Filer, line: &Line) {
+    fn line(&mut self, filer: &Filer, line: &Line, copy: usize) {
         let label = &line.label;
         let field = match &line.field {
             Place::One(field) => field,
@@ -141,9 +207,37 @@ impl Placed {
                 return;
             }
         }
-        if let Some(value) = self.value(filer, label, &line.fact, line.person) {
-            self.put(0, label, line, field, &value);
+        if !line.optional {
+            if let Some(value) = self.value(filer, label, &line.fact, line.person) {
+                self.put(copy, label, line, field, &value);
+            }
+            return;
         }
+        let person = line.person.and_then(|person| {
+            let person = filer.tax_return.people.get(person.checked_sub(1)?)?;
+            Some(Subject::Person(person.clone()))
+        });
+        let subject = person.unwrap_or_else(|| Subject::Return(filer.tax_return.id.clone()));
+        let value = match line.format {
+            Format::Names => filer.names().map(Value::Text),
+            Format::FirstAndMiddle => filer.first_and_middle(&subject).map(Value::Text),
+            _ => filer.detail(&line.fact, &subject),
+        };
+        let Some(value) = value else {
+            return;
+        };
+        if let (Value::Text(text), Some(longest)) = (&value, line.longest)
+            && text.chars().count() > longest
+        {
+            // Such as a long name. It can't be made shorter, but there may be room beside the box.
+            self.by_hand.push(ByHand {
+                label: label.clone(),
+                what: format!("`{text}`, because it is too long for us to fit"),
+                until: Vec::new(),
+            });
+            return;
+        }
+        self.put(copy, label, line, field, &value);
     }
 
     fn rows(&mut self, filer: &Filer, line: &Line, fields: &[String]) {
@@ -234,7 +328,13 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
-            let Some(value) = self.about(filer, &line.fact, item.clone()) else {
+            let value = if line.whose {
+                let owner = filer.evaluation.above(item, Scope::Person).ok().flatten();
+                owner.and_then(|owner| filer.detail(&line.fact, &owner))
+            } else {
+                self.about(filer, &line.fact, item.clone())
+            };
+            let Some(value) = value else {
                 continue;
             };
             for record in first..first + if line.again { taken } else { 1 } {
@@ -259,7 +359,11 @@ impl Placed {
                 );
             }
         }
-        let whose = match filer.evaluation.above(item, Scope::Person) {
+        let owner = filer.evaluation.above(item, Scope::Person);
+        let people: Vec<_> = owner.iter().flatten().cloned().collect();
+        let notes = (records.by_hand.iter()).filter(|note| !filer.knows_all(&note.until, &people));
+        let notes: Vec<_> = notes.map(|note| note.what.as_str()).collect();
+        let whose = match owner {
             Ok(Some(Subject::Person(owner))) if filer.tax_return.people.first() == Some(&owner) => {
                 "the first person on the return"
             }
@@ -267,7 +371,7 @@ impl Placed {
             _ => "the person it belongs to",
         };
         for record in first..first + taken {
-            let what = records.by_hand.replace("{whose}", whose);
+            let what = notes.join(" ").replace("{whose}", whose);
             self.by_hand.push(ByHand {
                 label: name(record),
                 what: if record == first {
@@ -275,6 +379,7 @@ impl Placed {
                 } else {
                     format!("This goes on with {}. {what}", name(first).to_lowercase())
                 },
+                until: Vec::new(),
             });
         }
         taken
@@ -343,7 +448,21 @@ impl Line {
                 })?;
                 dollars.to_owned()
             }
-            (Format::Text, Value::Text(text)) => plain(text),
+            (Format::Text | Format::FirstAndMiddle | Format::Names, Value::Text(text)) => {
+                plain(text)
+            }
+            (Format::Ssn, Value::Text(text)) => {
+                let digits = digits(text, Some(9))?;
+                let (area, rest) = digits.split_at(3);
+                let (group, serial) = rest.split_at(2);
+                format!("{area}-{group}-{serial}")
+            }
+            (Format::AreaCode, Value::Text(text)) => digits(text, Some(10))?.split_at(3).0.into(),
+            (Format::PhoneAfterAreaCode, Value::Text(text)) => {
+                let digits = digits(text, Some(10))?;
+                let (exchange, line) = digits.split_at(3).1.split_at(3);
+                format!("{exchange}-{line}")
+            }
             (Format::Text, Value::Code(code)) => match &self.words {
                 None => (*code).to_owned(),
                 Some(words) => words
@@ -351,18 +470,13 @@ impl Line {
                     .ok_or_else(|| format!("we don't know how to write `{code}` here"))?
                     .clone(),
             },
-            (Format::Digits, Value::Text(text)) => {
-                let digits = text.replace(['-', ' '], "");
-                if !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-                    return Err(format!("`{text}` isn't a number"));
-                }
-                digits
-            }
+            (Format::Digits, Value::Text(text)) => digits(text, self.exactly)?,
             (Format::Date, Value::Date(date)) => {
                 format!("{:02}{:02}{:04}", date.month(), date.day(), date.year())
             }
             (Format::Check, value) => {
                 let matches = match (&self.when, value) {
+                    (None, _) if self.optional => true,
                     (Some(Answer::YesNo(when)), Value::Bool(value)) => when == value,
                     (Some(Answer::Code(when)), Value::Code(value)) => when == value,
                     _ => return Err("the box is for another kind of answer".into()),
@@ -382,6 +496,22 @@ impl Line {
         to_latin_1(&text).map_err(|error| format!("`{text}`: {error}, so type it another way"))?;
         // A box that is blank on the paper is blank here.
         Ok((!text.is_empty()).then_some(Put::Text(text)))
+    }
+}
+
+/// The digits of a number that people write with spaces and punctuation.
+fn digits(text: &str, exactly: Option<usize>) -> Result<String, String> {
+    let digits = text.replace(['-', ' ', '(', ')', '.'], "");
+    if !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        // This isn't repeated, because it can be a Social Security number.
+        return Err("the answer isn't a number".into());
+    }
+    match exactly {
+        Some(count) if digits.len() != count => Err(format!(
+            "the answer needs {count} digits, but has {}",
+            digits.len()
+        )),
+        _ => Ok(digits),
     }
 }
 

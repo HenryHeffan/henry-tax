@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { isLocked, lock, plain, unlock } from "./copies";
-import { empty } from "./saved";
+import { engine } from "./engine/direct";
+import { empty, type Holder } from "./saved";
+import { PRIVATE } from "./screens";
 
 const copy = { saved: empty(2025, 1), states: ["NY", "NJ"] as const };
 
@@ -24,8 +26,24 @@ test("a changed file is refused", async () => {
 });
 
 test("a file without encryption is what the engine reads", async () => {
-  expect(JSON.parse(plain(copy))).toEqual(copy.saved);
-  expect(await unlock(plain(copy), "")).toEqual({ saved: copy.saved, states: undefined });
+  const description = await engine.describe(2025);
+  expect(JSON.parse(plain(copy, description))).toEqual(copy.saved);
+  expect(await unlock(plain(copy, description), "")).toEqual({ saved: copy.saved, states: undefined });
+});
+
+test("a file without encryption leaves out who it is about", async () => {
+  const description = await engine.describe(2025);
+  const saved = structuredClone(copy.saved);
+  const [filer] = saved.household.returns as Holder[];
+  const [person] = saved.household.people as Holder[];
+  for (const { fact, name, of } of description.facts) {
+    if (PRIVATE.has(fact)) (of === "person" ? person! : filer!)[name] = "an invented secret";
+  }
+  person!.blind = false;
+  const text = plain({ ...copy, saved }, description);
+  expect(JSON.stringify(saved).match(/secret/g)).toHaveLength(PRIVATE.size);
+  expect(text).not.toContain("secret");
+  expect(text).toContain('"blind": false');
 });
 
 // Every version must open the files of earlier ones, so this file must never be made again.

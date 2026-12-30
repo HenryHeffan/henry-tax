@@ -2,16 +2,18 @@
 import { type FormEvent, useRef, useState } from "react";
 import { type Copy, isLocked, lock, plain, unlock } from "./copies";
 import { download } from "./download";
+import type { Description } from "./engine/generated/types";
 
 type Props = {
   copy: Copy;
+  description: Description;
   /** Checks a return from a file and puts it on the screen. It throws if it can't be used. */
   onOpen: (copy: Copy) => Promise<void>;
 };
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function Copies({ copy, onOpen }: Props) {
+export function Copies({ copy, description, onOpen }: Props) {
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [chosen, setChosen] = useState<string>();
@@ -81,8 +83,8 @@ export function Copies({ copy, onOpen }: Props) {
           className="quiet"
           disabled={busy}
           onClick={() => {
-            if (!window.confirm("Anyone who gets this file can read every answer in it. Save it without encryption?")) return;
-            download(`henry-tax-${year}.json`, plain(copy), "application/json");
+            if (!window.confirm("Anyone who gets this file can read every answer in it. It leaves out names, addresses, Social Security numbers and bank details. Save it without encryption?")) return;
+            download(`henry-tax-${year}.json`, plain(copy, description), "application/json");
           }}
         >
           Save without encryption, for a script or an assistant

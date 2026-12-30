@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { readAmount } from "./amounts";
 import type { FactDescription } from "./engine/generated/types";
 import type { Value } from "./saved";
-import { codeName } from "./screens";
+import { codeName, PATTERNS } from "./screens";
 
 type Props = {
   fact: FactDescription;
@@ -127,7 +127,7 @@ function Entry({ fact, year, value, onAnswer }: Props) {
             ? "Enter an amount such as 1,234.56."
             : fact.kind === "date"
               ? "Check this date."
-              : "We can’t read this."}
+              : (PATTERNS[fact.fact]?.[1] ?? "We can’t read this.")}
         </p>
       )}
     </>
@@ -145,7 +145,9 @@ function reader(fact: FactDescription, year: number): (typed: string) => Value |
       return (typed) => (/^\d{1,9}$/.test(typed.trim()) ? Number(typed) : undefined);
     case "rate":
       return (typed) => (/^\d{1,3}(\.\d{1,9})?$/.test(typed.trim()) ? typed.trim() : undefined);
-    default:
-      return (typed) => typed.trim() || undefined;
+    default: {
+      const pattern = PATTERNS[fact.fact]?.[0];
+      return (typed) => ((!pattern || pattern.test(typed.trim())) && typed.trim()) || undefined;
+    }
   }
 }

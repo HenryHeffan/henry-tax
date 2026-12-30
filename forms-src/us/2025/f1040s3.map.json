@@ -2,6 +2,8 @@
   "title": "Schedule 3 (Form 1040)",
   "needed_if": "us.needs.schedule_3",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_01[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "1", "fact": "us.foreign_tax_credit", "field": "topmostSubform[0].Page1[0].f1_03[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "8", "fact": "us.total_nonrefundable_credits", "field": "topmostSubform[0].Page1[0].f1_25[0]", "format": "dollars"},
     {"label": "10", "fact": "us.extension_payment", "field": "topmostSubform[0].Page1[0].f1_27[0]", "format": "dollars", "blank_if_zero": true},
@@ -11,6 +13,6 @@
     {"fact": "us.nonrefundable_credits", "why": "It mixes lines 2 to 7. Each needs a fact of its own.", "must_be_zero": true}
   ],
   "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"}
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

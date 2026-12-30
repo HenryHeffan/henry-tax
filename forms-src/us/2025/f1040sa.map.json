@@ -2,6 +2,8 @@
   "title": "Schedule A (Form 1040)",
   "needed_if": "us.itemizes",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "form1[0].Page1[0].f1_1[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "form1[0].Page1[0].f1_2[0]", "format": "ssn", "optional": true},
     {"label": "1", "fact": "us.medical_expenses", "field": "form1[0].Page1[0].f1_3[0]", "format": "dollars"},
     {"label": "2", "fact": "us.agi", "field": "form1[0].Page1[0].Line2_ReadOrder[0].f1_4[0]", "format": "dollars"},
     {"label": "3", "fact": "us.medical_floor", "field": "form1[0].Page1[0].f1_5[0]", "format": "dollars"},
@@ -20,6 +22,6 @@
     {"label": "17", "fact": "us.itemized_deductions", "field": "form1[0].Page1[0].f1_30[0]", "format": "dollars"}
   ],
   "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"}
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

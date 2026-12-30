@@ -2,6 +2,8 @@
   "title": "Form IT-196",
   "needed_if": "ny.itemizes",
   "lines": [
+    {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Name", "format": "names", "longest": 60, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "SSN", "format": "digits", "exactly": 9, "optional": true},
     {"label": "1", "fact": "us.medical_expenses", "field": "Line1", "format": "dollars"},
     {"label": "2", "fact": "us.agi", "field": "Line2", "format": "dollars"},
     {"label": "3", "fact": "ny.medical_floor", "field": "Line3", "format": "dollars"},
@@ -36,8 +38,8 @@
     {"fact": "ny.itemized_over_limit", "why": "It is on the worksheet for line 40, which isn't filed."}
   ],
   "by_hand": [
-    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201"},
-    {"label": "Pages 2 and 3", "what": "Your Social Security number at the top of each"},
+    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]},
+    {"label": "Pages 2 and 3", "what": "Your Social Security number at the top of each", "until": ["facts.identity.social_security_number"]},
     {"label": "44", "what": "If there is an amount on this line, list it on a separate sheet headed \"Itemized deduction schedule-addition adjustments\", beside the letter K, with your name and Social Security number"}
   ]
 }

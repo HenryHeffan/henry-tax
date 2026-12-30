@@ -103,3 +103,9 @@ export function statesOnForms(description: Description, saved: Saved): StateCode
   }
   return [...found];
 }
+
+/** The state in someone's address, if they gave it. */
+export function homeState(saved: Saved): StateCode | undefined {
+  const state = (saved.household.returns as Holder[])[0]?.["contact.state"];
+  return isState(state) ? state : undefined;
+}

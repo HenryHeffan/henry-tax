@@ -926,3 +926,226 @@ fn everyone_has_an_address_or_is_told_where_to_look() {
         assert!(state.addresses[0].states.is_empty());
     }
 }
+
+/// A finished return, with invented details about the people on it. None of these numbers is real:
+/// no Social Security number starts with 9.
+fn with_details(case: &str) -> Reply {
+    let mut saved: Reply = serde_json::from_str(&saved(case)).unwrap();
+    let household = &mut saved["household"];
+    for (at, details) in [
+        ["Maria", "Q", "Example", "900-00-0001", "Baker"],
+        ["Sam", "", "Example-Sample", "900 00 0002", "Teacher"],
+    ]
+    .iter()
+    .enumerate()
+    {
+        let names = [
+            "first_name",
+            "middle_initial",
+            "last_name",
+            "social_security_number",
+            "occupation",
+        ];
+        if let Some(person) = household["people"].get_mut(at) {
+            for (name, detail) in names.iter().zip(details) {
+                person[format!("identity.{name}")] = (*detail).into();
+            }
+        }
+    }
+    for (name, detail) in [
+        ("contact.street", "1 Invented Street"),
+        ("contact.city", "Brooklyn"),
+        ("contact.state", "NY"),
+        ("contact.zip_code", "11201"),
+        ("contact.phone", "(212) 555-0100"),
+        ("refund.routing_number", "011111111"),
+        ("refund.account_number", "12-3456"),
+        ("refund.account_kind", "personal_savings"),
+        ("new_york.county", "Kings"),
+        ("new_york.school_district", "Brooklyn"),
+        ("new_york.school_district_code", "068"),
+    ] {
+        household["returns"][0][name] = detail.into();
+    }
+    saved
+}
+
+/// What one form shows in these fields.
+fn texts(saved: &Reply, path: &str, names: &[&str]) -> Vec<String> {
+    let form = path.rsplit('/').next().unwrap();
+    let pdf = pdf(&saved.to_string(), form, "return/r1", false, blank(path)).unwrap();
+    let fields = fields(&pdf).unwrap();
+    let shown = names.iter().map(|name| match &fields[*name].value {
+        None => String::new(),
+        Some(Put::Text(text)) => text.clone(),
+        Some(Put::Check(mark)) => format!("X {mark}"),
+    });
+    shown.collect()
+}
+
+fn notes(saved: &Reply, form: &str) -> Vec<String> {
+    let status = status(&saved.to_string(), form);
+    let notes = status["by_hand"].as_array().unwrap().iter();
+    notes
+        .map(|note| {
+            format!(
+                "{}: {}",
+                note["label"].as_str().unwrap(),
+                note["what"].as_str().unwrap()
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn names_and_numbers_go_on_every_form() {
+    let couple = include_str!("../../../cases/us-ny-2025-couple-city-three-w2s.json");
+    let saved = with_details(couple);
+    let page_1 = |name: &str| format!("topmostSubform[0].Page1[0].{name}[0]");
+    let names = ["f1_14", "f1_15", "f1_16", "f1_17", "f1_18", "f1_19"].map(page_1);
+    let names = names.each_ref().map(String::as_str);
+    assert_eq!(
+        texts(&saved, "us/2025/f1040", &names),
+        [
+            "Maria Q",
+            "Example",
+            "900000001",
+            "Sam",
+            "Example-Sample",
+            "900000002"
+        ]
+    );
+    // Only this return's federal side has a refund, so only there is the account needed.
+    let bank = [
+        "topmostSubform[0].Page2[0].RoutingNo[0].f2_32[0]",
+        "topmostSubform[0].Page2[0].c2_16[1]",
+        "topmostSubform[0].Page2[0].AccountNo[0].f2_33[0]",
+    ];
+    assert_eq!(
+        texts(&saved, "us/2025/f1040", &bank),
+        ["011111111", "X 2", "12-3456"]
+    );
+    let state = [
+        "Name_as_page1",
+        "TP_SSN",
+        "Spouse_SSN",
+        "TP_MI",
+        "Spouse_MI",
+        "SD_code",
+        "day_ac",
+        "day_phone",
+        "Line83b_routing",
+        "Line78_refund",
+    ];
+    assert_eq!(
+        texts(&saved, "ny/2025/it201", &state),
+        [
+            "Maria Q Example & Sam Example-Sample",
+            "900000001",
+            "900000002",
+            "Q",
+            "",
+            "068",
+            "212",
+            "555-0100",
+            "",
+            "",
+        ]
+    );
+    // Each W-2 has the number of the person it belongs to.
+    let boxes = ["Box_a", "2_Box_a"];
+    let shown = texts(&saved, "ny/2025/it2", &boxes);
+    assert!(
+        shown.iter().all(|number| number.starts_with("90000000")),
+        "{shown:?}"
+    );
+
+    // What is filled in isn't left to do by hand. A signature always is.
+    let left = notes(&saved, "f1040").join(" ");
+    assert!(
+        left.contains("Signature") && !left.contains("Names and Social"),
+        "{left}"
+    );
+    assert!(!notes(&saved, "it2").join(" ").contains("Box a"));
+}
+
+#[test]
+fn a_new_york_refund_shows_the_account() {
+    let retired = include_str!("../../../cases/us-ny-2024-retired-four-withheld-1099rs.json");
+    let saved = with_details(retired);
+    let fields = [
+        "Line78_refund",
+        "Line83a_account",
+        "Line83b_routing",
+        "Line83c_account_num",
+    ];
+    assert_eq!(
+        texts(&saved, "ny/2024/it201", &fields),
+        [
+            "X direct deposit",
+            "X personal savings",
+            "011111111",
+            "12-3456"
+        ]
+    );
+    // The names are on the second copy too, and each record has its owner's number.
+    let fields = [
+        "Recipent's Name",
+        "Recipient's SSN",
+        "Recipient's ID",
+        "Recipient's ID3",
+    ];
+    let shown = texts(&saved, "ny/2024/it1099r", &fields);
+    assert_eq!(
+        shown,
+        ["Maria Q Example", "900000001", "900000001", "900000001"]
+    );
+    let second = [
+        "Copy 2.Recipent's Name",
+        "Copy 2.Recipient's SSN",
+        "Copy 2.Recipient's ID",
+    ];
+    let shown = texts(&saved, "ny/2024/it1099r", &second);
+    assert_eq!(shown, ["Maria Q Example", "900000001", "900000001"]);
+}
+
+/// Without a detail its box is blank and the user is told. It never stops a return.
+#[test]
+fn a_missing_detail_is_left_for_the_user() {
+    let case = include_str!("../../../cases/us-ny-2023-city-two-jobs.json");
+    let mut saved = with_details(case);
+    let person = saved["household"]["people"][0].as_object_mut().unwrap();
+    person.remove("identity.last_name");
+    let names = [
+        "topmostSubform[0].Page1[0].f1_04[0]",
+        "topmostSubform[0].Page1[0].f1_05[0]",
+    ];
+    assert_eq!(texts(&saved, "us/2023/f1040", &names), ["Maria Q", ""]);
+    assert_eq!(texts(&saved, "ny/2023/it201", &["Name_as_page1"]), [""]);
+    assert!(
+        notes(&saved, "f1040")
+            .join(" ")
+            .contains("Names and Social Security")
+    );
+
+    // One that can't be right is reported, without repeating it.
+    let person = &mut saved["household"]["people"][0];
+    person["identity.social_security_number"] = "900-00-001".into();
+    let status = status(&saved.to_string(), "f1040");
+    assert_eq!(status["ready"], false);
+    let problems = status["problems"].to_string();
+    assert!(
+        problems.contains("needs 9 digits") && !problems.contains("900"),
+        "{problems}"
+    );
+
+    // One that is too long for its box is left to write in.
+    let person = &mut saved["household"]["people"][0];
+    person["identity.social_security_number"] = "900-00-0001".into();
+    person["identity.first_name"] = "Maximiliana Josephine".into();
+    let left = notes(&saved, "it201").join(" ");
+    assert!(
+        left.contains("`Maximiliana Josephine`, because it is too long"),
+        "{left}"
+    );
+}

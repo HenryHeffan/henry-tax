@@ -1,12 +1,16 @@
 {
   "title": "Form IT-1099-R",
   "needed_if": "ny.needs.it1099r",
-  "lines": [],
+  "lines": [
+    {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Recipent's Name", "format": "names", "longest": 60, "each_copy": true, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Recipient's SSN", "format": "digits", "exactly": 9, "each_copy": true, "optional": true}
+  ],
   "records": {
     "list": "retirement_forms",
     "having": {"row": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}, "amount": "facts.retirement_forms.states.withheld"},
     "per_copy": 3,
     "lines": [
+      {"label": "Recipient’s number", "fact": "facts.identity.social_security_number", "field": ["Recipient's ID", "Recipient's ID2", "Recipient's ID3"], "format": "digits", "exactly": 9, "whose": true, "again": true, "optional": true},
       {"label": "A", "fact": "facts.retirement_forms.payer", "field": ["Payer's Name & Addr-1", "Payer's Name & Addr-12", "Payer's Name & Addr-13"], "format": "text", "longest": 65},
       {"label": "1", "fact": "ny.retirement_form.gross", "field": ["Box 1 Dollar", "Box 1 Dollar2", "Box 1 Dollar3"], "format": "dollars", "blank_if_zero": true},
       {"label": "2a", "fact": "ny.retirement_form.taxable", "field": ["Box 2a Dollar", "Box 2a Dollar2", "Box 2a Dollar3"], "format": "dollars", "blank_if_zero": true},
@@ -19,9 +23,12 @@
       {"fact": "facts.retirement_forms.roth_rollover", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true}
     ],
-    "by_hand": "The recipient\u2019s number, which is the Social Security number of {whose}. The payer\u2019s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11, 16, 18 and 19, if they aren\u2019t blank on the 1099-R. Mark the boxes for a total distribution and a corrected form if they are marked on it"
+    "by_hand": [
+      {"what": "The recipient’s number, which is the Social Security number of {whose}.", "until": ["facts.identity.social_security_number"]},
+      {"what": "The payer’s address in box A, its number in box B, and any account number in box C. Boxes 9a, 9b, 11, 16, 18 and 19, if they aren’t blank on the 1099-R. Mark the boxes for a total distribution and a corrected form if they are marked on it"}
+    ]
   },
   "by_hand": [
-    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy"}
+    {"label": "Top of page 1", "what": "Names and Social Security number, as on Form IT-201, on each copy", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

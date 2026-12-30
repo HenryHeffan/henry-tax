@@ -2,6 +2,8 @@
   "title": "Form 8995",
   "needed_if": "us.needs.form_8995",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_01[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "6", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page1[0].Line6_ReadOrder[0].f1_22[0]", "format": "dollars"},
     {"label": "8", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page1[0].f1_24[0]", "format": "dollars"},
     {"label": "9", "fact": "us.reit_deduction", "field": "topmostSubform[0].Page1[0].f1_25[0]", "format": "dollars"},
@@ -13,7 +15,7 @@
     {"label": "15", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"}
   ],
   "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"},
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]},
     {"label": "16 and 17", "what": "0, because there are no losses to carry forward"}
   ]
 }

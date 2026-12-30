@@ -46,7 +46,7 @@ pub struct Records {
     #[serde(default)]
     pub unplaced: Vec<Unplaced>,
     /// What the user must fill in on each record. `{whose}` stands for the person whose it is.
-    pub by_hand: String,
+    pub by_hand: Vec<Note>,
 }
 
 /// A row that an item must have: one with the right code, and with something in this amount.
@@ -82,7 +82,8 @@ pub struct Line {
     pub blank_if_zero: bool,
     /// Leave the line blank if this other fact about the return is zero or no.
     pub blank_unless: Option<String>,
-    /// For a box to mark: the answer it is for. Any other answer leaves it alone.
+    /// For a box to mark: the answer it is for. Any other answer leaves it alone. An optional box
+    /// without this is marked for every answer.
     pub when: Option<Answer>,
     /// For a box to mark: its name in the PDF, because one field can have several boxes.
     #[serde(rename = "box")]
@@ -91,6 +92,18 @@ pub struct Line {
     pub words: Option<BTreeMap<String, String>>,
     /// The most characters the field takes, if a value could have more.
     pub longest: Option<usize>,
+    /// For digits: how many there must be.
+    pub exactly: Option<usize>,
+    /// For a detail that no result depends on, such as a name. Without it the field is blank, for the
+    /// user to fill in.
+    #[serde(default)]
+    pub optional: bool,
+    /// For a record: the fact is about the person that the item belongs to.
+    #[serde(default)]
+    pub whose: bool,
+    /// Write it on every copy of the form, not only the first.
+    #[serde(default)]
+    pub each_copy: bool,
     /// For the rows in a record: only these.
     pub only: Option<Pick>,
     /// For the rows in a record: all but these.
@@ -124,6 +137,16 @@ pub enum Format {
     Text,
     /// The digits of a number that is written with hyphens.
     Digits,
+    /// A Social Security number, with its hyphens.
+    Ssn,
+    /// A first name, and the person's middle initial after it.
+    FirstAndMiddle,
+    /// For a last name: the full name of everyone on the return.
+    Names,
+    /// The first three digits of a phone number.
+    AreaCode,
+    /// The rest of a phone number.
+    PhoneAfterAreaCode,
     /// A date, as `mmddyyyy`.
     Date,
     /// A mark in a box.
@@ -155,6 +178,19 @@ pub struct ByHand {
     pub label: String,
     /// What belongs there, for the user.
     pub what: String,
+    /// Facts that fill it in. Once all of them are known, there is nothing left to do.
+    #[serde(default)]
+    pub until: Vec<String>,
+}
+
+/// Something to fill in on a record.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Note {
+    pub what: String,
+    /// As in `ByHand`. A fact about a person is about the one that the item belongs to.
+    #[serde(default)]
+    pub until: Vec<String>,
 }
 
 impl FormMap {

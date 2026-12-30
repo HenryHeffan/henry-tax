@@ -166,6 +166,16 @@ test("official forms load only when they are opened, and can be downloaded", asy
   await expect(button).toBeVisible();
   // Nobody asked for a New York return.
   await expect(page.getByRole("button", { name: /New York/ })).toHaveCount(0);
+  await expect(page.getByText(/answers still needed:/)).toBeVisible();
+  // Nobody gets a draft by accident.
+  page.once("dialog", (dialog) => {
+    expect(dialog.message()).toMatch(/still needs \d+ answers.*can’t be filed/);
+    void dialog.dismiss();
+  });
+  await button.click();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  expect(requests.filter((url) => url.endsWith(".pdf"))).toEqual([]);
+  page.once("dialog", (dialog) => void dialog.accept());
   const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
   expect(download.suggestedFilename()).toBe("2025-us-draft.pdf");
   const file = readFileSync(await download.path());
@@ -207,6 +217,48 @@ test("a finished return is one file for each government, with how to mail it", a
 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
+test("each answer that a form still needs is a link to its question", async ({ page }) => {
+  await start(page);
+  await go(page, "Official forms");
+  await page.locator('[data-agency="us"]').getByRole("button", { name: "When were you born?" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "About you" })).toBeVisible();
+  await expect(page.locator('[data-fact="facts.person.birth_date"]')).toBeFocused();
+});
+
+test("names and a bank account go on the forms, and can be left out", async ({ page }) => {
+  await start(page);
+  const { format, year, household } = JSON.parse(readFileSync("../cases/us-ny-2023-city-two-jobs.json", "utf8"));
+  const buffer = Buffer.from(JSON.stringify({ format, year, household }));
+  await page.getByText("Save or open a file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await go(page, "Names and address");
+  const box = (fact: string) => page.locator(`[data-fact="${fact}"] input`);
+  await box("facts.identity.first_name").fill("Maria");
+  await box("facts.identity.last_name").fill("Example");
+  const number = box("facts.identity.social_security_number");
+  await number.fill("900-00-000");
+  await number.blur();
+  await expect(page.getByText("Enter all 9 digits, such as 123-45-6789.")).toBeVisible();
+  await number.fill("900-00-0001");
+  // Only New York needs the school district, and nobody has said they lived there.
+  await expect(box("facts.new_york.school_district")).toHaveCount(0);
+  await page.locator('[data-fact="facts.contact.state"] select').selectOption("CT");
+
+  // This return gets money back from the IRS.
+  await go(page, "Your refund");
+  await box("facts.refund.routing_number").fill("991111111");
+  await box("facts.refund.routing_number").blur();
+  await expect(page.getByText("The first two are 01 to 12, or 21 to 32.")).toBeVisible();
+
+  await go(page, "Official forms");
+  const federal = page.locator('[data-agency="us"]');
+  await expect(federal.getByLabel("The state you live in now")).toHaveValue("CT");
+  await federal.getByText("What to write in with a pen").click();
+  await expect(federal.getByText("Your address")).toBeVisible();
+  await expect(federal.getByText("Names and Social Security numbers")).toHaveCount(0);
+  await expect(federal.getByRole("button", { name: "Download your Federal return" })).toBeEnabled();
 });
 
 test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {

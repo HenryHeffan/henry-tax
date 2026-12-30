@@ -2,6 +2,8 @@
   "title": "Schedule 1 (Form 1040)",
   "needed_if": "us.needs.schedule_1",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_01[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "7", "fact": "us.unemployment", "field": "topmostSubform[0].Page1[0].f1_12[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "10", "fact": "us.unemployment", "field": "topmostSubform[0].Page1[0].f1_38[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "18", "fact": "us.early_withdrawal_penalty", "field": "topmostSubform[0].Page2[0].f2_08[0]", "format": "dollars", "blank_if_zero": true},
@@ -14,6 +16,6 @@
     {"fact": "us.student_loan_interest", "why": "It is on the Student Loan Interest Deduction Worksheet, which isn't filed."}
   ],
   "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"}
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }

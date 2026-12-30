@@ -113,7 +113,9 @@ export async function fillIn(user: UserEvent, wanted: Case, newYork = true): Pro
   const { household } = wanted;
   const people = household.people as Item[];
   const notAsked: string[] = [];
-  for (const { title, facts = [], list, tick, forms, state, onlyIf } of SCREENS) {
+  for (const { title, facts = [], list, tick, forms, state, onlyIf, details } of SCREENS) {
+    // No case has these, because they only go on the forms and change no result.
+    if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
     const items = about ? listIn(description, wanted, about, "household").items : [];
     if ((list && items.length === 0) || (state && !newYork)) continue;

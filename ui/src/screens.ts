@@ -1,6 +1,6 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
-import type { State } from "./states";
+import { type State, STATE_NAMES } from "./states";
 
 export type Screen = {
   id: string;
@@ -10,6 +10,10 @@ export type Screen = {
   facts?: readonly AnswerFact[];
   /** Shows the questions as one list to tick, for things that don't apply to most people. */
   tick?: true;
+  /** Details that no result depends on, which only go on the forms. All of them are shown, and can be left out. */
+  details?: true;
+  /** Only when a return on the screen has a refund. */
+  onlyRefund?: true;
   /** Asks which kinds of form there are. */
   forms?: true;
   /** Only for people who were residents of this state. */
@@ -140,10 +144,60 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york.payments",
     ],
   },
+  {
+    id: "details",
+    title: "Names and address",
+    intro: "These only go on your forms, and don’t change your result. Leave out anything that you would rather write in by hand. Like all your answers, they are kept in this browser, unencrypted, and never sent anywhere. Don’t enter them on a computer that others use.",
+    details: true,
+    facts: [
+      "facts.identity.first_name",
+      "facts.identity.middle_initial",
+      "facts.identity.last_name",
+      "facts.identity.social_security_number",
+      "facts.identity.occupation",
+      "facts.contact.street",
+      "facts.contact.apartment",
+      "facts.contact.city",
+      "facts.contact.state",
+      "facts.contact.zip_code",
+      "facts.contact.phone",
+      "facts.new_york.county",
+      "facts.new_york.school_district",
+      "facts.new_york.school_district_code",
+    ],
+  },
+  {
+    id: "refund",
+    title: "Your refund",
+    intro: "Enter an account in the United States that is in your own name, and check each number with your bank. For a business account, or one abroad, leave this out and follow the notes with your forms. Without an account New York mails a check, but since October 2025 the IRS mostly doesn’t. These are kept in this browser, unencrypted.",
+    details: true,
+    onlyRefund: true,
+    facts: ["facts.refund.account_kind", "facts.refund.routing_number", "facts.refund.account_number"],
+  },
 ];
 
-/** Questions on a form that only matter to one state's return. */
-export const STATE_FACTS: { readonly [fact: string]: State } = { "facts.retirement_forms.source": "NY" };
+/** What identifies someone or their bank account. It stays out of files that aren't encrypted. */
+export const PRIVATE: ReadonlySet<string> = new Set(SCREENS.flatMap(({ details, facts }) => (details && facts) || []));
+
+/** Details that can only be written one way, and what to say about any other. */
+export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = {
+  "facts.identity.middle_initial": [/^\p{L}$/u, "Enter one letter."],
+  "facts.identity.social_security_number": [/^\d{3}[- ]?\d{2}[- ]?\d{4}$/, "Enter all 9 digits, such as 123-45-6789."],
+  "facts.contact.zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
+  "facts.contact.phone": [/^\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/, "Enter 10 digits, such as 212-555-0100."],
+  "facts.new_york.school_district_code": [/^\d{3}$/, "Enter 3 digits."],
+  // The first two digits are in the instructions for line 35b of Form 1040.
+  "facts.refund.routing_number": [/^(0[1-9]|1[0-2]|2[1-9]|3[0-2])\d{7}$/, "Enter 9 digits. The first two are 01 to 12, or 21 to 32."],
+  "facts.refund.account_number": [/^[A-Za-z0-9-]{1,17}$/, "Enter up to 17 letters, digits and hyphens, without spaces."],
+};
+
+/** Questions that only matter to one state's return, on a screen that others see. */
+export const STATE_FACTS: { readonly [fact: string]: State } = {
+  "facts.retirement_forms.source": "NY",
+  "facts.new_york.county": "NY",
+  "facts.new_york.school_district": "NY",
+  "facts.new_york.school_district_code": "NY",
+};
 
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {
@@ -161,7 +215,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind"
+  "facts.filing_status" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -204,6 +258,8 @@ const CODES: Pick<
     SomethingElse:
       "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",
   },
+  "facts.contact.state": STATE_NAMES,
+  "facts.refund.account_kind": { personal_checking: "Personal checking", personal_savings: "Personal savings" },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",
     Yonkers: "Yonkers",

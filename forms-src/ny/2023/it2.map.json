@@ -6,6 +6,7 @@
     "list": "w2s",
     "per_copy": 2,
     "lines": [
+      {"label": "a", "fact": "facts.identity.social_security_number", "field": ["Page 1 Zone 7", "Page 1 Zone 125"], "format": "digits", "exactly": 9, "whose": true, "again": true, "optional": true},
       {"label": "b", "fact": "facts.w2s.employer_ein", "field": ["Page 1 Zone 9", "Page 1 Zone 127"], "format": "digits", "longest": 9, "again": true},
       {"label": "1", "fact": "ny.w2.wages", "field": ["Page 1 Zone 24", "Page 1 Zone 142"], "format": "dollars", "blank_if_zero": true},
       {"label": "12, amount", "fact": "ny.w2_coded.amount", "field": [["Page 1 Zone 36", "Page 1 Zone 41", "Page 1 Zone 44", "Page 1 Zone 47"], ["Page 1 Zone 154", "Page 1 Zone 159", "Page 1 Zone 164", "Page 1 Zone 169"]], "format": "dollars", "goes_on": true},
@@ -29,6 +30,9 @@
       {"fact": "facts.w2s.dependent_care_benefits", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.w2s.nonqualified_plans", "why": "An amount in box 11 stops the return.", "must_be_zero": true}
     ],
-    "by_hand": "Box a, the Social Security number of {whose}. Box c, the employer\u2019s name and address. If this is from a Form W-2c, mark the Corrected box"
+    "by_hand": [
+      {"what": "Box a, the Social Security number of {whose}.", "until": ["facts.identity.social_security_number"]},
+      {"what": "Box c, the employer’s name and address. If this is from a Form W-2c, mark the Corrected box"}
+    ]
   }
 }

@@ -1,6 +1,24 @@
 {
   "title": "Form 1040",
   "lines": [
+    {"label": "Your first name and middle initial", "fact": "facts.identity.first_name", "person": 1, "field": "topmostSubform[0].Page1[0].f1_04[0]", "format": "first_and_middle", "optional": true},
+    {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "topmostSubform[0].Page1[0].f1_05[0]", "format": "text", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_06[0]", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "Spouse’s first name and middle initial", "fact": "facts.identity.first_name", "person": 2, "field": "topmostSubform[0].Page1[0].f1_07[0]", "format": "first_and_middle", "optional": true},
+    {"label": "Spouse’s last name", "fact": "facts.identity.last_name", "person": 2, "field": "topmostSubform[0].Page1[0].f1_08[0]", "format": "text", "optional": true},
+    {"label": "Spouse’s social security number", "fact": "facts.identity.social_security_number", "person": 2, "field": "topmostSubform[0].Page1[0].f1_09[0]", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "Home address", "fact": "facts.contact.street", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_10[0]", "format": "text", "optional": true},
+    {"label": "Apt. no.", "fact": "facts.contact.apartment", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_11[0]", "format": "text", "optional": true},
+    {"label": "City", "fact": "facts.contact.city", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_12[0]", "format": "text", "optional": true},
+    {"label": "State", "fact": "facts.contact.state", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_13[0]", "format": "text", "optional": true},
+    {"label": "ZIP code", "fact": "facts.contact.zip_code", "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_14[0]", "format": "text", "optional": true},
+    {"label": "35b", "fact": "facts.refund.routing_number", "field": "topmostSubform[0].Page2[0].RoutingNo[0].f2_25[0]", "format": "digits", "exactly": 9, "blank_unless": "us.refund", "optional": true},
+    {"label": "35c, Checking", "fact": "facts.refund.account_kind", "field": "topmostSubform[0].Page2[0].c2_5[0]", "format": "check", "when": "personal_checking", "box": "1", "blank_unless": "us.refund", "optional": true},
+    {"label": "35c, Savings", "fact": "facts.refund.account_kind", "field": "topmostSubform[0].Page2[0].c2_5[1]", "format": "check", "when": "personal_savings", "box": "2", "blank_unless": "us.refund", "optional": true},
+    {"label": "35d", "fact": "facts.refund.account_number", "field": "topmostSubform[0].Page2[0].AccountNo[0].f2_26[0]", "format": "text", "longest": 17, "blank_unless": "us.refund", "optional": true},
+    {"label": "Your occupation", "fact": "facts.identity.occupation", "person": 1, "field": "topmostSubform[0].Page2[0].f2_33[0]", "format": "text", "optional": true},
+    {"label": "Spouse’s occupation", "fact": "facts.identity.occupation", "person": 2, "field": "topmostSubform[0].Page2[0].f2_35[0]", "format": "text", "optional": true},
+    {"label": "Phone no.", "fact": "facts.contact.phone", "field": "topmostSubform[0].Page2[0].f2_37[0]", "format": "text", "optional": true},
     {"label": "Filing Status, Single", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[0]", "format": "check", "when": "single", "box": "1"},
     {"label": "Filing Status, Married filing jointly", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[1]", "format": "check", "when": "married_joint", "box": "3"},
     {"label": "Filing Status, Married filing separately", "fact": "facts.filing_status", "field": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[2]", "format": "check", "when": "married_separate", "box": "4"},
@@ -64,12 +82,15 @@
   ],
   "by_hand": [
     {"label": "26", "what": "Only if you made estimated payments. If you divorced during the year and made them jointly with your former spouse, their Social Security number, in the space on the front of the form, or beside line 26 with “DIV” if you remarried that year. If you made them under a former name, attach a statement that explains it."},
-    {"label": "Top of page 1", "what": "Names, Social Security numbers and address"},
+    {"label": "Top of page 1, names", "what": "Names and Social Security numbers", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]},
+    {"label": "Top of page 1, address", "what": "Your address", "until": ["facts.contact.street", "facts.contact.city", "facts.contact.state", "facts.contact.zip_code"]},
     {"label": "Digital Assets", "what": "Yes or No. Everyone must answer it."},
     {"label": "Presidential Election Campaign", "what": "Optional"},
     {"label": "4b and 5b", "what": "Write \"Rollover\" beside the line if a payment on it was moved straight to another plan"},
-    {"label": "35b to 35d", "what": "For a refund by direct deposit, the bank's routing number, the kind of account and its number"},
+    {"label": "35b to 35d", "what": "For a refund by direct deposit, the bank's routing number, the kind of account and its number", "until": ["facts.refund.routing_number", "facts.refund.account_kind", "facts.refund.account_number"]},
     {"label": "Third Party Designee", "what": "Yes or No"},
-    {"label": "Sign Here", "what": "Signature, date, occupation, phone number and email address"}
+    {"label": "Sign Here", "what": "Signature and date, for each of you. An email address, if you want"},
+    {"label": "Sign Here, occupation", "what": "The occupation of each of you", "until": ["facts.identity.occupation"]},
+    {"label": "Sign Here, phone", "what": "A phone number, if you want", "until": ["facts.contact.phone"]}
   ]
 }

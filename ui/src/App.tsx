@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Copies } from "./Copies";
 import type { Copy } from "./copies";
 import { engine } from "./engine/client";
@@ -10,8 +10,8 @@ import { Questions } from "./Questions";
 import { AskResidency, NoReturnFor, NotResidentOf, RESIDENCY, residencyQuestion } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Items, nameOfPerson, peopleOn, type Saved } from "./saved";
-import { SCREENS, type Screen, screensFor } from "./screens";
-import { type Residency, type State, STATES, statesOnForms } from "./states";
+import { SCREENS, type Screen, screensFor, STATE_FACTS } from "./screens";
+import { homeState, type Residency, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
 import { comingYears, EngineDownload, Welcome } from "./Welcome";
 
@@ -128,17 +128,19 @@ export function App() {
     ((saved.household[description.lists.find((list) => list.list === name)?.name ?? ""] as Items | undefined)?.items ?? []).length > 0;
   const saidYes = (name: string) =>
     description.facts.some((fact) => fact.fact === name && answerTo(description, saved, fact, "return/r1") === true);
-  const screens = [
-    ...all.filter(
-      ({ list, state, onlyIf }) => (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)),
-    ),
-    REVIEW,
-    PDFS,
-  ];
   const returns = description.returns.filter(({ name }) => {
     const state = STATE_OF[name];
     return state === undefined || residentOf(state);
   });
+  const refund = evaluated !== undefined && returns.some((about) => finalOf(evaluated.reply, about).state === "refund");
+  const screens = [
+    ...all.filter(
+      ({ list, state, onlyIf, onlyRefund }) =>
+        (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyRefund || refund),
+    ),
+    REVIEW,
+    PDFS,
+  ];
   const livedIn = (states: Residency | undefined) => {
     store.setStates(saved.year, states).catch(fail);
     setOpen((open) => open && { ...open, states });
@@ -174,6 +176,11 @@ export function App() {
   const busy = problems.length === 0 && evaluated?.of !== saved;
   const next = screens[at + 1];
   // Each kind of paper form sits under the screen where it was chosen.
+  const linkTo = (about: About) => (
+    <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
+      {wordsFor(description, saved, about)}
+    </button>
+  );
   const papers = screens.filter(({ list }) => list);
   const link = ({ id, title }: Screen) => (
     <button type="button" aria-current={id === now.id ? "step" : undefined} onClick={() => go(id)}>
@@ -237,18 +244,19 @@ export function App() {
               description={description}
               saved={saved}
               evaluated={evaluated.reply}
-              facts={now.facts}
+              facts={now.facts.filter((fact) => !STATE_FACTS[fact] || residentOf(STATE_FACTS[fact]))}
               tick={now.tick}
+              all={now.details}
               onChange={change}
             />
           )}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
           {now.list && <Forms description={description} saved={saved} onChange={change} states={states ?? []} list={now.list} />}
           {now.id === REVIEW.id && evaluated && (
-            <Review description={description} states={states} returns={returns} screens={screens} saved={evaluated.of} evaluated={evaluated.reply} go={go} />
+            <Review description={description} states={states} returns={returns} saved={evaluated.of} evaluated={evaluated.reply} link={linkTo} go={go} />
           )}
           {now.id === PDFS.id && problems.length === 0 && (
-            <Pdfs saved={saved} states={states} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
+            <Pdfs saved={saved} link={linkTo} home={homeState(saved) ?? (states?.length === 1 ? states[0] : undefined)} agencies={["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])]} />
           )}
           <div className="steps">
             {previous && (
@@ -281,7 +289,7 @@ export function App() {
             evaluated && <Summary returns={returns} evaluated={evaluated.reply} busy={busy} />
           )}
           <p className="private">Your answers are saved in this browser, unencrypted, and are never sent anywhere.</p>
-          <Copies copy={{ saved, states }} onOpen={openCopy} />
+          <Copies description={description} copy={{ saved, states }} onOpen={openCopy} />
           <button
             type="button"
             className="quiet"
@@ -302,13 +310,14 @@ type ReviewProps = {
   description: Description;
   states: Residency | undefined;
   returns: readonly Return[];
-  screens: readonly Screen[];
   saved: Saved;
   evaluated: Evaluated;
+  /** Goes to a question. */
+  link: (about: About) => ReactNode;
   go: (screen: string, place?: string) => void;
 };
 
-function Review({ description, states, returns, screens, saved, evaluated, go }: ReviewProps) {
+function Review({ description, states, returns, saved, evaluated, link, go }: ReviewProps) {
   // What only another state's return needs isn't asked for.
   const missing = returns.flatMap((about) => {
     const final = finalOf(evaluated, about);
@@ -329,11 +338,7 @@ function Review({ description, states, returns, screens, saved, evaluated, go }:
               </li>
             )}
             {needed.map((about) => (
-              <li key={placeOf(about.fact, about.of)}>
-                <button type="button" className="link" onClick={() => go(screenOf(description, screens, about), placeOf(about.fact, about.of))}>
-                  {wordsFor(description, saved, about)}
-                </button>
-              </li>
+              <li key={placeOf(about.fact, about.of)}>{link(about)}</li>
             ))}
           </ul>
         </section>

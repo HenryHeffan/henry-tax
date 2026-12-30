@@ -191,14 +191,27 @@ fn is_in(inner: ListKey, outer: &str) -> bool {
 impl Line {
     /// Whether every value of this kind can be written this way.
     fn fits(&self, kind: Kind, year: u16) -> bool {
-        if (self.format == Format::Check) != (self.when.is_some() && self.mark.is_some()) {
+        if (self.format == Format::Check)
+            != (self.mark.is_some() && (self.when.is_some() || self.optional))
+        {
             return false;
         }
         match (self.format, kind, &self.when) {
             (Format::Dollars, Kind::Money, _)
-            | (Format::Text | Format::Digits, Kind::Text, _)
+            | (
+                Format::Text
+                | Format::Digits
+                | Format::Ssn
+                | Format::FirstAndMiddle
+                | Format::Names
+                | Format::AreaCode
+                | Format::PhoneAfterAreaCode,
+                Kind::Text,
+                _,
+            )
             | (Format::Date, Kind::Date, _)
-            | (Format::Check, Kind::Bool, Some(Answer::YesNo(_))) => true,
+            | (Format::Check, Kind::Bool, Some(Answer::YesNo(_)))
+            | (Format::Check, _, None) => true,
             // A code without a word can't be written, and then the form can't be final.
             (Format::Text, Kind::Code(codes), _) => (self.words.iter())
                 .flat_map(BTreeMap::keys)
@@ -214,6 +227,7 @@ impl Line {
     fn reaches(&self, info: &FactInfo, list: Option<&str>) -> bool {
         if let Some(list) = list {
             return match (info.scope, &self.field) {
+                (Scope::Person, Place::Rows(_)) => self.whose,
                 (Scope::Item(key), Place::Rows(_)) => key.as_str() == list,
                 (Scope::Item(key), Place::RowsInRecords(_)) => is_in(key, list),
                 _ => false,
@@ -221,6 +235,8 @@ impl Line {
         }
         match (info.scope, &self.field, self.person) {
             (Scope::Person, Place::One(_), Some(person)) => (1..=2).contains(&person),
+            // Everyone's name, together.
+            (Scope::Person, Place::One(_), None) => self.format == Format::Names,
             (Scope::Household | Scope::Return, Place::One(_), None)
             | (Scope::Item(_), Place::Rows(_), None) => true,
             _ => false,

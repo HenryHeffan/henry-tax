@@ -2,6 +2,8 @@
   "title": "Form 8959",
   "needed_if": "us.needs.form_8959",
   "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_1[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_2[0]", "format": "ssn", "optional": true},
     {"label": "1", "fact": "us.medicare_wages", "field": "topmostSubform[0].Page1[0].f1_3[0]", "format": "dollars"},
     {"label": "4", "fact": "us.medicare_wages", "field": "topmostSubform[0].Page1[0].f1_6[0]", "format": "dollars"},
     {"label": "5", "fact": "us.medicare_wages_limit", "field": "topmostSubform[0].Page1[0].f1_7[0]", "format": "dollars"},
@@ -15,6 +17,6 @@
     {"label": "24", "fact": "us.additional_medicare_withheld", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"}
   ],
   "by_hand": [
-    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040"}
+    {"label": "Top of page 1", "what": "Name and Social Security number, as on Form 1040", "until": ["facts.identity.first_name", "facts.identity.last_name", "facts.identity.social_security_number"]}
   ]
 }
