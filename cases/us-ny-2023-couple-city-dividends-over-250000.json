@@ -546,6 +546,11 @@
       "working": "Schedule 3 instructions, line 1 (2023), the exception from Form 1116: Form 1099-DIV box 7 is 412.60, rounded to 413, not over 600, and it all counts"
     },
     {
+      "fact": "us.found.briefly_held_dividends",
+      "value": false,
+      "working": "Nobody received dividends on shares held for too short a time (Form 1040 instructions, line 3a, Exception; Form 8995 instructions, qualified REIT dividends)"
+    },
+    {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
       "working": "Both New York State residents all year"
@@ -584,6 +589,11 @@
       "fact": "ny.found.mixed_city_residence",
       "value": false,
       "working": "Both were New York City residents all year"
+    },
+    {
+      "fact": "ny.found.bond_fund_dividends",
+      "value": false,
+      "working": "No dividends came from a fund that holds US government bonds (IT-201 instructions, line 28)"
     }
   ]
 }

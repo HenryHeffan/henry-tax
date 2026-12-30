@@ -210,6 +210,11 @@
       "working": "Schedule 3 instructions, line 1 (2025), conditions 3 to 5: foreign tax of 12.30 is under 300, but it may not count"
     },
     {
+      "fact": "us.found.briefly_held_dividends",
+      "value": false,
+      "working": "Nobody received dividends on shares held for too short a time (Form 1040 instructions, line 3a, Exception; Form 8995 instructions, qualified REIT dividends)"
+    },
+    {
       "fact": "ny.found.not_resident_all_year",
       "value": false,
       "working": "New York State resident all year"
@@ -248,6 +253,11 @@
       "fact": "ny.found.mixed_city_residence",
       "value": false,
       "working": "Only one person on the return"
+    },
+    {
+      "fact": "ny.found.bond_fund_dividends",
+      "value": false,
+      "working": "No dividends came from a fund that holds US government bonds (IT-201 instructions, line 28)"
     }
   ]
 }

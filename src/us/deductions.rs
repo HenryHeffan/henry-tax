@@ -144,7 +144,6 @@ fn income_before_business_deduction_v2025(
     years = 2023..,
     cite = "Form 8995, lines 6 to 15; Form 8995-A, lines 28 to 39",
 )]
-#[expect(clippy::too_many_arguments, reason = "two only stop the return")]
 fn business_deduction(
     rate: Param<BusinessDeductionRate>,
     reit: List<DividendForms, dividend_forms::Section199a>,
