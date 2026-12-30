@@ -11,22 +11,30 @@ function done<Result>(request: IDBRequest<Result>): Promise<Result> {
   });
 }
 
-async function use<Result>(mode: IDBTransactionMode, run: (kept: IDBObjectStore) => IDBRequest<Result>) {
+function open(): Promise<IDBDatabase> {
   const opening = indexedDB.open(NAME, 1);
   opening.onupgradeneeded = () => opening.result.createObjectStore("kept");
-  const database = await done(opening);
-  try {
-    const transaction = database.transaction("kept", mode);
-    const finished = new Promise<void>((resolve, reject) => {
-      transaction.oncomplete = () => resolve();
-      transaction.onabort = () => reject(transaction.error);
-    });
-    const result = await done(run(transaction.objectStore("kept")));
-    await finished;
-    return result;
-  } finally {
-    database.close();
-  }
+  return done(opening);
+}
+
+// Opened once and kept. Opening it for each save would leave a moment in which refreshing the
+// page loses the last answer.
+let opened: Promise<IDBDatabase> | undefined;
+let database: IDBDatabase | undefined;
+
+async function use<Result>(mode: IDBTransactionMode, run: (kept: IDBObjectStore) => IDBRequest<Result>) {
+  // Waits only the first time, so that later saves start before this function returns.
+  database ??= await (opened ??= open());
+  const transaction = database.transaction("kept", mode);
+  const finished = new Promise<void>((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+  });
+  const request = run(transaction.objectStore("kept"));
+  // Without this the browser waits to see whether more is coming.
+  transaction.commit();
+  await finished;
+  return request.result;
 }
 
 export const store = {

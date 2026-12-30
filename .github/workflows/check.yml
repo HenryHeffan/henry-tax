@@ -3,6 +3,8 @@ name: check
 on:
   pull_request:
   merge_group:
+  # publish.yml runs these first, then publishes exactly what they tested.
+  workflow_call:
   push:
     branches: [main]
 
@@ -11,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -32,3 +34,8 @@ jobs:
         run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       # Add checks to xtask, not here, so that they also run before a push.
       - run: cargo xtask check
+      - name: Keep the web app that was tested
+        if: github.workflow == 'publish'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ui/dist

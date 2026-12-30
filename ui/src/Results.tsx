@@ -108,9 +108,9 @@ export function Working({ saved, about, final }: { saved: Saved; about: Return; 
   }, [open, saved, fact]);
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>How we worked out {about.name}</summary>
+      <summary>{about.name}: how we worked it out</summary>
       {problem && <p className="mistake">{problem}</p>}
-      <div className="table" tabIndex={0} role="region" aria-label={`How we worked out ${about.name}`}>
+      <div className="table" tabIndex={0} role="region" aria-label={`${about.name}: how we worked it out`}>
         <table>
           <thead>
             <tr>

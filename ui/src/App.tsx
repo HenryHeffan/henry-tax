@@ -109,10 +109,11 @@ export function App() {
 
   return (
     <>
+      <header>
       <p className="warning">
         <strong>This is an unfinished experiment.</strong> Try it with made-up numbers. Don’t file anything based on it.
       </p>
-      <header className="top">
+      <div className="top">
         <p className="name">henry-tax</p>
         <label>
           Tax year{" "}
@@ -122,6 +123,7 @@ export function App() {
             ))}
           </select>
         </label>
+      </div>
       </header>
       <div className="layout">
         <nav aria-label="Sections">

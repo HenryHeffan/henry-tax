@@ -72,12 +72,15 @@ list! {
         nonqualified_plans: Money,
         /// Whether the statutory employee box is checked.
         #[paper("13")]
+        #[ask("Box 13: is the statutory employee box checked?")]
         statutory_employee: bool,
         /// Whether the retirement plan box is checked.
         #[paper("13")]
+        #[ask("Box 13: is the retirement plan box checked?")]
         retirement_plan: bool,
         /// Whether the third-party sick pay box is checked.
         #[paper("13")]
+        #[ask("Box 13: is the third-party sick pay box checked?")]
         third_party_sick_pay: bool,
         /// One amount with a code.
         #[paper("12")]

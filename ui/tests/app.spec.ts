@@ -43,6 +43,16 @@ test("answers reach the engine, stay on the device and survive a refresh", async
   expect(mistakes).toEqual([]);
 });
 
+test("refreshing straight after an answer keeps it", async ({ page }) => {
+  await page.goto("/");
+  await choose(page, "facts.person.blind", "true");
+  for (const value of ["false", "true", "false", "true", "false"]) {
+    await choose(page, "facts.person.blind", value);
+    await page.reload();
+    await expect(page.locator(`[data-fact="facts.person.blind"] input[value="${value}"]`)).toBeChecked();
+  }
+});
+
 test("the page can't connect to anyone else", async ({ page }) => {
   await page.goto("/");
   const sent = await page.evaluate(() => fetch("https://example.com/").then(() => "sent", () => "refused"));
