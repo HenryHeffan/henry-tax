@@ -15,6 +15,7 @@ use crate::engine::{
 };
 use crate::rulebook;
 
+#[derive(Clone)]
 pub struct Scenario {
     ruleset: Ruleset,
     answers: Answers,

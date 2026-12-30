@@ -3,7 +3,9 @@
 use super::*;
 use crate::engine::{EntityId, Fact, RoundTo, Rounding};
 use crate::facts::w2s::{coded, other};
-use crate::facts::{self, Box14Kind, FilingStatus, W2Code, interest_forms, person, w2s};
+use crate::facts::{
+    self, Box14Kind, FilingStatus, W2Code, dividend_forms, interest_forms, person, w2s,
+};
 use crate::scenario::Scenario;
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
@@ -12,7 +14,7 @@ fn id(text: &str) -> EntityId {
     EntityId::new(text).unwrap()
 }
 
-/// Someone born in 1990 with nothing unusual, who has listed no W-2s or interest yet.
+/// Someone born in 1990 with nothing unusual, who has listed no W-2s, interest or dividends yet.
 pub fn filer(year: u16) -> Scenario {
     Scenario::new(year)
         .set::<FilingStatus>(FilingStatus::Single)
@@ -31,6 +33,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::HasForeignAccounts>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
+        .set::<dividend_forms::Complete>(true)
         .with_ordinary_person("person/p1")
 }
 
@@ -100,6 +103,31 @@ pub fn with_interest(scenario: Scenario, name: &str, bank: Money, us_bonds: Mone
         .set_on::<interest_forms::StateWithheld>(about, blank)
 }
 
+/// Adds a 1099-DIV with every box blank.
+pub fn with_dividends(scenario: Scenario, name: &str) -> Scenario {
+    let about = &format!("dividend_forms/{name}");
+    let blank = Money::ZERO;
+    scenario
+        .add(about)
+        .set_on::<dividend_forms::Owner>(about, id("p1"))
+        .set_on::<dividend_forms::Ordinary>(about, blank)
+        .set_on::<dividend_forms::Qualified>(about, blank)
+        .set_on::<dividend_forms::CapitalGain>(about, blank)
+        .set_on::<dividend_forms::Section1250Gain>(about, blank)
+        .set_on::<dividend_forms::Section1202Gain>(about, blank)
+        .set_on::<dividend_forms::CollectiblesGain>(about, blank)
+        .set_on::<dividend_forms::Nondividend>(about, blank)
+        .set_on::<dividend_forms::FederalWithheld>(about, blank)
+        .set_on::<dividend_forms::Section199a>(about, blank)
+        .set_on::<dividend_forms::InvestmentExpenses>(about, blank)
+        .set_on::<dividend_forms::ForeignTax>(about, blank)
+        .set_on::<dividend_forms::CashLiquidation>(about, blank)
+        .set_on::<dividend_forms::NoncashLiquidation>(about, blank)
+        .set_on::<dividend_forms::ExemptInterest>(about, blank)
+        .set_on::<dividend_forms::PrivateActivity>(about, blank)
+        .set_on::<dividend_forms::StateWithheld>(about, blank)
+}
+
 /// One job and one bank account: wages of $60,000 with $7,000 withheld, and $120 of interest.
 pub fn worker(year: u16) -> Scenario {
     let scenario = with_w2(
@@ -165,7 +193,7 @@ fn cents_are_added_before_rounding() {
         .set_on::<interest_forms::FederalWithheld>("interest_forms/i1", Money::cents(149))
         .set_on::<interest_forms::FederalWithheld>("interest_forms/i2", Money::cents(1));
     assert_eq!(dollars::<TaxableInterest>(&forms), Money::dollars(21));
-    assert_eq!(dollars::<WithheldFromInterest>(&forms), Money::dollars(2));
+    assert_eq!(dollars::<WithheldOn1099s>(&forms), Money::dollars(2));
     let payments = forms.set::<Agi>(Money::dollars(50_000));
     assert_eq!(dollars::<TotalPayments>(&payments), Money::dollars(2));
 }
@@ -666,6 +694,143 @@ fn interest_that_stops_the_return() {
     check::<interest_forms::TaxExemptBondPremium>();
 }
 
+/// `worker` with $1,000 of dividends, of which $800 are qualified, and a $300 gain from the fund.
+fn investor(year: u16) -> Scenario {
+    let about = "dividend_forms/d1";
+    with_dividends(worker(year), "d1")
+        .set_on::<dividend_forms::Ordinary>(about, Money::dollars(1_000))
+        .set_on::<dividend_forms::Qualified>(about, Money::dollars(800))
+        .set_on::<dividend_forms::CapitalGain>(about, Money::dollars(300))
+}
+
+#[test]
+fn dividends_are_income() {
+    let scenario = investor(2025)
+        .set_on::<dividend_forms::FederalWithheld>("dividend_forms/d1", Money::cents(2_450));
+    assert_eq!(
+        dollars::<OrdinaryDividends>(&scenario),
+        Money::dollars(1_000)
+    );
+    assert_eq!(
+        dollars::<QualifiedDividends>(&scenario),
+        Money::dollars(800)
+    );
+    assert_eq!(dollars::<LowerRateIncome>(&scenario), Money::dollars(1_100));
+    // 60,000 + 120 + 1,000 + 300. The qualified part isn't added again.
+    assert_eq!(dollars::<Agi>(&scenario), Money::dollars(61_420));
+    assert_eq!(
+        dollars::<NetInvestmentIncome>(&scenario),
+        Money::dollars(1_420)
+    );
+    assert_eq!(dollars::<WithheldOn1099s>(&scenario), Money::dollars(25));
+}
+
+#[test]
+fn dividends_that_stop_the_return() {
+    fn check<F: Fact<Value = Money>>() {
+        let scenario = investor(2025).set_on::<F>("dividend_forms/d1", Money::cents(1));
+        assert_eq!(
+            scenario.blocked::<Refund>(),
+            [gap("unhandled.special_dividends")]
+        );
+    }
+    check::<dividend_forms::Section1250Gain>();
+    check::<dividend_forms::Section1202Gain>();
+    check::<dividend_forms::CollectiblesGain>();
+    check::<dividend_forms::Nondividend>();
+    check::<dividend_forms::InvestmentExpenses>();
+    check::<dividend_forms::CashLiquidation>();
+    check::<dividend_forms::NoncashLiquidation>();
+    check::<dividend_forms::ExemptInterest>();
+    check::<dividend_forms::PrivateActivity>();
+}
+
+#[test]
+fn foreign_tax_on_dividends() {
+    let paid = |scenario: Scenario, cents| {
+        scenario.set_on::<dividend_forms::ForeignTax>("dividend_forms/d1", Money::cents(cents))
+    };
+    let fine = |scenario: Scenario| scenario.set::<facts::ForeignTaxMayNotCount>(false);
+    // The question only comes up when there is some.
+    assert!(investor(2025).blocked::<Refund>().is_empty());
+    assert_eq!(
+        paid(investor(2025), 1).blocked::<Refund>(),
+        ["facts.foreign_tax_may_not_count of return/r1"]
+    );
+    let doubtful = paid(investor(2025), 1).set::<facts::ForeignTaxMayNotCount>(true);
+    let stopped = [gap("unhandled.foreign_tax")];
+    assert_eq!(doubtful.blocked::<Refund>(), stopped);
+    for year in YEARS {
+        for (scenario, limit) in [(investor(year), 30_000), (married(investor(year)), 60_000)] {
+            for cents in [limit - 100, limit] {
+                let scenario = fine(paid(scenario.clone(), cents));
+                assert_eq!(dollars::<ForeignTaxCredit>(&scenario), Money::cents(cents));
+            }
+            let over = fine(paid(scenario, limit + 1));
+            assert_eq!(over.blocked::<Refund>(), stopped);
+        }
+    }
+    let scenario = fine(paid(investor(2025), 5_000));
+    assert_eq!(
+        dollars::<TotalTax>(&scenario),
+        dollars::<IncomeTax>(&scenario) - Money::dollars(50)
+    );
+    // It can't be more than the tax.
+    let little = scenario.set::<IncomeTax>(Money::dollars(20));
+    assert_eq!(dollars::<ForeignTaxCredit>(&little), Money::dollars(20));
+}
+
+#[test]
+fn the_deduction_for_reit_dividends() {
+    let reit = |scenario: Scenario, amount| {
+        scenario.set_on::<dividend_forms::Section199a>("dividend_forms/d1", Money::dollars(amount))
+    };
+    assert_eq!(dollars::<BusinessDeduction>(&investor(2025)), Money::ZERO);
+    // An old loss only matters to someone who has some.
+    assert_eq!(
+        reit(investor(2025), 200).blocked::<Refund>(),
+        ["facts.has_partnership_loss of return/r1"]
+    );
+    let lost = reit(investor(2025), 200).set::<facts::HasPartnershipLoss>(true);
+    assert_eq!(
+        lost.blocked::<Refund>(),
+        [gap("unhandled.partnership_loss")]
+    );
+    let scenario = reit(investor(2025), 200).set::<facts::HasPartnershipLoss>(false);
+    assert_eq!(dollars::<BusinessDeduction>(&scenario), Money::dollars(40));
+    assert_eq!(
+        dollars::<TaxableIncome>(&scenario),
+        Money::dollars(61_420 - 15_750 - 40)
+    );
+    assert_eq!(
+        dollars::<MinimumTaxIncome>(&scenario),
+        Money::dollars(61_420 - 40)
+    );
+    // At most 20% of the income that isn't taxed at the lower rates.
+    for (income, expected) in [(1_299, 40), (1_300, 40), (1_200, 20), (1_100, 0), (500, 0)] {
+        let scenario = scenario
+            .clone()
+            .set::<IncomeBeforeBusinessDeduction>(Money::dollars(income));
+        let found = dollars::<BusinessDeduction>(&scenario);
+        assert_eq!(found, Money::dollars(expected), "{income}");
+    }
+}
+
+#[test]
+fn a_young_investor() {
+    let young = Date::new(2004, 5, 5).unwrap();
+    // 120 + 1,000 + 300 is 1,420, and the limit is 2,700.
+    let scenario = investor(2025).set::<person::BirthDate>(young);
+    let with = |ordinary| {
+        scenario
+            .clone()
+            .set_on::<dividend_forms::Ordinary>("dividend_forms/d1", Money::dollars(ordinary))
+            .eval::<found::ChildWithInvestmentIncome>()
+    };
+    assert_eq!(with(2_280), Ok(false));
+    assert_eq!(with(2_281), Ok(true));
+}
+
 #[test]
 fn nothing_is_assumed() {
     // An empty return asks its questions, rather than showing a refund of zero.
@@ -676,6 +841,7 @@ fn nothing_is_assumed() {
         "facts.person.birth_date of person/p1",
         "facts.w2s.complete of household",
         "facts.interest_forms.complete of household",
+        "facts.dividend_forms.complete of household",
     ] {
         assert!(empty.iter().any(|line| line == fact), "{fact}: {empty:?}");
     }

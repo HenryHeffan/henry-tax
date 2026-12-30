@@ -152,6 +152,30 @@ fn minimum_tax() {
     assert_eq!(tax(married(filer(2025)), 200_000), Money::dollars(16_380));
 }
 
+// Part III. Income of 188,100 less the exemption of 88,100 leaves 100,000, and the income tax is set
+// to nothing.
+#[test]
+fn minimum_tax_with_dividends() {
+    let tax = |taxable: i64, lower: i64| {
+        let scenario = filer(2025)
+            .set::<MinimumTaxIncome>(Money::dollars(188_100))
+            .set::<TaxableIncome>(Money::dollars(taxable))
+            .set::<LowerRateIncome>(Money::dollars(lower))
+            .set::<IncomeTax>(Money::ZERO);
+        dollars_of::<AlternativeMinimumTax>(&scenario)
+    };
+    assert_eq!(tax(172_350, 0), Money::dollars(26_000));
+    // 26% of 90,000 and 15% of 10,000.
+    assert_eq!(tax(172_350, 10_000), Money::dollars(24_900));
+    // Ordinary income of 40,000 leaves 8,350 at nothing: 26% of nothing, 15% of 91,650.
+    assert_eq!(
+        tax(172_350, 132_350),
+        Money::cents(1_374_750).round(RoundTo::Dollar, Rounding::HalfUp)
+    );
+    // Ordinary income of 500,000 leaves 33,400 at 15%, and 66,600 at 20%.
+    assert_eq!(tax(700_000, 200_000), Money::dollars(5_010 + 13_320));
+}
+
 #[test]
 fn wages_alone_never_lead_to_minimum_tax() {
     for year in 2023..=2025 {
