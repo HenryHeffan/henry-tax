@@ -421,6 +421,100 @@ fn social_security_is_on_both_returns() {
     assert_eq!(state(&without), ["", ""]);
 }
 
+/// Everything on the form that starts with `prefix`, without it.
+fn shown(pdf: &[u8], prefix: &str) -> Vec<(String, String)> {
+    let filled = fields(pdf).unwrap().into_iter();
+    filled
+        .filter_map(|(name, field)| {
+            let name = name.strip_prefix(prefix)?.to_owned();
+            match field.value? {
+                Put::Text(text) => Some((name, text)),
+                Put::Check(mark) => Some((name, format!("X {mark}"))),
+            }
+        })
+        .collect()
+}
+
+/// The answers are invented. The form says that a W-2 with more than four items in box 12 goes on in
+/// another record, with the same boxes a to c, and that 50 cents is rounded up.
+#[test]
+fn a_w2_goes_on_in_another_record_and_others_on_another_copy() {
+    let mut with: Reply = serde_json::from_str(&saved(TWO_JOBS_2025)).unwrap();
+    let w2s = with["household"]["w2s"]["items"].as_array_mut().unwrap();
+    let codes = [
+        ("D", "1.49"),
+        ("DD", "2.50"),
+        ("C", "3"),
+        ("DD", "4"),
+        ("C", "5"),
+        ("DD", "6"),
+    ];
+    let codes = codes.iter().enumerate().map(|(number, (code, amount))| {
+        serde_json::json!({ "id": format!("c{number}"), "code": code, "amount": amount })
+    });
+    w2s[0]["coded"]["items"] = codes.collect();
+    let mut third = w2s[1].clone();
+    third["id"] = "w3".into();
+    w2s.push(third);
+    let with = with.to_string();
+    let status = status(&with, "it2");
+    assert_eq!(status["ready"], true, "{status}");
+    let by_hand: Vec<_> = (status["by_hand"].as_array().unwrap().iter())
+        .map(|line| line["label"].as_str().unwrap())
+        .collect();
+    let records = [
+        "Record 1",
+        "Record 2",
+        "Copy 2, record 1",
+        "Copy 2, record 2",
+    ];
+    assert_eq!(by_hand, records);
+
+    let pdf = pdf(&with, "it2", "return/r1", false, blank("ny/2025/it2")).unwrap();
+    let all = shown(&pdf, "");
+    let has = |name: &str, value: &str| all.contains(&(name.to_owned(), value.to_owned()));
+    for (name, value) in [
+        ("Box_b", "000000001"),
+        ("Box_12a", "1"),
+        ("12a_code", "D"),
+        ("Box_12b", "3"),
+        ("12b_code", "DD"),
+        ("Box_12d", "4"),
+        ("2_Box_b", "000000001"),
+        ("2_Box_12a", "5"),
+        ("2_12a_code", "C"),
+        ("2_Box_12b", "6"),
+        ("Copy 2.Box_b", "000000002"),
+        ("Copy 2.2_Box_b", "000000002"),
+    ] {
+        assert!(has(name, value), "{name} {value}: {all:?}");
+    }
+    // Wages and tax are only on the first record of a W-2, so that nothing counts twice.
+    let names = |name: &str| all.iter().any(|(known, _)| known == name);
+    for name in [
+        "2_Box_1",
+        "2_Box_16a",
+        "2_Box_17a",
+        "2_Box_18a",
+        "2_Box_12c",
+    ] {
+        assert!(!names(name), "{name}");
+    }
+    assert_eq!(shown(&pdf, "Copy 3.").len(), 0);
+    // Both W-2s on the second copy are the same but for their id.
+    let second = shown(&pdf, "Copy 2.");
+    let (below, above): (Vec<_>, Vec<_>) = second
+        .into_iter()
+        .partition(|(name, _)| name.starts_with('2'));
+    let below = below
+        .into_iter()
+        .map(|(name, value)| (name.replacen("2_", "", 1).replacen("2 ", "", 1), value));
+    let mut below: Vec<_> = below.collect();
+    below.sort();
+    assert_eq!(below, above);
+    assert!(above.len() > 5, "{above:?}");
+}
+
 #[test]
 fn a_spouse_and_a_whole_form_can_be_left_out() {
     let person = |number: u8| {
