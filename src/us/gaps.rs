@@ -39,7 +39,7 @@ unsupported! {
     applies_if = facts::HasAdjustments,
     otherwise = Money::ZERO,
     effect = MayOverpay,
-    reason = "The only adjustments to income we can work out so far are student loan interest and the penalty for taking savings out early.",
+    reason = "The only adjustments to income we can work out so far are IRA contributions, student loan interest and the penalty for taking savings out early.",
 }
 
 unsupported! {
