@@ -7,8 +7,8 @@ use super::numbers::{
     TaxTableLimit,
 };
 use super::unhandled::{
-    ChildWithInvestmentIncome, ForeignTax, ItemizingMightHelp, MarketplaceInsurance, OtherStatus,
-    SingleWithChildren, VehicleCreditRepayment,
+    ChildWithInvestmentIncome, ForeignTax, ItemizingMightHelp, LargeForeignAssets,
+    MarketplaceInsurance, OtherStatus, SingleWithChildren, VehicleCreditRepayment,
 };
 use super::{
     AdditionalMedicareTax, AlternativeMinimumTax, CareCredit, ChildCredits, EarlyWithdrawalTax,
@@ -17,10 +17,12 @@ use super::{
     TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
 };
 use crate::engine::{
-    Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all,
-    rule,
+    Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join,
+    read_all, rule,
 };
-use crate::facts::{DividendForms, FilingStatus, dividend_forms};
+use crate::facts::{
+    DividendForms, FilingStatus, HadForeignAccount, MustReportForeignAccounts, dividend_forms,
+};
 
 #[rule(
     fact = IncomeTax,
@@ -208,8 +210,22 @@ fn total_tax(
     after_credits: In<TaxAfterCredits>,
     others: In<TotalOtherTaxes>,
     itemizing: In<ItemizingMightHelp>,
+    abroad: In<LargeForeignAssets>,
+    accounts: In<HadForeignAccount>,
+    reported: In<MustReportForeignAccounts>,
 ) -> Eval<Money> {
-    let (after_credits, others, _) = read_all!(after_credits, others, itemizing)?;
+    // An account abroad changes no amount, but Schedule B (Part III) has to say if there is one and
+    // if it must be reported, so nobody's return is finished without those answers.
+    let declared = accounts.get().and_then(|some| {
+        if some {
+            reported.get()?;
+        }
+        Ok(())
+    });
+    let ((after_credits, others, ..), ()) = join(
+        read_all!(after_credits, others, itemizing, abroad),
+        declared,
+    )?;
     Ok(after_credits + others)
 }
 

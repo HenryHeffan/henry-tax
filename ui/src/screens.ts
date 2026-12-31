@@ -12,6 +12,8 @@ export type Screen = {
   facts?: readonly AnswerFact[];
   /** Shows the questions as one list to tick, for things that don't apply to most people. */
   tick?: true;
+  /** Has questions that everyone must answer, so each is asked on its own. */
+  asksEveryone?: true;
   /** Details that no result depends on, which only go on the forms. The engine says which ones someone’s own forms show. */
   details?: true;
   /** What to add to the intro for residents of a state. */
@@ -128,6 +130,21 @@ export const SCREENS: readonly Screen[] = [
     facts: ["facts.federal_deduction"],
   },
   {
+    id: "declarations",
+    title: "Questions everyone must answer",
+    intro: "Your forms depend on these answers, and you sign that they are true. So there is no button that answers them all at once.",
+    asksEveryone: true,
+    facts: [
+      "facts.person.can_be_claimed",
+      "facts.had_digital_assets",
+      "facts.had_foreign_account",
+      "facts.must_report_foreign_accounts",
+      "facts.has_foreign_trust",
+      "facts.has_large_foreign_assets",
+      "facts.has_foreign_fund_or_company",
+    ],
+  },
+  {
     id: "else",
     title: "What else applies",
     intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle many of them yet, and will say what each one means for your return.",
@@ -135,7 +152,6 @@ export const SCREENS: readonly Screen[] = [
     facts: [
       "facts.person.nonresident_alien",
       "facts.has_other_income",
-      "facts.had_digital_assets",
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_unusual_benefits",
@@ -153,10 +169,8 @@ export const SCREENS: readonly Screen[] = [
       "facts.had_marketplace_insurance",
       "facts.transferred_vehicle_credit",
       "facts.kept_incentive_stock",
-      "facts.has_foreign_accounts",
       "facts.person.had_church_pay",
       "facts.person.had_foreign_government_pay",
-      "facts.person.can_be_claimed",
       "facts.person.blind",
       "facts.owes_other_taxes",
       "facts.made_other_payments",
@@ -300,6 +314,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.contact.phone",
       "facts.contact.email",
       "facts.contact.main_home_in_us",
+      "facts.foreign_account_countries",
       "facts.new_york.lived_elsewhere",
       "facts.new_york.home_street",
       "facts.new_york.home_apartment",
@@ -754,14 +769,14 @@ const hasChildren = (description: Description, saved: Saved) =>
 /**
  * Whether a question belongs on this screen for this person. Being claimed as a dependent is common only
  * before 24, the latest age for a student (section 152(c)(3) of the Internal Revenue Code). It can happen
- * at any age, so everyone else is still asked, among the things that few people tick.
+ * at any age, so everyone else is still asked, with the other questions that everyone must answer.
  *
  * From 2025, everyone who is 65 needs to say whether their number is valid, and is asked with their
  * birth date. For anyone else, only credits and the deductions for tips and overtime depend on it. People
  * with dependents are asked with their children, those with tips or overtime with those, and the others
  * after their income is known, for the earned income credit.
  */
-export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove, onlyIf, onEach }: Pick<Screen, "tick" | "onlyAbove" | "onlyIf" | "onEach">): boolean {
+export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { asksEveryone, onlyAbove, onlyIf, onEach }: Pick<Screen, "asksEveryone" | "onlyAbove" | "onlyIf" | "onEach">): boolean {
   // It can only decide the credit for someone without children. For a parent, it is just a detail.
   if (fact === ALSO_A_DETAIL) return onlyAbove === undefined || !hasChildren(description, saved);
   if (fact !== CLAIMED && fact !== NUMBER_IS_VALID) return true;
@@ -775,5 +790,5 @@ export function belongs(description: Description, saved: Saved, { fact, of }: { 
     return later ? onEach !== undefined : onlyAbove !== undefined;
   }
   const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
-  return (tick === true) !== young;
+  return (asksEveryone === true) !== young;
 }

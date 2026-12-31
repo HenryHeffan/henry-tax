@@ -37,7 +37,10 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::MadeOtherPayments>(false)
         .set::<facts::KeptIncentiveStock>(false)
         .set::<facts::TransferredVehicleCredit>(false)
-        .set::<facts::HasForeignAccounts>(false)
+        .set::<facts::HadForeignAccount>(false)
+        .set::<facts::HasForeignTrust>(false)
+        .set::<facts::HasLargeForeignAssets>(false)
+        .set::<facts::HasForeignFundOrCompany>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
@@ -387,6 +390,35 @@ fn stops(change: impl Fn(Scenario) -> Scenario, name: &str) {
 }
 
 #[test]
+fn an_account_abroad_only_needs_schedule_b() {
+    for year in [2023, 2024, 2025] {
+        let none = with_w2(filer(year), "w1", Money::dollars(40_000), Money::ZERO);
+        assert_eq!(none.eval::<crate::us::needs::ScheduleB>(), Ok(false));
+        let some = none.clone().set::<facts::HadForeignAccount>(true);
+        assert_eq!(
+            some.blocked::<Refund>(),
+            ["facts.must_report_foreign_accounts of return/r1"]
+        );
+        let small = some.set::<facts::MustReportForeignAccounts>(false);
+        assert_eq!(small.eval::<Refund>(), none.eval::<Refund>());
+        assert_eq!(small.eval::<crate::us::needs::ScheduleB>(), Ok(true));
+        // It has to be answered, even though it changes no amount.
+        let missing = Scenario::new(year).blocked::<crate::us::TotalTax>();
+        assert!(missing.contains(&"facts.had_foreign_account of return/r1".to_owned()));
+        // Form 8938 can be needed without an account. It doesn't change the income.
+        let large = none.clone().set::<facts::HasLargeForeignAssets>(true);
+        assert_eq!(
+            large.eval::<crate::us::Agi>(),
+            none.eval::<crate::us::Agi>()
+        );
+        assert_eq!(
+            large.blocked::<Refund>(),
+            ["unsupported us.unhandled.large_foreign_assets of return/r1"]
+        );
+    }
+}
+
+#[test]
 fn answers_that_stop_the_return() {
     stops(|s| s.set::<facts::HasOtherIncome>(true), "other_income");
     stops(
@@ -396,8 +428,12 @@ fn answers_that_stop_the_return() {
     stops(|s| s.set::<facts::HasAdjustments>(true), "adjustments");
     stops(|s| s.set::<facts::OwesOtherTaxes>(true), "other_taxes");
     stops(
-        |s| s.set::<facts::HasForeignAccounts>(true),
-        "unhandled.foreign_accounts",
+        |s| s.set::<facts::HasForeignTrust>(true),
+        "unhandled.foreign_trust",
+    );
+    stops(
+        |s| s.set::<facts::HasForeignFundOrCompany>(true),
+        "unhandled.foreign_fund_or_company",
     );
     stops(
         |s| s.set::<facts::HadMarketplaceInsurance>(true),

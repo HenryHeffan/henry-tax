@@ -206,6 +206,26 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   await waitFor(() => expect(number()).toBeTruthy());
 });
 
+test("foreign accounts and digital assets each need their own answer", async () => {
+  const user = await open(2025);
+  const asked = (fact: string) => document.querySelector(`[data-fact="facts.${fact}"]`) !== null;
+  const report = () => document.querySelector('[data-foreign="report"]');
+  await go(user, "Questions everyone must answer");
+  for (const fact of ["had_digital_assets", "had_foreign_account", "has_foreign_trust", "has_large_foreign_assets", "has_foreign_fund_or_company"]) {
+    expect(within(question(`facts.${fact}`, "return/r1")).getAllByRole("radio")).toHaveLength(2);
+  }
+  // Nothing on this screen answers them all at once.
+  expect(screen.queryByRole("button", { name: /^None of the/ })).toBeNull();
+  expect(asked("must_report_foreign_accounts")).toBe(false);
+  await put(user, question("facts.had_foreign_account", "return/r1"), true);
+  await waitFor(() => expect(asked("must_report_foreign_accounts")).toBe(true));
+  expect(report()).toBeNull();
+  await put(user, question("facts.must_report_foreign_accounts", "return/r1"), true);
+  expect(report()?.textContent).toMatch(/FinCEN Form 114/);
+  await go(user, "Review");
+  expect(report()).toBeTruthy();
+});
+
 test("both kinds of IRA are asked about, but only for someone who put money in", async () => {
   const user = await open(2025);
   const nav = () => within(screen.getByRole("navigation"));
@@ -338,12 +358,12 @@ test("only someone young is asked early whether they could be a dependent", asyn
   expect(asked()).toBeNull();
   await born("2002-01-01");
   await waitFor(() => expect(asked()).toBeTruthy());
-  await go(user, "What else applies");
+  await go(user, "Questions everyone must answer");
   expect(asked()).toBeNull();
-  expect(document.querySelector('[data-fact="facts.person.blind"]')).toBeTruthy();
+  expect(document.querySelector('[data-fact="facts.had_digital_assets"]')).toBeTruthy();
   await go(user, "About you");
   await born("1980-01-01");
-  await go(user, "What else applies");
+  await go(user, "Questions everyone must answer");
   await waitFor(() => expect(asked()).toBeTruthy());
   // A link from the review goes to the screen that asks it.
   await go(user, "Review");

@@ -232,9 +232,14 @@ fn needs_schedule_b(
     limit: Param<ScheduleBLimit>,
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
+    foreign: In<crate::facts::HadForeignAccount>,
 ) -> Eval<bool> {
-    let (limit, interest, dividends) = read_all!(limit, interest, dividends)?;
-    Ok(interest > limit || dividends > limit)
+    let limit = limit.get()?;
+    any_known([
+        foreign.get(),
+        interest.get().map(|interest| interest > limit),
+        dividends.get().map(|dividends| dividends > limit),
+    ])
 }
 
 #[rule(

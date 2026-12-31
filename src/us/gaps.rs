@@ -458,12 +458,30 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::ForeignAccounts,
+    fact = unhandled::ForeignTrust,
     years = 2023..,
-    applies_if = facts::HasForeignAccounts,
+    applies_if = facts::HasForeignTrust,
     otherwise = false,
     effect = Unclear,
-    reason = "We can't report foreign accounts or trusts yet.",
+    reason = "We can't handle foreign trusts yet. You may also have to file Form 3520, apart from your return.",
+}
+
+unsupported! {
+    fact = unhandled::ForeignFundOrCompany,
+    years = 2023..,
+    applies_if = facts::HasForeignFundOrCompany,
+    otherwise = false,
+    effect = Unclear,
+    reason = "A foreign fund or company can need Form 8621, 5471 or 8865, which we can't fill in yet, and what a foreign fund pays can be taxed differently.",
+}
+
+unsupported! {
+    fact = unhandled::LargeForeignAssets,
+    years = 2023..,
+    applies_if = found::LargeForeignAssets,
+    otherwise = false,
+    effect = Unclear,
+    reason = "With this much in other countries, your return needs Form 8938, which we can't fill in yet.",
 }
 
 unsupported! {
@@ -553,7 +571,9 @@ pub const RULES: &[Rule] = &[
     EARLY_WITHDRAWAL_EXCEPTION,
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
-    FOREIGN_ACCOUNTS,
+    FOREIGN_TRUST,
+    FOREIGN_FUND_OR_COMPANY,
+    LARGE_FOREIGN_ASSETS,
     CHILD_WITH_INVESTMENT_INCOME,
     MARKETPLACE_INSURANCE,
     EARNED_INCOME_CREDIT,

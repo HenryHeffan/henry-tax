@@ -8,7 +8,7 @@ import { detailsOn, FormsDownload, missingOn, Pdfs, useForms } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
-import { CareResult, CollegeResult, finalOf, IraResult, Reasons, Summary, Working } from "./Results";
+import { CareResult, CollegeResult, ForeignReport, finalOf, IraResult, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Item, type Items, peopleOn, type Saved } from "./saved";
 import { ASKED_LATER, asList, belongs, inParts, isPaper, saidYes, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
@@ -263,6 +263,7 @@ export function App() {
               facts={now.facts.filter((fact) => !asked.has(fact))}
               returns={returns}
               tick={now.tick}
+              asksEveryone={now.asksEveryone}
               onlyAbove={now.onlyAbove}
               onlyIf={now.onlyIf}
               onEach={now.onEach}
@@ -274,6 +275,7 @@ export function App() {
           {now.facts?.includes("facts.person.ira_contributions") && evaluated && <IraResult people={peopleOn(saved)} evaluated={evaluated.reply} />}
           {(now.facts?.includes("facts.has_unusual_care") || now.id === REVIEW.id) && evaluated && <CareResult paid={(saved.household.returns as Item[] | undefined)?.[0]?.paid_for_care === true} evaluated={evaluated.reply} />}
           {(now.facts?.includes("facts.has_unusual_education") || now.id === REVIEW.id) && evaluated && <CollegeResult paid={(saved.household.returns as Item[] | undefined)?.[0]?.paid_for_college === true} evaluated={evaluated.reply} />}
+          {(now.facts?.includes("facts.had_foreign_account") || now.id === REVIEW.id) && <ForeignReport saved={saved} />}
           {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all.filter(isPaper)} />}
           {now.id === REVIEW.id && evaluated && (

@@ -264,6 +264,17 @@ fn special_interest(
     ])
 }
 
+// Foreign stock or a share of a partnership counts even without an account, so everyone is asked.
+#[rule(
+    fact = super::found::LargeForeignAssets,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8938 (Rev. November 2021), Reporting Thresholds Applying to Specified Individuals",
+)]
+fn large_foreign_assets(large: In<facts::HasLargeForeignAssets>) -> Eval<bool> {
+    large.get()
+}
+
 // Boxes 2b to 2d need Schedule D, and boxes 9 and 10 are sales. Box 3 is taxed once it has paid back
 // what the stock cost, and boxes 12 and 13 are interest that a state may tax.
 #[rule(
@@ -470,6 +481,7 @@ pub const RULES: &[Rule] = &[
     OVER_DEFERRAL_LIMIT,
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
+    LARGE_FOREIGN_ASSETS,
     SPECIAL_DIVIDENDS,
     BRIEFLY_HELD_DIVIDENDS,
     FOREIGN_TAX_NEEDS_FORM,

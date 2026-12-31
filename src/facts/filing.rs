@@ -30,7 +30,7 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
+        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
         has_other_income: bool,
         /// Whether there was anything to report about digital assets.
         #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
@@ -179,9 +179,33 @@ facts! {
         /// What was paid when asking for more time to file. Only matters if anything was paid directly.
         #[ask("How much did you pay the IRS when you asked for more time to file this return?", "Include what your spouse paid if you file jointly, and leave out any card fee.")]
         extension_payment: Money,
-        /// Whether anyone had money or a trust abroad.
-        #[ask("Did you have any foreign accounts or dealings with a foreign trust?", "It counts if you had a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, or could sign for one that belongs to someone else.")]
-        has_foreign_accounts: bool,
+        /// Whether anyone had an account abroad, however small.
+        // Instructions for Schedule B, line 7a, Question 1. "Financial interest" and "foreign country" are
+        // as for the FBAR: 31 CFR 1010.350(e) and 1010.100(hhh).
+        #[ask("Did you have a financial account in another country at any time in the year?", "Say yes however little was in it, and even if it earned nothing or is closed now. It counts if you owned it, alone or with someone, or could sign for one that belongs to someone else. It also counts if it was held for you by someone else, or by a company, partnership or trust that is more than half yours. Bank, investment and retirement accounts, foreign mutual funds, and life insurance or annuities with a cash value all count. What matters is where the account is: a branch in the US of a foreign bank doesn’t count, but a branch abroad of a US bank does. Puerto Rico and other US territories don’t count as another country here.")]
+        had_foreign_account: bool,
+        /// Whether anyone had to do with a trust abroad.
+        // Schedule B, line 8, and its instructions: a trust that existed during the year.
+        #[ask("Did you get anything from a foreign trust, or have you ever set one up or put anything into one that still existed this year?", "It counts even if you set it up long ago. A loan from one counts too.")]
+        has_foreign_trust: bool,
+        /// Whether the accounts abroad must also be reported to FinCEN. Only matters if there are any.
+        // Instructions for Schedule B, line 7a, Question 2.
+        #[ask("Do you have to report those accounts on FinCEN Form 114 (the FBAR)?", "You generally do if all of them together had more than $10,000 at any time in the year, even for one day. A few people don’t, such as some who can only sign for an employer’s account. The form’s own instructions, at fincen.gov, say who. If you file jointly, say yes if either of you has to.")]
+        must_report_foreign_accounts: bool,
+        /// The countries that they are in. Only matters if they must be reported.
+        // Schedule B, line 7b.
+        #[ask("Which countries are your foreign accounts in?")]
+        foreign_account_countries: String,
+        /// Whether there is enough abroad to need Form 8938.
+        // Instructions for Form 8938 (Rev. November 2021): Reporting Thresholds; Joint Interest Valuation;
+        // Specified Foreign Financial Assets; Certain Financial Accounts.
+        #[ask("Did you have more than $50,000 in accounts and investments abroad at the end of the year, or more than $75,000 at any time in it? If you file jointly, was it more than $100,000 or $150,000 together?", "Count foreign accounts, pensions, and life insurance with a cash value; shares or bonds from a foreign company that you hold yourself; loans you made to someone abroad; and your part of a foreign partnership, trust or estate. Here Puerto Rico and other US territories count as abroad. If you own something with anyone but your spouse, count all of it, not only your part. Don’t count a home or land in your own name, accounts at a US bank’s branch abroad, or accounts that you can only sign for. If you lived abroad the limits are higher: $200,000 and $300,000, or $400,000 and $600,000 if you file jointly.")]
+        has_large_foreign_assets: bool,
+        /// Whether anyone had a foreign fund, or a large part of a foreign company or partnership.
+        // Instructions for Form 8621 (Rev. December 2024), Who Must File; for Form 5471 and Form 8865
+        // (2024), Categories of Filers.
+        #[ask("Did you have shares in a fund based in another country, or own 10% or more of a company or partnership there?", "Foreign mutual funds, exchange-traded funds and money market funds count, even inside an account, and so does a foreign company that mostly holds investments. A US fund doesn’t count, even if everything it owns is abroad. Also say yes if you were an officer or director of a foreign company that someone in the US owned 10% or more of.")]
+        has_foreign_fund_or_company: bool,
     }
 }
 

@@ -667,6 +667,8 @@ facts! {
 
 facts! {
     us.found, scope = Return {
+        /// Whether there is enough money abroad to need a form that we can't fill in.
+        large_foreign_assets: bool,
         /// Whether the credits for college costs need more than we can do.
         unusual_education: bool,
         /// Whether a young filer's age depends on how the IRS counts a birthday on January 1.
@@ -857,8 +859,12 @@ facts! {
         foreign_tax: bool,
         /// A loss that lowers the deduction for REIT dividends.
         partnership_loss: bool,
-        /// A foreign account or trust.
-        foreign_accounts: bool,
+        /// Dealings with a trust abroad.
+        foreign_trust: bool,
+        /// A foreign fund, or a large part of a foreign company or partnership.
+        foreign_fund_or_company: bool,
+        /// Enough money abroad to need a form that we can't fill in.
+        large_foreign_assets: bool,
         /// The tax on a child's investment income.
         child_with_investment_income: bool,
         /// Health insurance from a Marketplace.

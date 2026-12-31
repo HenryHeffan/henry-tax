@@ -363,6 +363,20 @@ test("a question that decides a credit isn't asked again among the details", asy
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
+test("the countries of foreign accounts are asked for with the details, only when they must be reported", async ({ page }) => {
+  const countries = page.locator('[data-fact="facts.foreign_account_countries"]');
+  await openWithoutHome(page, "us-ny-2025-couple-foreign-account-to-report");
+  await go(page, "Details for your forms");
+  await expect(countries).toHaveCount(1);
+  await go(page, "Questions everyone must answer");
+  await expect(page.locator('[data-foreign="report"]')).toBeVisible();
+  await choose(page, "facts.must_report_foreign_accounts", "false");
+  await expect(page.locator('[data-foreign="report"]')).toHaveCount(0);
+  await go(page, "Details for your forms");
+  await expect(page.locator('[data-fact="facts.identity.first_name"]').first()).toBeVisible();
+  await expect(countries).toHaveCount(0);
+});
+
 test("a parent is asked about the main home among the details, because it can't decide the credit", async ({ page }) => {
   await openWithoutHome(page, "us-2025-parent-under-25-new-baby-earned-income-credit");
   await creditScreen(page).click();
