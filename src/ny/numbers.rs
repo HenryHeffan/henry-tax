@@ -7,6 +7,8 @@ params! {
     ny, from = "params/ny", years = 2023..=2025 {
         /// The standard deduction for someone who can't be claimed as a dependent.
         basic_standard_deduction: Money by FilingStatus,
+        /// The exemption for each dependent.
+        dependent_exemption: Money,
         /// The state's printed rate schedule.
         tax_rates: Schedule by FilingStatus,
         /// What the printed state tax table was made from, which isn't quite the schedule.
@@ -35,6 +37,8 @@ params! {
         household_credit_single: Schedule,
         /// The household credit for a couple with no dependents, by federal AGI.
         household_credit_joint: Schedule,
+        /// What each more person adds to it.
+        household_credit_each: Schedule,
         /// With living quarters in the city, this many days there can make someone a resident.
         city_resident_days: u32,
         /// The city's printed rate schedule.
@@ -43,6 +47,8 @@ params! {
         city_household_credit_single: Schedule,
         /// The city household credit for a couple with no dependents, by federal AGI.
         city_household_credit_joint: Schedule,
+        /// What each more person adds to it.
+        city_household_credit_each: Schedule,
         /// The fixed amount of the city school tax credit.
         city_school_credit: Money by FilingStatus,
         /// The most income for the fixed amount of the school tax credit.
@@ -87,5 +93,29 @@ params! {
         earned_income_credit_rate: Rate,
         /// What the city adds for each $100 of the federal credit, by New York AGI.
         city_earned_income_credit: Schedule,
+        /// Someone born in this year or later was under 17 on December 31.
+        child_credit_first_birth_year: u32,
+        /// Over this federal AGI, the child credit shrinks.
+        child_credit_income_limit: Money by FilingStatus,
+        /// Someone born in this year or later was under 4 on December 31.
+        child_credit_first_birth_year_under_4: u32 in 2025..=2025,
+        /// The credit for each child under 4.
+        child_credit_under_4: Money in 2025..=2025,
+        /// The credit for each child from 4 to 16.
+        child_credit_from_4: Money in 2025..=2025,
+        /// How fast it shrinks.
+        child_credit_reduction_rate: Rate in 2025..=2025,
+        /// The federal credit for each child in 2017, which this one was based on.
+        child_credit_old_amount: Money in 2023..=2024,
+        /// How fast that shrank.
+        child_credit_old_reduction_rate: Rate in 2023..=2024,
+        /// Wages over this gave a refund of it.
+        child_credit_old_income_floor: Money in 2023..=2024,
+        /// How much of those wages.
+        child_credit_old_refund_rate: Rate in 2023..=2024,
+        /// The part of the old federal credit that the state gives.
+        child_credit_federal_share: Rate in 2023..=2024,
+        /// The least for each child, unless income is over the limit.
+        child_credit_least: Money in 2023..=2024,
     }
 }

@@ -2,9 +2,9 @@
 
 use super::unhandled::{WithheldOn1099s, Yonkers};
 use super::{
-    AmountOwed, EarnedIncomeCredit, EstimatedPayments, Refund, RefundableCredits, StateWithheld,
-    TaxAfterCredits, TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax, city,
-    retirement_form_state, w2_locality, w2_state,
+    AmountOwed, ChildCredit, EarnedIncomeCredit, EstimatedPayments, Refund, RefundableCredits,
+    StateWithheld, TaxAfterCredits, TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax,
+    city, retirement_form_state, w2_locality, w2_state,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::w2s::{localities, states};
@@ -129,23 +129,25 @@ fn total_payments(
     school: In<city::SchoolCredit>,
     school_rate: In<city::SchoolCreditRateReduction>,
     credits: In<RefundableCredits>,
+    child: In<ChildCredit>,
     earned_income: In<EarnedIncomeCredit>,
     city_earned_income: In<city::EarnedIncomeCredit>,
     estimated: In<EstimatedPayments>,
     interest: In<WithheldOn1099s>,
 ) -> Eval<Money> {
-    let (state, city, school, school_rate, credits, earned, city_earned, estimated, _) = read_all!(
+    let (state, city, school, school_rate, credits, child, earned, city_earned, estimated, _) = read_all!(
         state,
         city,
         school,
         school_rate,
         credits,
+        child,
         earned_income,
         city_earned_income,
         estimated,
         interest
     )?;
-    Ok(state + city + school + school_rate + credits + earned + city_earned + estimated)
+    Ok(state + city + school + school_rate + credits + child + earned + city_earned + estimated)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form IT-201, lines 77 and 78")]
