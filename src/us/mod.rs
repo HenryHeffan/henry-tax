@@ -11,6 +11,7 @@ mod children;
 mod deductions;
 mod detect;
 mod earned_income;
+mod education;
 mod gaps;
 mod high_income;
 mod hsa;
@@ -26,7 +27,7 @@ mod tax;
 mod temporary;
 
 use crate::engine::{Date, Dependent, Module, Money, Person, Rate, Return, facts};
-use crate::facts::{CarLoans, CareProviders, DividendForms, InterestForms, W2s};
+use crate::facts::{CarLoans, CareProviders, DividendForms, InterestForms, Students, W2s};
 
 facts! {
     us, scope = Return {
@@ -236,6 +237,36 @@ facts! {
         tax_for_care_credit: Money,
         /// The credit for childcare.
         care_credit: Money,
+        /// The income at which no credit for college costs is left.
+        education_credit_income_limit: Money,
+        /// How far income is below it.
+        education_credit_room: Money,
+        /// How far below it the credits start to shrink.
+        education_credit_income_range: Money,
+        /// The share of the credits that income leaves. Zero if nobody studied.
+        education_credit_rate: Rate,
+        /// Every student's American opportunity credit, before looking at income.
+        opportunity_credit_before_income: Money,
+        /// The same, after it.
+        opportunity_credit: Money,
+        /// Whether a young filer can't have part of it refunded.
+        loses_refundable_education_credit: bool,
+        /// The part that can be refunded.
+        refundable_opportunity_credit: Money,
+        /// The part that can only lower the tax to zero.
+        nonrefundable_opportunity_credit: Money,
+        /// Every student's costs for the lifetime learning credit.
+        lifetime_costs: Money,
+        /// Those that count.
+        lifetime_costs_that_count: Money,
+        /// The lifetime learning credit, before looking at income.
+        lifetime_credit_before_income: Money,
+        /// The same, after it.
+        lifetime_credit: Money,
+        /// The tax that the credits for college costs can lower.
+        tax_for_education_credits: Money,
+        /// The credits for college costs that can only lower the tax to zero.
+        education_credits: Money,
         /// What people on the return took out of retirement accounts lately, which lowers the credit
         /// for saving. Zero if there is no such credit.
         savings_withdrawals: Money,
@@ -556,6 +587,8 @@ facts! {
         schedule_8812: bool,
         /// The credit for childcare.
         form_2441: bool,
+        /// The credits for college costs.
+        form_8863: bool,
         /// The credit for saving for retirement.
         form_8880: bool,
         /// The children for the earned income credit.
@@ -610,7 +643,34 @@ facts! {
 }
 
 facts! {
+    us.student, scope = Students {
+        /// Whether the American opportunity credit was claimed for them in fewer than four earlier years.
+        has_opportunity_years_left: bool,
+        /// Whether that is so, and they studied at least half-time for a degree.
+        studies_for_degree: bool,
+        /// Whether that is so too, and they hadn't finished four years of college before.
+        in_first_four_years: bool,
+        /// Whether they can have the American opportunity credit.
+        can_have_opportunity_credit: bool,
+        /// Their costs that count for it.
+        opportunity_costs: Money,
+        /// The part of them of which only a share is a credit.
+        opportunity_costs_over_full: Money,
+        /// That share.
+        opportunity_credit_over_full: Money,
+        /// Their American opportunity credit, before looking at income.
+        opportunity_credit: Money,
+        /// Their costs that count for the lifetime learning credit.
+        lifetime_costs: Money,
+    }
+}
+
+facts! {
     us.found, scope = Return {
+        /// Whether the credits for college costs need more than we can do.
+        unusual_education: bool,
+        /// Whether a young filer's age depends on how the IRS counts a birthday on January 1.
+        unclear_student_age: bool,
         /// Whether childcare costs need more than we can do.
         unusual_care: bool,
         /// Whether childcare cost more than the people who gave it were paid.
@@ -707,6 +767,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
+        /// College costs that need more than we can do.
+        unusual_education: bool,
+        /// A young filer whose age isn't clear.
+        unclear_student_age: bool,
         /// Childcare costs that need more than we can do.
         unusual_care: bool,
         /// Childcare that cost more than the people who gave it were paid.
@@ -814,6 +878,7 @@ pub const MODULE: Module = Module {
         dividend_form::FACTS,
         car_loan::FACTS,
         care_provider::FACTS,
+        student::FACTS,
         person::FACTS,
         dependent::FACTS,
         w2::FACTS,
@@ -825,6 +890,7 @@ pub const MODULE: Module = Module {
         hsa::RULES,
         care::RULES,
         savings::RULES,
+        education::RULES,
         ira::RULES,
         adjustments::RULES,
         benefits::RULES,

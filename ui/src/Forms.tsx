@@ -20,6 +20,12 @@ import {
 } from "./saved";
 import { ASKED_LATER, IN_ORDER, NEVER_A_CHILD, ON_STATE_FORM, saidYes, type Screen, SCREENS, STATE_FACTS } from "./screens";
 
+/** What to ask about the person that an item belongs to, if they don’t simply own it. */
+const OWNER_QUESTIONS: { readonly [list: string]: string } = {
+  care_providers: "Who paid them (either of you, if both did)?",
+  students: "Who is the student (either of you, if it is a dependent)?",
+};
+
 type Shared = {
   description: Description;
   saved: Saved;
@@ -184,7 +190,7 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
-const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home"]);
+const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home", "facts.students.claimed_four_times", "facts.students.half_time_for_degree", "facts.students.finished_four_years", "facts.students.drug_felony", "facts.students.books"]);
 
 /** What is only asked about someone’s own child. */
 const ABOUT_A_CHILD: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.lived_with_you_all_year", "facts.dependent.special"]);
@@ -220,7 +226,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
     if (ABOUT_A_CHILD.has(fact) && item.relationship !== undefined && item.birth_date !== undefined) {
       return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     }
-    // Nobody is asked about a child’s school or disability unless their age makes it matter.
+    // Nobody is asked about a child’s school or disability unless their age makes it matter, or about four years of college for a single course.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined || answered.current.has(fact);
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;
     if (IF_WITHHELD.has(fact)) {
@@ -245,7 +251,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
       {/* With one person, whose form it is has only one answer. */}
       {owner && (people.length > 1 || item[owner.name] === undefined) && (
         <fieldset className="question owner" id={placeOf(owner.fact, of)} tabIndex={-1} data-fact={owner.fact} data-of={of}>
-          <legend>{list.list === "care_providers" ? "Who paid them (either of you, if both did)?" : "Whose is it?"}</legend>
+          <legend>{OWNER_QUESTIONS[list.list] ?? "Whose is it?"}</legend>
           <div className="choices side-by-side">
             {people.map((id) => (
               <label key={id}>

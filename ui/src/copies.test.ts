@@ -53,9 +53,9 @@ test("a file without encryption leaves out who it is about", async () => {
 
 test("no name, address or number of a person is left in a file without encryption", async () => {
   const description = await engine.describe(2025);
-  const identifies = /\.(first_name|last_name|middle_initial|social_security_number|street|account_number|vin)$|\.care_providers\.(name|city|number)$|\.paid_to$/;
-  // An employer's name and address identify a business.
-  const open = description.facts.map(({ fact }) => fact).filter((fact) => identifies.test(fact) && !PRIVATE.has(fact));
+  const identifies = /\.(first_name|last_name|middle_initial|social_security_number|street|account_number|vin)$|\.care_providers\.(name|city|number)$|\.students\.(name|number)$|\.paid_to$/;
+  // An employer's name and address identify a business, and so do a school's.
+  const open = description.facts.map(({ fact }) => fact).filter((fact) => identifies.test(fact) && !PRIVATE.has(fact) && fact !== "facts.students.street");
   expect(open).toEqual([]);
 });
 

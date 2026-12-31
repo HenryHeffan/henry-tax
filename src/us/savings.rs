@@ -12,9 +12,9 @@ use super::numbers::{
     SavingsCreditMiddleRateLimit, SavingsCreditMost,
 };
 use super::{
-    Agi, CareCredit, ForeignTaxCredit, SavingsCredit, SavingsCreditBeforeLimit, SavingsCreditRate,
-    SavingsThatCount, SavingsWithdrawals, TaxBeforeCredits, TaxForSavingsCredit, found, needs,
-    person, unhandled,
+    Agi, CareCredit, EducationCredits, ForeignTaxCredit, SavingsCredit, SavingsCreditBeforeLimit,
+    SavingsCreditRate, SavingsThatCount, SavingsWithdrawals, TaxBeforeCredits, TaxForSavingsCredit,
+    found, needs, person, unhandled,
 };
 use crate::engine::{
     Date, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, read_all,
@@ -272,7 +272,7 @@ fn savings_credit_before_limit(
     Ok((savings.get()? * rate).round(DOLLAR, Rounding::HalfUp))
 }
 
-// The credits on lines 3, 6d and 6l of Schedule 3 stop the return.
+// The credits on lines 6d and 6l of Schedule 3 stop the return.
 #[rule(
     fact = TaxForSavingsCredit,
     scope = Return,
@@ -283,9 +283,10 @@ fn tax_for_savings_credit(
     tax: In<TaxBeforeCredits>,
     foreign: In<ForeignTaxCredit>,
     care: In<CareCredit>,
+    education: In<EducationCredits>,
 ) -> Eval<Money> {
-    let (tax, foreign, care) = read_all!(tax, foreign, care)?;
-    Ok((tax - foreign - care).max(Money::ZERO))
+    let (tax, foreign, care, education) = read_all!(tax, foreign, care, education)?;
+    Ok((tax - foreign - care - education).max(Money::ZERO))
 }
 
 #[rule(

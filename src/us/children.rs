@@ -21,11 +21,11 @@ use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, CareCredit,
     ChildCredits, ChildCreditsAfterIncome, ChildCreditsAgiLimit, ChildCreditsNotUsed,
     ChildCreditsReduction, ChildrenForTaxCredit, CreditsAgainstPayrollTax, EarnedIncomeCredit,
-    EnoughWagesForChildTaxCredit, ExcessSocialSecurityCredit, ForeignTaxCredit, FullChildCredits,
-    FullChildTaxCredit, FullCreditForOtherDependents, HasThreeChildrenForTaxCredit,
-    MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit, NonrefundableCredits,
-    OtherDependents, OverFourDependents, PayrollTax, PayrollTaxCounts, PayrollTaxOverCredits,
-    RefundableChildTaxCreditForIncome, RefundableChildTaxCreditForWages,
+    EducationCredits, EnoughWagesForChildTaxCredit, ExcessSocialSecurityCredit, ForeignTaxCredit,
+    FullChildCredits, FullChildTaxCredit, FullCreditForOtherDependents,
+    HasThreeChildrenForTaxCredit, MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit,
+    NonrefundableCredits, OtherDependents, OverFourDependents, PayrollTax, PayrollTaxCounts,
+    PayrollTaxOverCredits, RefundableChildTaxCreditForIncome, RefundableChildTaxCreditForWages,
     RefundableChildTaxCreditLeft, RefundedChildTaxCredit, SavingsCredit, TaxBeforeCredits,
     TaxForChildCredits, Wages, WagesForChildTaxCredit, dependent, unhandled,
 };
@@ -589,11 +589,13 @@ fn tax_for_child_credits(
     tax: In<TaxBeforeCredits>,
     foreign: In<ForeignTaxCredit>,
     care: In<CareCredit>,
+    education: In<EducationCredits>,
     savings: In<SavingsCredit>,
     others: In<NonrefundableCredits>,
 ) -> Eval<Money> {
-    let (tax, foreign, care, savings, others) = read_all!(tax, foreign, care, savings, others)?;
-    Ok((tax - foreign - care - savings - others).max(Money::ZERO))
+    let (tax, foreign, care, education, savings, others) =
+        read_all!(tax, foreign, care, education, savings, others)?;
+    Ok((tax - foreign - care - education - savings - others).max(Money::ZERO))
 }
 
 #[rule(

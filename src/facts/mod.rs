@@ -7,6 +7,7 @@ mod care;
 mod children;
 mod details;
 mod dividends;
+mod education;
 mod filing;
 mod interest;
 mod itemized;
@@ -24,6 +25,7 @@ pub use care::*;
 pub use children::*;
 pub use details::*;
 pub use dividends::*;
+pub use education::*;
 pub use filing::*;
 pub use interest::*;
 pub use itemized::*;
@@ -49,6 +51,7 @@ pub const MODULE: Module = Module {
         student_loans::FACTS,
         car_loans::FACTS,
         care_providers::FACTS,
+        students::FACTS,
         mortgages::FACTS,
         deductions::FACTS,
         new_york_person::FACTS,
@@ -76,6 +79,7 @@ pub const MODULE: Module = Module {
         student_loans::LISTS,
         car_loans::LISTS,
         care_providers::LISTS,
+        students::LISTS,
         mortgages::LISTS,
         deductions::LISTS,
         DEPENDENTS,

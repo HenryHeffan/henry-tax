@@ -74,6 +74,7 @@
     {"label": "27a", "fact": "us.earned_income_credit", "field": "topmostSubform[0].Page2[0].f2_23[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "27c", "fact": "us.forgoes_earned_income_credit", "field": "topmostSubform[0].Page2[0].c2_13[0]", "format": "check", "when": true, "box": "1"},
     {"label": "28", "fact": "us.refunded_child_tax_credit", "field": "topmostSubform[0].Page2[0].f2_24[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "29", "fact": "us.refundable_opportunity_credit", "field": "topmostSubform[0].Page2[0].f2_25[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "31", "fact": "us.other_payments", "field": "topmostSubform[0].Page2[0].f2_27[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "32", "fact": "us.other_payments_and_credits", "field": "topmostSubform[0].Page2[0].f2_28[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "33", "fact": "us.total_payments", "field": "topmostSubform[0].Page2[0].f2_29[0]", "format": "dollars"},
@@ -122,7 +123,7 @@
     {"fact": "us.earned_income_credit_falls_from", "why": "It is a limit on the same worksheet as the next one."},
     {"fact": "us.earned_income_credit_for_wages", "why": "It is on a worksheet that is kept, not filed."},
     {"fact": "us.possible_earned_income_credit", "why": "It is on the same worksheet. Some people with one can’t claim it."},
-    {"fact": "us.refundable_credits", "why": "Lines 29 and 30 come from forms that have no maps yet.", "must_be_zero": true},
+    {"fact": "us.refundable_credits", "why": "Line 30 comes from a form that has no map yet.", "must_be_zero": true},
     {"fact": "us.income_without_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
     {"fact": "us.income_for_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
     {"fact": "us.standard_deduction", "why": "It is for line 12e, which shows the larger deduction."}

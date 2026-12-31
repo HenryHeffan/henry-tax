@@ -1,0 +1,825 @@
+{
+  "format": 1,
+  "id": "us-2025-couple-three-students-lifetime-learning-only",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 8863 and its instructions (lines 1 to 31; Credit Limit Worksheet; Adjusted Qualified Education Expenses Worksheet); 2025 Form 1040, its instructions (Rounding Off to Whole Dollars; line 29) and Tax Table; 2025 Schedule 3; 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 1040 instructions (Who Qualifies as Your Dependent, Steps 1 to 3)",
+  "worked_by": "case-writer-education",
+  "note": "Federal only. Nobody can have the American opportunity credit: it was already claimed four times for one spouse, the other took one course and wasn't half-time, and the son has a drug conviction. Their costs, each rounded, add up to 11,197, but only 10,000 counts for the whole return. None of the lifetime learning credit is refundable.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": true,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "paid_for_care": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "has_unusual_education": false,
+        "lists_student_twice": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1978-01-15",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1979-08-08",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2003-10-21",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "full_time_student": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "88300.40",
+          "federal_withheld": "6010.75",
+          "social_security_wages": "88300.40",
+          "social_security_withheld": "5474.62",
+          "medicare_wages": "88300.40",
+          "medicare_withheld": "1280.36",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "88300.40",
+                "withheld": "4410.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "31250.75",
+          "federal_withheld": "1420.20",
+          "social_security_wages": "31250.75",
+          "social_security_withheld": "1937.55",
+          "medicare_wages": "31250.75",
+          "medicare_withheld": "453.14",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "31250.75",
+                "withheld": "1290.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "students": {
+      "complete": true,
+      "items": [
+        {
+          "id": "s1",
+          "owner": "p1",
+          "paid_ahead_last_year": false,
+          "tuition": "4210.40",
+          "books": "0.00",
+          "help": "0.00",
+          "claimed_four_times": true,
+          "half_time_for_degree": true,
+          "finished_four_years": false,
+          "drug_felony": false,
+          "unusual": false
+        },
+        {
+          "id": "s2",
+          "owner": "p2",
+          "paid_ahead_last_year": false,
+          "tuition": "2380.60",
+          "books": "150.00",
+          "help": "0.00",
+          "claimed_four_times": false,
+          "half_time_for_degree": false,
+          "finished_four_years": false,
+          "drug_felony": false,
+          "unusual": false
+        },
+        {
+          "id": "s3",
+          "owner": "p1",
+          "paid_ahead_last_year": false,
+          "tuition": "5105.50",
+          "books": "0.00",
+          "help": "500.00",
+          "claimed_four_times": false,
+          "half_time_for_degree": true,
+          "finished_four_years": false,
+          "drug_felony": true,
+          "unusual": false
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "119551",
+      "working": "Form 1040 line 1a, W-2 box 1: 88,300.40 + 31,250.75 = 119,551.15, rounded to 119,551"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "119551",
+      "working": "Form 1040 line 9: 119,551 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "119551",
+      "working": "Form 1040 line 11a: 119,551 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "31500",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: married filing jointly, 31,500"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "88051",
+      "working": "Form 1040 line 15: 119,551 - 31,500"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "10092",
+      "working": "Form 1040 line 16, 2025 Tax Table row 88,050 to 88,100, married filing jointly column: 10,092"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 88,051 + 31,500 = 119,551; line 5: 137,000; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "10092",
+      "working": "Form 1040 line 18: 10,092 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.education_credit_income_limit",
+      "value": "180000",
+      "working": "Form 8863 (2025) lines 2 and 13: married filing jointly, 180,000"
+    },
+    {
+      "fact": "us.education_credit_room",
+      "value": "60449",
+      "working": "Form 8863 (2025) lines 3 and 4 (and 14 and 15): 180,000 - 119,551 (Form 1040 line 11b)"
+    },
+    {
+      "fact": "us.education_credit_income_range",
+      "value": "20000",
+      "working": "Form 8863 (2025) lines 5 and 16: married filing jointly, 20,000"
+    },
+    {
+      "fact": "us.education_credit_rate",
+      "value": "1",
+      "working": "Form 8863 (2025) lines 6 and 17: 60,449 is not less than 20,000, so 1.000"
+    },
+    {
+      "fact": "us.student.has_opportunity_years_left",
+      "of": "students/s1",
+      "value": false,
+      "working": "Form 8863 (2025) line 23: Yes, the credit was claimed for them in four earlier years. \"Stop! Go to line 31 for this student\""
+    },
+    {
+      "fact": "us.student.studies_for_degree",
+      "of": "students/s1",
+      "value": false,
+      "working": "Form 8863 (2025) line 23: Yes, the credit was claimed for them in four earlier years. \"Stop! Go to line 31 for this student\""
+    },
+    {
+      "fact": "us.student.in_first_four_years",
+      "of": "students/s1",
+      "value": false,
+      "working": "Form 8863 (2025) line 23: Yes, the credit was claimed for them in four earlier years. \"Stop! Go to line 31 for this student\""
+    },
+    {
+      "fact": "us.student.can_have_opportunity_credit",
+      "of": "students/s1",
+      "value": false,
+      "working": "Form 8863 (2025) line 23: Yes, the credit was claimed for them in four earlier years. Go to line 31"
+    },
+    {
+      "fact": "us.student.opportunity_costs",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_costs_over_full",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_credit_over_full",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_credit",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.lifetime_costs",
+      "of": "students/s1",
+      "value": "4210",
+      "working": "Form 8863 (2025) line 31, Adjusted Qualified Education Expenses Worksheet: 4,210.40, rounded to 4,210"
+    },
+    {
+      "fact": "us.student.has_opportunity_years_left",
+      "of": "students/s2",
+      "value": true,
+      "working": "Form 8863 (2025) line 23: No, the credit was not claimed for them in four earlier years. Go to line 24"
+    },
+    {
+      "fact": "us.student.studies_for_degree",
+      "of": "students/s2",
+      "value": false,
+      "working": "Form 8863 (2025) line 24: No, not at least half-time in a program for a degree. \"Stop! Go to line 31 for this student\""
+    },
+    {
+      "fact": "us.student.in_first_four_years",
+      "of": "students/s2",
+      "value": false,
+      "working": "Form 8863 (2025) line 24: No, not at least half-time in a program for a degree. \"Stop! Go to line 31 for this student\""
+    },
+    {
+      "fact": "us.student.can_have_opportunity_credit",
+      "of": "students/s2",
+      "value": false,
+      "working": "Form 8863 (2025) line 24: No, not at least half-time in a program for a degree. Go to line 31"
+    },
+    {
+      "fact": "us.student.opportunity_costs",
+      "of": "students/s2",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_costs_over_full",
+      "of": "students/s2",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_credit_over_full",
+      "of": "students/s2",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_credit",
+      "of": "students/s2",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.lifetime_costs",
+      "of": "students/s2",
+      "value": "2381",
+      "working": "Form 8863 (2025) line 31, Adjusted Qualified Education Expenses Worksheet: 2,380.60, rounded to 2,381. The books, 150.00, didn't have to be bought from the school, so they don't count for this credit"
+    },
+    {
+      "fact": "us.student.has_opportunity_years_left",
+      "of": "students/s3",
+      "value": true,
+      "working": "Form 8863 (2025) line 23: No, the credit was not claimed for them in four earlier years. Go to line 24"
+    },
+    {
+      "fact": "us.student.studies_for_degree",
+      "of": "students/s3",
+      "value": true,
+      "working": "Form 8863 (2025) line 23: No; line 24: Yes, at least half-time in a program for a degree. Go to line 25"
+    },
+    {
+      "fact": "us.student.in_first_four_years",
+      "of": "students/s3",
+      "value": true,
+      "working": "Form 8863 (2025) lines 23 and 24: No and Yes; line 25: No, they had not finished four years of college before the year. Go to line 26"
+    },
+    {
+      "fact": "us.student.can_have_opportunity_credit",
+      "of": "students/s3",
+      "value": false,
+      "working": "Form 8863 (2025) line 26: Yes, convicted of a drug felony before the year ended. Go to line 31"
+    },
+    {
+      "fact": "us.student.opportunity_costs",
+      "of": "students/s3",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_costs_over_full",
+      "of": "students/s3",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_credit_over_full",
+      "of": "students/s3",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.opportunity_credit",
+      "of": "students/s3",
+      "value": "0",
+      "working": "Form 8863 (2025) lines 27 to 30 are skipped for this student"
+    },
+    {
+      "fact": "us.student.lifetime_costs",
+      "of": "students/s3",
+      "value": "4606",
+      "working": "Form 8863 (2025) line 31, Adjusted Qualified Education Expenses Worksheet: 5,105.50 - 500.00 = 4,605.50, rounded to 4,606"
+    },
+    {
+      "fact": "us.opportunity_credit_before_income",
+      "value": "0",
+      "working": "Form 8863 (2025) line 1, the total of line 30: no student can have this credit, so 0"
+    },
+    {
+      "fact": "us.opportunity_credit",
+      "value": "0",
+      "working": "Form 8863 (2025) line 7: 0 x 1.000 = 0.00"
+    },
+    {
+      "fact": "us.loses_refundable_education_credit",
+      "value": false,
+      "working": "Form 8863 (2025) instructions, line 7: filing jointly, so condition 3 is not met"
+    },
+    {
+      "fact": "us.refundable_opportunity_credit",
+      "value": "0",
+      "working": "Form 8863 (2025) line 8, to Form 1040 line 29: 0 x 0.40 = 0.00"
+    },
+    {
+      "fact": "us.nonrefundable_opportunity_credit",
+      "value": "0",
+      "working": "Form 8863 (2025) line 9: 0 - 0"
+    },
+    {
+      "fact": "us.lifetime_costs",
+      "value": "11197",
+      "working": "Form 8863 (2025) line 10, the total of line 31: 4,210 + 2,381 + 4,606"
+    },
+    {
+      "fact": "us.lifetime_costs_that_count",
+      "value": "10000",
+      "working": "Form 8863 (2025) line 11: the smaller of 11,197 and 10,000"
+    },
+    {
+      "fact": "us.lifetime_credit_before_income",
+      "value": "2000",
+      "working": "Form 8863 (2025) line 12: 10,000 x 0.20 = 2,000.00"
+    },
+    {
+      "fact": "us.lifetime_credit",
+      "value": "2000",
+      "working": "Form 8863 (2025) line 18: 2,000 x 1.000 = 2,000.00"
+    },
+    {
+      "fact": "us.tax_for_education_credits",
+      "value": "10092",
+      "working": "Form 8863 (2025), Credit Limit Worksheet lines 4 to 6: 10,092 (Form 1040 line 18) - 0 (Schedule 3 lines 1, 2, 6d and 6l)"
+    },
+    {
+      "fact": "us.education_credits",
+      "value": "2000",
+      "working": "Form 8863 (2025) line 19, to Schedule 3 line 3, Credit Limit Worksheet: line 3: 2,000 (line 18) + 0 (line 9) = 2,000; line 7: the smaller of 2,000 and 10,092"
+    },
+    {
+      "fact": "us.needs.form_8863",
+      "value": true,
+      "working": "Schedule 3 (2025) line 3 and Form 1040 line 29: Form 8863 is attached to claim credits of 2,000 and 0"
+    },
+    {
+      "fact": "us.schedule_3_credits",
+      "value": "2000",
+      "working": "Schedule 3 (2025) line 8: 2,000 (line 3), and every other line is blank"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": true,
+      "working": "Form 1040 line 20: the credits of 2,000 come from Schedule 3 line 8"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 0,
+      "working": "Schedule 8812 (2025) line 4: none, because d1 is 22"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 1,
+      "working": "Schedule 8812 (2025) line 6: d1, 22 at the end of 2025"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 5: 0 x 2,200"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 7: 1 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 8: 0 + 500"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "400000",
+      "working": "Schedule 8812 (2025) line 9: married filing jointly, 400,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 10: 119,551 - 400,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 11: 0 x 0.05"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 12: 500 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "8092",
+      "working": "Schedule 8812 (2025) line 13, Credit Limit Worksheet A: line 1: 10,092 (Form 1040 line 18); line 2: 2,000 (Schedule 3 line 3, college costs), and nothing on lines 1, 2, 4, 5b, 6d, 6f, 6l and 6m; line 3: 10,092 - 2,000"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 14, to Form 1040 line 19: the smaller of 500 (line 12) and 8,092 (line 13)"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 16a: 500 - 500"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2025) line 16b: 0 x 1,700 = 0, not 5,100 or more"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 16a is zero, so there is no additional child tax credit"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "2500",
+      "working": "Form 1040 line 21: 500 (line 19) + 2,000 (line 20, from Schedule 3 line 8)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "7592",
+      "working": "Form 1040 line 22: 10,092 - 2,500"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 88,300.40 + 31,250.75 = 119,551.15, rounded to 119,551. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 119,551 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "7592",
+      "working": "Form 1040 line 24: 7,592 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "7431",
+      "working": "Form 1040 line 25a, W-2 box 2: 6,010.75 + 1,420.20 = 7,430.95, rounded to 7,431"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27a) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "7431",
+      "working": "Form 1040 line 33: 7,431 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 7,431 are not more than tax of 7,592, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "161",
+      "working": "Form 1040 line 37: 7,592 - 7,431"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2025), line 19: Schedule 8812 is attached to claim these credits. 500 on line 19 and 0 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: the box is checked with more than four dependents. There is 1"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: born 2003-10-21, 22 at the end of 2025, under 24 and a full-time student"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 3: 22, so not under 17 at the end of 2025. The credit for other dependents instead"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 22 at the end of 2025, under 24 and a full-time student"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 22 at the end of 2025, under 24 and a full-time student, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Who Qualifies as Your Dependent, Steps 1 and 2: the dependent is their own child, a student under 24, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2025), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1 question 1: AGI of 119,551 is not less than 68,675, the limit with 3 or more children, married filing jointly"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Married filing jointly, not single"
+    },
+    {
+      "fact": "us.found.unusual_education",
+      "value": false,
+      "working": "Form 8863 instructions (2025): nothing that needs Form 8862, no ban, nobody a nonresident alien, no credit to repay, and one school for each student"
+    },
+    {
+      "fact": "us.found.unclear_student_age",
+      "value": false,
+      "working": "Form 8863 instructions (2025), line 7: nobody on the return was born on January 1, so whether they were under 24 at the end of 2025 is clear"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2025), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 119,551 is not less than 26,214 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 5,474.62; p2: 1,937.55"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

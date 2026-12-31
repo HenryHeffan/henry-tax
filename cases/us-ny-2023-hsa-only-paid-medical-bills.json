@@ -23,6 +23,7 @@
         "has_other_income": false,
         "had_digital_assets": false,
         "put_money_in_ira": false,
+        "paid_for_college": false,
         "had_hsa": true,
         "had_tips": false,
         "had_overtime": false,

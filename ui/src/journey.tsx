@@ -74,6 +74,17 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
     const owner = description.lists.some((list) => list.owner === fact.fact);
     if (fact.of !== list || owner || ASKED_LATER.has(fact.fact) || value === undefined || value === null) continue;
     if (list === "car_loans" && item.qualifies === false && !fact.fact.endsWith(".qualifies")) continue;
+    // Each question about the first four years of college is only asked after the right answer to the one before.
+    if (list === "students") {
+      await settled();
+      const before = [item.claimed_four_times === false, item.half_time_for_degree === true, item.finished_four_years === false, item.drug_felony === false];
+      const needs = ["half_time_for_degree", "finished_four_years", "drug_felony", "books"].indexOf(fact.name) + 1;
+      if (!before.slice(0, needs).every(Boolean)) {
+        await waitFor(() => expect(document.querySelector(`[data-fact="${fact.fact}"][data-of="${to}"]`)).toBeNull());
+        continue;
+      }
+      await waitFor(() => question(fact.fact, to));
+    }
     // A question about a child can wait for an earlier answer.
     if (list === "dependent") {
       await settled();

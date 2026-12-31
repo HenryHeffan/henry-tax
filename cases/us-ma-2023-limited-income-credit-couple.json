@@ -24,6 +24,7 @@
         "has_other_credits": false,
         "has_other_income": false,
         "put_money_in_ira": false,
+        "paid_for_college": false,
         "had_hsa": false,
         "had_tips": false,
         "had_overtime": false,

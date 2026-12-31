@@ -12,9 +12,9 @@ use super::unhandled::{
 };
 use super::{
     AdditionalMedicareTax, AlternativeMinimumTax, CareCredit, ChildCredits, EarlyWithdrawalTax,
-    ForeignTaxCredit, IncomeTax, LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits,
-    OtherTaxes, SavingsCredit, Schedule3Credits, TaxAfterCredits, TaxBeforeCredits, TaxableIncome,
-    TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
+    EducationCredits, ForeignTaxCredit, IncomeTax, LowerRateIncome, NetInvestmentIncomeTax,
+    NonrefundableCredits, OtherTaxes, SavingsCredit, Schedule3Credits, TaxAfterCredits,
+    TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
 };
 use crate::engine::{
     Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all,
@@ -144,11 +144,13 @@ fn tax_before_credits(
 fn schedule_3_credits(
     foreign: In<ForeignTaxCredit>,
     care: In<CareCredit>,
+    education: In<EducationCredits>,
     savings: In<SavingsCredit>,
     credits: In<NonrefundableCredits>,
 ) -> Eval<Money> {
-    let (foreign, care, savings, credits) = read_all!(foreign, care, savings, credits)?;
-    Ok(foreign + care + savings + credits)
+    let (foreign, care, education, savings, credits) =
+        read_all!(foreign, care, education, savings, credits)?;
+    Ok(foreign + care + education + savings + credits)
 }
 
 #[rule(

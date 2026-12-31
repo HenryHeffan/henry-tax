@@ -165,6 +165,48 @@
     "head_of_household": 59250,
     "surviving_spouse": 39500
   },
+  "opportunity_credit_costs_most": {
+    "source": "Form 8863 (2025), line 27",
+    "value": 4000
+  },
+  "opportunity_credit_full_costs": {
+    "source": "Form 8863 (2025), line 28",
+    "value": 2000
+  },
+  "opportunity_credit_rate": {
+    "source": "Form 8863 (2025), line 29",
+    "value": "0.25"
+  },
+  "opportunity_credit_refundable_rate": {
+    "source": "Form 8863 (2025), line 8",
+    "value": "0.4"
+  },
+  "lifetime_credit_costs_most": {
+    "source": "Form 8863 (2025), line 11",
+    "value": 10000
+  },
+  "lifetime_credit_rate": {
+    "source": "Form 8863 (2025), line 12",
+    "value": "0.2"
+  },
+  "education_credit_limit": {
+    "source": "Form 8863 (2025), lines 2 and 13",
+    "note": "Nobody who files separately can have these credits, so that amount is never used.",
+    "single": 90000,
+    "married_joint": 180000,
+    "married_separate": 90000,
+    "head_of_household": 90000,
+    "surviving_spouse": 90000
+  },
+  "education_credit_range": {
+    "source": "Form 8863 (2025), lines 5 and 16",
+    "note": "Nobody who files separately can have these credits, so that amount is never used.",
+    "single": 10000,
+    "married_joint": 20000,
+    "married_separate": 10000,
+    "head_of_household": 10000,
+    "surviving_spouse": 10000
+  },
   "care_benefits_limit": {
     "source": "Form 2441 (2025), line 21",
     "note": "For anyone but a married person who files separately.",

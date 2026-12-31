@@ -99,6 +99,22 @@ params! {
         savings_credit_middle_rate_limit: Money by FilingStatus,
         /// The highest income with any credit.
         savings_credit_limit: Money by FilingStatus,
+        /// The most costs for a student that count for the American opportunity credit.
+        opportunity_credit_costs_most: Money,
+        /// The costs of which all are a credit.
+        opportunity_credit_full_costs: Money,
+        /// The share of the rest that is.
+        opportunity_credit_rate: Rate,
+        /// The share of the credit that can be refunded.
+        opportunity_credit_refundable_rate: Rate,
+        /// The most costs that count for the lifetime learning credit, for everyone together.
+        lifetime_credit_costs_most: Money,
+        /// The share of them that is a credit.
+        lifetime_credit_rate: Rate,
+        /// Neither credit is left at this income.
+        education_credit_limit: Money by FilingStatus,
+        /// How far below that income they start to shrink.
+        education_credit_range: Money by FilingStatus,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

@@ -145,6 +145,9 @@ impl Form {
             if line.character == Some(0) {
                 problem("characters are counted from 1".into());
             }
+            if line.characters.is_some() && line.character.is_none() {
+                problem("`characters` only goes with `character`".into());
+            }
             for part in &line.parts {
                 let amount = info(ruleset, &part.fact);
                 if amount.is_none_or(|info| info.kind != Kind::Money || info.scope != Scope::Return)
@@ -321,6 +324,7 @@ impl Line {
                 _,
             )
             | (Format::Text, Kind::Count | Kind::Rate, _)
+            | (Format::Decimals, Kind::Rate, _)
             | (Format::ZeroIfNo, Kind::Bool, _)
             | (Format::Date, Kind::Date, _)
             | (Format::Check, Kind::Bool, Some(Answer::YesNo(_)))

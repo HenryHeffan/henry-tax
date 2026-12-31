@@ -1,0 +1,912 @@
+{
+  "format": 1,
+  "id": "us-2024-head-of-household-four-credits-in-order",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 8863 and its instructions (lines 1 to 31; Credit Limit Worksheet; Adjusted Qualified Education Expenses Worksheet); 2024 Form 1040, its instructions (Rounding Off to Whole Dollars; line 29) and Tax Table; 2024 Schedule 3; 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form 2441, Parts I and II, and its instructions; 2024 Form 8880 and its instructions; 2024 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2024 Schedule EIC; 2024 Form 1040 instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table)",
+  "worked_by": "case-writer-education",
+  "note": "Federal only. Four credits share a tax of 1,243, in this order: 225 for childcare, 600 for the parent's own college costs, 310 for saving in a 401(k), and the last 108 for the child tax credit. The refundable parts, 400 for college and 1,700 for the child, are paid on top, with the earned income credit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": true,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "paid_for_care": true,
+        "has_unlisted_child": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false,
+        "contact.main_home_in_us": true,
+        "is_anothers_qualifying_child": false,
+        "lost_earned_income_credit": false,
+        "savings_withdrawals": "0.00",
+        "has_unusual_education": false,
+        "has_unusual_care": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1994-09-13",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "was_full_time_student": false
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2019-03-24",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true,
+          "care_costs": "900.00"
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "34310.55",
+          "federal_withheld": "480.45",
+          "social_security_wages": "34930.85",
+          "social_security_withheld": "2165.71",
+          "medicare_wages": "34930.85",
+          "medicare_withheld": "506.50",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "D",
+                "amount": "620.30"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "34310.55",
+                "withheld": "1080.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "students": {
+      "complete": true,
+      "items": [
+        {
+          "id": "s1",
+          "owner": "p1",
+          "paid_ahead_last_year": false,
+          "tuition": "900.15",
+          "books": "100.25",
+          "help": "0.00",
+          "claimed_four_times": false,
+          "half_time_for_degree": true,
+          "finished_four_years": false,
+          "drug_felony": false,
+          "unusual": false
+        }
+      ]
+    },
+    "care_providers": {
+      "complete": true,
+      "items": [
+        {
+          "id": "c1",
+          "owner": "p1",
+          "name": "Invented Hillside Nursery",
+          "street": "12 Example Lane",
+          "city": "Utica, NY 13501",
+          "number": "00-0000011",
+          "amount": "900.00",
+          "employee": false
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "34311",
+      "working": "Form 1040 line 1a, W-2 box 1: 34,310.55, rounded to 34,311"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "34311",
+      "working": "Form 1040 line 9: 34,311 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "34311",
+      "working": "Form 1040 line 11: 34,311 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "21900",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: head of household, 21,900"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "12411",
+      "working": "Form 1040 line 15: 34,311 - 21,900"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "1243",
+      "working": "Form 1040 line 16, 2024 Tax Table row 12,400 to 12,450, head of household column: 1,243"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 12,411 + 21,900 = 34,311; line 5: 85,700; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "1243",
+      "working": "Form 1040 line 18: 1,243 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.dependent.can_be_in_care",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 2441 (2024) instructions, Qualifying Person(s), item 1: born 2019-03-24, 5 at the end of 2024, under 13 all year. A dependent who lived with them all year"
+    },
+    {
+      "fact": "us.dependent.care_costs",
+      "of": "dependent/d1",
+      "value": "900",
+      "working": "Form 2441 (2024) line 2, column (d): 900.00"
+    },
+    {
+      "fact": "us.dependent.care_costs_shown",
+      "of": "dependent/d1",
+      "value": "900",
+      "working": "Form 2441 (2024) line 2, column (d): 900.00"
+    },
+    {
+      "fact": "us.care_provider.amount_shown",
+      "of": "care_providers/c1",
+      "value": "900",
+      "working": "Form 2441 (2024) line 1, column (e), the total actually paid: 900.00"
+    },
+    {
+      "fact": "us.children_in_care",
+      "value": 1,
+      "working": "Form 2441 (2024) line 2: d1"
+    },
+    {
+      "fact": "us.care_costs",
+      "value": "900",
+      "working": "Form 2441 (2024) line 2, column (d): 900"
+    },
+    {
+      "fact": "us.limited_care_costs",
+      "value": "900",
+      "working": "Form 2441 (2024) line 3: 900, not more than 3,000 with one qualifying person"
+    },
+    {
+      "fact": "us.person.earned_income_for_care",
+      "of": "person/p1",
+      "value": "34311",
+      "working": "Form 2441 (2024) line 4: wages of 34,310.55, rounded to 34,311"
+    },
+    {
+      "fact": "us.person.other_earned_income_for_care",
+      "of": "person/p1",
+      "value": "34311",
+      "working": "Form 2441 (2024) line 5: not married filing jointly, so the amount from line 4, 34,311"
+    },
+    {
+      "fact": "us.earned_income_for_care",
+      "value": "34311",
+      "working": "Form 2441 (2024) instructions, lines 4 and 5, item 1: Form 1040 line 1z, 34,311"
+    },
+    {
+      "fact": "us.care_costs_that_count",
+      "value": "900",
+      "working": "Form 2441 (2024) line 6: the smallest of 900 (line 3), 34,311 (line 4) and 34,311 (line 5)"
+    },
+    {
+      "fact": "us.care_credit_percent",
+      "value": 25,
+      "working": "Form 2441 (2024) line 7: 34,311; line 8: over 33,000 but not over 35,000, 0.25"
+    },
+    {
+      "fact": "us.care_credit_before_limit",
+      "value": "225",
+      "working": "Form 2441 (2024) line 9a: 900 x 0.25 = 225.00; line 9b: 0; line 9c: 225"
+    },
+    {
+      "fact": "us.tax_for_care_credit",
+      "value": "1243",
+      "working": "Form 2441 (2024) line 10, Credit Limit Worksheet: 1,243 (Form 1040 line 18) - 0 (Schedule 3 lines 1 and 6l). The credits on Schedule 3 lines 3 and 4 are not taken off"
+    },
+    {
+      "fact": "us.care_credit",
+      "value": "225",
+      "working": "Form 2441 (2024) line 11, to Schedule 3 line 2: the smaller of 225 (line 9c) and 1,243 (line 10)"
+    },
+    {
+      "fact": "us.needs.form_2441",
+      "value": true,
+      "working": "Schedule 3 (2024) line 2: Form 2441 is attached to claim the credit of 225"
+    },
+    {
+      "fact": "us.found.unusual_care",
+      "value": false,
+      "working": "Form 2441 (2024) instructions: care only for their own child under 13, nobody a full-time student or disabled, no 2023 costs paid in 2024, and no household employee"
+    },
+    {
+      "fact": "us.found.unmatched_care",
+      "value": false,
+      "working": "Form 2441 (2024) line 2, column (d): 900.00; line 1, column (e): 900.00. The costs are not more than the provider was paid"
+    },
+    {
+      "fact": "us.education_credit_income_limit",
+      "value": "90000",
+      "working": "Form 8863 (2024) lines 2 and 13: head of household, 90,000"
+    },
+    {
+      "fact": "us.education_credit_room",
+      "value": "55689",
+      "working": "Form 8863 (2024) lines 3 and 4 (and 14 and 15): 90,000 - 34,311 (Form 1040 line 11)"
+    },
+    {
+      "fact": "us.education_credit_income_range",
+      "value": "10000",
+      "working": "Form 8863 (2024) lines 5 and 16: head of household, 10,000"
+    },
+    {
+      "fact": "us.education_credit_rate",
+      "value": "1",
+      "working": "Form 8863 (2024) lines 6 and 17: 55,689 is not less than 10,000, so 1.000"
+    },
+    {
+      "fact": "us.student.can_have_opportunity_credit",
+      "of": "students/s1",
+      "value": true,
+      "working": "Form 8863 (2024) lines 23 to 26: No, Yes, No and No"
+    },
+    {
+      "fact": "us.student.opportunity_costs",
+      "of": "students/s1",
+      "value": "1000",
+      "working": "Form 8863 (2024) line 27, Adjusted Qualified Education Expenses Worksheet: 900.15 tuition + 100.25 books - 0.00 tax-free help = 1,000.40, rounded to 1,000"
+    },
+    {
+      "fact": "us.student.opportunity_costs_over_full",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2024) line 28: 1,000 - 2,000 is zero or less, so 0"
+    },
+    {
+      "fact": "us.student.opportunity_credit_over_full",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2024) line 29: 0 x 0.25 = 0.00"
+    },
+    {
+      "fact": "us.student.opportunity_credit",
+      "of": "students/s1",
+      "value": "1000",
+      "working": "Form 8863 (2024) line 30: line 28 is zero, so line 27, 1,000"
+    },
+    {
+      "fact": "us.student.lifetime_costs",
+      "of": "students/s1",
+      "value": "0",
+      "working": "Form 8863 (2024), Caution above line 27: with lines 27 to 30 filled in, line 31 is left blank"
+    },
+    {
+      "fact": "us.opportunity_credit_before_income",
+      "value": "1000",
+      "working": "Form 8863 (2024) line 1, the total of line 30: 1,000"
+    },
+    {
+      "fact": "us.opportunity_credit",
+      "value": "1000",
+      "working": "Form 8863 (2024) line 7: 1,000 x 1.000 = 1,000.00"
+    },
+    {
+      "fact": "us.loses_refundable_education_credit",
+      "value": false,
+      "working": "Form 8863 (2024) instructions, line 7: 24 or older at the end of the year"
+    },
+    {
+      "fact": "us.refundable_opportunity_credit",
+      "value": "400",
+      "working": "Form 8863 (2024) line 8, to Form 1040 line 29: 1,000 x 0.40 = 400.00"
+    },
+    {
+      "fact": "us.nonrefundable_opportunity_credit",
+      "value": "600",
+      "working": "Form 8863 (2024) line 9: 1,000 - 400"
+    },
+    {
+      "fact": "us.lifetime_costs",
+      "value": "0",
+      "working": "Form 8863 (2024) line 10, the total of line 31: no student has this credit, so 0"
+    },
+    {
+      "fact": "us.lifetime_costs_that_count",
+      "value": "0",
+      "working": "Form 8863 (2024) line 11: the smaller of 0 and 10,000"
+    },
+    {
+      "fact": "us.lifetime_credit_before_income",
+      "value": "0",
+      "working": "Form 8863 (2024) line 12: 0 x 0.20 = 0.00"
+    },
+    {
+      "fact": "us.lifetime_credit",
+      "value": "0",
+      "working": "Form 8863 (2024) line 18: 0 x 1.000 = 0.00"
+    },
+    {
+      "fact": "us.tax_for_education_credits",
+      "value": "1018",
+      "working": "Form 8863 (2024), Credit Limit Worksheet lines 4 to 6: 1,243 (Form 1040 line 18) - 225 (Schedule 3 lines 1, 2, 6d and 6l; 225 is on line 2, for childcare)"
+    },
+    {
+      "fact": "us.education_credits",
+      "value": "600",
+      "working": "Form 8863 (2024) line 19, to Schedule 3 line 3, Credit Limit Worksheet: line 3: 0 (line 18) + 600 (line 9) = 600; line 7: the smaller of 600 and 1,018"
+    },
+    {
+      "fact": "us.needs.form_8863",
+      "value": true,
+      "working": "Schedule 3 (2024) line 3 and Form 1040 line 29: Form 8863 is attached to claim credits of 600 and 400"
+    },
+    {
+      "fact": "us.savings_withdrawals",
+      "value": "0",
+      "working": "Form 8880 (2024) line 4: nothing taken out of an IRA or a retirement plan after 2021 and before the due date of the 2024 return: 0"
+    },
+    {
+      "fact": "us.person.ira_savings",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Form 8880 (2024) line 1, p1: no traditional or Roth IRA contributions: 0"
+    },
+    {
+      "fact": "us.person.deferrals_for_credit",
+      "of": "person/p1",
+      "value": "620",
+      "working": "Form 8880 (2024) line 2, p1: W-2 box 12, code D: 620.30, rounded to 620"
+    },
+    {
+      "fact": "us.person.savings_for_credit",
+      "of": "person/p1",
+      "value": "620",
+      "working": "Form 8880 (2024) line 3, p1: 0 + 620. Born 1994-09-13, so not after January 1, 2007; not a student, and nobody can claim them"
+    },
+    {
+      "fact": "us.person.savings_after_withdrawals",
+      "of": "person/p1",
+      "value": "620",
+      "working": "Form 8880 (2024) line 5, p1: 620 - 0"
+    },
+    {
+      "fact": "us.person.savings_that_count",
+      "of": "person/p1",
+      "value": "620",
+      "working": "Form 8880 (2024) line 6, p1: the smaller of 620 (line 5) and 2,000"
+    },
+    {
+      "fact": "us.savings_that_count",
+      "value": "620",
+      "working": "Form 8880 (2024) line 7: 620"
+    },
+    {
+      "fact": "us.savings_credit_rate",
+      "value": "0.5",
+      "working": "Form 8880 (2024) line 8: 34,311 (Form 1040 line 11); line 9, not over 34,500, head of household column: 0.5"
+    },
+    {
+      "fact": "us.savings_credit_before_limit",
+      "value": "310",
+      "working": "Form 8880 (2024) line 10: 620 x 0.5 = 310.00"
+    },
+    {
+      "fact": "us.tax_for_savings_credit",
+      "value": "418",
+      "working": "Form 8880 (2024) line 11, Credit Limit Worksheet: 1,243 (Form 1040 line 18) - 825 (Schedule 3 lines 1 to 3, 6d and 6l; 225 (line 2) + 600 (line 3))"
+    },
+    {
+      "fact": "us.savings_credit",
+      "value": "310",
+      "working": "Form 8880 (2024) line 12, to Schedule 3 line 4: the smaller of 310 (line 10) and 418 (line 11)"
+    },
+    {
+      "fact": "us.schedule_3_credits",
+      "value": "1135",
+      "working": "Schedule 3 (2024) line 8: 225 (line 2) + 600 (line 3) + 310 (line 4), and every other line is blank"
+    },
+    {
+      "fact": "us.needs.form_8880",
+      "value": true,
+      "working": "Schedule 3 (2024) line 4: Form 8880 is attached to claim the credit of 310"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": true,
+      "working": "Form 1040 line 20: the credits of 1,135 come from Schedule 3 line 8"
+    },
+    {
+      "fact": "us.found.unusual_education",
+      "value": false,
+      "working": "Form 8863 instructions (2024): nothing that needs Form 8862, no ban, nobody a nonresident alien, no credit to repay, and one school"
+    },
+    {
+      "fact": "us.found.unclear_student_age",
+      "value": false,
+      "working": "Form 8863 instructions (2024), line 7: born 1994-09-13, clearly 24 or older"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 1,
+      "working": "Schedule 8812 (2024) line 4: d1, 5 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2024) line 6: none"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "2000",
+      "working": "Schedule 8812 (2024) line 5: 1 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 7: 0 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "2000",
+      "working": "Schedule 8812 (2024) line 8: 2,000 (line 5) + 0 (line 7)"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "200000",
+      "working": "Schedule 8812 (2024) line 9: any status except married filing jointly, 200,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 10: 34,311 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 11: 0 x 0.05"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "2000",
+      "working": "Schedule 8812 (2024) line 12: 2,000 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "108",
+      "working": "Schedule 8812 (2024) line 13, Credit Limit Worksheet A: line 1: 1,243 (Form 1040 line 18); line 2: 225 (Schedule 3 line 2) + 600 (Schedule 3 line 3, college costs) + 310 (Schedule 3 line 4, the savings credit) = 1,135, and nothing on lines 1, 3, 5b, 6d, 6f, 6l and 6m; line 3: 1,243 - 1,135"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "108",
+      "working": "Schedule 8812 (2024) line 14, to Form 1040 line 19: the smaller of 2,000 (line 12) and 108 (line 13)"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "1892",
+      "working": "Schedule 8812 (2024) line 16a: 2,000 - 108"
+    },
+    {
+      "fact": "us.earned_income_credit_children",
+      "value": 1,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1 and Step 3: d1, their own child, under 19, who lived with them all year and has a Social Security number valid for work"
+    },
+    {
+      "fact": "us.earned_income_credit_income_limit",
+      "value": "49084",
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1: 49,084 with one child, not married filing jointly"
+    },
+    {
+      "fact": "us.earned_income_credit_falls_from",
+      "value": "22720",
+      "working": "2024 EIC Worksheet A line 5: AGI under 22,720 is not looked up, with 1 or more children, not married filing jointly"
+    },
+    {
+      "fact": "us.investment_income_for_credit",
+      "value": "0",
+      "working": "2024 Form 1040 instructions, EIC Step 2: no interest, dividends or capital gains: 0. Not more than 11,600"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1: AGI of 34,311 is less than 49,084. Step 3: they have a qualifying child, so Step 4 and its age limits are skipped"
+    },
+    {
+      "fact": "us.found.earned_income_credit_income",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1 and Step 5 question 3: AGI and earned income (line 1z), both 34,311, are less than 49,084; Step 2 question 2: investment income of 0 is not more than 11,600. Plan contributions left out of box 1 are not earned income"
+    },
+    {
+      "fact": "us.earned_income_credit_for_wages",
+      "value": "2359",
+      "working": "2024 EIC Worksheet A line 1: 34,311; line 2: EIC Table row 34,300 to 34,350, head of household, one child: 2,359"
+    },
+    {
+      "fact": "us.possible_earned_income_credit",
+      "value": "2359",
+      "working": "2024 EIC Worksheet A line 2: EIC Table row 34,300 to 34,350, head of household, one child: 2,359; line 4: AGI is the same, so line 6 is 2,359"
+    },
+    {
+      "fact": "us.barred_from_earned_income_credit",
+      "value": false,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 2: the Social Security number is valid for work; Step 3 question 6: not another person's qualifying child"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "2359",
+      "working": "Form 1040 line 27, EIC Worksheet A line 6: 2,359"
+    },
+    {
+      "fact": "us.most_refundable_child_tax_credit",
+      "value": "1700",
+      "working": "Schedule 8812 (2024) line 16b: 1 x 1,700"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "1700",
+      "working": "Schedule 8812 (2024) line 17: the smaller of 1,892 (line 16a) and 1,700 (line 16b)"
+    },
+    {
+      "fact": "us.enough_wages_for_child_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2024) line 19: line 18a, 34,311, is more than 2,500"
+    },
+    {
+      "fact": "us.wages_for_child_tax_credit",
+      "value": "31811",
+      "working": "Schedule 8812 (2024) line 19: 34,311 - 2,500"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_for_wages",
+      "value": "4772",
+      "working": "Schedule 8812 (2024) line 20: 31,811 x 0.15 = 4,771.65, rounded to 4,772"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2024) line 16b: 1 x 1,700 = 1,700, not 5,100 or more"
+    },
+    {
+      "fact": "us.payroll_tax_counts",
+      "value": false,
+      "working": "Schedule 8812 (2024) after line 20: line 16b, 1,700, is not 5,100 or more, so Part II-B is skipped"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "1700",
+      "working": "Schedule 8812 (2024) line 27, to Form 1040 line 28: the smaller of 1,700 (line 17) and 4,772 (line 20)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "1243",
+      "working": "Form 1040 line 21: 108 (line 19) + 1,135 (line 20, from Schedule 3 line 8)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "0",
+      "working": "Form 1040 line 22: 1,243 - 1,243"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 34,930.85, rounded to 34,931. Not over 200,000 for head of household, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 34,311 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "480",
+      "working": "Form 1040 line 25a, W-2 box 2: 480.45, rounded to 480"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "4459",
+      "working": "Form 1040 line 32: 2,359 (line 27) + 1,700 (line 28) + 400 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "4939",
+      "working": "Form 1040 line 33: 480 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 4,459 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "4939",
+      "working": "Form 1040 line 34: 4,939 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 0 is not more than payments of 4,939, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2024), line 19: Schedule 8812 is attached to claim these credits. 108 on line 19 and 1,700 on line 28"
+    },
+    {
+      "fact": "us.needs.schedule_eic",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Earned Income Credit (EIC), To Take the EIC: Schedule EIC is attached with a qualifying child"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: the box is checked with more than four dependents. There is 1"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2019-03-24, 5 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 3: under 17 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 5 at the end of 2024, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 5 at the end of 2024, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 3: their own child, under 19, who lived with them all year, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.can_be_on_schedule_eic",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Schedule EIC (2024) line 2: with a number valid for work, listed as one of Child 1 to 3"
+    },
+    {
+      "fact": "us.dependent.birth_year",
+      "of": "dependent/d1",
+      "value": 2019,
+      "working": "Schedule EIC (2024) line 3: born 2019-03-24"
+    },
+    {
+      "fact": "us.dependent.months_at_home",
+      "of": "dependent/d1",
+      "value": 12,
+      "working": "Schedule EIC (2024) line 6: lived with them all year, 12"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Who Qualifies as Your Dependent, Steps 1 and 2: the dependent is their own child, lived with them all year, is young enough, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2: unmarried, and paid over half the cost of the home where their own child, a dependent, lived with them all year"
+    },
+    {
+      "fact": "us.found.unusual_savings_withdrawals",
+      "value": false,
+      "working": "Form 8880 (2024) instructions, line 4: no money was taken out, so the columns can't differ"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: code D needs no other line of income or tax"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "W-2 (2024) box 12 instructions: deferrals are limited to 23,000 for each person. p1: 620.30, not over it"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 2,165.71"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

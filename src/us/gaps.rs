@@ -341,6 +341,24 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualEducation,
+    years = 2023..,
+    applies_if = found::UnusualEducation,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can only handle the credits for college costs (Form 8863) when each student is you, your spouse or your dependent, went to one school in the US that sent a Form 1098-T, and had no costs that were also paid with tax-free money from a 529 account. We also can't handle a scholarship that counts as income, a credit that the IRS refused before, or paying back an earlier one. If you listed someone who isn't on your return, or the same student twice, take the extra one off the list.",
+}
+
+unsupported! {
+    fact = unhandled::UnclearStudentAge,
+    years = 2023..,
+    applies_if = found::UnclearStudentAge,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "You turned 18, 19 or 24 the day after the year ended. The IRS's instructions for the American opportunity credit (Form 8863) don't say if you count as that old already, which decides whether part of it can be refunded.",
+}
+
+unsupported! {
     fact = unhandled::UnusualSavingsWithdrawals,
     years = 2023..,
     applies_if = found::UnusualSavingsWithdrawals,
@@ -523,6 +541,8 @@ pub const RULES: &[Rule] = &[
     UNUSUAL_CARE_BENEFITS,
     UNMATCHED_CARE_BENEFITS,
     UNUSUAL_SAVINGS_WITHDRAWALS,
+    UNUSUAL_EDUCATION,
+    UNCLEAR_STUDENT_AGE,
     UNUSUAL_HSA,
     EXCESS_HSA,
     UNMENTIONED_HSA,
