@@ -1,0 +1,445 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-found-build-america-bond-interest",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 and 2; Earned Income Credit, Steps 1 to 5); 2025 Form IT-216 instructions (Who qualifies, New York City credit and its Note); 2025 Form IT-201 instructions (item G, code A6; line 64)",
+  "worked_by": "case-writer-childcare",
+  "note": "New York City, with a child of 3 in care and income between 25,000 and 30,000, so there would be both a state and a city childcare credit. Some of the interest is from Build America Bonds. New York takes that interest off the income used for the city credit, which isn't worked out here, so the return stops.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "paid_for_care": true,
+        "has_unusual_care": false,
+        "has_unlisted_child": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "contact.main_home_in_us": true,
+        "lost_earned_income_credit": false,
+        "new_york.has_build_america_interest": true
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1991-09-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1993-02-06",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2022-08-24",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true,
+          "care_costs": "2460.00",
+          "citizen_or_national": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "16240.50",
+          "federal_withheld": "110.20",
+          "social_security_wages": "16240.50",
+          "social_security_withheld": "1006.91",
+          "medicare_wages": "16240.50",
+          "medicare_withheld": "235.49",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "16240.50",
+                "withheld": "320.40"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "16240.50",
+                "withheld": "210.30"
+              }
+            ]
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "10120.30",
+          "federal_withheld": "60.10",
+          "social_security_wages": "10120.30",
+          "social_security_withheld": "627.46",
+          "medicare_wages": "10120.30",
+          "medicare_withheld": "146.74",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "10120.30",
+                "withheld": "140.20"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "10120.30",
+                "withheld": "90.15"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "care_providers": {
+      "complete": true,
+      "items": [
+        {
+          "id": "c1",
+          "owner": "p1",
+          "name": "Invented Garden Nursery",
+          "street": "62 Example Street",
+          "city": "Queens, NY 11372",
+          "number": "00-0000011",
+          "amount": "2460.00",
+          "employee": false
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "815.20",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "26361",
+      "working": "Form 1040 line 1a, W-2 box 1: 16,240.50 + 10,120.30 = 26,360.80, rounded to 26,361"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "815",
+      "working": "Form 1040 line 2b, Form 1099-INT, boxes 1 and 3: 815.20, rounded to 815"
+    },
+    {
+      "fact": "us.interest_form.listed",
+      "of": "interest_forms/i1",
+      "value": "815",
+      "working": "Schedule B line 1, Form 1099-INT from Invented Savings Bank, boxes 1 and 3: 815.20, rounded to 815"
+    },
+    {
+      "fact": "us.agi",
+      "value": "27176",
+      "working": "Form 1040 line 11a: 27,176 - 0 adjustments"
+    },
+    {
+      "fact": "us.dependent.can_be_in_care",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 2441 instructions (2025), Qualifying Person(s), item 1: born 2022-08-24, 3 at the end of 2025, under 13 all year. A dependent who lived with them all year"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: born 2022-08-24, 3 at the end of 2025, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.unmatched_care",
+      "value": false,
+      "working": "Form 2441 (2025) line 2, column (d): 2,460.00; line 1, column (e): 2,460.00. The costs are not more than the providers were paid"
+    },
+    {
+      "fact": "us.found.unusual_care",
+      "value": false,
+      "working": "Form 2441 instructions (2025), Qualifying Person(s) and lines 1, 4, 5 and 9b: care only for their own child under 13, nobody a student or disabled, no 2024 costs paid in 2025, and no household employee"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Who Qualifies as Your Dependent, Steps 1 and 2: every dependent is their own child, lived with them all year, is young enough or disabled, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2025), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": true,
+      "working": "2025 Form 1040 instructions, EIC Step 1 question 1: AGI of 27,176 is less than 57,554. Step 3: they have a qualifying child, so Step 4 and its age limits are skipped"
+    },
+    {
+      "fact": "us.found.earned_income_credit_income",
+      "value": true,
+      "working": "2025 Form 1040 instructions, EIC Step 1 question 1 and Step 5 question 3: AGI of 27,176 and earned income of 26,361 (line 1z) are both less than 57,554; Step 2 question 2: investment income of 815 is not more than 11,950; Step 3: they have a qualifying child, so Step 4 and its age limits are skipped"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Married filing jointly, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 1,006.91; p2: 627.46"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "Both New York State residents all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Neither was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Neither lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already full-year New York City residents, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Both were New York City residents all year"
+    },
+    {
+      "fact": "ny.found.build_america_interest",
+      "value": true,
+      "working": "Form IT-216-I (2025), Note under New York City credit: income for the city credit is IT-201 line 19 less any interest from Build America Bonds on line 2. They have a child under 4 in care, income of 27,176 and interest of 815, and say some of it is from those bonds. How much isn't known, so the return stops"
+    }
+  ]
+}

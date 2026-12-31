@@ -16,7 +16,7 @@ list! {
         #[ask("What is their street address?")]
         street: String,
         /// The rest of the address.
-        #[ask("What is their city, state and ZIP code?")]
+        #[ask("What is their city, state and ZIP code?", "Enter it like Albany, NY 12207.")]
         city: String,
         /// A Social Security number, an ITIN or an employer identification number.
         #[ask("What is their Social Security number, ITIN or employer identification number (EIN)?", "It is on a daycare’s yearly statement, or you can ask for it with Form W-10. If it is a church, school or other organization that doesn’t pay tax, enter “Tax-Exempt”.")]

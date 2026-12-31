@@ -1,10 +1,10 @@
 //! Total New York tax, payments, and the refund or amount owed.
 
-use super::unhandled::{CareCredit, WithheldOn1099s, Yonkers};
+use super::unhandled::{WithheldOn1099s, Yonkers};
 use super::{
-    AmountOwed, ChildCredit, EarnedIncomeCredit, EstimatedPayments, Refund, RefundableCredits,
-    StateWithheld, TaxAfterCredits, TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax,
-    city, retirement_form_state, w2_locality, w2_state,
+    AmountOwed, CareCredits, ChildCredit, EarnedIncomeCredit, EstimatedPayments, Refund,
+    RefundableCredits, StateWithheld, TaxAfterCredits, TotalLocalTax, TotalPayments, TotalStateTax,
+    TotalTax, UseTax, city, retirement_form_state, w2_locality, w2_state,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::w2s::{localities, states};
@@ -143,7 +143,7 @@ fn total_payments_v2023(
     city_earned_income: In<city::EarnedIncomeCredit>,
     estimated: In<EstimatedPayments>,
     interest: In<WithheldOn1099s>,
-    care: In<CareCredit>,
+    care: In<CareCredits>,
 ) -> Eval<Money> {
     let before = add_payments(&[
         state.get(),
@@ -152,11 +152,12 @@ fn total_payments_v2023(
         school_rate.get(),
         credits.get(),
         child.get(),
+        care.get(),
         earned_income.get(),
         city_earned_income.get(),
         estimated.get(),
     ]);
-    join(before, join(interest.get(), care.get())).map(|(total, _)| total)
+    join(before, interest.get()).map(|(total, _)| total)
 }
 
 #[rule(
@@ -178,7 +179,7 @@ fn total_payments(
     estimated: In<EstimatedPayments>,
     elimination: In<city::TaxEliminationCredit>,
     interest: In<WithheldOn1099s>,
-    care: In<CareCredit>,
+    care: In<CareCredits>,
 ) -> Eval<Money> {
     let before = add_payments(&[
         state.get(),
@@ -187,12 +188,13 @@ fn total_payments(
         school_rate.get(),
         credits.get(),
         child.get(),
+        care.get(),
         earned_income.get(),
         city_earned_income.get(),
         estimated.get(),
         elimination.get(),
     ]);
-    join(before, join(interest.get(), care.get())).map(|(total, _)| total)
+    join(before, interest.get()).map(|(total, _)| total)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form IT-201, lines 77 and 78")]

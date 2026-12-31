@@ -1,0 +1,1112 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-couple-childcare-three-children",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H, Entering whole dollar amounts, and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts)",
+  "worked_by": "case-writer-childcare",
+  "note": "Outside New York City. Three children in care, with costs of 8,830: over New York's limit of 7,500 for three and the federal limit of 6,000. The decimal for New York income from 65,000 to 150,000 is 0.600.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [
+          "d1",
+          "d2",
+          "d3"
+        ],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "paid_for_care": true,
+        "has_unusual_care": false,
+        "has_unlisted_child": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1986-07-15",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1988-01-31",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "daughter",
+          "birth_date": "2023-07-08",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true,
+          "care_costs": "4100.00",
+          "citizen_or_national": true
+        },
+        {
+          "id": "d2",
+          "relationship": "son",
+          "birth_date": "2019-04-26",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true,
+          "care_costs": "3250.00",
+          "citizen_or_national": true
+        },
+        {
+          "id": "d3",
+          "relationship": "daughter",
+          "birth_date": "2015-10-03",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true,
+          "care_costs": "1480.00",
+          "citizen_or_national": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "61240.35",
+          "federal_withheld": "2250.30",
+          "social_security_wages": "61240.35",
+          "social_security_withheld": "3796.90",
+          "medicare_wages": "61240.35",
+          "medicare_withheld": "887.99",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "61240.35",
+                "withheld": "2310.40"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "38915.55",
+          "federal_withheld": "1180.55",
+          "social_security_wages": "38915.55",
+          "social_security_withheld": "2412.76",
+          "medicare_wages": "38915.55",
+          "medicare_withheld": "564.28",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "38915.55",
+                "withheld": "1420.35"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "care_providers": {
+      "complete": true,
+      "items": [
+        {
+          "id": "c1",
+          "owner": "p1",
+          "name": "Invented Riverside Nursery",
+          "street": "14 Example Street",
+          "city": "Kingston, NY 12401",
+          "number": "00-0000011",
+          "amount": "5580.00",
+          "employee": false
+        },
+        {
+          "id": "c2",
+          "owner": "p2",
+          "name": "Pretend After School Club",
+          "street": "70 Sample Road",
+          "city": "Kingston, NY 12401",
+          "number": "00-0000012",
+          "amount": "3250.00",
+          "employee": false
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "100156",
+      "working": "Form 1040 line 1a, W-2 box 1: 61,240.35 + 38,915.55 = 100,155.90, rounded to 100,156"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "100156",
+      "working": "Form 1040 line 9: 100,156 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "100156",
+      "working": "Form 1040 line 11a: 100,156 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "31500",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: married filing jointly, 31,500"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "68656",
+      "working": "Form 1040 line 15: 100,156 - 31,500"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "7764",
+      "working": "Form 1040 line 16, 2025 Tax Table row 68,650 to 68,700, married filing jointly column: 7,764"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 68,656 + 31,500 = 100,156; line 5: 137,000; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "7764",
+      "working": "Form 1040 line 18: 7,764 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.dependent.can_be_in_care",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 2441 instructions (2025), Qualifying Person(s), item 1: born 2023-07-08, 2 at the end of 2025, under 13 all year. A dependent who lived with them all year"
+    },
+    {
+      "fact": "us.dependent.care_costs",
+      "of": "dependent/d1",
+      "value": "4100",
+      "working": "Form 2441 instructions (2025), line 2, column (d): qualified expenses incurred and paid in 2025, 4,100.00"
+    },
+    {
+      "fact": "us.dependent.care_costs_shown",
+      "of": "dependent/d1",
+      "value": "4100",
+      "working": "Form 2441 (2025) line 2, column (d): 4,100.00"
+    },
+    {
+      "fact": "us.dependent.can_be_in_care",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 2441 instructions (2025), Qualifying Person(s), item 1: born 2019-04-26, 6 at the end of 2025, under 13 all year. A dependent who lived with them all year"
+    },
+    {
+      "fact": "us.dependent.care_costs",
+      "of": "dependent/d2",
+      "value": "3250",
+      "working": "Form 2441 instructions (2025), line 2, column (d): qualified expenses incurred and paid in 2025, 3,250.00"
+    },
+    {
+      "fact": "us.dependent.care_costs_shown",
+      "of": "dependent/d2",
+      "value": "3250",
+      "working": "Form 2441 (2025) line 2, column (d): 3,250.00"
+    },
+    {
+      "fact": "us.dependent.can_be_in_care",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 2441 instructions (2025), Qualifying Person(s), item 1: born 2015-10-03, 10 at the end of 2025, under 13 all year. A dependent who lived with them all year"
+    },
+    {
+      "fact": "us.dependent.care_costs",
+      "of": "dependent/d3",
+      "value": "1480",
+      "working": "Form 2441 instructions (2025), line 2, column (d): qualified expenses incurred and paid in 2025, 1,480.00"
+    },
+    {
+      "fact": "us.dependent.care_costs_shown",
+      "of": "dependent/d3",
+      "value": "1480",
+      "working": "Form 2441 (2025) line 2, column (d): 1,480.00"
+    },
+    {
+      "fact": "us.care_provider.amount_shown",
+      "of": "care_providers/c1",
+      "value": "5580",
+      "working": "Form 2441 (2025) line 1, column (e), the total actually paid: 5,580.00"
+    },
+    {
+      "fact": "us.care_provider.amount_shown",
+      "of": "care_providers/c2",
+      "value": "3250",
+      "working": "Form 2441 (2025) line 1, column (e), the total actually paid: 3,250.00"
+    },
+    {
+      "fact": "us.children_in_care",
+      "value": 3,
+      "working": "Form 2441 (2025) line 2: d1 and d2 and d3"
+    },
+    {
+      "fact": "us.care_costs",
+      "value": "8830",
+      "working": "Form 2441 (2025) line 3, the sum of line 2, column (d), before the limit: 4,100 + 3,250 + 1,480"
+    },
+    {
+      "fact": "us.limited_care_costs",
+      "value": "6000",
+      "working": "Form 2441 (2025) line 3: 4,100 + 3,250 + 1,480 = 8,830; more than 6,000, the most with two or more qualifying persons, so 6,000"
+    },
+    {
+      "fact": "us.person.earned_income_for_care",
+      "of": "person/p1",
+      "value": "61240",
+      "working": "Form 2441 (2025) line 4: p1's wages, their part of Form 1040 line 1z: 61,240.35, rounded to 61,240"
+    },
+    {
+      "fact": "us.person.earned_income_for_care",
+      "of": "person/p2",
+      "value": "38916",
+      "working": "Form 2441 (2025) line 5: p2's wages, their part of Form 1040 line 1z: 38,915.55, rounded to 38,916"
+    },
+    {
+      "fact": "us.person.other_earned_income_for_care",
+      "of": "person/p1",
+      "value": "38916",
+      "working": "Form 2441 (2025) line 5: the spouse's earned income, p2's 38,916"
+    },
+    {
+      "fact": "us.earned_income_for_care",
+      "value": "100156",
+      "working": "Form 2441 instructions (2025), lines 4 and 5, item 1: Form 1040 line 1z, 100,156, for everyone together: 61,240 + 38,916"
+    },
+    {
+      "fact": "us.care_costs_that_count",
+      "value": "6000",
+      "working": "Form 2441 (2025) line 6: the smallest of 6,000 (line 3), 61,240 (line 4) and 38,916 (line 5)"
+    },
+    {
+      "fact": "us.care_credit_percent",
+      "value": 20,
+      "working": "Form 2441 (2025) line 7: 100,156; line 8: over 43,000, 0.20"
+    },
+    {
+      "fact": "us.care_credit_before_limit",
+      "value": "1200",
+      "working": "Form 2441 (2025) line 9a: 6,000 x 0.20 = 1,200.00; line 9b: 0, no 2024 expenses paid in 2025; line 9c: 1,200"
+    },
+    {
+      "fact": "us.tax_for_care_credit",
+      "value": "7764",
+      "working": "Form 2441 (2025) line 10, Credit Limit Worksheet: 7,764 (Form 1040 line 18) - 0 (Schedule 3 lines 1 and 6l)"
+    },
+    {
+      "fact": "us.care_credit",
+      "value": "1200",
+      "working": "Form 2441 (2025) line 11, to Schedule 3 line 2: the smaller of 1,200 (line 9c) and 7,764 (line 10)"
+    },
+    {
+      "fact": "us.schedule_3_credits",
+      "value": "1200",
+      "working": "Schedule 3 (2025) line 8: 0 (line 1) + 1,200 (line 2), and every other line is blank"
+    },
+    {
+      "fact": "us.needs.form_2441",
+      "value": true,
+      "working": "Schedule 3 (2025) line 2: Form 2441 is attached to claim the credit of 1,200"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 3,
+      "working": "Schedule 8812 (2025) line 4: d1, 2 at the end of 2025, with a Social Security number valid for work and d2, 6 at the end of 2025, with a Social Security number valid for work and d3, 10 at the end of 2025, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2025) line 6: none"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "6600",
+      "working": "Schedule 8812 (2025) line 5: 3 x 2,200"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 7: 0 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "6600",
+      "working": "Schedule 8812 (2025) line 5: 3 x 2,200 = 6,600; line 7: 0 x 500 = 0; line 8: 6,600 + 0"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "400000",
+      "working": "Schedule 8812 (2025) line 9: married filing jointly, 400,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 10: 100,156 - 400,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 3: 100,156; line 9: 400,000; line 10: less than zero, so 0; line 11: 0"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "6600",
+      "working": "Schedule 8812 (2025) line 12: 6,600 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "6564",
+      "working": "Schedule 8812 (2025) line 13, Credit Limit Worksheet A: 7,764 (Form 1040 line 18) - 1,200 (Schedule 3 line 1, 0, and line 2, 1,200) = 6,564"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "6564",
+      "working": "Schedule 8812 (2025) line 13: 6,564; line 14, to Form 1040 line 19: the smaller of 6,600 and 6,564"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "36",
+      "working": "Schedule 8812 (2025) line 16a: 6,600 - 6,564"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2025) line 16b: 3 x 1,700 = 5,100, which is 5,100 or more"
+    },
+    {
+      "fact": "us.most_refundable_child_tax_credit",
+      "value": "5100",
+      "working": "Schedule 8812 (2025) line 16b: 3 x 1,700"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "36",
+      "working": "Schedule 8812 (2025) line 17: the smaller of 36 (line 16a) and 5,100 (line 16b)"
+    },
+    {
+      "fact": "us.enough_wages_for_child_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2025) line 19: line 18a, 100,156, is more than 2,500"
+    },
+    {
+      "fact": "us.wages_for_child_tax_credit",
+      "value": "97656",
+      "working": "Schedule 8812 (2025) line 19: 100,156 - 2,500"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_for_wages",
+      "value": "14648",
+      "working": "Schedule 8812 (2025) line 18a, Earned Income Worksheet: 100,156 (Form 1040 line 1z); line 19: 97,656; line 20: 97,656 x 0.15 = 14,648.40, rounded to 14,648"
+    },
+    {
+      "fact": "us.payroll_tax_counts",
+      "value": false,
+      "working": "Schedule 8812 (2025) after line 20: line 16b, 5,100, is 5,100 or more, and line 20, 14,648, is equal to or more than line 17, 36, so Part II-B is skipped"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "36",
+      "working": "Schedule 8812 (2025) line 27, to Form 1040 line 28: 36 (line 17), because line 20, 14,648, is equal to or more"
+    },
+    {
+      "fact": "us.misses_number_for_child_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 instructions (2025), SSN Required Before the Due Date of Your Return: both spouses have a number valid for work"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "7764",
+      "working": "Form 1040 line 21: 6,564 (line 19) + 1,200 (line 20, from Schedule 3 line 8)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "0",
+      "working": "Form 1040 line 22: 7,764 - 7,764"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 61,240.35 + 38,915.55 = 100,155.90, rounded to 100,156. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 100,156 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "3431",
+      "working": "Form 1040 line 25a, W-2 box 2: 2,250.30 + 1,180.55 = 3,430.85, rounded to 3,431"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "36",
+      "working": "Form 1040 line 32: 0 (line 27a) + 36 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "3467",
+      "working": "Form 1040 line 33: 3,431 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 36 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "3467",
+      "working": "Form 1040 line 34: 3,467 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 0 is not more than payments of 3,467, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2025), line 19: Schedule 8812 is attached to claim these credits. 6,564 on line 19 and 36 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: the box is checked with more than four dependents. There are 3"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: born 2023-07-08, 2 at the end of 2025, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 3: under 17 at the end of 2025, with a Social Security number valid for work, and a parent has one too"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 2 at the end of 2025, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 2 at the end of 2025, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: born 2019-04-26, 6 at the end of 2025, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 3: under 17 at the end of 2025, with a Social Security number valid for work, and a parent has one too"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 6 at the end of 2025, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 6 at the end of 2025, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: born 2015-10-03, 10 at the end of 2025, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 3: under 17 at the end of 2025, with a Social Security number valid for work, and a parent has one too"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 10 at the end of 2025, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 10 at the end of 2025, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.found.unmatched_care",
+      "value": false,
+      "working": "Form 2441 (2025) line 2, column (d): 4,100.00 + 3,250.00 + 1,480.00 = 8,830.00; line 1, column (e): 5,580.00 + 3,250.00. The costs are not more than the providers were paid"
+    },
+    {
+      "fact": "us.found.unusual_care",
+      "value": false,
+      "working": "Form 2441 instructions (2025), Qualifying Person(s) and lines 1, 4, 5 and 9b: care only for their own children under 13, nobody a student or disabled, no 2024 costs paid in 2025, and no household employee"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Who Qualifies as Your Dependent, Steps 1 and 2: every dependent is their own child, lived with them all year, is young enough or disabled, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2025), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1 question 1: AGI of 100,156 is not less than 68,675, the limit with 3 or more children, married filing jointly"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 100,156 is not less than 26,214 with no children"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Married filing jointly, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 3,796.90; p2: 2,412.76"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "100156",
+      "working": "IT-201 line 33: 100,156 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "16050",
+      "working": "IT-201 instructions, New York State standard deduction table: married filing joint return, 16,050"
+    },
+    {
+      "fact": "ny.dependents",
+      "value": 3,
+      "working": "IT-201 item H (2025): every dependent claimed on Form 1040: d1, d2 and d3"
+    },
+    {
+      "fact": "ny.dependent_exemption",
+      "value": "3000",
+      "working": "IT-201 line 36: 3 x 1,000"
+    },
+    {
+      "fact": "ny.family_size",
+      "value": 5,
+      "working": "IT-201 instructions (2025), household credit tables 2 and 5: 3 listed in item H, plus one for you and one for your spouse"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "81106",
+      "working": "IT-201 line 35: 100,156 - 16,050 = 84,106; line 36: 3,000; lines 37 and 38: 84,106 - 3,000"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "4128",
+      "working": "IT-201 line 39: taxable income is 65,000 or more, so the New York State tax rate schedule for 2025, married filing jointly: 1,202 + 0.055 x (81,106 - 27,900) = 4,128.33, rounded to 4,128"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 100,156 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2 (married filing jointly, 5 people counted): federal AGI of 100,156 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "4128",
+      "working": "IT-201 lines 44 and 46: 4,128 - 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Neither ever lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 48 is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "4128",
+      "working": "IT-201 line 61: 4,128 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.child_credit_parts.children",
+      "value": 3,
+      "working": "Form IT-213 (2025) lines 1 and 3: d1, d2 and d3, under 17 on December 31, 2025"
+    },
+    {
+      "fact": "ny.child_credit_parts.under_4",
+      "value": 1,
+      "working": "Form IT-213 (2025) line 1: d1 under 4"
+    },
+    {
+      "fact": "ny.child_credit_parts.from_4",
+      "value": 2,
+      "working": "Form IT-213 (2025) line 3: d2 and d3, at least 4 and under 17"
+    },
+    {
+      "fact": "ny.child_credit_parts.for_under_4",
+      "value": "1000",
+      "working": "Form IT-213 (2025) line 2: 1 x 1,000"
+    },
+    {
+      "fact": "ny.child_credit_parts.for_from_4",
+      "value": "660",
+      "working": "Form IT-213 (2025) line 4: 2 x 330"
+    },
+    {
+      "fact": "ny.child_credit_parts.before_income",
+      "value": "1660",
+      "working": "Form IT-213 (2025) line 5: 1,000 + 660"
+    },
+    {
+      "fact": "ny.child_credit_parts.income",
+      "value": "100000",
+      "working": "Form IT-213 (2025) line 6: 100,156, rounded down to the nearest 1,000"
+    },
+    {
+      "fact": "ny.child_credit_parts.income_over_limit",
+      "value": "0",
+      "working": "Form IT-213 (2025) line 7, married filing a joint return, 110,000: 100,000 is less than that, so 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.reduction",
+      "value": "0",
+      "working": "Form IT-213 (2025) line 8: 0 x 0.0165 = 0"
+    },
+    {
+      "fact": "ny.child_credit",
+      "value": "1660",
+      "working": "Form IT-213 (2025) line 9, to IT-201 line 63: 1,660 - 0"
+    },
+    {
+      "fact": "ny.needs.it213",
+      "value": true,
+      "working": "IT-201 instructions, line 63: a credit is claimed, so Form IT-213 is submitted"
+    },
+    {
+      "fact": "ny.dependent.counts_for_child_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form IT-213-I (2025), Qualifying child: born 2023-07-08, 2 on December 31, 2025, under 17"
+    },
+    {
+      "fact": "ny.dependent.is_under_4",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form IT-213 (2025) line 1: born 2023-07-08, 2 on December 31, 2025"
+    },
+    {
+      "fact": "ny.dependent.counts_for_child_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form IT-213-I (2025), Qualifying child: born 2019-04-26, 6 on December 31, 2025, under 17"
+    },
+    {
+      "fact": "ny.dependent.is_under_4",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form IT-213 (2025) line 1: born 2019-04-26, 6 on December 31, 2025"
+    },
+    {
+      "fact": "ny.dependent.counts_for_child_credit",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form IT-213-I (2025), Qualifying child: born 2015-10-03, 10 on December 31, 2025, under 17"
+    },
+    {
+      "fact": "ny.dependent.is_under_4",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "Form IT-213 (2025) line 1: born 2015-10-03, 10 on December 31, 2025"
+    },
+    {
+      "fact": "ny.care_costs",
+      "value": "8830",
+      "working": "Form IT-216 (2025) line 3, column C, and line 3a: 4,100 + 3,250 + 1,480 = 8,830"
+    },
+    {
+      "fact": "ny.limited_care_costs",
+      "value": "7500",
+      "working": "Form IT-216 (2025) line 3, column C, and line 3a: 4,100 + 3,250 + 1,480 = 8,830; line 5: the smaller of that and 7,500, for three qualifying persons. Line 3b is blank"
+    },
+    {
+      "fact": "ny.care_costs_that_count",
+      "value": "7500",
+      "working": "Form IT-216 (2025) line 6: 61,240; line 7: 38,916, the spouse's; line 8: the smallest of 7,500, 61,240 and 38,916"
+    },
+    {
+      "fact": "ny.care_credit_before_limit",
+      "value": "1500",
+      "working": "Form IT-216 (2025) line 9: federal AGI, 100,156; line 10, Form IT-216-I (2025), table for line 10: over 43,000, 0.20; line 11: 7,500 x 0.20 = 1,500. The federal limit to the tax does not apply"
+    },
+    {
+      "fact": "ny.care_credit_rate",
+      "value": "0.6",
+      "working": "Form IT-216 (2025) line 13: New York AGI, 100,156; Form IT-216-I (2025) page 7, State limitation table, over 65,000 but not over 150,000: 0.600"
+    },
+    {
+      "fact": "ny.care_credit",
+      "value": "900",
+      "working": "Form IT-216 (2025) line 14: 1,500 (line 12) x 0.600 = 900"
+    },
+    {
+      "fact": "ny.city.care_credit",
+      "value": "0",
+      "working": "Form IT-216 (2025) line 24: not New York City residents, so it is left blank"
+    },
+    {
+      "fact": "ny.care_credits",
+      "value": "900",
+      "working": "Form IT-216 (2025) line 25, to IT-201 line 64: 900 (line 14) + 0 (line 24)"
+    },
+    {
+      "fact": "ny.needs.it216",
+      "value": true,
+      "working": "IT-201 instructions, line 64: a credit is claimed, so Form IT-216 is submitted"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "3730",
+      "working": "IT-201 line 72, W-2 box 17: 2,310.40 (entered as 2,310) and 1,420.35 (entered as 1,420). Form IT-2, Entering whole dollar amounts: each is rounded on its own record, then 2,310 + 1,420 = 3,730"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "6290",
+      "working": "IT-201 line 76: 1,660 (line 63) + 900 (line 64) + 0 (line 65) + 0 (line 69) + 0 (line 69a) + 0 (line 70) + 0 (line 70a) + 3,730 (line 72) + 0 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "2162",
+      "working": "IT-201 lines 77 and 78: 6,290 - 4,128"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 4,128 is not more than payments of 6,290, so 0"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "Both New York State residents all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Neither was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Neither lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody who says they weren't a full-year city resident had a New York City home and spent 184 days or more there (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Neither was a New York City resident all year"
+    },
+    {
+      "fact": "ny.found.build_america_interest",
+      "value": false,
+      "working": "No taxable interest on any form, so none of it is Build America Bond interest"
+    }
+  ]
+}

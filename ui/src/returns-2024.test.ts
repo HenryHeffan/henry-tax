@@ -2,6 +2,7 @@
 import { testReturns } from "./journey";
 
 testReturns([
+  "us-ny-2024-head-of-household-city-childcare-refunded",
   "us-ny-2024-upstate-us-bonds",
   "us-ny-2024-couple-index-funds",
   "us-ny-2024-early-withdrawal",

@@ -225,6 +225,11 @@
     "sha256": "184440023a6752733de1ca70550915d3fab1043e661bd45b9c3ad137cf990204"
   },
   {
+    "path": "ny/2023/it216",
+    "source": "https://www.tax.ny.gov/pdf/2023/inc/it216_2023_fill_in.pdf",
+    "sha256": "97dd5d9a32d57f4da2d9a69852d854ef05cc4dc30b35c99cd3d6de77e8c64975"
+  },
+  {
     "path": "ny/2023/it2",
     "source": "https://www.tax.ny.gov/pdf/2023/inc/it2_2023_fill_in.pdf",
     "sha256": "c9361924015a5c242050cb5af3e6bbe3567126db4d6047dd9c0ad72a5787225d"
@@ -240,6 +245,11 @@
     "sha256": "c72593e2a31e12f42af4abeb3a4c93521c09dfbd1e1e148d01e0a6cdc92ef45f"
   },
   {
+    "path": "ny/2024/it216",
+    "source": "https://www.tax.ny.gov/pdf/2024/inc/it216_2024_fill_in.pdf",
+    "sha256": "c3b1c7789d12f3427ba83865fb392bd5c15958ae09ea0b734b3db92513294e6b"
+  },
+  {
     "path": "ny/2024/it2",
     "source": "https://www.tax.ny.gov/pdf/2024/inc/it2_2024_fill_in.pdf",
     "sha256": "97a3d96448ec5a078b868905c1a79118e4ef8f880d06908b701a9f396fe77a13"
@@ -253,6 +263,11 @@
     "path": "ny/2025/it215",
     "source": "https://www.tax.ny.gov/pdf/2025/inc/it215_2025_fill_in.pdf",
     "sha256": "a78af9f80c94aa6da2e27f3cbb366582cf65f538d67b070d7d5e0cfe34e787ee"
+  },
+  {
+    "path": "ny/2025/it216",
+    "source": "https://www.tax.ny.gov/pdf/2025/inc/it216_2025_fill_in.pdf",
+    "sha256": "79ab420915b225cb9c3007c43c3bb825e853ac04d7d31d964cf28e65578b2631"
   },
   {
     "path": "ny/2025/it270",

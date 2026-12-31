@@ -1,0 +1,48 @@
+{
+  "title": "Form IT-216",
+  "needed_if": "ny.needs.it216",
+  "lines": [
+    {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Your last name", "format": "names", "longest": 60, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "field": "Your SSN", "format": "digits", "person": 1, "exactly": 9, "optional": true},
+    {"label": "1, No", "fact": "ny.needs.it216", "field": "Already Filed", "format": "check", "when": true, "box": "No"},
+    {"label": "3", "fact": "us.children_in_care", "field": "3 total qualifying persons", "format": "text"},
+    {"label": "3a", "fact": "ny.care_costs", "field": "3a dollars16", "format": "dollars"},
+    {"label": "4, Yes", "fact": "ny.needs.it216", "field": "line 4", "format": "check", "when": true, "box": "Yes"},
+    {"label": "5", "fact": "ny.limited_care_costs", "field": "5 dollars16", "format": "dollars"},
+    {"label": "6", "fact": "us.person.earned_income_for_care", "field": "6 dollars16", "format": "dollars", "person": 1},
+    {"label": "7", "fact": "us.person.other_earned_income_for_care", "field": "7 dollars16", "format": "dollars", "person": 1},
+    {"label": "8", "fact": "ny.care_costs_that_count", "field": "8 dollars16", "format": "dollars"},
+    {"label": "9", "fact": "us.agi", "field": "9 dollars16", "format": "dollars"},
+    {"label": "10", "fact": "us.care_credit_percent", "field": "line 10", "format": "text", "before": "."},
+    {"label": "11", "fact": "ny.care_credit_before_limit", "field": "11 dollars16", "format": "dollars"},
+    {"label": "12", "fact": "ny.care_credit_before_limit", "field": "12 dollars16", "format": "dollars"},
+    {"label": "13, New York adjusted gross income", "fact": "ny.agi", "field": "13 IT201 filers dollars16", "format": "dollars"},
+    {"label": "13", "fact": "ny.care_credit_rate", "field": "13 first number16", "format": "text"},
+    {"label": "14", "fact": "ny.care_credit", "field": "14 dollars16", "format": "dollars"},
+    {"label": "23", "fact": "ny.city.care_costs_under_4", "field": "23 dollars16", "format": "dollars", "blank_if_zero": true},
+    {"label": "24", "fact": "ny.city.care_credit", "field": "24 dollars16", "format": "dollars", "blank_if_zero": true},
+    {"label": "25", "fact": "ny.care_credits", "field": "25 dollars16", "format": "dollars"}
+  ],
+  "records": [
+    {"list": "care_providers", "only_if": "facts.paid_for_care", "per_copy": 2, "rest_by_hand": true, "lines": [
+      {"label": "2 A", "fact": "facts.care_providers.name", "field": ["2_1_a", "2_2_a"], "format": "text", "longest": 60, "by_hand_if_long": true},
+      {"label": "2 B, number and street", "fact": "facts.care_providers.street", "field": ["2_1_b_street", "2_2_b_street"], "format": "text", "longest": 30, "by_hand_if_long": true},
+      {"label": "2 B, city", "fact": "facts.care_providers.city", "field": ["2_1_b_city", "2_2_b_city"], "format": "city", "longest": 30, "by_hand_if_long": true},
+      {"label": "2 B, state", "fact": "facts.care_providers.city", "field": ["2_1_state", "2_2_state"], "format": "state_in_address"},
+      {"label": "2 B, ZIP code", "fact": "facts.care_providers.city", "field": ["2_1_ZIP", "2_2_ZIP"], "format": "zip_in_address"},
+      {"label": "2 C", "fact": "facts.care_providers.number", "field": ["2_1_c", "2_2_c"], "format": "digits", "exactly": 9, "words": {"tax-exempt": "TAXEXEMPT"}},
+      {"label": "2 D", "fact": "us.care_provider.amount_shown", "field": ["2_1_d", "2_2_d"], "format": "dollars"}
+    ]},
+    {"list": "dependents", "own_records": true, "latest_first": "facts.dependent.birth_date", "only_if": "facts.has_dependents", "having": {"amount": "us.dependent.can_be_in_care"}, "per_copy": 5, "rest_by_hand": true, "lines": [
+      {"label": "3 A", "fact": "facts.dependent.first_name", "field": ["3 first name 116", "3 first name 216", "3 first name 316", "3 first name 416", "3 first name 516"], "format": "text", "longest": 18, "optional": true},
+      {"label": "3 B", "fact": "facts.dependent.last_name", "field": ["3 last name 116", "3 last name 216", "3 last name 316", "3 last name 416", "3 last name 516"], "format": "text", "longest": 20, "optional": true},
+      {"label": "3 C", "fact": "us.dependent.care_costs_shown", "field": ["3 qualified expenses 116", "3 qualified expenses 216", "3 qualified expenses 316", "3 qualified expenses 416", "3 qualified expenses 516"], "format": "dollars"},
+      {"label": "3 E", "fact": "facts.dependent.social_security_number", "field": ["3 social security number16", "3 social security 216", "3 social security number316", "3 social security 416", "3 social security 516"], "format": "digits", "exactly": 9, "optional": true},
+      {"label": "3 F", "fact": "facts.dependent.birth_date", "field": ["3 Year of Birth16", "3 Year of Birth 216", "3 Year of Birth316", "3 Year of Birth 416", "3 Year of Birth 516"], "format": "date"}
+    ]}
+  ],
+  "by_hand": [
+    {"label": "Line 2", "what": "a separate page with the name, address, number and amount of everyone else you paid. Write your name and Social Security number on it", "if_records_over": 2, "list": "care_providers"},
+    {"label": "Line 3", "what": "a separate page with the same columns for every child after the fifth. Lines 3 and 3a already include them. Write your name and Social Security number on it", "if_records_over": 5, "list": "dependents"}
+  ]
+}
