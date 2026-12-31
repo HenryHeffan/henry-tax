@@ -331,6 +331,8 @@ facts! {
         counts_for_child_tax_credit: bool,
         /// Whether they count for the earned income credit.
         counts_for_earned_income_credit: bool,
+        /// Whether Schedule EIC lists them.
+        on_schedule_eic: bool,
         /// The year they were born.
         birth_year: u32,
         /// The months they lived with the filer in the US.

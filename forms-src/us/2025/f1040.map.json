@@ -118,6 +118,8 @@
     {"fact": "us.adjustments", "why": "Line 10 comes from Schedule 1, which can't show these yet.", "must_be_zero": true},
     {"fact": "us.nonrefundable_credits", "why": "Line 20 mixes it with the foreign tax credit.", "must_be_zero": true},
     {"fact": "us.investment_income_for_credit", "why": "It is only a step in the instructions for the earned income credit."},
+    {"fact": "us.earned_income_credit_income_limit", "why": "It is a limit in the instructions for the earned income credit."},
+    {"fact": "us.earned_income_credit_falls_from", "why": "It is a limit on the same worksheet as the next one."},
     {"fact": "us.earned_income_credit_for_wages", "why": "It is on a worksheet that is kept, not filed."},
     {"fact": "us.possible_earned_income_credit", "why": "It is on the same worksheet. Some people with one can’t claim it."},
     {"fact": "us.refundable_credits", "why": "Lines 29 and 30 come from forms that have no maps yet.", "must_be_zero": true},

@@ -119,6 +119,8 @@ pub struct Line {
     pub says: Option<String>,
     /// For text: another fact about the same thing, which goes after it if there is one.
     pub and: Option<String>,
+    /// For text: only this character of it, counting from 1, because each has its own field.
+    pub character: Option<usize>,
     /// With `and`: it is the last name after a first name, so no comma, and nobody lacks one.
     #[serde(default)]
     pub full_name: bool,

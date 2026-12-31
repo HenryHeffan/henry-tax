@@ -573,8 +573,8 @@ const NUMBER_IS_VALID = "facts.person.ssn_valid_for_work";
  * at any age, so everyone else is still asked, among the things that few people tick.
  *
  * From 2025, everyone who is 65 needs to say whether their number is valid, and is asked with their
- * birth date. For anyone else, only credits depend on it: the child tax credit from 2025, which is asked
- * with the children, and the earned income credit without children, after their income is known.
+ * birth date. For anyone else, only credits depend on it. People with dependents are asked with their
+ * children, and the others after their income is known, for the earned income credit.
  */
 export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove, onlyIf }: Pick<Screen, "tick" | "onlyAbove" | "onlyIf">): boolean {
   if (fact !== CLAIMED && fact !== NUMBER_IS_VALID) return true;
@@ -582,7 +582,10 @@ export function belongs(description: Description, saved: Saved, { fact, of }: { 
   const born = birth && answerTo(description, saved, birth, of);
   if (fact === NUMBER_IS_VALID) {
     const is65 = typeof born === "string" && born < `${saved.year - 64}-01-02`;
-    return (saved.year >= 2025 && is65) === (onlyAbove === undefined && onlyIf === undefined);
+    if (saved.year >= 2025 && is65) return onlyAbove === undefined && onlyIf === undefined;
+    const dependents = description.facts.find((found) => found.fact === "facts.has_dependents");
+    const has = dependents && answerTo(description, saved, dependents, "return/r1") === true;
+    return has ? onlyIf !== undefined : onlyAbove !== undefined;
   }
   const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
   return (tick === true) !== young;

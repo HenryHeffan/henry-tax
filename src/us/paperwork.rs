@@ -5,16 +5,17 @@ use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, ChildCreditsAfterIncome, EarnedIncomeCredit, ForeignTaxCredit,
-    IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
-    MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends,
-    OtherPayments, PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest,
-    TotalAdjustments, TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form,
-    interest_form, needs,
+    CapitalGainsWithoutScheduleD, ChildCreditsAfterIncome, EarnedIncomeCredit,
+    EarnedIncomeCreditChildren, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
+    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
+    MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends, OtherPayments,
+    PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest, TotalAdjustments,
+    TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form, interest_form,
+    needs,
 };
 use crate::engine::{
-    Dependent, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, all_known, join,
-    read_all, rule,
+    Dependent, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, all_known, any_known,
+    join, read_all, rule,
 };
 use crate::facts::retirement_forms::{Code, Gross, Ira};
 use crate::facts::{
@@ -313,6 +314,20 @@ fn needs_schedule_eic(
     ])
 }
 
+// When no child has a valid number, the schedule still says that there is a child.
+#[rule(
+    fact = dependent::OnScheduleEic,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Schedule EIC (Form 1040), Qualifying child doesn't have an SSN",
+)]
+fn on_schedule_eic(
+    counts: In<dependent::CountsForEarnedIncomeCredit>,
+    others: In<EarnedIncomeCreditChildren>,
+) -> Eval<bool> {
+    any_known([counts.get(), others.get().map(|others| others == 0)])
+}
+
 #[rule(
     fact = dependent::BirthYear,
     scope = Dependent,
@@ -350,6 +365,7 @@ pub const RULES: &[Rule] = &[
     NEEDS_SCHEDULE_3,
     NEEDS_SCHEDULE_8812,
     NEEDS_SCHEDULE_EIC,
+    ON_SCHEDULE_EIC,
     BIRTH_YEAR,
     MONTHS_AT_HOME,
     NEEDS_SCHEDULE_B,

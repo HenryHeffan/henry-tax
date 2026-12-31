@@ -17,12 +17,12 @@ macro_rules! blanks {
 /// Every form that we can fill in, with its PDF and its map.
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
-    "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040s8" "us/2023/f8959"
+    "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
     "us/2023/f8960" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
+    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
-    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
     "ny/2025/it201" "ny/2025/it196" "ny/2025/it215" "ny/2025/it2" "ny/2025/it1099r"
@@ -1561,4 +1561,68 @@ fn a_child_has_a_full_name() {
     assert!(has(&file).0.contains("facts.dependent.last_name"));
     file["household"]["dependents"]["items"][0]["last_name"] = "Sample".into();
     assert_eq!(has(&file).1, Some(Put::Text("Robin Sample".into())));
+}
+
+#[test]
+fn schedule_eic_lists_three_children() {
+    let case = include_str!("../../../cases/us-2025-couple-seven-children-refund.json");
+    let mut file: Reply = serde_json::from_str(&saved(case)).unwrap();
+    let home = &mut file["household"];
+    let work = home["w2s"]["items"].as_array_mut().unwrap();
+    work.truncate(1);
+    work[0]["wages"] = "30000".into();
+    home["returns"][0]["lost_earned_income_credit"] = false.into();
+    home["returns"][0]["contact.main_home_in_us"] = true.into();
+    let children = home["dependents"]["items"].as_array_mut().unwrap();
+    assert!(children.len() > 3);
+    for child in children.iter_mut() {
+        child["ssn_valid_for_work"] = true.into();
+    }
+    // The first doesn't count, so the next three are listed.
+    children[0]["ssn_valid_for_work"] = false.into();
+    children[1]["birth_date"] = "2010-05-05".into();
+    children[2]["birth_date"] = "2003-05-05".into();
+    children[2]["full_time_student"] = true.into();
+    children[3]["birth_date"] = "1999-05-05".into();
+    children[3]["disabled"] = true.into();
+    let path = "us/2025/f1040sei";
+    let made = pdf(
+        &file.to_string(),
+        "f1040sei",
+        "return/r1",
+        false,
+        blank(path),
+    )
+    .unwrap();
+    let found = fields(&made).unwrap();
+    let value = |name: &str| {
+        found[&format!("topmostSubform[0].Page1[0].{name}")]
+            .value
+            .clone()
+    };
+    let year = |fields: [&str; 4]| {
+        fields.map(|name| value(name)).map(|digit| match digit {
+            Some(Put::Text(digit)) => digit,
+            other => panic!("{other:?}"),
+        })
+    };
+    let first = ["f1_09[0]", "f1_10[0]", "f1_11[0]", "f1_12[0]"];
+    let names = first.map(|name| format!("Year1_ReadOrder[0].{name}"));
+    assert_eq!(year(names.each_ref().map(String::as_str)).concat(), "2010");
+    let third = ["f1_17[0]", "f1_18[0]", "f1_19[0]", "f1_20[0]"];
+    assert_eq!(year(third).concat(), "1999");
+    let (yes, no) = (Some(Put::Check("1".into())), Some(Put::Check("2".into())));
+    // Under 19, a student, and neither.
+    assert_eq!(
+        value("Line4a_Child1_ReadOrder[0].Yes_ReadOrder[0].c1_1[0]"),
+        None
+    );
+    assert_eq!(value("Line4a_Child1_ReadOrder[0].c1_1[0]"), None);
+    assert_eq!(
+        value("Line4a_Child2_ReadOrder[0].Yes_ReadOrder[0].c1_2[0]"),
+        yes
+    );
+    assert_eq!(value("c1_3[0]"), no);
+    assert_eq!(value("Line4b_Child3_Yes_ReadOrder[0].c1_6[0]"), yes);
+    assert_eq!(value("f1_26[0]"), Some(Put::Text("12".into())));
 }
