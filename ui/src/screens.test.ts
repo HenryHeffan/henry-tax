@@ -12,10 +12,12 @@ test("every question has a screen, once, in every year", async () => {
     expect(unplaced(description), "add these to a screen").toEqual([]);
     // Two questions' screens depend on someone's age, so each is on two. Nobody sees it on both, or on neither.
     // The one about their number can also be with a credit, or with the children if there are any.
+    for (const had_overtime of [undefined, true])
     for (const has_dependents of [undefined, false, true])
     for (const birth_date of [undefined, `${year - 23}-01-01`, `${year - 24}-12-31`, `${year - 64}-01-01`, `${year - 64}-01-02`]) {
       const saved = empty(year, description.format);
       if (has_dependents !== undefined) Object.assign((saved.household.returns as object[])[0]!, { has_dependents });
+      if (had_overtime) Object.assign((saved.household.returns as object[])[0]!, { had_overtime });
       if (birth_date) Object.assign((saved.household.people as object[])[0]!, { birth_date });
       const shown = SCREENS.flatMap(({ facts = [], details, ...screen }) => facts.filter((fact) => !details || fact !== ALSO_A_DETAIL).filter((fact) => belongs(description, saved, { fact, of: "person/p1" }, screen)));
       expect(shown.length).toBe(new Set(shown).size);

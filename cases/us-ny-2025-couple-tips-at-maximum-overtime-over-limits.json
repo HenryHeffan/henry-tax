@@ -1,0 +1,871 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-couple-tips-at-maximum-overtime-over-limits",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions, Tax Table and Tax Computation Worksheet; 2025 Form 8959 and Form 8960 and their instructions; 2025 Schedule 1-A and its instructions; 2025 Form IT-201 instructions (lines 28 to 80, tables, rate schedules and tax computation worksheets); 2025 Schedule A and Form IT-196 and their instructions; 2025 New York State and City tax tables; 2025 Form 6251 and its instructions",
+  "worked_by": "case-writer-schedule-1a",
+  "note": "A New York City couple with AGI over all three limits, who itemize. Tips from two employers are over the 25,000 maximum, and then both tips and overtime lose 100 for each full 1,000 over 300,000. The car loan deduction is gone: it reaches zero 50,000 over its own limit, well before the other two start to fall. A second car loan is on a used car, so it does not qualify.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "had_tips": true,
+        "had_overtime": true,
+        "paid_car_loan_interest": true,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1977-05-05",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1979-10-27",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "214600.55",
+          "federal_withheld": "40000.00",
+          "social_security_wages": "161199.60",
+          "social_security_withheld": "10918.20",
+          "medicare_wages": "214600.55",
+          "medicare_withheld": "3243.11",
+          "social_security_tips": "14900.40",
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "qualified_tips": "14900.40",
+          "qualified_overtime": "6200.25",
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "214600.55",
+                "withheld": "14300.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "214600.55",
+                "withheld": "8800.00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "129800.70",
+          "federal_withheld": "21000.00",
+          "social_security_wages": "117500.35",
+          "social_security_withheld": "8047.64",
+          "medicare_wages": "129800.70",
+          "medicare_withheld": "1882.11",
+          "social_security_tips": "12300.35",
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "qualified_tips": "12300.35",
+          "qualified_overtime": "3100.25",
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "129800.70",
+                "withheld": "8100.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "129800.70",
+                "withheld": "5000.00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "6210.45",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        },
+        {
+          "id": "i2",
+          "owner": "p2",
+          "payer": "Invented Treasury Account",
+          "interest": null,
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": "1830.35",
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "car_loans": {
+      "complete": true,
+      "items": [
+        {
+          "id": "c1",
+          "owner": "p1",
+          "vin": "0FAKE000000000002",
+          "qualifies": true,
+          "interest": "3050.40"
+        },
+        {
+          "id": "c2",
+          "owner": "p2",
+          "vin": "0FAKE000000000003",
+          "qualifies": false,
+          "interest": "1410.25"
+        }
+      ]
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "344401",
+      "working": "Form 1040 line 1a, W-2 box 1: 214,600.55 + 129,800.70 = 344,401.25, rounded to 344,401"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "8041",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 6,210.45 + 1,830.35 = 8,040.80, rounded to 8,041"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "352442",
+      "working": "Form 1040 line 9: 344,401 + 8,041"
+    },
+    {
+      "fact": "us.agi",
+      "value": "352442",
+      "working": "Form 1040 line 11a: 352,442 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "31500",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: married filing jointly, 31,500"
+    },
+    {
+      "fact": "us.state_income_tax_paid",
+      "value": "36200",
+      "working": "Schedule A line 5a, state and local income tax withheld (W-2 boxes 17 and 19, box 14 disability and family leave insurance, Forms 1099) and paid this year for earlier years: 14,300.00 + 8,100.00 + 8,800.00 + 5,000.00 = 36,200.00"
+    },
+    {
+      "fact": "us.property_tax_paid",
+      "value": "0",
+      "working": "Schedule A line 5b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.state_tax_deduction",
+      "value": "36200",
+      "working": "Schedule A line 5d: 36,200 + 0 = 36,200; line 5e: AGI of 352,442 is not over 500,000, so the smaller of 36,200 and 40,000"
+    },
+    {
+      "fact": "us.mortgage_interest",
+      "value": "0",
+      "working": "Schedule A line 8a, Form 1098 boxes 1 and 6: no amount on any form: 0"
+    },
+    {
+      "fact": "us.charitable_gifts",
+      "value": "0",
+      "working": "Schedule A line 11: no amount on any form: 0; line 12: no amount on any form: 0; line 14: 0 + 0"
+    },
+    {
+      "fact": "us.medical_expenses",
+      "value": "0",
+      "working": "Schedule A line 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.medical_deduction",
+      "value": "0",
+      "working": "Schedule A line 3: 352,442 x 0.075 = 26,433.15, rounded to 26,433; line 4: 0 is not more than 26,433, so 0"
+    },
+    {
+      "fact": "us.itemized_deductions",
+      "value": "36200",
+      "working": "Schedule A line 17: 0 (line 4) + 36,200 (line 7) + 0 (line 10) + 0 (line 14)"
+    },
+    {
+      "fact": "us.itemizes",
+      "value": true,
+      "working": "36,200 is more than the standard deduction of 31,500"
+    },
+    {
+      "fact": "us.deduction",
+      "value": "36200",
+      "working": "Form 1040 line 12e: the larger of 36,200 and 31,500"
+    },
+    {
+      "fact": "us.senior_deduction",
+      "value": "0",
+      "working": "Schedule 1-A Part V: nobody was born before January 2, 1961"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "292341",
+      "working": "Form 1040 line 15: 352,442 - 36,200 - 23,901"
+    },
+    {
+      "fact": "us.minimum_tax_income",
+      "value": "328541",
+      "working": "Form 6251 (2025) line 1a: 60,101 (Form 1040 line 14) - 0 (Schedule 1-A line 37) = 60,101; line 1b: 352,442 - 60,101 = 292,341; line 2a: 36,200; line 4: 292,341 + 36,200"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "55856",
+      "working": "Form 1040 line 16, 2025 Tax Computation Worksheet, Section B, row over 206,700: 292,341 x 0.24 - 14,306.00 = 55,855.84, rounded to 55,856"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "850",
+      "working": "Form 8959 line 1, W-2 box 5: 214,600.55 + 129,800.70 = 344,401.25, rounded to 344,401; line 6: 344,401 - 250,000 = 94,401; lines 7 and 18: 94,401 x 0.009 = 849.609, rounded to 850"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "131",
+      "working": "Form 8959 is required (one W-2 has box 5 over 200,000). Line 19, W-2 box 6: 3,243.11 + 1,882.11 = 5,125.22, rounded to 5,125; line 21: 344,401 x 0.0145 = 4,993.814, rounded to 4,994; lines 22 and 24: 5,125 - 4,994"
+    },
+    {
+      "fact": "us.investment_tax_deduction",
+      "value": "825",
+      "working": "Form 8960 line 9b, by this method: income tax's part of the deducted tax, 36,200 / 36,200 = 1.0000, 36,200 x 1.0000 = 36,200; investment income's part of AGI, 8,041 / 352,442 = 0.0228, 36,200 x 0.0228 = 825.3600, rounded to 825"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "7216",
+      "working": "Form 8960 line 1, taxable interest: 8,041; line 2, ordinary dividends: 0; line 5a, capital gain distributions: 0; line 8: 8,041; lines 9b and 11: 825; line 12: 8,041 - 825"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "274",
+      "working": "Form 8960 line 15: 352,442 - 250,000 = 102,442; line 16, the smaller of 7,216 and 102,442: 7,216; line 17: 7,216 x 0.038 = 274.208, rounded to 274"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "56980",
+      "working": "Form 1040 line 24: 55,856 + 0 (line 17, minimum tax) - 0 (line 20, foreign tax credit) + 0 (Schedule 2 line 8) + 850 (Schedule 2 line 11) + 274 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "61000",
+      "working": "Form 1040 line 25a, W-2 box 2: 40,000.00 + 21,000.00 = 61,000.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "61131",
+      "working": "Form 1040 line 33: 61,000 (line 25a) + 0 (line 25b) + 131 (line 25c, from Form 8959 line 24)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "4151",
+      "working": "Form 1040 line 34: 61,131 - 56,980"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 56,980 is not more than payments of 61,131, so 0"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "1830",
+      "working": "IT-201 line 28, Form 1099-INT box 3: 1,830.35, rounded to 1,830"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "350612",
+      "working": "IT-201 line 33: 352,442 + 0 additions - 1,830"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "16050",
+      "working": "IT-201 instructions, New York State standard deduction table: married filing joint return, 16,050"
+    },
+    {
+      "fact": "ny.medical_deduction",
+      "value": "0",
+      "working": "IT-196 line 3: 352,442 x 0.1 = 35,244.2, rounded to 35,244; line 4: 0 is not more than 35,244, so 0"
+    },
+    {
+      "fact": "ny.union_dues",
+      "value": "0",
+      "working": "IT-196 line 21, union dues from W-2 box 14 and paid directly: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.itemized_before_cuts",
+      "value": "0",
+      "working": "IT-196 line 4: 0; line 9: 36,200 + 0 = 36,200; line 15: 0; line 19: 0; line 40: federal AGI of 352,442 is not over 408,850, so 36,200; line 41, income tax: 36,200; line 42: 36,200 - 36,200 = 0; line 45: 0 + 0"
+    },
+    {
+      "fact": "ny.itemized_deductions",
+      "value": "0",
+      "working": "IT-196 line 46, Worksheet 3: 350,612 - 200,000 = 150,612; the lesser of that and 50,000, divided by 50,000: 1.0000; 0 x 0.25 = 0; 1.0000 x 0 = 0; lines 47 and 49: 0 - 0"
+    },
+    {
+      "fact": "ny.deduction",
+      "value": "16050",
+      "working": "IT-201 line 34: the larger of the standard deduction of 16,050 and itemized deductions of 0"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "334562",
+      "working": "IT-201 lines 35 to 38: 350,612 - 16,050 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "21676",
+      "working": "IT-201 line 39, New York AGI is more than 107,650 and taxable income is 334,562, so 2025 tax computation worksheet 3. Line 3, rate schedule: 18,252 + 0.0685 x (334,562 - 323,200) = 19,030.297, rounded to 19,030; line 4: 1,140; line 5: 2,747; line 6: 350,612 - 323,200 = 27,412; line 7: 27,412; line 8: 27,412 / 50,000 = 0.5482; line 9: 2,747 x 0.5482 = 1,505.9054, 1,506; line 10: 19,030 + 1,140 + 1,506"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "2646",
+      "working": "IT-201 line 39 less the rate schedule's tax on line 38: 21,676 - 19,030"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2 (married filing jointly, 2 people counted): federal AGI of 352,442 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "21676",
+      "working": "IT-201 lines 44 and 46: 21,676 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "34419",
+      "working": "IT-201 line 61: 21,676 state + 12,743 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "22400",
+      "working": "IT-201 line 72, W-2 box 17: 14,300.00 + 8,100.00 = 22,400.00"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "36951",
+      "working": "IT-201 line 76: 0 (line 69) + 751 (line 69a) + 22,400 (line 72) + 13,800 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "2532",
+      "working": "IT-201 lines 77 and 78: 36,951 - 34,419"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 34,419 is not more than payments of 36,951, so 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Both lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "12743",
+      "working": "IT-201 line 47a: taxable income is 65,000 or more, so the New York City tax rate schedule for 2025, married filing jointly: 3,264 + 0.03876 x (334,562 - 90,000) = 12,743.2231, rounded to 12,743"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 5 (married filing jointly, 2 people counted): federal AGI of 352,442 is over 22,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "12743",
+      "working": "IT-201 lines 49 and 54: 12,743 - 0"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "IT-201 line 69 instructions: income of 352,442 is more than 250,000, so there is no credit"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "751",
+      "working": "IT-201 line 69a, married filing jointly, city taxable income over 21,600: 37 + 0.228% x (334,562 - 21,600) = 750.553, rounded to 751"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "13800",
+      "working": "IT-201 line 73, W-2 box 19: 8,800.00 + 5,000.00 = 13,800.00"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 328,541 is not over 1,252,700, so 137,000; line 6: 328,541 - 137,000 = 191,541; line 7: 191,541 x 0.26 = 49,800.66, rounded to 49,801; line 10: 55,856 (Form 1040 line 16) - 0 (Schedule 3 line 1) = 55,856; line 11: 49,801 is not more than 55,856, so 0"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), standard deduction: born 1977-05-05, which is not before January 2, 1961"
+    },
+    {
+      "fact": "us.person.gets_senior_deduction",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 1-A (2025) Part V, lines 36a and 36b: was not born before January 2, 1961"
+    },
+    {
+      "fact": "us.person.over_deferral_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "W-2 (2025) box 12, codes D and AA, limited to 23,500 for each person. No code D or AA amount: 0, not over the limit"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20. W-2 box 4: 10,918.20, not over it"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p2",
+      "value": false,
+      "working": "Form 1040 instructions (2025), standard deduction: born 1979-10-27, which is not before January 2, 1961"
+    },
+    {
+      "fact": "us.person.gets_senior_deduction",
+      "of": "person/p2",
+      "value": false,
+      "working": "Schedule 1-A (2025) Part V, lines 36a and 36b: was not born before January 2, 1961"
+    },
+    {
+      "fact": "us.person.over_deferral_limit",
+      "of": "person/p2",
+      "value": false,
+      "working": "W-2 (2025) box 12, codes D and AA, limited to 23,500 for each person. No code D or AA amount: 0, not over the limit"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p2",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20. W-2 box 4: 8,047.64, not over it"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 352,442 is not less than 26,214 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 10,918.20; p2: 8,047.64"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "Both New York State residents all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Neither was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Neither lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already full-year New York City residents, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Both were New York City residents all year"
+    },
+    {
+      "fact": "us.person.qualified_tips",
+      "of": "person/p1",
+      "value": "14900.40",
+      "working": "Qualified Tips From More Than One Employer Worksheet (Schedule 1-A instructions, line 4c), line 1A: 14,900.40 reported to the employer. The Social Security number is valid for work"
+    },
+    {
+      "fact": "us.person.qualified_tips",
+      "of": "person/p2",
+      "value": "12300.35",
+      "working": "Qualified Tips From More Than One Employer Worksheet (Schedule 1-A instructions, line 4c), line 1B: 12,300.35 reported to the employer. The Social Security number is valid for work"
+    },
+    {
+      "fact": "us.qualified_tips",
+      "value": "27201",
+      "working": "Schedule 1-A line 4c, Qualified Tips From More Than One Employer Worksheet, line 2: 14,900.40 + 12,300.35 = 27,200.75, rounded to 27,201. Cents are added first, and only the total is rounded (Form 1040 instructions, Rounding Off to Whole Dollars)"
+    },
+    {
+      "fact": "us.tips_from_one_employer",
+      "value": "0",
+      "working": "Schedule 1-A line 4a and its instructions: the tips came from more than one employer, so 0"
+    },
+    {
+      "fact": "us.full_tips_deduction",
+      "value": "25000",
+      "working": "Schedule 1-A line 7: the smaller of 27,201 (lines 4c and 6, with nothing on line 5) and 25,000"
+    },
+    {
+      "fact": "us.tips_deduction_limit",
+      "value": "300000",
+      "working": "Schedule 1-A line 9: married filing jointly, 300,000"
+    },
+    {
+      "fact": "us.tips_deduction_excess",
+      "value": "52442",
+      "working": "Schedule 1-A line 10: 352,442 - 300,000"
+    },
+    {
+      "fact": "us.tips_deduction_steps",
+      "value": "52",
+      "working": "Schedule 1-A line 11: 52,442 / 1,000 = 52.442, decreased to the next lower whole number, 52"
+    },
+    {
+      "fact": "us.tips_deduction_reduction",
+      "value": "5200",
+      "working": "Schedule 1-A line 12: 52 x 100"
+    },
+    {
+      "fact": "us.tips_deduction",
+      "value": "19800",
+      "working": "Schedule 1-A line 13: 25,000 - 5,200"
+    },
+    {
+      "fact": "us.person.qualified_overtime",
+      "of": "person/p1",
+      "value": "6200.25",
+      "working": "Schedule 1-A line 14a: 6,200.25 from the only job. The Social Security number is valid for work"
+    },
+    {
+      "fact": "us.person.qualified_overtime",
+      "of": "person/p2",
+      "value": "3100.25",
+      "working": "Schedule 1-A line 14a: 3,100.25 from the only job. The Social Security number is valid for work"
+    },
+    {
+      "fact": "us.qualified_overtime",
+      "value": "9301",
+      "working": "Schedule 1-A lines 14a and 14c: 6,200.25 + 3,100.25 = 9,300.50, rounded to 9,301. Cents are added first, and only the total is rounded (Form 1040 instructions, Rounding Off to Whole Dollars)"
+    },
+    {
+      "fact": "us.full_overtime_deduction",
+      "value": "9301",
+      "working": "Schedule 1-A line 15: the smaller of 9,301 (line 14c) and 25,000"
+    },
+    {
+      "fact": "us.overtime_deduction_limit",
+      "value": "300000",
+      "working": "Schedule 1-A line 17: married filing jointly, 300,000"
+    },
+    {
+      "fact": "us.overtime_deduction_excess",
+      "value": "52442",
+      "working": "Schedule 1-A line 18: 352,442 - 300,000"
+    },
+    {
+      "fact": "us.overtime_deduction_steps",
+      "value": "52",
+      "working": "Schedule 1-A line 19: 52,442 / 1,000 = 52.442, decreased to the next lower whole number, 52"
+    },
+    {
+      "fact": "us.overtime_deduction_reduction",
+      "value": "5200",
+      "working": "Schedule 1-A line 20: 52 x 100"
+    },
+    {
+      "fact": "us.overtime_deduction",
+      "value": "4101",
+      "working": "Schedule 1-A line 21: 9,301 - 5,200"
+    },
+    {
+      "fact": "us.car_loan.interest",
+      "of": "car_loans/c1",
+      "value": "3050.40",
+      "working": "Schedule 1-A line 22, column (iii), and its instructions, Qualified passenger vehicle loan interest: 3,050.40 paid; every condition for the loan and the vehicle is met"
+    },
+    {
+      "fact": "us.car_loan.listed",
+      "of": "car_loans/c1",
+      "value": "3050",
+      "working": "Schedule 1-A line 22, column (iii): 3,050.40, rounded to 3,050"
+    },
+    {
+      "fact": "us.car_loan.interest",
+      "of": "car_loans/c2",
+      "value": "0",
+      "working": "Schedule 1-A line 22, column (iii), and its instructions, Qualified passenger vehicle loan interest: 1,410.25 paid; the loan does not qualify, so none of it"
+    },
+    {
+      "fact": "us.car_loan.listed",
+      "of": "car_loans/c2",
+      "value": "0",
+      "working": "Schedule 1-A line 22, column (iii): the loan does not qualify, so it is not listed"
+    },
+    {
+      "fact": "us.car_loan_interest",
+      "value": "3050",
+      "working": "Schedule 1-A line 23: 3,050.40, rounded to 3,050"
+    },
+    {
+      "fact": "us.full_car_loan_deduction",
+      "value": "3050",
+      "working": "Schedule 1-A line 24: the smaller of 3,050 and 10,000"
+    },
+    {
+      "fact": "us.car_loan_deduction_limit",
+      "value": "200000",
+      "working": "Schedule 1-A line 26: married filing jointly, 200,000"
+    },
+    {
+      "fact": "us.car_loan_deduction_excess",
+      "value": "152442",
+      "working": "Schedule 1-A line 27: 352,442 - 200,000"
+    },
+    {
+      "fact": "us.car_loan_deduction_steps",
+      "value": "153",
+      "working": "Schedule 1-A line 28: 152,442 / 1,000 = 152.442, increased to the next higher whole number, 153"
+    },
+    {
+      "fact": "us.car_loan_deduction_reduction",
+      "value": "30600",
+      "working": "Schedule 1-A line 29: 153 x 200"
+    },
+    {
+      "fact": "us.car_loan_deduction",
+      "value": "0",
+      "working": "Schedule 1-A line 30: 3,050 - 30,600 is less than zero, so 0"
+    },
+    {
+      "fact": "us.temporary_deductions",
+      "value": "23901",
+      "working": "Schedule 1-A lines 13, 21 and 30: 19,800 + 4,101 + 0"
+    },
+    {
+      "fact": "us.additional_deductions",
+      "value": "23901",
+      "working": "Schedule 1-A line 38 and Form 1040 line 13b: 19,800 (line 13) + 4,101 (line 21) + 0 (line 30) + 0 (line 37)"
+    },
+    {
+      "fact": "us.needs.schedule_1a",
+      "value": true,
+      "working": "Schedule 1-A instructions: additional deductions of 23,901 are claimed"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "60101",
+      "working": "Form 1040 line 14: 36,200 (line 12e) + 0 (line 13a) + 23,901 (line 13b)"
+    }
+  ]
+}

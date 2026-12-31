@@ -7,8 +7,7 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Shared custody, children there for part of the year, other relatives and childcare costs still stop.
-2. **The 2025 deductions for tips, overtime and car loan interest.** Schedule 1-A is already filled in for the senior deduction.
-3. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
+2. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
 
 ## Massachusetts
 

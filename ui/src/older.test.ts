@@ -40,3 +40,16 @@ test("New York's old questions only carry over when they mean the same", () => {
   expect(after(["NY", "NJ"], old(true, true, false, false))).toEqual([{ [`${NY}city_residence`]: "AllYear" }]);
   expect(after(["NY"], old(false, false, true, false))).toEqual([{ [`${NY}city_residence`]: "PartOfYear" }]);
 });
+
+test("one question about tips, overtime and car loans became three", () => {
+  const answers = (old: Holder) => {
+    const saved = empty(2025, 1);
+    saved.household.returns = [{ id: "r1", ...old }];
+    return (upToDate(saved, undefined).household.returns as Holder[])[0];
+  };
+  const none = { had_tips: false, had_overtime: false, paid_car_loan_interest: false };
+  expect(answers({ has_tips_overtime_or_car_loan: false })).toEqual({ id: "r1", ...none });
+  // A yes doesn't say which one it was for.
+  expect(answers({ has_tips_overtime_or_car_loan: true })).toEqual({ id: "r1" });
+  expect(answers({ has_tips_overtime_or_car_loan: null, had_tips: true })).toEqual({ id: "r1", had_tips: true });
+});

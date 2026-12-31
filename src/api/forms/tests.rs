@@ -917,6 +917,10 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-city-tax-partly-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
         "2025-couple-city-children-around-4-and-17": "f1040 f1040s8 it201 it213 it2"
         "2025-head-of-household-city-seven-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2025-single-65-tips-and-car-loan": "f1040 f1040s1a f1040sb it201 it2"
+        "2025-couple-overtime-without-work-ssn": "f1040 f1040s1a f1040sb it201 it2"
+        "2025-couple-car-loan-at-maximum-over-limit": "f1040 f1040s1a f1040sb it201 it2 it1099r"
+        "2025-couple-tips-at-maximum-overtime-over-limits": "f1040 f1040s1a f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
     }
 }
 

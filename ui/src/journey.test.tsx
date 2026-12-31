@@ -206,6 +206,30 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   await waitFor(() => expect(number()).toBeTruthy());
 });
 
+test("tips and overtime are asked about on each W-2, and only what someone had", async () => {
+  const user = await open(2025);
+  await go(user, "Your forms");
+  await user.click(screen.getByLabelText(/^W-2/));
+  await go(user, "Your W-2s");
+  expect(document.querySelector('[data-fact="facts.w2s.qualified_tips"]')).toBeNull();
+  await put(user, question("facts.w2s.complete", "household"), true);
+  await go(user, "What else applies");
+  await put(user, question("facts.had_tips", "return/r1"), true);
+  await go(user, "Tips and overtime");
+  await put(user, question("facts.w2s.qualified_tips", "w2s/w1"), "1000");
+  expect(document.querySelector('[data-fact="facts.w2s.qualified_overtime"]')).toBeNull();
+  // Whether their number is valid for work now matters, for someone who is young and has no children.
+  await waitFor(() => question("facts.person.ssn_valid_for_work", "person/p1"));
+  await go(user, "Your W-2s");
+  expect(document.querySelector('[data-fact="facts.w2s.qualified_tips"]')).toBeNull();
+  // The review leads to the screen that asks.
+  await go(user, "What else applies");
+  await put(user, question("facts.had_overtime", "return/r1"), true);
+  await go(user, "Review");
+  await user.click(await screen.findByRole("button", { name: /^W-2 1: How much qualified overtime/ }));
+  expect(screen.getByRole("heading", { level: 1, name: "Tips and overtime" })).toBeTruthy();
+});
+
 test("only a year with a list of tax withheld asks for the payer’s number", async () => {
   for (const [year, asks] of [[2024, false], [2025, true]] as const) {
     const user = await open(year);
