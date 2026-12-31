@@ -6,6 +6,7 @@
     {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "1", "fact": "us.foreign_tax_credit", "field": "topmostSubform[0].Page1[0].f1_03[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "2", "fact": "us.care_credit", "field": "topmostSubform[0].Page1[0].f1_04[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "3", "fact": "us.education_credits", "field": "topmostSubform[0].Page1[0].f1_05[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "4", "fact": "us.savings_credit", "field": "topmostSubform[0].Page1[0].f1_06[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "8", "fact": "us.schedule_3_credits", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "10", "fact": "us.extension_payment", "field": "topmostSubform[0].Page2[0].f2_02[0]", "format": "dollars", "blank_if_zero": true},
@@ -13,6 +14,6 @@
     {"label": "15", "fact": "us.other_payments", "field": "topmostSubform[0].Page2[0].f2_17[0]", "format": "dollars", "blank_if_zero": true}
   ],
   "unplaced": [
-    {"fact": "us.nonrefundable_credits", "why": "It mixes lines 2 to 7. Each needs a fact of its own.", "must_be_zero": true}
+    {"fact": "us.nonrefundable_credits", "why": "It mixes lines 5a to 7. Each needs a fact of its own.", "must_be_zero": true}
   ]
 }

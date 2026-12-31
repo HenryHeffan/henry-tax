@@ -28,6 +28,8 @@ const FAMILIES = [
   "us-2025-couple-childcare-lower-earner",
   "us-2024-couple-childcare-two-providers-exact",
   "us-2024-single-parent-childcare-top-of-bracket",
+  "us-2023-couple-two-students-one-for-each-credit",
+  "us-2024-head-of-household-four-credits-in-order",
   "us-2023-head-of-household-parent-in-own-home",
   "us-2024-head-of-household-grandparent",
   "us-2025-single-brother-and-parent-in-law-elsewhere",

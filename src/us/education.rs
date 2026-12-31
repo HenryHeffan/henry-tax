@@ -27,20 +27,54 @@ use crate::facts::{
 
 const DOLLAR: RoundTo = RoundTo::Dollars(NonZeroU32::MIN);
 
+// Each question on the form is only for a student who passed the one before.
+#[rule(
+    fact = student::HasOpportunityYearsLeft,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 23",
+)]
+fn has_opportunity_years_left(claimed: In<students::ClaimedFourTimes>) -> Eval<bool> {
+    Ok(!claimed.get()?)
+}
+
+#[rule(
+    fact = student::StudiesForDegree,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 24",
+)]
+fn studies_for_degree(
+    before: In<student::HasOpportunityYearsLeft>,
+    half_time: In<students::HalfTimeForDegree>,
+) -> Eval<bool> {
+    Ok(before.get()? && half_time.get()?)
+}
+
+#[rule(
+    fact = student::InFirstFourYears,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 25",
+)]
+fn in_first_four_years(
+    before: In<student::StudiesForDegree>,
+    finished: In<students::FinishedFourYears>,
+) -> Eval<bool> {
+    Ok(before.get()? && !finished.get()?)
+}
+
 #[rule(
     fact = student::CanHaveOpportunityCredit,
     scope = Students,
     years = 2023..,
-    cite = "Form 8863, lines 23 to 26",
+    cite = "Form 8863, line 26",
 )]
 fn can_have_opportunity_credit(
-    claimed: In<students::ClaimedFourTimes>,
-    half_time: In<students::HalfTimeForDegree>,
-    finished: In<students::FinishedFourYears>,
+    before: In<student::InFirstFourYears>,
     felony: In<students::DrugFelony>,
 ) -> Eval<bool> {
-    let (claimed, half_time, finished, felony) = read_all!(claimed, half_time, finished, felony)?;
-    Ok(!claimed && half_time && !finished && !felony)
+    Ok(before.get()? && !felony.get()?)
 }
 
 // Cents are added first, and only the total is rounded.
@@ -168,7 +202,7 @@ fn education_credit_income_range(
     Ok(range(status))
 }
 
-// It is zero for anyone who can't have a credit, so that they aren't asked for more.
+// It is zero for anyone who can't have a credit. Just below the limit it can round to zero too.
 #[rule(
     fact = EducationCreditRate,
     scope = Return,
@@ -195,11 +229,12 @@ fn education_credit_rate(
             be required, Credit recapture, and lines 7 and 22",
 )]
 fn unusual_education(
-    rate: In<EducationCreditRate>,
+    paid: In<PaidForCollege>,
+    room: In<EducationCreditRoom>,
     unusual: In<HasUnusualEducation>,
     students: List<Students, students::Unusual>,
 ) -> Eval<bool> {
-    if rate.get()? == Rate::ZERO {
+    if !paid.get()? || room.get()? == Money::ZERO {
         return Ok(false);
     }
     any_known([unusual.get(), students.any(students::Unusual, |yes| yes)])
@@ -212,11 +247,12 @@ fn unusual_education(
     cite = "Form 8863, line 1",
 )]
 fn opportunity_credit_before_income(
-    rate: In<EducationCreditRate>,
+    paid: In<PaidForCollege>,
+    room: In<EducationCreditRoom>,
     unusual: In<unhandled::UnusualEducation>,
     students: List<Students, student::OpportunityCredit>,
 ) -> Eval<Money> {
-    if rate.get()? == Rate::ZERO {
+    if !paid.get()? || room.get()? == Money::ZERO {
         return Ok(Money::ZERO);
     }
     let (total, _) = join(students.sum(student::OpportunityCredit), unusual.get())?;
@@ -251,11 +287,11 @@ fn loses_refundable_education_credit(
     people: List<Person, BirthDate>,
     little: In<LittleOwnSupport>,
 ) -> Eval<bool> {
-    if credit.get()? == Money::ZERO || status.get()? == FilingStatus::MarriedJoint {
-        return Ok(false);
-    }
-    let under_24 = under_24.get()?;
-    if !people.any(BirthDate, |born| u32::from(born.year()) >= under_24)? {
+    let (under_24, status) = read_all!(under_24, status)?;
+    if status == FilingStatus::MarriedJoint
+        || !people.any(BirthDate, |born| u32::from(born.year()) >= under_24)?
+        || credit.get()? == Money::ZERO
+    {
         return Ok(false);
     }
     little.get()
@@ -323,11 +359,12 @@ fn nonrefundable_opportunity_credit(
     cite = "Form 8863, line 10",
 )]
 fn lifetime_costs(
-    rate: In<EducationCreditRate>,
+    paid: In<PaidForCollege>,
+    room: In<EducationCreditRoom>,
     unusual: In<unhandled::UnusualEducation>,
     students: List<Students, student::LifetimeCosts>,
 ) -> Eval<Money> {
-    if rate.get()? == Rate::ZERO {
+    if !paid.get()? || room.get()? == Money::ZERO {
         return Ok(Money::ZERO);
     }
     let (total, _) = join(students.sum(student::LifetimeCosts), unusual.get())?;
@@ -426,6 +463,9 @@ fn needs_form_8863(
 }
 
 pub const RULES: &[Rule] = &[
+    HAS_OPPORTUNITY_YEARS_LEFT,
+    STUDIES_FOR_DEGREE,
+    IN_FIRST_FOUR_YEARS,
     CAN_HAVE_OPPORTUNITY_CREDIT,
     OPPORTUNITY_COSTS,
     OPPORTUNITY_COSTS_OVER_FULL,

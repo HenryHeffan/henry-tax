@@ -78,6 +78,20 @@ export function CareResult({ paid, evaluated }: { paid: boolean; evaluated: Eval
   return <p data-care="none">Your childcare costs don’t lower your federal tax, because {why}.</p>;
 }
 
+/** Why paying for college lowers no tax, once that is known. */
+export function CollegeResult({ paid, evaluated }: { paid: boolean; evaluated: Evaluated }) {
+  const amount = (fact: string) => {
+    const found = outcome(evaluated, fact, "return/r1")?.value;
+    return typeof found === "string" ? found : undefined;
+  };
+  const none = (fact: string) => isZero(amount(fact) ?? "1");
+  if (!paid) return null;
+  if (none("us.education_credit_room")) return <p data-college="none">Your income is too high for the credits for college costs, so you can leave the rest of this blank.</p>;
+  if (!none("us.education_credits") || !none("us.refundable_opportunity_credit")) return null;
+  const why = none("us.opportunity_credit") && none("us.lifetime_credit") ? "scholarships or refunds covered all the costs that count" : "you have no federal tax left for them to lower";
+  return <p data-college="none">Your college costs don’t lower your federal tax, because {why}.</p>;
+}
+
 export function Reasons({ gaps }: { gaps: Gap[] }) {
   return (
     <ul className="reasons">

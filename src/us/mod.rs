@@ -644,6 +644,12 @@ facts! {
 
 facts! {
     us.student, scope = Students {
+        /// Whether the American opportunity credit was claimed for them in fewer than four earlier years.
+        has_opportunity_years_left: bool,
+        /// Whether that is so, and they studied at least half-time for a degree.
+        studies_for_degree: bool,
+        /// Whether that is so too, and they hadn't finished four years of college before.
+        in_first_four_years: bool,
         /// Whether they can have the American opportunity credit.
         can_have_opportunity_credit: bool,
         /// Their costs that count for it.

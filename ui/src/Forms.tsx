@@ -20,6 +20,12 @@ import {
 } from "./saved";
 import { ASKED_LATER, IN_ORDER, NEVER_A_CHILD, ON_STATE_FORM, saidYes, type Screen, SCREENS, STATE_FACTS } from "./screens";
 
+/** What to ask about the person that an item belongs to, if they don’t simply own it. */
+const OWNER_QUESTIONS: { readonly [list: string]: string } = {
+  care_providers: "Who paid them (either of you, if both did)?",
+  students: "Who is the student (either of you, if it is a dependent)?",
+};
+
 type Shared = {
   description: Description;
   saved: Saved;
@@ -245,7 +251,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
       {/* With one person, whose form it is has only one answer. */}
       {owner && (people.length > 1 || item[owner.name] === undefined) && (
         <fieldset className="question owner" id={placeOf(owner.fact, of)} tabIndex={-1} data-fact={owner.fact} data-of={of}>
-          <legend>{list.list === "care_providers" ? "Who paid them (either of you, if both did)?" : "Whose is it?"}</legend>
+          <legend>{OWNER_QUESTIONS[list.list] ?? "Whose is it?"}</legend>
           <div className="choices side-by-side">
             {people.map((id) => (
               <label key={id}>

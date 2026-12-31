@@ -1,0 +1,247 @@
+{
+  "format": 1,
+  "id": "us-2023-found-student-at-two-schools",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 8863 and its instructions (lines 1 to 31; Credit Limit Worksheet; Adjusted Qualified Education Expenses Worksheet); 2023 Form 1040, its instructions (Rounding Off to Whole Dollars; line 29) and Tax Table; 2023 Schedule 3; 2023 Form 6251, Form 8959 and Form 8960 and their instructions",
+  "worked_by": "case-writer-education",
+  "note": "The student moved to another college during the year. Line 22 of Form 8863 then needs a second column, and that is not handled, so the return stops.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": true,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "has_unusual_education": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1996-05-25",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "48215.30",
+          "federal_withheld": "2980.00",
+          "social_security_wages": "48215.30",
+          "social_security_withheld": "2989.35",
+          "medicare_wages": "48215.30",
+          "medicare_withheld": "699.12",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "48215.30",
+                "withheld": "2150.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "students": {
+      "complete": true,
+      "items": [
+        {
+          "id": "s1",
+          "owner": "p1",
+          "paid_ahead_last_year": false,
+          "tuition": "5240.00",
+          "books": "180.00",
+          "help": "0.00",
+          "claimed_four_times": false,
+          "half_time_for_degree": true,
+          "finished_four_years": false,
+          "drug_felony": false,
+          "unusual": true
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "48215",
+      "working": "Form 1040 line 1a, W-2 box 1: 48,215.30, rounded to 48,215"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "48215",
+      "working": "Form 1040 line 9: 48,215 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "48215",
+      "working": "Form 1040 line 11: 48,215 - 0 adjustments"
+    },
+    {
+      "fact": "us.found.unusual_education",
+      "value": true,
+      "working": "Form 8863 instructions (2023), line 22: \"If the student attended a second educational institution, enter the information and answers for the second educational institution in column (b).\" That is not handled, so the return stops"
+    },
+    {
+      "fact": "us.found.unclear_student_age",
+      "value": false,
+      "working": "Form 8863 instructions (2023), line 7: nobody on the return was born on January 1, so whether they were under 24 at the end of 2023 is clear"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2023), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2023), EIC Step 1: AGI of 48,215 is not less than 17,640 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it. p1: 2,989.35"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

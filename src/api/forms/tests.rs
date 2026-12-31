@@ -18,11 +18,11 @@ macro_rules! blanks {
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
     "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
-    "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2023/f8880" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
+    "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2023/f8863" "us/2023/f8880" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2024/f8880" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
+    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2024/f8863" "us/2024/f8880" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
-    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441" "us/2025/f8880"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441" "us/2025/f8863" "us/2025/f8880"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it216" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it216" "ny/2024/it2" "ny/2024/it1099r"
     "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it216" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
@@ -907,6 +907,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
         "2024-head-of-household-city-all-credits": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
         "2024-couple-payroll-tax-sets-child-credit": "f1040 f1040sb f1040s8 it201 it213 it2"
+        "2024-single-graduate-school-income-in-range": "f1040 f1040s3 f8863 it201 it2"
         "2024-city-savers-credit-with-ira-deduction": "f1040 f1040s1 f1040s3 f8880 it201 it2"
         "2024-couple-iras-one-work-plan": "f1040 f1040s1 it201 it2"
         "2024-head-of-household-grown-child-24": "f1040 f1040s8 it201 it2"
@@ -1598,6 +1599,73 @@ fn form_8880_has_a_column_for_each_spouse() {
         page(single, 2024),
         "3151  0  3151  0  3151  2000  2000 24604 2 400 1003 400"
     );
+}
+
+/// Page 1 has the totals, and page 2 is again for each student.
+#[test]
+fn form_8863_has_a_page_for_each_student() {
+    let page = |saved: &Reply, year: u16, page: &str| {
+        let path = format!("us/{year}/f8863");
+        let pdf = pdf(
+            &saved.to_string(),
+            "f8863",
+            "return/r1",
+            false,
+            blank(&path),
+        )
+        .unwrap();
+        let mut all = shown(&pdf, page);
+        all.retain(|(_, value)| !value.is_empty());
+        all.sort();
+        let all = all.iter().map(|(name, value)| {
+            let name = name.rsplit('.').next().unwrap().trim_end_matches("[0]");
+            format!("{name}={}", value.replace('\n', "/"))
+        });
+        all.collect::<Vec<_>>().join(" ")
+    };
+    let (first, second) = (
+        "topmostSubform[0].Page1[0].f1_",
+        "topmostSubform[0].Page2[0].",
+    );
+    let one = include_str!("../../../cases/us-2025-couple-daughter-in-college-full-credit.json");
+    let mut one = with_details(one);
+    assert_eq!(
+        page(&one, 2025, first),
+        "10=1 11=000 12=2500 13=1000 14=1500 15=0 1=Maria Q Example & Sam Example-Sample 24=0 25=1500 5=2500 6=180000 7=121531 8=58469 9=20000"
+    );
+    assert_eq!(
+        page(&one, 2025, second),
+        "c2_1=X Yes c2_2[1]=X No f2_10=100 Example Avenue/Albany, NY 12207 f2_11=0 f2_12=0 f2_13=0 f2_14=0 f2_15=0 f2_16=0 f2_17=0 f2_18=2 f2_19=1 f2_9=Invented State College f2_2=900 f2_3=00 f2_4=0001 f2_6=000 f2_7=00 f2_8=0003 c2_5[1]=X No c2_6=X Yes c2_7[1]=X No c2_8[1]=X No f2-5=Wren Sampleton f2_1=Maria Q Example & Sam Example-Sample f2_31=4000 f2_32=2000 f2_33=500 f2_34=2500"
+    );
+    // Box 7 of last year's 1098-T.
+    let boxes = "topmostSubform[0].Page2[0].Line22a[0].c2_";
+    assert_eq!(page(&one, 2025, boxes), "1=X Yes 2[1]=X No");
+    one["household"]["students"]["items"][0]["paid_ahead_last_year"] = true.into();
+    assert_eq!(page(&one, 2025, boxes), "1=X Yes 2=X Yes");
+    let two = include_str!("../../../cases/us-2023-couple-two-students-one-for-each-credit.json");
+    let two = with_details(two);
+    assert_eq!(
+        page(&two, 2023, first),
+        "10=0 11=629 12=1573 13=629 14=944 15=6421 16=6421 17=1284 18=180000 19=167430 1=Maria Q Example & Sam Example-Sample 20=12570 21=20000 22=0 23=629 24=808 25=1752 5=2500 6=180000 7=167430 8=12570 9=20000"
+    );
+    assert_eq!(
+        page(&two, 2023, second),
+        "c2_1=X Yes c2_2[1]=X No f2_10=0 f2_11=0 f2_12=0 f2_13=0 f2_14=0 f2_15=0 f2_16=2 f2_17=1 f2_7=Made-Up University f2_8=25 Sample Street/Syracuse, NY 13202 f2_9=0 NameShown=Maria Q Example & Sam Example-Sample f2_1=900 f2_2=00 f2_3=0001 StudentName=Robin Pretendson f2_4=000 f2_5=00 f2_6=0003 c2_5[1]=X No c2_6=X Yes c2_7[1]=X No c2_8[1]=X No f2_29=4000 f2_30=2000 f2_31=500 f2_32=2500"
+    );
+    assert_eq!(
+        page(&two, 2023, &format!("Copy 2.{second}")),
+        "c2_1=X Yes c2_2[1]=X No f2_10=0 f2_11=0 f2_12=0 f2_13=0 f2_14=0 f2_15=0 f2_16=2 f2_17=2 f2_7=Imaginary Graduate School f2_8=8 Example Plaza/Ithaca, NY 14850 f2_9=0 NameShown=Maria Q Example & Sam Example-Sample f2_1=900 f2_2=00 f2_3=0001 StudentName=Casey Pretendson f2_4=000 f2_5=00 f2_6=0002 c2_5[1]=X No c2_6=X Yes c2_7=X Yes f2_33=6421"
+    );
+    // Someone under 24 checks the box at line 7 instead of filling in line 8.
+    let young =
+        include_str!("../../../cases/us-2025-single-21-loses-refundable-college-credit.json");
+    let young = with_details(young);
+    assert_eq!(
+        page(&young, 2025, "topmostSubform[0].Page1[0].c1_"),
+        "1=X 1"
+    );
+    let line_8 = "topmostSubform[0].Page1[0].f1_13[0]";
+    assert_eq!(texts(&young, "us/2025/f8863", &[line_8]), [""]);
 }
 
 /// The names of the answers that a form leaves a blank for.

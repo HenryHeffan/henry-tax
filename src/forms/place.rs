@@ -624,6 +624,14 @@ impl Line {
             ) => plain(text),
             (Format::Text, Value::Count(count)) => count.to_string(),
             (Format::Text, Value::Rate(rate)) => rate.to_string(),
+            (Format::Decimals, Value::Rate(rate)) => {
+                let text = rate.to_string();
+                let decimals = text.split_once('.').map_or("", |(_, decimals)| decimals);
+                if decimals.len() > 3 {
+                    return Err(format!("`{text}` has more than three decimals"));
+                }
+                format!("{decimals:0<3}")
+            }
             (Format::ZeroIfNo, Value::Bool(false)) => "0".into(),
             (Format::ZeroIfNo, Value::Bool(true)) => {
                 return Err("isn't zero, and this form can't show it yet".into());
@@ -680,7 +688,11 @@ impl Line {
             _ => return Err("the fact is of another kind".into()),
         };
         let text = match self.character {
-            Some(at) => text.chars().skip(at.saturating_sub(1)).take(1).collect(),
+            Some(at) => text
+                .chars()
+                .skip(at.saturating_sub(1))
+                .take(self.characters.unwrap_or(1))
+                .collect(),
             None => text,
         };
         let text = match &self.before {

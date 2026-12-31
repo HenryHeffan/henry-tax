@@ -139,6 +139,8 @@ pub struct Line {
     pub and: Option<String>,
     /// For text: only this character of it, counting from 1, because each has its own field.
     pub character: Option<usize>,
+    /// With `character`: this many from there on, when a number has a field for each part.
+    pub characters: Option<usize>,
     /// With `and`: it is the last name after a first name, so no comma, and nobody lacks one.
     #[serde(default)]
     pub full_name: bool,
@@ -202,6 +204,8 @@ pub enum Format {
     Dollars,
     /// Text, a code, a decimal, or how many there are of something.
     Text,
+    /// The first three decimals of a rate, with zeros at the end, for a line whose point is printed.
+    Decimals,
     /// The digits of a number that is written with hyphens.
     Digits,
     /// A Social Security number, with its hyphens.

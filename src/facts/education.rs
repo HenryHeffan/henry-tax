@@ -34,10 +34,10 @@ list! {
         paid_ahead_last_year: bool,
         /// Tuition and required fees that were paid.
         // Instructions for Form 8863, Qualified Education Expenses and Prepaid Expenses.
-        #[ask("How much was paid during the year for tuition and required fees?", "Count what you, the student or anyone else paid, with loans or scholarships too, for terms that began this year or from January to March of the next. It can differ from box 1 of Form 1098-T. Count books and supplies here only if they had to be bought from the school. Leave out housing, food, insurance, health fees and travel, and sports, hobby or noncredit courses unless they are part of the degree or, for someone who isn’t in the first four years of college, build job skills.")]
+        #[ask("How much was paid during the year for tuition and required fees?", "Count what you, the student or anyone else paid, with loans or scholarships too, for terms that began this year or from January to March of the next. It can differ from box 1 of Form 1098-T. Count books and supplies here only if they had to be bought from the school. Leave out housing, food, insurance, health fees and travel, and sports, hobby or noncredit courses unless they are part of the degree. A course that builds job skills also counts, if the student wasn’t at least half-time in a program for a degree or certificate, or had finished four years of college.")]
         tuition: Money,
         /// Books and supplies that didn't have to be bought from the school.
-        #[ask("How much was paid for other books, supplies and equipment that the courses needed?", "Leave out anything you counted as tuition and fees. This only counts for the first four years of college.")]
+        #[ask("How much was paid for other books, supplies and equipment that the courses needed?", "Leave out anything you counted as tuition and fees. This only counts for a student in the first four years of college who is at least half-time, so enter 0 for anyone else.")]
         books: Money,
         /// Help that wasn't taxed, and refunds.
         // Instructions for Form 8863, Adjusted Qualified Education Expenses Worksheet, line 2.
