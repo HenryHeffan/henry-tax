@@ -599,8 +599,9 @@ fn tax_withheld_from_interest_and_dividends_counts() {
         let known = withheld
             .set_on::<interest_forms::WithheldState>(i1, State::MA)
             .set_on::<dividend_forms::WithheldState>(v1, State::MA);
-        // 100.30 + 20.30 = 120.60.
-        assert_eq!(dollars::<OtherWithheld>(&known), whole(121));
+        // 100.30 + 20.30 = 120.60. From 2025 each is rounded first, for its row on Schedule 62-WH.
+        let total = if year < 2025 { 121 } else { 120 };
+        assert_eq!(dollars::<OtherWithheld>(&known), whole(total));
         assert_eq!(known.blocked::<Refund>(), Vec::<String>::new());
     }
 }

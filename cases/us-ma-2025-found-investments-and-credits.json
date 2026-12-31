@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2025 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2025 Schedule 62-WH and its instructions; 2025 Form 1040",
   "worked_by": "case-writer-ma-1",
-  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, an exempt amount for a bond fund that is one cent more than all its dividends, Massachusetts tax withheld from an investment, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits.",
+  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, an exempt amount for a bond fund that is one cent more than all its dividends, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits. Massachusetts tax was also withheld from an investment. That counts as a payment and is no reason to stop.",
   "household": {
     "returns": [
       {
@@ -80,6 +80,8 @@
           "treasury_bond_premium": null,
           "tax_exempt_bond_premium": null,
           "state_withheld": "12.00",
+          "withheld_state": "MA",
+          "payer_id": "00-0000081",
           "massachusetts_bank": false
         }
       ]
@@ -174,6 +176,11 @@
       "of": "person/p1",
       "value": true,
       "working": "2025 Form 1 instructions, \"Line 2c\": born 1955-05-05, before January 1, 1961"
+    },
+    {
+      "fact": "ma.other_withheld",
+      "value": "12",
+      "working": "2025 Form 1 line 38b, Massachusetts tax withheld on Forms 1099: 12.00 (Form 1099-INT box 17, for MA), listed on Schedule 62-WH part 1"
     },
     {
       "fact": "ma.found.unclear_retirement",

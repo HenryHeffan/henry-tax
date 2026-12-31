@@ -150,6 +150,14 @@ const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn
 /** What is only asked once the form shows state tax withheld. */
 const IF_WITHHELD: ReadonlySet<string> = new Set<AnswerFact>(["facts.interest_forms.withheld_state", "facts.interest_forms.payer_id", "facts.dividend_forms.withheld_state", "facts.dividend_forms.payer_id"]);
 
+/** Answers that only go on one state form, and the engine’s result for it. A year without the form has no such result. */
+const ONLY_ON: { readonly [fact: string]: string } = {
+  "facts.interest_forms.payer_id": "ma.interest_form.payer_id",
+  "facts.dividend_forms.payer_id": "ma.dividend_form.payer_id",
+  "facts.unemployment_forms.payer": "ma.unemployment_form.payer",
+  "facts.unemployment_forms.payer_id": "ma.unemployment_form.payer_id",
+};
+
 const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((known) => known === fact?.fact);
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
@@ -157,6 +165,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const wanted = (fact: string) => {
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
+    if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;
     if (IF_WITHHELD.has(fact)) {
       const filled = item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
       // The number only goes on a list of tax withheld for Massachusetts.

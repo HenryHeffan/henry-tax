@@ -39,10 +39,10 @@ pub fn wages_withheld(
 #[rule(
     fact = OtherWithheld,
     scope = Return,
-    years = 2023..,
+    years = 2023..=2024,
     cite = "Form 1 Instructions, line 38b, and Whole Dollar Method Required",
 )]
-fn other_withheld(
+fn other_withheld_v2023(
     retirement: List<
         retirement_forms::States,
         (
@@ -77,6 +77,38 @@ fn other_withheld(
         .sum(dividend_forms::StateWithheld);
     let (older, investments) = join(join(retirement, unemployment), join(interest, dividends))?;
     Ok(dollars(older.0 + older.1 + investments.0 + investments.1))
+}
+
+// The schedule adds up its rows, which are in whole dollars.
+#[rule(
+    fact = OtherWithheld,
+    scope = Return,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, line 5; Form 1 Instructions, line 38b, \
+            and Whole Dollar Method Required",
+)]
+fn other_withheld(
+    retirement: List<
+        retirement_forms::States,
+        (
+            retirement_forms::states::State,
+            retirement_form_state::Withheld,
+        ),
+    >,
+    unemployment: List<UnemploymentForms, unemployment_form::Withheld>,
+    interest: List<InterestForms, interest_form::Withheld>,
+    dividends: List<DividendForms, dividend_form::Withheld>,
+) -> Eval<Money> {
+    let retirement = retirement
+        .only(retirement_forms::states::State, |state| state == State::MA)
+        .sum(retirement_form_state::Withheld);
+    let older = join(retirement, unemployment.sum(unemployment_form::Withheld));
+    let investments = join(
+        interest.sum(interest_form::Withheld),
+        dividends.sum(dividend_form::Withheld),
+    );
+    let (older, investments) = join(older, investments)?;
+    Ok(older.0 + older.1 + investments.0 + investments.1)
 }
 
 // The form has a row for each payer.
@@ -390,6 +422,7 @@ fn amount_owed(payments: In<TotalPayments>, tax: In<TotalTax>) -> Eval<Money> {
 
 pub const RULES: &[Rule] = &[
     WAGES_WITHHELD,
+    OTHER_WITHHELD_V2023,
     OTHER_WITHHELD,
     RETIREMENT_FORM_WITHHELD,
     UNEMPLOYMENT_WITHHELD,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // What the screens ask, and what they do with the answers.
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { card, fillIn, go, kept, open, put, question, read, show } from "./journey";
@@ -204,6 +204,22 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   await waitFor(() => expect(state()).toBeTruthy());
   await put(user, question("facts.interest_forms.withheld_state", "interest_forms/i1"), "MA");
   await waitFor(() => expect(number()).toBeTruthy());
+});
+
+test("only a year with a list of tax withheld asks for the payer’s number", async () => {
+  for (const [year, asks] of [[2024, false], [2025, true]] as const) {
+    const user = await open(year);
+    await put(user, question("facts.person.home_state", "person/p1"), "MA");
+    await go(user, "Your forms");
+    await user.click(screen.getByLabelText(/^1099-DIV/));
+    await go(user, "Your 1099-DIVs");
+    await put(user, question("facts.dividend_forms.state_withheld", "dividend_forms/d1"), "7.20");
+    await waitFor(() => question("facts.dividend_forms.withheld_state", "dividend_forms/d1"));
+    await put(user, question("facts.dividend_forms.withheld_state", "dividend_forms/d1"), "MA");
+    await waitFor(() => expect(document.querySelector('[data-fact="facts.dividend_forms.payer_id"]') !== null).toBe(asks));
+    cleanup();
+    kept.clear();
+  }
 });
 
 test("removing a form only asks first when something would be lost", async () => {
