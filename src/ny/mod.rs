@@ -296,6 +296,9 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
+        /// Whether a child is young enough for the child credit, but has a Social Security number
+        /// that isn't valid for work. From 2025.
+        unclear_child_number: bool,
         /// Whether anyone lived outside New York State at any time.
         not_resident_all_year: bool,
         /// Whether anyone was a city resident for part of the year.
@@ -324,6 +327,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
+        /// A child whose number may be of the wrong kind for the child credit. From 2025.
+        unclear_child_number: bool,
         /// Someone who wasn't a state resident all year.
         not_resident_all_year: bool,
         /// Someone who was a city resident for part of the year.

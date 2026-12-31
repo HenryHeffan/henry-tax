@@ -121,7 +121,19 @@ unsupported! {
     reason = "We can't yet count state tax withheld from interest or dividends, or local tax withheld from retirement payments.",
 }
 
+// The instructions name citizens, nationals and people with a taxpayer identification number, and
+// don't say what happens to someone else with a Social Security number.
+unsupported! {
+    fact = unhandled::UnclearChildNumber,
+    years = 2025..,
+    applies_if = found::UnclearChildNumber,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York isn't clear about whether its child credit covers a child whose Social Security number isn't valid for work, so we can't work it out.",
+}
+
 pub const RULES: &[Rule] = &[
+    UNCLEAR_CHILD_NUMBER,
     OTHER_CHANGES,
     USE_TAX,
     REFUNDABLE_CREDITS,

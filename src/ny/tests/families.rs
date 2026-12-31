@@ -122,10 +122,17 @@ fn children_count_until_they_turn_17() {
             assert_eq!(home.eval::<parts::Children>(), Ok(counts), "{birth:?}");
             assert_eq!(home.eval::<needs::It213>(), Ok(counts > 0));
         }
-        // It doesn't matter whether the number is valid for work.
-        let number =
-            aged(born(year - 5, 1, 1)).set_on::<child::SsnValidForWork>("dependent/d1", false);
-        assert_eq!(number.eval::<parts::Children>(), Ok(1));
+        // The instructions only say what happens if the number isn't valid for work until 2024.
+        let number = |age| {
+            aged(born(year - age, 1, 1)).set_on::<child::SsnValidForWork>("dependent/d1", false)
+        };
+        if year < 2025 {
+            assert_eq!(number(5).eval::<parts::Children>(), Ok(1));
+        } else {
+            let gap = "unsupported ny.unhandled.unclear_child_number of return/r1".to_owned();
+            assert_eq!(number(5).blocked::<ChildCredit>(), [gap]);
+        }
+        assert_eq!(number(17).eval::<parts::Children>(), Ok(0));
     }
 }
 

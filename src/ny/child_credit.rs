@@ -14,11 +14,12 @@ use super::numbers::{
     ChildCreditOldIncomeFloor, ChildCreditOldReductionRate, ChildCreditOldRefundRate,
     ChildCreditReductionRate, ChildCreditUnder4,
 };
-use super::{ChildCredit, dependent};
+use super::unhandled::UnclearChildNumber;
+use super::{ChildCredit, dependent, found};
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
-use crate::facts::dependent::BirthDate;
+use crate::facts::dependent::{BirthDate, SsnValidForWork};
 use crate::facts::{FilingStatus, HasDependents};
 use crate::us;
 use std::num::NonZeroU32;
@@ -29,8 +30,8 @@ fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
 }
 
-// A number that isn't valid for work is enough here, so more children can count than for the
-// federal child tax credit.
+// Until 2024 a number that isn't valid for work is enough, so more children can count than for the
+// federal child tax credit. From 2025 such a number stops the return.
 #[rule(
     fact = dependent::CountsForChildCredit,
     scope = Dependent,
@@ -48,12 +49,29 @@ fn counts_for_child_credit(
 }
 
 #[rule(
+    fact = found::UnclearChildNumber,
+    scope = Return,
+    years = 2025..,
+    cite = "Instructions for Form IT-213 (2025), Qualifying child",
+)]
+fn unclear_child_number(
+    any: In<HasDependents>,
+    all: List<Dependent, (dependent::CountsForChildCredit, SsnValidForWork)>,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    all.only(dependent::CountsForChildCredit, |yes| yes)
+        .any(SsnValidForWork, |valid| !valid)
+}
+
+#[rule(
     fact = Children,
     scope = Return,
-    years = 2023..,
-    cite = "Form IT-213, line 4 (lines 1 and 3 in 2025)",
+    years = 2023..=2024,
+    cite = "Form IT-213, line 4",
 )]
-fn children(
+fn children_v2023(
     any: In<HasDependents>,
     unusual: In<us::unhandled::Dependents>,
     late: In<us::unhandled::LateNumber>,
@@ -64,6 +82,27 @@ fn children(
     }
     let count = all.only(dependent::CountsForChildCredit, |yes| yes).count();
     let (_, count) = join(join(unusual.get(), late.get()), count)?;
+    Ok(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+#[rule(
+    fact = Children,
+    scope = Return,
+    years = 2025..,
+    cite = "Form IT-213, lines 1 and 3",
+)]
+fn children(
+    any: In<HasDependents>,
+    unusual: In<us::unhandled::Dependents>,
+    late: In<us::unhandled::LateNumber>,
+    number: In<UnclearChildNumber>,
+    all: List<Dependent, dependent::CountsForChildCredit>,
+) -> Eval<u32> {
+    if !any.get()? {
+        return Ok(0);
+    }
+    let count = all.only(dependent::CountsForChildCredit, |yes| yes).count();
+    let (_, count) = join(join(join(unusual.get(), late.get()), number.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -370,6 +409,8 @@ fn child_credit_v2023(share: In<ShareOfOldCredit>, least: In<Least>) -> Eval<Mon
 
 pub const RULES: &[Rule] = &[
     COUNTS_FOR_CHILD_CREDIT,
+    UNCLEAR_CHILD_NUMBER,
+    CHILDREN_V2023,
     CHILDREN,
     IS_UNDER_4,
     UNDER_4,
