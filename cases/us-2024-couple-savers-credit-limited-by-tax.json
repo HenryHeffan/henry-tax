@@ -1,0 +1,622 @@
+{
+  "format": 1,
+  "id": "us-2024-couple-savers-credit-limited-by-tax",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 8880 and its instructions (lines 1 to 12; Credit Limit Worksheet); 2024 Form W-2, Instructions for Employee (box 12); 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 3; 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form 1040 instructions (Schedule 1, line 20); Publication 590-A (2024), chapters 1 and 2",
+  "worked_by": "case-writer-savers-credit",
+  "note": "Federal only. One put 2,650.40 into a 401(k), over the 2,000 that counts, and the other 1,480.50 into a Roth IRA, which is under it. At 50% the credit would be 1,741, but their tax is only 1,268, so the rest is lost and the tax is zero.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": true,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "savings_withdrawals": "0.00"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1979-05-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "ira_contributions": "0.00",
+        "roth_ira_contributions": "0.00",
+        "was_full_time_student": false
+      },
+      {
+        "id": "p2",
+        "birth_date": "1986-12-08",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "ira_contributions": "0.00",
+        "roth_ira_contributions": "1480.50",
+        "was_full_time_student": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "32640.80",
+          "federal_withheld": "905.35",
+          "social_security_wages": "35291.20",
+          "social_security_withheld": "2188.05",
+          "medicare_wages": "35291.20",
+          "medicare_withheld": "511.72",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "D",
+                "amount": "2650.40"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "32640.80",
+                "withheld": "1290.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "9215.30",
+          "federal_withheld": "120.40",
+          "social_security_wages": "9215.30",
+          "social_security_withheld": "571.35",
+          "medicare_wages": "9215.30",
+          "medicare_withheld": "133.62",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "9215.30",
+                "withheld": "210.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "41856",
+      "working": "Form 1040 line 1a, W-2 box 1: 32,640.80 + 9,215.30 = 41,856.10, rounded to 41,856"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "41856",
+      "working": "Form 1040 line 9: 41,856 + 0"
+    },
+    {
+      "fact": "us.person.has_work_plan",
+      "of": "person/p1",
+      "value": true,
+      "working": "IRA Deduction Worksheet line 1a: the retirement plan box in W-2 box 13 is checked"
+    },
+    {
+      "fact": "us.person.ira_contributions",
+      "of": "person/p1",
+      "value": "0",
+      "working": "IRA Deduction Worksheet line 11a: nothing went into a traditional IRA: 0"
+    },
+    {
+      "fact": "us.person.ira_limit",
+      "of": "person/p1",
+      "value": "7000",
+      "working": "Publication 590-A (2024), General Limit: 7,000, because they were born 1979-05-17 and are under 50 at the end of 2024. Pay of 41,856 for the couple is more"
+    },
+    {
+      "fact": "us.person.ira_deduction",
+      "of": "person/p1",
+      "value": "0",
+      "working": "IRA Deduction Worksheet line 12a: nothing to deduct: 0. A Roth IRA contribution can't be deducted"
+    },
+    {
+      "fact": "us.person.nondeductible_ira",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Form 8606: 0 - 0"
+    },
+    {
+      "fact": "us.person.excess_ira",
+      "of": "person/p1",
+      "value": false,
+      "working": "Publication 590-A (2024), Excess Contributions: 0 (traditional) + 0 (Roth) is not over 7,000"
+    },
+    {
+      "fact": "us.person.unusual_ira",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20, item 2: nothing went into a traditional IRA, so there is no deduction to work out"
+    },
+    {
+      "fact": "us.person.nondeductible_ira_and_payment",
+      "of": "person/p1",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA this year"
+    },
+    {
+      "fact": "us.person.has_work_plan",
+      "of": "person/p2",
+      "value": false,
+      "working": "IRA Deduction Worksheet line 1b: the retirement plan box in W-2 box 13 is not checked"
+    },
+    {
+      "fact": "us.person.ira_contributions",
+      "of": "person/p2",
+      "value": "0",
+      "working": "IRA Deduction Worksheet line 11b: nothing went into a traditional IRA: 0"
+    },
+    {
+      "fact": "us.person.ira_limit",
+      "of": "person/p2",
+      "value": "7000",
+      "working": "Publication 590-A (2024), General Limit: 7,000, because they were born 1986-12-08 and are under 50 at the end of 2024. Pay of 41,856 for the couple is more"
+    },
+    {
+      "fact": "us.person.ira_deduction",
+      "of": "person/p2",
+      "value": "0",
+      "working": "IRA Deduction Worksheet line 12b: nothing to deduct: 0. A Roth IRA contribution can't be deducted"
+    },
+    {
+      "fact": "us.person.nondeductible_ira",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Form 8606: 0 - 0"
+    },
+    {
+      "fact": "us.person.excess_ira",
+      "of": "person/p2",
+      "value": false,
+      "working": "Publication 590-A (2024), Excess Contributions: 0 (traditional) + 1,481 (Roth) is not over 7,000, and income is not over 230,000, where the Roth limit starts to shrink"
+    },
+    {
+      "fact": "us.person.unusual_ira",
+      "of": "person/p2",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20, item 2: nothing went into a traditional IRA, so there is no deduction to work out"
+    },
+    {
+      "fact": "us.person.nondeductible_ira_and_payment",
+      "of": "person/p2",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA this year"
+    },
+    {
+      "fact": "us.people_with_work_plan",
+      "value": 1,
+      "working": "IRA Deduction Worksheet lines 1a and 1b: p1 has a plan at work"
+    },
+    {
+      "fact": "us.ira_deduction",
+      "value": "0",
+      "working": "Schedule 1 line 20: 0"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "0",
+      "working": "Schedule 1 line 26: 0 (line 20)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": false,
+      "working": "Form 1040 lines 8 and 10: 0 of adjustments from Schedule 1"
+    },
+    {
+      "fact": "us.needs.form_8606",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20: no traditional IRA contribution is left that can't be deducted"
+    },
+    {
+      "fact": "us.found.unusual_ira",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20, item 2: nobody has both a traditional and a Roth IRA contribution on this return"
+    },
+    {
+      "fact": "us.found.excess_ira",
+      "value": false,
+      "working": "Publication 590-A (2024), Excess Contributions: nobody is over 7,000"
+    },
+    {
+      "fact": "us.found.nondeductible_ira_and_payment",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA this year"
+    },
+    {
+      "fact": "us.agi",
+      "value": "41856",
+      "working": "Form 1040 line 11: 41,856 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "29200",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: married filing jointly, 29,200"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "12656",
+      "working": "Form 1040 line 15: 41,856 - 29,200"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "1268",
+      "working": "Form 1040 line 16, 2024 Tax Table row 12,650 to 12,700, married filing jointly column: 1,268"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 12,656 + 29,200 = 41,856; line 5: 133,300; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "1268",
+      "working": "Form 1040 line 18: 1,268 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.savings_withdrawals",
+      "value": "0",
+      "working": "Form 8880 (2024) line 4: nothing taken out of an IRA or a retirement plan after 2021 and before the due date of the 2024 return: 0"
+    },
+    {
+      "fact": "us.person.ira_savings",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Form 8880 (2024) line 1, p1: no traditional or Roth IRA contributions: 0"
+    },
+    {
+      "fact": "us.person.deferrals_for_credit",
+      "of": "person/p1",
+      "value": "2650",
+      "working": "Form 8880 (2024) line 2, p1: W-2 box 12, code D: 2,650.40, rounded to 2,650"
+    },
+    {
+      "fact": "us.person.savings_for_credit",
+      "of": "person/p1",
+      "value": "2650",
+      "working": "Form 8880 (2024) line 3, p1: 0 + 2,650. Born 1979-05-17, so not after January 1, 2007; not a student, and nobody can claim them"
+    },
+    {
+      "fact": "us.person.savings_after_withdrawals",
+      "of": "person/p1",
+      "value": "2650",
+      "working": "Form 8880 (2024) line 5, p1: 2,650 - 0"
+    },
+    {
+      "fact": "us.person.savings_that_count",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "Form 8880 (2024) line 6, p1: the smaller of 2,650 (line 5) and 2,000"
+    },
+    {
+      "fact": "us.person.ira_savings",
+      "of": "person/p2",
+      "value": "1481",
+      "working": "Form 8880 (2024) line 1, p2: Roth IRA contributions, 1,480.50, rounded to 1,481"
+    },
+    {
+      "fact": "us.person.deferrals_for_credit",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Form 8880 (2024) line 2, p2: no plan contributions in W-2 box 12: 0"
+    },
+    {
+      "fact": "us.person.savings_for_credit",
+      "of": "person/p2",
+      "value": "1481",
+      "working": "Form 8880 (2024) line 3, p2: 1,481 + 0. Born 1986-12-08, so not after January 1, 2007; not a student, and nobody can claim them"
+    },
+    {
+      "fact": "us.person.savings_after_withdrawals",
+      "of": "person/p2",
+      "value": "1481",
+      "working": "Form 8880 (2024) line 5, p2: 1,481 - 0"
+    },
+    {
+      "fact": "us.person.savings_that_count",
+      "of": "person/p2",
+      "value": "1481",
+      "working": "Form 8880 (2024) line 6, p2: the smaller of 1,481 (line 5) and 2,000"
+    },
+    {
+      "fact": "us.savings_that_count",
+      "value": "3481",
+      "working": "Form 8880 (2024) line 7: 2,000 + 1,481"
+    },
+    {
+      "fact": "us.savings_credit_rate",
+      "value": "0.5",
+      "working": "Form 8880 (2024) line 8: 41,856 (Form 1040 line 11); line 9, not over 46,000, married filing jointly column: 0.5"
+    },
+    {
+      "fact": "us.savings_credit_before_limit",
+      "value": "1741",
+      "working": "Form 8880 (2024) line 10: 3,481 x 0.5 = 1,740.50, rounded to 1,741"
+    },
+    {
+      "fact": "us.tax_for_savings_credit",
+      "value": "1268",
+      "working": "Form 8880 (2024) line 11, Credit Limit Worksheet: 1,268 (Form 1040 line 18) - 0 (Schedule 3 lines 1 to 3, 6d and 6l)"
+    },
+    {
+      "fact": "us.savings_credit",
+      "value": "1268",
+      "working": "Form 8880 (2024) line 12, to Schedule 3 line 4: the smaller of 1,741 (line 10) and 1,268 (line 11)"
+    },
+    {
+      "fact": "us.schedule_3_credits",
+      "value": "1268",
+      "working": "Schedule 3 (2024) line 8: 1,268 (line 4), and every other line is blank"
+    },
+    {
+      "fact": "us.needs.form_8880",
+      "value": true,
+      "working": "Schedule 3 (2024) line 4: Form 8880 is attached to claim the credit of 1,268"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": true,
+      "working": "Form 1040 line 20: the credits of 1,268 come from Schedule 3 line 8"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "1268",
+      "working": "Form 1040 line 21: 0 (line 19) + 1,268 (line 20, from Schedule 3 line 8)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "0",
+      "working": "Form 1040 line 22: 1,268 - 1,268"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 35,291.20 + 9,215.30 = 44,506.50, rounded to 44,507. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 41,856 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "1026",
+      "working": "Form 1040 line 25a, W-2 box 2: 905.35 + 120.40 = 1,025.75, rounded to 1,026"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "1026",
+      "working": "Form 1040 line 33: 1,026 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "1026",
+      "working": "Form 1040 line 34: 1,026 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 0 is not more than payments of 1,026, so 0"
+    },
+    {
+      "fact": "us.found.unusual_savings_withdrawals",
+      "value": false,
+      "working": "Form 8880 (2024) instructions, line 4: no money was taken out, so the columns can't differ"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: code D needs no other line of income or tax"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "W-2 (2024) box 12 instructions: deferrals are limited to 23,000 for each person. p1: 2,650.40, not over it"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 41,856 is not less than 25,511 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 2,188.05; p2: 571.35"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

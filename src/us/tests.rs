@@ -705,7 +705,7 @@ fn limits() {
     }
 }
 
-fn with_code(scenario: Scenario, row: &str, code: W2Code, amount: Money) -> Scenario {
+pub fn with_code(scenario: Scenario, row: &str, code: W2Code, amount: Money) -> Scenario {
     let about = &format!("w2s.coded/w1/{row}");
     scenario
         .add(about)

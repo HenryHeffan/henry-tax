@@ -206,16 +206,15 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   await waitFor(() => expect(number()).toBeTruthy());
 });
 
-test("a Roth IRA only matters beside a traditional one", async () => {
+test("both kinds of IRA are asked about, but only for someone who put money in", async () => {
   const user = await open(2025);
+  const nav = () => within(screen.getByRole("navigation"));
+  expect(nav().queryByRole("button", { name: "Money you put into IRAs" })).toBeNull();
   await go(user, "What else applies");
   await put(user, question("facts.put_money_in_ira", "return/r1"), true);
   await go(user, "Money you put into IRAs");
-  const roth = () => document.querySelector('[data-fact="facts.person.roth_ira_contributions"]');
   await waitFor(() => question("facts.person.ira_contributions", "person/p1"));
-  expect(roth()).toBeNull();
-  await put(user, question("facts.person.ira_contributions", "person/p1"), "1000");
-  await waitFor(() => expect(roth()).not.toBeNull());
+  await waitFor(() => question("facts.person.roth_ira_contributions", "person/p1"));
 });
 
 test("the IRA screen says what can't be deducted", async () => {

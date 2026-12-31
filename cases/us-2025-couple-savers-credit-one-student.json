@@ -1,0 +1,482 @@
+{
+  "format": 1,
+  "id": "us-2025-couple-savers-credit-one-student",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 8880 and its instructions (lines 1 to 12; Credit Limit Worksheet); 2025 Form W-2, Instructions for Employee (box 12); 2025 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2025 Schedule 3; 2025 Form 6251, Form 8959 and Form 8960 and their instructions",
+  "worked_by": "case-writer-savers-credit",
+  "note": "Federal only. One spouse was a full-time student for part of five months, so their 401(k) contributions don't count, but the other spouse still gets the credit for a 403(b) plan. AGI is exactly 51,000, the top of the 20% row.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "savings_withdrawals": "0.00"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1998-08-26",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "was_full_time_student": false
+      },
+      {
+        "id": "p2",
+        "birth_date": "2001-03-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "was_full_time_student": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "40300.25",
+          "federal_withheld": "1480.45",
+          "social_security_wages": "42710.55",
+          "social_security_withheld": "2648.05",
+          "medicare_wages": "42710.55",
+          "medicare_withheld": "619.30",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "E",
+                "amount": "2410.30"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "40300.25",
+                "withheld": "1910.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "10699.75",
+          "federal_withheld": "205.10",
+          "social_security_wages": "11320.25",
+          "social_security_withheld": "701.86",
+          "medicare_wages": "11320.25",
+          "medicare_withheld": "164.14",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2c1",
+                "code": "D",
+                "amount": "620.50"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "10699.75",
+                "withheld": "240.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "51000",
+      "working": "Form 1040 line 1a, W-2 box 1: 40,300.25 + 10,699.75 = 51,000.00"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "51000",
+      "working": "Form 1040 line 9: 51,000 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "51000",
+      "working": "Form 1040 line 11a: 51,000 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "31500",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: married filing jointly, 31,500"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "19500",
+      "working": "Form 1040 line 15: 51,000 - 31,500"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "1953",
+      "working": "Form 1040 line 16, 2025 Tax Table row 19,500 to 19,550, married filing jointly column: 1,953"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 19,500 + 31,500 = 51,000; line 5: 137,000; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "1953",
+      "working": "Form 1040 line 18: 1,953 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.savings_withdrawals",
+      "value": "0",
+      "working": "Form 8880 (2025) line 4: nothing taken out of an IRA or a retirement plan after 2022 and before the due date of the 2025 return: 0"
+    },
+    {
+      "fact": "us.person.ira_savings",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Form 8880 (2025) line 1, p1: no traditional or Roth IRA contributions: 0"
+    },
+    {
+      "fact": "us.person.deferrals_for_credit",
+      "of": "person/p1",
+      "value": "2410",
+      "working": "Form 8880 (2025) line 2, p1: W-2 box 12, code E: 2,410.30, rounded to 2,410"
+    },
+    {
+      "fact": "us.person.savings_for_credit",
+      "of": "person/p1",
+      "value": "2410",
+      "working": "Form 8880 (2025) line 3, p1: 0 + 2,410. Born 1998-08-26, so not after January 1, 2008; not a student, and nobody can claim them"
+    },
+    {
+      "fact": "us.person.savings_after_withdrawals",
+      "of": "person/p1",
+      "value": "2410",
+      "working": "Form 8880 (2025) line 5, p1: 2,410 - 0"
+    },
+    {
+      "fact": "us.person.savings_that_count",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "Form 8880 (2025) line 6, p1: the smaller of 2,410 (line 5) and 2,000"
+    },
+    {
+      "fact": "us.person.ira_savings",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Form 8880 (2025) line 1, p2: no traditional or Roth IRA contributions: 0"
+    },
+    {
+      "fact": "us.person.savings_for_credit",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Form 8880 (2025), Caution and Who Can Take This Credit: p2 was a full-time student during part of 5 months of 2025, so their contributions (620.50 in box 12) can't count: 0"
+    },
+    {
+      "fact": "us.person.savings_after_withdrawals",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Form 8880 (2025) line 5, p2: 0 - 0"
+    },
+    {
+      "fact": "us.person.savings_that_count",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Form 8880 (2025) line 6, p2: the smaller of 0 (line 5) and 2,000"
+    },
+    {
+      "fact": "us.savings_that_count",
+      "value": "2000",
+      "working": "Form 8880 (2025) line 7: 2,000 + 0"
+    },
+    {
+      "fact": "us.savings_credit_rate",
+      "value": "0.2",
+      "working": "Form 8880 (2025) line 8: 51,000 (Form 1040 line 11a); line 9, over 47,500 but not over 51,000, married filing jointly column: 0.2"
+    },
+    {
+      "fact": "us.savings_credit_before_limit",
+      "value": "400",
+      "working": "Form 8880 (2025) line 10: 2,000 x 0.2 = 400.00"
+    },
+    {
+      "fact": "us.tax_for_savings_credit",
+      "value": "1953",
+      "working": "Form 8880 (2025) line 11, Credit Limit Worksheet: 1,953 (Form 1040 line 18) - 0 (Schedule 3 lines 1 to 3, 6d and 6l)"
+    },
+    {
+      "fact": "us.savings_credit",
+      "value": "400",
+      "working": "Form 8880 (2025) line 12, to Schedule 3 line 4: the smaller of 400 (line 10) and 1,953 (line 11)"
+    },
+    {
+      "fact": "us.schedule_3_credits",
+      "value": "400",
+      "working": "Schedule 3 (2025) line 8: 400 (line 4), and every other line is blank"
+    },
+    {
+      "fact": "us.needs.form_8880",
+      "value": true,
+      "working": "Schedule 3 (2025) line 4: Form 8880 is attached to claim the credit of 400"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": true,
+      "working": "Form 1040 line 20: the credits of 400 come from Schedule 3 line 8"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "400",
+      "working": "Form 1040 line 21: 0 (line 19) + 400 (line 20, from Schedule 3 line 8)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "1553",
+      "working": "Form 1040 line 22: 1,953 - 400"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 42,710.55 + 11,320.25 = 54,030.80, rounded to 54,031. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 51,000 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "1553",
+      "working": "Form 1040 line 24: 1,553 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "1686",
+      "working": "Form 1040 line 25a, W-2 box 2: 1,480.45 + 205.10 = 1,685.55, rounded to 1,686"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27a) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "1686",
+      "working": "Form 1040 line 33: 1,686 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "133",
+      "working": "Form 1040 line 34: 1,686 - 1,553"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 1,553 is not more than payments of 1,686, so 0"
+    },
+    {
+      "fact": "us.found.unusual_savings_withdrawals",
+      "value": false,
+      "working": "Form 8880 (2025) instructions, line 4: no money was taken out, so the columns can't differ"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2025), Instructions for Employee, box 12: codes D and E need no other line of income or tax"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "W-2 (2025) box 12 instructions: deferrals are limited to 23,500 for each person. p1: 2,410.30; p2: 620.50, not over it"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 51,000 is not less than 26,214 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 2,648.05; p2: 701.86"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

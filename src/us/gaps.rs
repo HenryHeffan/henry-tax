@@ -341,6 +341,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualSavingsWithdrawals,
+    years = 2023..,
+    applies_if = found::UnusualSavingsWithdrawals,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "You may get the credit for saving for retirement (Form 8880), but one of you took money out of a retirement account in a year when you two didn't file jointly. That lowers the credit differently for each of you, which we can't work out yet.",
+}
+
+unsupported! {
     fact = unhandled::UnusualHsa,
     years = 2023..,
     applies_if = found::UnusualHsa,
@@ -513,6 +522,7 @@ pub const RULES: &[Rule] = &[
     UNMATCHED_CARE,
     UNUSUAL_CARE_BENEFITS,
     UNMATCHED_CARE_BENEFITS,
+    UNUSUAL_SAVINGS_WITHDRAWALS,
     UNUSUAL_HSA,
     EXCESS_HSA,
     UNMENTIONED_HSA,

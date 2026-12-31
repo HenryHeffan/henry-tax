@@ -38,8 +38,8 @@ facts! {
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct anything else that adjusts income?", "Examples are teacher expenses, moving costs in the armed forces, or unemployment from an earlier year that you paid back. IRA and HSA contributions, student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
         has_adjustments: bool,
-        /// Whether anyone put money into a traditional IRA for the year.
-        #[ask("Did you put money into a traditional IRA for this year?", "Money you put in during the year counts, unless you said that it was for the year before. So does money you put in after the year ended, by the April due date, if you told the IRA that it was for this year. A Roth IRA, a plan at work and money moved from another plan don’t count.")]
+        /// Whether anyone put money into an IRA of either kind for the year.
+        #[ask("Did you put money into an IRA for this year?", "Traditional and Roth IRAs both count. Money you put in during the year counts, unless you said that it was for the year before. So does money you put in after the year ended, by the April due date, if you told the IRA that it was for this year. A plan at work and money moved from another plan don’t count.")]
         put_money_in_ira: bool,
         /// Whether money went into or out of a health savings account.
         #[ask("Did you use a health savings account (HSA)?", "It counts if you, your employer or anyone else put money in for this year, or if you took any out. It also counts if you put in too much in an earlier year and left it there, or once put in the full amount for a year without having the plan all year and stopped having it this year. Code W in box 12 of a W-2 means that money went in through your job. An FSA or HRA is something else.")]
@@ -71,8 +71,16 @@ facts! {
         // Instructions for Form 2441, line 1, columns (a) and (b), and lines 12 to 14 and 21.
         #[ask("Does any of these apply to the childcare benefits in box 10 of a W-2?", "You lost some of the money because you didn’t use it in time, or you can still use some of it next year. You used money this year that was left over from last year. Box 10 has more than your plan allows for a year, or some of it is in box 1 too. Or your employer gave the care itself, such as at work, or hired the person who gave it.")]
         has_unusual_care_benefits: bool,
+        /// What everyone on the return took out of retirement accounts lately. Only matters for the
+        /// credit for saving.
+        // Form 8880, line 4, and its instructions.
+        #[ask("How much did you take out of retirement accounts, from two years before this tax year until this return is due?", "For a 2025 return, that is from January 1, 2023, until the day in 2026 when it is due, including any extension. Add up everything paid to you from IRAs (Roth too), 401(k)s, pensions and other plans at work, and ABLE accounts, even if it wasn’t taxed. Monthly pension payments count, and so does what is on this year’s 1099-Rs. If you file jointly, count both of you. Leave out money moved to another retirement account, loans from a plan, a 457(b) plan of an employer that isn’t a government, money put in by mistake or taken back in time, military pensions, dividends from an employer’s stock plan, and an IRA inherited from anyone but a spouse. Enter 0 if there was none.")]
+        savings_withdrawals: Money,
+        /// Whether spouses filed jointly in each of those years. Only matters if they took some out.
+        #[ask("Did you two file jointly for every year in which either of you took that money out?", "For money taken out after this tax year ended, say yes if you expect to file jointly for that year too.")]
+        filed_jointly_when_withdrawn: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, and the earned income credit, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, the earned income credit, and the credit for saving for retirement in an IRA or a plan at work, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, money put into an ABLE account, after-tax money that you chose to put into a plan at work (not Roth), being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
@@ -180,9 +188,19 @@ facts! {
         /// What they put into traditional IRAs for the year.
         #[ask("How much did you put into traditional IRAs for this year?", "Include money that went in after the year ended, by the April due date, if you told the IRA that it was for this year. Leave out money for the year before, money you took back in time, Roth IRAs, and money moved from another plan. Enter 0 if you put in nothing.")]
         ira_contributions: Money,
-        /// What they put into Roth IRAs for the year. Only matters beside a traditional one.
+        /// What they put into Roth IRAs for the year. It shares a limit with traditional ones, and can
+        /// give the credit for saving.
         #[ask("How much did you put into Roth IRAs for this year?", "One yearly limit covers both kinds. Leave out money that you converted, moved from another account, or took back in time. Enter 0 if you put in nothing.")]
         roth_ira_contributions: Money,
+        /// Whether they were a student, who can't have the credit for saving. Only matters if they
+        /// saved and their income is low enough, as does the next one.
+        // Instructions for Form 8880, Who Can Take This Credit.
+        #[ask("Were you a full-time student during any part of five months of the year?", "The months don’t have to be in a row. Technical and trade schools count, and so does a full-time farm training course from a school or a government. Training on the job and schools that only teach by mail or online don’t.")]
+        was_full_time_student: bool,
+        /// What they saved themselves of an amount with code G on a W-2.
+        // General Instructions for Forms W-2 and W-3, box 12, code G.
+        #[ask("How much of the amount with code G on your W-2 did you save from your own pay, in a plan of a state or local government?", "Code G is a 457(b) plan, and can include what your employer put in. Your last pay stub of the year or your plan’s statement shows what came from you. Enter 0 if your employer isn’t a government, such as a hospital or a charity.")]
+        own_457b_savings: Money,
         /// What they, or anyone but an employer, put into their health savings accounts for the year.
         #[ask("How much did you put into your HSA yourself for this year, without counting code W on your W-2?", "Include what anyone but your employer put in for you, money taken from your pay after tax, and money that went in after the year ended, by the April due date, if it was for this year. Leave out money for the year before, money that you took back in time, money moved from another account, and anything that box 12 of your W-2 shows with code W. Enter 0 if there was none.")]
         hsa_contributions: Money,

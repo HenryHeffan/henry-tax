@@ -83,6 +83,22 @@ params! {
         care_credit_percent_falls_from: Money,
         /// It falls by one percent for each of these.
         care_credit_income_step: Money,
+        /// The most that counts for each person's credit for saving for retirement.
+        savings_credit_most: Money,
+        /// Someone born after January 1 of this year is too young for it.
+        savings_credit_last_birth_year: u32,
+        /// The share of savings that is a credit, at the lowest incomes.
+        savings_credit_highest_rate: Rate,
+        /// The same, at incomes over the first limit.
+        savings_credit_middle_rate: Rate,
+        /// The same, at incomes over the second limit.
+        savings_credit_lowest_rate: Rate,
+        /// The highest income with the highest rate.
+        savings_credit_highest_rate_limit: Money by FilingStatus,
+        /// The highest income with the middle rate.
+        savings_credit_middle_rate_limit: Money by FilingStatus,
+        /// The highest income with any credit.
+        savings_credit_limit: Money by FilingStatus,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

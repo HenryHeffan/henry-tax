@@ -433,5 +433,20 @@
     "path": "us/2025/f2441",
     "source": "https://www.irs.gov/pub/irs-prior/f2441--2025.pdf",
     "sha256": "6c3c2d19163fa4c4de829abf9a89b43f08b4f4f3cb169740fc7da43e914269ce"
+  },
+  {
+    "path": "us/2023/f8880",
+    "source": "https://www.irs.gov/pub/irs-prior/f8880--2023.pdf",
+    "sha256": "2841b80fa3ec56c1a120d53ee7a943a81c58a39c9ac5b51744e4611694a15632"
+  },
+  {
+    "path": "us/2024/f8880",
+    "source": "https://www.irs.gov/pub/irs-prior/f8880--2024.pdf",
+    "sha256": "d09e2b78605b4910876f156c4910a5f2e145ea72cc63fc4f9a0b43a6cce61022"
+  },
+  {
+    "path": "us/2025/f8880",
+    "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+    "sha256": "ba2b28770bc82d318ab0b884e56a572771030ce1a3ec80d85bafd2eea3a2778e"
   }
 ]

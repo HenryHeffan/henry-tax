@@ -122,6 +122,50 @@
     "source": "Form 2441 (2023), line 3",
     "value": 6000
   },
+  "savings_credit_most": {
+    "source": "Form 8880 (2023), line 6",
+    "value": 2000
+  },
+  "savings_credit_last_birth_year": {
+    "source": "Form 8880 (2023), Caution",
+    "value": 2006
+  },
+  "savings_credit_highest_rate": {
+    "source": "Form 8880 (2023), line 9",
+    "value": "0.5"
+  },
+  "savings_credit_middle_rate": {
+    "source": "Form 8880 (2023), line 9",
+    "value": "0.2"
+  },
+  "savings_credit_lowest_rate": {
+    "source": "Form 8880 (2023), line 9",
+    "value": "0.1"
+  },
+  "savings_credit_highest_rate_limit": {
+    "source": "Form 8880 (2023), line 9",
+    "single": 21750,
+    "married_joint": 43500,
+    "married_separate": 21750,
+    "head_of_household": 32625,
+    "surviving_spouse": 21750
+  },
+  "savings_credit_middle_rate_limit": {
+    "source": "Form 8880 (2023), line 9",
+    "single": 23750,
+    "married_joint": 47500,
+    "married_separate": 23750,
+    "head_of_household": 35625,
+    "surviving_spouse": 23750
+  },
+  "savings_credit_limit": {
+    "source": "Form 8880 (2023), line 9",
+    "single": 36500,
+    "married_joint": 73000,
+    "married_separate": 36500,
+    "head_of_household": 54750,
+    "surviving_spouse": 36500
+  },
   "care_benefits_limit": {
     "source": "Form 2441 (2023), line 21",
     "note": "For anyone but a married person who files separately.",

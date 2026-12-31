@@ -1,0 +1,26 @@
+{
+  "title": "Form 8880",
+  "needed_if": "us.needs.form_8880",
+  "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_1[0]", "format": "names", "optional": true},
+    {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_2[0]", "format": "ssn", "optional": true},
+    {"label": "1 (a)", "fact": "us.person.ira_savings", "person": 1, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow1[0].f1_3[0]", "format": "dollars"},
+    {"label": "1 (b)", "fact": "us.person.ira_savings", "person": 2, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow1[0].f1_4[0]", "format": "dollars"},
+    {"label": "2 (a)", "fact": "us.person.deferrals_for_credit", "person": 1, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow2[0].f1_5[0]", "format": "dollars"},
+    {"label": "2 (b)", "fact": "us.person.deferrals_for_credit", "person": 2, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow2[0].f1_6[0]", "format": "dollars"},
+    {"label": "3 (a)", "fact": "us.person.savings_for_credit", "person": 1, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow3[0].f1_7[0]", "format": "dollars"},
+    {"label": "3 (b)", "fact": "us.person.savings_for_credit", "person": 2, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow3[0].f1_8[0]", "format": "dollars"},
+    {"label": "4 (a)", "fact": "us.savings_withdrawals", "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow4[0].f1_9[0]", "format": "dollars"},
+    {"label": "4 (b)", "fact": "us.savings_withdrawals", "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow4[0].f1_10[0]", "format": "dollars", "only": {"fact": "facts.filing_status", "codes": ["married_joint"]}},
+    {"label": "5 (a)", "fact": "us.person.savings_after_withdrawals", "person": 1, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow5[0].f1_11[0]", "format": "dollars"},
+    {"label": "5 (b)", "fact": "us.person.savings_after_withdrawals", "person": 2, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow5[0].f1_12[0]", "format": "dollars"},
+    {"label": "6 (a)", "fact": "us.person.savings_that_count", "person": 1, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow6[0].f1_13[0]", "format": "dollars"},
+    {"label": "6 (b)", "fact": "us.person.savings_that_count", "person": 2, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow6[0].f1_14[0]", "format": "dollars"},
+    {"label": "7", "fact": "us.savings_that_count", "field": "topmostSubform[0].Page1[0].f1_15[0]", "format": "dollars"},
+    {"label": "8", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_16[0]", "format": "dollars"},
+    {"label": "9", "fact": "us.savings_credit_rate", "field": "topmostSubform[0].Page1[0].f1_17[0]", "format": "text", "character": 3},
+    {"label": "10", "fact": "us.savings_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_18[0]", "format": "dollars"},
+    {"label": "11", "fact": "us.tax_for_savings_credit", "field": "topmostSubform[0].Page1[0].f1_19[0]", "format": "dollars"},
+    {"label": "12", "fact": "us.savings_credit", "field": "topmostSubform[0].Page1[0].f1_20[0]", "format": "dollars"}
+  ]
+}

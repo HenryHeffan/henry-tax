@@ -152,11 +152,11 @@ fn person_excess_ira(
     limit: In<person::IraLimit>,
     wages: In<TotalWages>,
     own: List<W2s, w2s::Wages>,
-    rounded: In<person::IraContributions>,
+    any: In<PutMoneyInIra>,
     amount: In<facts_person::IraContributions>,
     roth: In<RothIraContributions>,
 ) -> Eval<bool> {
-    if rounded.get()? == Money::ZERO {
+    if !any.get()? {
         return Ok(false);
     }
     // To the cent, because rounding both amounts could put someone at the limit over it.
@@ -172,8 +172,28 @@ fn person_excess_ira(
     years = 2023..,
     cite = "Publication 590-A, Excess Contributions",
 )]
-fn excess_ira(people: List<Person, person::ExcessIra>) -> Eval<bool> {
-    people.any(person::ExcessIra, |yes| yes)
+fn excess_ira(
+    any: In<PutMoneyInIra>,
+    people: List<Person, person::ExcessIra>,
+    amounts: List<Person, facts_person::IraContributions>,
+    roth: List<Person, RothIraContributions>,
+    wages: In<TotalWages>,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    // Together, a couple can't put in more than they were both paid. With traditional IRAs, less pay
+    // than their limits already stops the return.
+    let amounts = join(
+        amounts.sum(facts_person::IraContributions),
+        roth.sum(RothIraContributions),
+    );
+    any_known([
+        people.any(person::ExcessIra, |yes| yes),
+        join(amounts, wages.get()).map(|((amounts, roth), wages)| {
+            amounts == Money::ZERO && roth.round(RoundTo::Dollar, Rounding::HalfUp) > wages
+        }),
+    ])
 }
 
 #[rule(
@@ -276,8 +296,10 @@ fn person_ira_deduction(
     years = 2023..,
     cite = "Instructions for Form 1040, \"IRA Deduction Worksheet\", line 12; Schedule 1 (Form 1040), line 20",
 )]
-fn ira_deduction(people: List<Person, person::IraDeduction>) -> Eval<Money> {
-    people.sum(person::IraDeduction)
+fn ira_deduction(people: List<Person, person::IraDeduction>, excess: In<ExcessIra>) -> Eval<Money> {
+    // Too much in a Roth IRA has the same tax, even without a deduction.
+    let (total, _) = join(people.sum(person::IraDeduction), excess.get())?;
+    Ok(total)
 }
 
 #[rule(
