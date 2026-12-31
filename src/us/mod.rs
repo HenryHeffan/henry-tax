@@ -29,6 +29,7 @@ mod tax;
 mod temporary;
 
 use crate::engine::{Date, Dependent, Module, Money, Person, Rate, Return, facts};
+use crate::facts::businesses;
 use crate::facts::{
     Businesses, CarLoans, CareProviders, DividendForms, InterestForms, Students, W2s,
 };
@@ -135,16 +136,22 @@ facts! {
         adjustments: Money,
         /// The profit from every business.
         business_income: Money,
+        /// Business income and unemployment.
+        additional_income: Money,
         /// Social Security and Medicare tax on it.
         self_employment_tax: Money,
         /// The half of that tax that is deducted.
         half_self_employment_tax: Money,
         /// Pay and business profit, after half of the tax on it.
         earned_income: Money,
+        /// Business profit after half of the tax on it.
+        earned_business_income: Money,
         /// Business profit that a deduction is for.
         qualified_business_income: Money,
         /// The deduction for it, before looking at income.
         qualified_business_deduction: Money,
+        /// That and the part for REIT dividends.
+        business_deduction_before_limit: Money,
         /// Every adjustment to income.
         total_adjustments: Money,
         /// Adjusted gross income.
@@ -468,6 +475,8 @@ facts! {
         refundable_child_tax_credit_for_wages: Money,
         /// Whether Social Security and Medicare tax could make the refund larger.
         payroll_tax_counts: bool,
+        /// The part of payroll tax from pay, with half of any extra Medicare tax on a business.
+        payroll_tax_on_wages: Money,
         /// Social Security and Medicare tax that their employers withheld.
         payroll_tax: Money,
         /// The other refunded credits that come off it.
@@ -501,6 +510,8 @@ facts! {
         net_self_employment: Money,
         /// The same, or zero if it is too little to be taxed.
         taxed_self_employment: Money,
+        /// Pay from employers that Social Security tax is on.
+        social_security_pay: Money,
         /// How much more they could earn before Social Security tax stops.
         social_security_room: Money,
         /// Social Security tax on their business.
@@ -653,6 +664,10 @@ facts! {
 facts! {
     // Which forms the return has.
     us.needs, scope = Return {
+        /// A business.
+        schedule_c: bool,
+        /// Self-employment tax.
+        schedule_se: bool,
         /// Unemployment and adjustments to income.
         schedule_1: bool,
         /// The deductions that started in 2025.
@@ -723,7 +738,16 @@ facts! {
 }
 
 facts! {
+    us.business_cost, scope = businesses::Costs {
+        /// The cost in whole dollars.
+        listed: Money,
+    }
+}
+
+facts! {
     us.business, scope = Businesses {
+        /// Its part of what the deduction for business income is for.
+        qualified_income: Money,
         /// What the business was paid.
         gross_income: Money,
         /// What driving for the business counts for, with parking and tolls.
@@ -1022,6 +1046,7 @@ pub const MODULE: Module = Module {
         car_loan::FACTS,
         care_provider::FACTS,
         business::FACTS,
+        business_cost::FACTS,
         student::FACTS,
         person::FACTS,
         dependent::FACTS,

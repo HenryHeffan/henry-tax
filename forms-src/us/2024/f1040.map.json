@@ -108,6 +108,7 @@
     }
   ],
   "unplaced": [
+    {"fact": "us.earned_business_income", "why": "It is only a step in the instructions for the earned income credit."},
     {"fact": "us.other_income", "why": "It mixes lines 1b to 1h and 8 with amounts that lines 3 to 7 leave out.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "Line 10 comes from Schedule 1, which can't show these yet.", "must_be_zero": true},
     {"fact": "us.nonrefundable_credits", "why": "Line 20 mixes it with the foreign tax credit.", "must_be_zero": true},

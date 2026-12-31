@@ -1,6 +1,6 @@
 //! Businesses that someone runs for themselves, as on Schedule C.
 
-use crate::engine::{EntityId, Money, codes, list};
+use crate::engine::{Date, EntityId, Money, codes, list};
 
 codes! {
     /// What a business cost was for.
@@ -17,6 +17,34 @@ list! {
         /// Who runs it.
         #[ask("Whose business is it?")]
         owner: EntityId,
+        /// What it does.
+        // Schedule C (Form 1040), line A. The lines after it are B, C, D, E, H, I and J.
+        #[ask("What kind of work is it?", "Say what you do or sell, and for whom, such as “graphic design for small businesses” or “delivering food for an app”.")]
+        work: String,
+        /// The six-digit code for that kind of work.
+        #[ask("What is the six-digit code for this kind of work?", "Find it in the list at the end of the IRS instructions for Schedule C. For work that isn’t in it, use 999999.")]
+        code: String,
+        /// Its name, if it has one of its own.
+        #[ask("What is the business called, if it has a name of its own?", "Leave this empty if you work under your own name.")]
+        name: String,
+        /// Its employer identification number, if it has one.
+        #[ask("What is the business’s employer identification number (EIN), if it has one?", "Leave this empty if you don’t have one. Don’t enter your Social Security number, or a number from a 1099 that someone sent you.")]
+        ein: String,
+        /// Its street address, if it isn't the owner's home.
+        #[ask("What is the street address of the business, if it isn’t your home?", "Leave this empty if you work from home.")]
+        street: String,
+        /// The city, state and ZIP code of that address.
+        #[ask("Which city, state and ZIP code is that in?", "Such as Albany, NY 12207. Leave this empty if you work from home.")]
+        city: String,
+        /// Whether it began in this year.
+        #[ask("Did you start this business during the year?", "Say yes too if you started it again after a break, and had no Schedule C for it last year.")]
+        started_this_year: bool,
+        /// Whether it paid anyone enough to have to send them a Form 1099.
+        #[ask("Did the business pay anyone in a way that you must report on a Form 1099?", "The usual case is $600 or more in the year to someone who isn’t your employee, such as a contractor, or for rent. It doesn’t count if you paid by card or through an app such as PayPal.")]
+        must_send_1099s: bool,
+        /// Whether those forms were or will be sent. Only matters if there are any.
+        #[ask("Did you send those Forms 1099, or will you?")]
+        sends_1099s: bool,
         /// Everything the business was paid, before costs.
         // Schedule C (Form 1040), line 1.
         #[ask("How much was the business paid during the year, before any costs?", "Count everything: what is on a 1099-NEC or 1099-K, and cash, checks and app payments that aren’t on any form. Don’t take off the fees that an app or a card company kept. List those as costs.")]
@@ -44,12 +72,32 @@ list! {
         // Schedule C (Form 1040), line 44c.
         #[ask("How many other miles did you drive that car during the year?")]
         other_miles: u32,
+        /// When the car was first used for the business.
+        // Schedule C (Form 1040), line 43. The lines after it are 45, 46, 47a and 47b.
+        #[ask("When did you start using this car for the business?")]
+        car_first_used: Date,
+        /// Whether the car could be used privately.
+        #[ask("Could you use this car for yourself when you weren’t working?")]
+        car_used_privately: bool,
+        /// Whether there is another car for private use.
+        #[ask("Do you or your spouse have another car for private use?")]
+        has_another_car: bool,
+        /// Whether there are records of the miles.
+        #[ask("Do you have evidence for the miles you entered?", "Such as a mileage log, an app or a calendar.")]
+        has_mileage_records: bool,
+        /// Whether those records are written. Only matters if there are any.
+        #[ask("Is that evidence written down?", "Records on a phone or computer count.")]
+        mileage_records_are_written: bool,
         /// What the business cost to run, by kind.
         #[ask("Have you listed every cost of this business?")]
         costs: {
             /// What it was for.
             #[ask("What was this cost for?")]
             kind: BusinessCostKind,
+            /// What exactly, for a cost of any other kind.
+            // Schedule C (Form 1040), Part V.
+            #[ask("What was it?", "A few words, such as “software” or “bank fees”.")]
+            what: String,
             /// How much it was.
             #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. Leave out anything personal, and what you spent on a car.")]
             amount: Money,

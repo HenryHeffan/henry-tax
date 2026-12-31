@@ -7,8 +7,9 @@ use super::numbers::{
 };
 use super::unhandled::{BusinessLoss, UnclearSelfEmployment, UnusualBusiness};
 use super::{
-    BusinessIncome, EarnedIncome, HalfSelfEmploymentTax, IncomeBeforeBusinessDeduction,
-    QualifiedBusinessIncome, SelfEmploymentTax, Wages, business, found, person,
+    AdditionalIncome, BusinessIncome, EarnedBusinessIncome, EarnedIncome, HalfSelfEmploymentTax,
+    IncomeBeforeBusinessDeduction, QualifiedBusinessIncome, SelfEmploymentTax, Unemployment, Wages,
+    business, business_cost, found, needs, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, any_known, join,
@@ -377,6 +378,20 @@ fn taxed_self_employment(
     Ok(if net < least { Money::ZERO } else { net })
 }
 
+#[rule(
+    fact = person::SocialSecurityPay,
+    scope = Person,
+    years = 2023..,
+    cite = "Schedule SE (Form 1040), lines 8a and 8d",
+)]
+fn social_security_pay(
+    wages: List<W2s, w2s::SocialSecurityWages>,
+    tips: List<W2s, w2s::SocialSecurityTips>,
+) -> Eval<Money> {
+    let paid = wages.sum(w2s::SocialSecurityWages)? + tips.sum(w2s::SocialSecurityTips)?;
+    Ok(paid.round(DOLLAR, Rounding::HalfUp))
+}
+
 // Boxes 3 and 7 of their own W-2s use up the limit first.
 #[rule(
     fact = person::SocialSecurityRoom,
@@ -386,12 +401,10 @@ fn taxed_self_employment(
 )]
 fn social_security_room(
     limit: Param<SocialSecurityWageLimit>,
-    wages: List<W2s, w2s::SocialSecurityWages>,
-    tips: List<W2s, w2s::SocialSecurityTips>,
+    paid: In<person::SocialSecurityPay>,
 ) -> Eval<Money> {
-    let paid = wages.sum(w2s::SocialSecurityWages)? + tips.sum(w2s::SocialSecurityTips)?;
-    let paid = paid.round(DOLLAR, Rounding::HalfUp);
-    Ok((limit.get()? - paid).max(Money::ZERO))
+    let (limit, paid) = read_all!(limit, paid)?;
+    Ok((limit - paid).max(Money::ZERO))
 }
 
 fn share_of(amount: Money, rate: Rate) -> Money {
@@ -470,6 +483,17 @@ fn business_income(people: List<Person, person::SelfEmploymentProfit>) -> Eval<M
 }
 
 #[rule(
+    fact = AdditionalIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 1 (Form 1040), line 10",
+)]
+fn additional_income(business: In<BusinessIncome>, unemployment: In<Unemployment>) -> Eval<Money> {
+    let (business, unemployment) = read_all!(business, unemployment)?;
+    Ok(business + unemployment)
+}
+
+#[rule(
     fact = SelfEmploymentTax,
     scope = Return,
     years = 2023..,
@@ -496,13 +520,9 @@ fn half_self_employment_tax(people: List<Person, person::HalfSelfEmploymentTax>)
     cite = "Instructions for Form 1040, Worksheet B for the earned income credit, line 4b; \
             Instructions for Schedule 8812 (Form 1040), line 18a",
 )]
-fn earned_income(
-    wages: In<Wages>,
-    business: In<BusinessIncome>,
-    half: In<HalfSelfEmploymentTax>,
-) -> Eval<Money> {
-    let (wages, business, half) = read_all!(wages, business, half)?;
-    Ok(wages + business - half)
+fn earned_income(wages: In<Wages>, business: In<EarnedBusinessIncome>) -> Eval<Money> {
+    let (wages, business) = read_all!(wages, business)?;
+    Ok(wages + business)
 }
 
 #[rule(
@@ -517,6 +537,69 @@ fn qualified_business_income(
 ) -> Eval<Money> {
     let (business, half) = read_all!(business, half)?;
     Ok(business - half)
+}
+
+#[rule(
+    fact = EarnedBusinessIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Worksheet B for the earned income credit, lines 1e, 2c and 3; \
+            Instructions for Form IT-215, line 8",
+)]
+fn earned_business_income(
+    business: In<BusinessIncome>,
+    half: In<HalfSelfEmploymentTax>,
+) -> Eval<Money> {
+    let (business, half) = read_all!(business, half)?;
+    Ok(business - half)
+}
+
+// Nobody has more than one business here, so all of the owner's deduction is for this one.
+#[rule(
+    fact = business::QualifiedIncome,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Form 8995, line 1, column (c); Instructions for Form 8995, Determining Your Qualified Business Income",
+)]
+fn qualified_income(
+    profit: In<business::Profit>,
+    half: In<person::HalfSelfEmploymentTax>,
+) -> Eval<Money> {
+    let (profit, half) = read_all!(profit, half)?;
+    Ok(profit - half)
+}
+
+#[rule(
+    fact = business_cost::Listed,
+    scope = businesses::Costs,
+    years = 2023..,
+    cite = "Schedule C (Form 1040), Part V; Instructions for Form 1040, Rounding Off to Whole Dollars",
+)]
+fn cost_listed(amount: In<costs::Amount>) -> Eval<Money> {
+    Ok(amount.get()?.round(DOLLAR, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = needs::ScheduleC,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1, line 3",
+)]
+fn needs_schedule_c(
+    any: In<facts::HasSelfEmployment>,
+    businesses: List<Businesses, businesses::Receipts>,
+) -> Eval<bool> {
+    Ok(any.get()? && businesses.count()? > 0)
+}
+
+#[rule(
+    fact = needs::ScheduleSe,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule SE (Form 1040), Who Must File Schedule SE",
+)]
+fn needs_schedule_se(tax: In<SelfEmploymentTax>) -> Eval<bool> {
+    Ok(tax.get()? != Money::ZERO)
 }
 
 // Above the limit, Form 8995-A needs the wages and property of the business.
@@ -580,15 +663,22 @@ pub const RULES: &[Rule] = &[
     NET_SELF_EMPLOYMENT,
     UNCLEAR_SELF_EMPLOYMENT,
     TAXED_SELF_EMPLOYMENT,
+    SOCIAL_SECURITY_PAY,
     SOCIAL_SECURITY_ROOM,
     SELF_EMPLOYMENT_SOCIAL_SECURITY,
     SELF_EMPLOYMENT_MEDICARE,
     SELF_EMPLOYMENT_TAX_OF_ONE,
     HALF_SELF_EMPLOYMENT_TAX_OF_ONE,
     BUSINESS_INCOME,
+    ADDITIONAL_INCOME,
     SELF_EMPLOYMENT_TAX,
     HALF_SELF_EMPLOYMENT_TAX,
+    EARNED_BUSINESS_INCOME,
     EARNED_INCOME,
+    QUALIFIED_INCOME,
+    COST_LISTED,
+    NEEDS_SCHEDULE_C,
+    NEEDS_SCHEDULE_SE,
     QUALIFIED_BUSINESS_INCOME,
     BUSINESS_OVER_LIMIT,
 ];

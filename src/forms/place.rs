@@ -496,20 +496,23 @@ impl Placed {
             {
                 continue;
             }
-            let owner = if line.whose {
+            let about = if line.whose {
                 filer.evaluation.above(item, Scope::Person).ok().flatten()
             } else {
                 Some(item.clone())
             };
+            let Some(about) = about else {
+                continue;
+            };
             let value = if line.optional || line.whose {
-                owner.and_then(|owner| self.detail(filer, &line.fact, &owner, line.may_be_blank))
+                self.detail(filer, &line.fact, &about, line.may_be_blank)
             } else {
                 self.about(filer, &line.fact, item.clone())
             };
             let Some(mut value) = value else {
                 continue;
             };
-            self.add_more(filer, line, item, &mut value);
+            self.add_more(filer, line, &about, &mut value);
             for record in first..first + if line.again { taken } else { 1 } {
                 let (copy, at) = place(record);
                 let label = format!("{}, {}", name(record), line.label);

@@ -27,9 +27,10 @@ use super::{
     FullChildCredits, FullChildTaxCredit, FullCreditForOtherDependents, HalfSelfEmploymentTax,
     HasThreeChildrenForTaxCredit, MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit,
     NonrefundableCredits, OtherDependents, OverFourDependents, PayrollTax, PayrollTaxCounts,
-    PayrollTaxOverCredits, RefundableChildTaxCreditForIncome, RefundableChildTaxCreditForWages,
-    RefundableChildTaxCreditLeft, RefundedChildTaxCredit, SavingsCredit, TaxBeforeCredits,
-    TaxForChildCredits, WagesForChildTaxCredit, dependent, unhandled,
+    PayrollTaxOnWages, PayrollTaxOverCredits, RefundableChildTaxCreditForIncome,
+    RefundableChildTaxCreditForWages, RefundableChildTaxCreditLeft, RefundedChildTaxCredit,
+    SavingsCredit, TaxBeforeCredits, TaxForChildCredits, WagesForChildTaxCredit, dependent,
+    unhandled,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
@@ -730,29 +731,42 @@ fn payroll_tax_counts(
 }
 
 #[rule(
-    fact = PayrollTax,
+    fact = PayrollTaxOnWages,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 21 to 23, and the Additional Medicare Tax and RRTA Tax Worksheet, lines 1 to 7",
+    cite = "Schedule 8812 (Form 1040), line 21, and the Additional Medicare Tax and RRTA Tax Worksheet, lines 1 to 7",
 )]
-fn payroll_tax(
+fn payroll_tax_on_wages(
     social_security: List<W2s, w2s::SocialSecurityWithheld>,
     medicare: List<W2s, w2s::MedicareWithheld>,
     half: Param<SelfEmploymentDeductionRate>,
     extra_tax: In<AdditionalMedicareTaxOnWages>,
     extra_withheld: In<AdditionalMedicareWithheld>,
     extra_on_business: In<AdditionalMedicareTaxOnSelfEmployment>,
-    business: In<HalfSelfEmploymentTax>,
 ) -> Eval<Money> {
     let (social_security, medicare) = join(
         social_security.sum(w2s::SocialSecurityWithheld),
         medicare.sum(w2s::MedicareWithheld),
     )?;
-    let (half, extra_tax, extra_withheld, extra_on_business, business) =
-        read_all!(half, extra_tax, extra_withheld, extra_on_business, business)?;
+    let (half, extra_tax, extra_withheld, extra_on_business) =
+        read_all!(half, extra_tax, extra_withheld, extra_on_business)?;
     let extra_half = (extra_on_business * half).round(RoundTo::Dollar, Rounding::HalfUp);
     let paid = (social_security + medicare).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok(paid + extra_tax - extra_withheld + extra_half + business)
+    Ok(paid + extra_tax - extra_withheld + extra_half)
+}
+
+#[rule(
+    fact = PayrollTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), lines 22 and 23",
+)]
+fn payroll_tax(
+    withheld: In<PayrollTaxOnWages>,
+    business: In<HalfSelfEmploymentTax>,
+) -> Eval<Money> {
+    let (withheld, business) = read_all!(withheld, business)?;
+    Ok(withheld + business)
 }
 
 #[rule(
@@ -852,6 +866,7 @@ pub const RULES: &[Rule] = &[
     ENOUGH_WAGES_FOR_CHILD_TAX_CREDIT,
     HAS_THREE_CHILDREN_FOR_TAX_CREDIT,
     PAYROLL_TAX_COUNTS,
+    PAYROLL_TAX_ON_WAGES,
     PAYROLL_TAX,
     CREDITS_AGAINST_PAYROLL_TAX,
     REFUNDABLE_CHILD_TAX_CREDIT_FOR_INCOME,

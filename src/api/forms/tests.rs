@@ -17,11 +17,11 @@ macro_rules! blanks {
 /// Every form that we can fill in, with its PDF and its map.
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
-    "us/2023/f1040sb" "us/2023/f1040sd" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
+    "us/2023/f1040sb" "us/2023/f1040sc" "us/2023/f1040sse" "us/2023/f1040sd" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
     "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2023/f8863" "us/2023/f8880" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
-    "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f1040sd" "us/2024/f8995" "us/2024/f8995a"
+    "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f1040sc" "us/2024/f1040sse" "us/2024/f1040sd" "us/2024/f8995" "us/2024/f8995a"
     "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2024/f8863" "us/2024/f8880" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
-    "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb" "us/2025/f1040sd"
+    "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb" "us/2025/f1040sc" "us/2025/f1040sse" "us/2025/f1040sd"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441" "us/2025/f8863" "us/2025/f8880"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it216" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it216" "ny/2024/it2" "ny/2024/it1099r"
@@ -2370,4 +2370,106 @@ fn schedule_1a_shows_tips_overtime_and_car_loans() {
     let shown = texts(&file, path, &page_2.each_ref().map(String::as_str));
     // 400.40 + 50.40. The part for people who are 65 stays blank.
     assert_eq!(shown, ["451", "451", "451", "", "", "", "1752"]);
+}
+
+/// A saved return with a business, and the details that only its forms need.
+fn with_business_details(case: &str) -> Reply {
+    let mut saved = with_details(case);
+    let businesses = saved["household"]["businesses"]["items"]
+        .as_array_mut()
+        .unwrap();
+    for business in businesses {
+        for (name, answer) in [
+            ("work", "Invented design for small shops"),
+            ("code", "541400"),
+            ("name", "Invented Studio"),
+            ("ein", "12-3456789"),
+            ("street", "1 Made Up Street"),
+            ("city", "Albany, NY 12207"),
+            ("car_first_used", "2022-03-04"),
+        ] {
+            business[name] = answer.into();
+        }
+        for (name, answer) in [
+            ("started_this_year", true),
+            ("must_send_1099s", true),
+            ("sends_1099s", false),
+            ("car_used_privately", true),
+            ("has_another_car", false),
+            ("has_mileage_records", true),
+            ("mileage_records_are_written", true),
+        ] {
+            business[name] = answer.into();
+        }
+        for cost in business["costs"]["items"].as_array_mut().unwrap() {
+            if cost["kind"] == "SomethingElse" {
+                cost["what"] = "Software".into();
+            }
+        }
+    }
+    saved
+}
+
+#[test]
+fn a_business_fills_in_its_own_forms() {
+    let couple = with_business_details(include_str!(
+        "../../../cases/us-2025-couple-self-employed-two-businesses.json"
+    ))
+    .to_string();
+    let shown = |form: &str, copy: usize, fields: &[&str]| {
+        let path = format!("us/2025/{form}");
+        let made = pdf(&couple, form, "return/r1", false, blank(&path)).unwrap();
+        let prefix = "topmostSubform[0].";
+        let all = shown(&made, prefix);
+        let find = |field: &&str| {
+            let found = all.iter().filter(|(name, _)| name == field).nth(copy);
+            found.map(|(_, text)| text.clone()).unwrap_or_default()
+        };
+        fields.iter().map(find).collect::<Vec<_>>()
+    };
+    let fields = [
+        "Page1[0].f1_1[0]",
+        "Page1[0].BComb[0].f1_4[0]",
+        "Page1[0].c1_1[0]",
+        "Page1[0].c1_2[0]",
+        "Page1[0].c1_5[1]",
+        "Page1[0].f1_10[0]",
+        "Page1[0].f1_46[0]",
+        "Page2[0].f2_12[0]",
+        "Page2[0].c2_6[1]",
+    ];
+    assert_eq!(
+        shown("f1040sc", 0, &fields),
+        [
+            "Maria Example",
+            "541400",
+            "X 1",
+            "X Yes",
+            "X No",
+            "66340",
+            "58010",
+            "3150",
+            "X 2"
+        ]
+    );
+    let row = |n: usize| {
+        format!(
+            "Page1[0].Table[0].Row1{}[0].f1_{:02}[0]",
+            ["i", "ii"][n / 3],
+            n + 3
+        )
+    };
+    let rows: Vec<_> = (0..6).map(row).collect();
+    let rows: Vec<_> = rows.iter().map(String::as_str).collect();
+    assert_eq!(
+        shown("f8995", 0, &rows),
+        [
+            "Maria Example",
+            "900-00-0001",
+            "53911",
+            "Sam Example-Sample",
+            "900-00-0002",
+            "28607"
+        ]
+    );
 }

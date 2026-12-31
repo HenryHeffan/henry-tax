@@ -1,5 +1,6 @@
 //! Deductions and taxable income.
 
+use super::BusinessDeductionBeforeLimit;
 use super::numbers::{
     BasicStandardDeduction, BornBeforeFor65, BusinessDeductionRate, ExtraStandardDeduction,
     SeniorDeductionAmount, SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
@@ -250,6 +251,20 @@ fn qualified_business_deduction(
 }
 
 #[rule(
+    fact = BusinessDeductionBeforeLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8995, line 10",
+)]
+fn business_deduction_before_limit(
+    reit: In<ReitDeduction>,
+    business: In<QualifiedBusinessDeduction>,
+) -> Eval<Money> {
+    let (reit, business) = read_all!(reit, business)?;
+    Ok(reit + business)
+}
+
+#[rule(
     fact = IncomeWithoutLowerRates,
     scope = Return,
     years = 2023..,
@@ -286,17 +301,16 @@ fn business_deduction_limit(
     cite = "Form 8995, line 15; Form 8995-A, lines 37 to 39",
 )]
 fn business_deduction(
-    reit: In<ReitDeduction>,
-    business: In<QualifiedBusinessDeduction>,
+    before: In<BusinessDeductionBeforeLimit>,
     limit: In<BusinessDeductionLimit>,
     over_limit: In<BusinessOverLimit>,
 ) -> Eval<Money> {
-    let (reit, business) = read_all!(reit, business)?;
-    if reit + business == Money::ZERO {
+    let before = before.get()?;
+    if before == Money::ZERO {
         return Ok(Money::ZERO);
     }
     let (limit, _) = read_all!(limit, over_limit)?;
-    Ok((reit + business).min(limit))
+    Ok(before.min(limit))
 }
 
 #[rule(
@@ -355,6 +369,7 @@ pub const RULES: &[Rule] = &[
     REIT_DIVIDENDS,
     REIT_DEDUCTION,
     QUALIFIED_BUSINESS_DEDUCTION,
+    BUSINESS_DEDUCTION_BEFORE_LIMIT,
     INCOME_WITHOUT_LOWER_RATES,
     BUSINESS_DEDUCTION_LIMIT,
     BUSINESS_DEDUCTION,
