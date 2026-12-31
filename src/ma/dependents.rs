@@ -9,6 +9,7 @@ use super::{
     DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
 };
 use crate::engine::{Dependent, Eval, In, List, Money, Param, Return, Rule, join, read_all, rule};
+use crate::facts::HasDependents;
 use crate::facts::dependent::{BirthDate, CannotCareForSelf};
 use crate::us;
 
@@ -100,7 +101,7 @@ fn counts_for_family_credit(
     cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x)",
 )]
 fn unclear_disability(
-    any: In<us::found::ListedDependents>,
+    any: In<HasDependents>,
     all: List<
         Dependent,
         (
@@ -116,6 +117,8 @@ fn unclear_disability(
         .any(dependent::CountsForFamilyCredit, |counts| !counts)
 }
 
+// It looks at each child even before the dependents are settled, so that all the questions about a
+// child come together.
 #[rule(
     fact = FamilyCreditPeople,
     scope = Return,
@@ -123,17 +126,18 @@ fn unclear_disability(
     cite = "Form 1 Instructions, line 46",
 )]
 fn family_credit_people(
+    any: In<HasDependents>,
     dependents: In<Dependents>,
     unclear: In<UnclearDisability>,
     all: List<Dependent, dependent::CountsForFamilyCredit>,
 ) -> Eval<u32> {
-    if dependents.get()? == 0 {
+    if !any.get()? {
         return Ok(0);
     }
     let count = all
         .only(dependent::CountsForFamilyCredit, |yes| yes)
         .count();
-    let (_, count) = join(unclear.get(), count)?;
+    let (_, count) = join(join(dependents.get(), unclear.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
