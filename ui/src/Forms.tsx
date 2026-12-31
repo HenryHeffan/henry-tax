@@ -158,6 +158,9 @@ const ONLY_ON: { readonly [fact: string]: string } = {
   "facts.unemployment_forms.payer_id": "ma.unemployment_form.payer_id",
 };
 
+/** They follow the last box, which is the one that brings them up. */
+const afterBoxes = (fact: FactDescription | undefined) => Number(fact !== undefined && IF_WITHHELD.has(fact.fact));
+
 const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((known) => known === fact?.fact);
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
@@ -182,7 +185,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const parts = [
     ...facts.map((fact) => ({ paper: fact.paper, fact, inner: undefined })),
     ...lists.map((inner) => ({ paper: inner.paper, fact: undefined, inner })),
-  ].sort((a, b) => byBox(a.paper, b.paper) || placeInOrder(a.fact) - placeInOrder(b.fact));
+  ].sort((a, b) => afterBoxes(a.fact) - afterBoxes(b.fact) || byBox(a.paper, b.paper) || placeInOrder(a.fact) - placeInOrder(b.fact));
   return (
     <div className="fields">
       {/* With one person, whose form it is has only one answer. */}

@@ -409,6 +409,12 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.w2s.other.label",
   "facts.w2s.other.amount",
   "facts.w2s.other.kind",
+  "facts.interest_forms.state_withheld",
+  "facts.interest_forms.withheld_state",
+  "facts.interest_forms.payer_id",
+  "facts.dividend_forms.state_withheld",
+  "facts.dividend_forms.withheld_state",
+  "facts.dividend_forms.payer_id",
 ];
 
 /** Questions that only matter to one state's return, on a screen that others see. */
