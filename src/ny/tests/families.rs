@@ -50,6 +50,7 @@ fn parent(year: u16, status: FilingStatus, wages: i64) -> Scenario {
         .set::<facts::HasDependents>(true)
         .set::<facts::HasUnlistedChild>(false)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::PaidForCare>(false)
         .set::<facts::LostChildCredits>(false)
         .set::<facts::LostEarnedIncomeCredit>(false)
         .set::<facts::IsAnothersQualifyingChild>(false)

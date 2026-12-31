@@ -1,7 +1,7 @@
 //! New York law that we don't handle yet, and what detects it.
 
 use super::{OtherChanges, RefundableCredits, UseTax, found, unhandled};
-use crate::engine::{Money, Rule, unsupported};
+use crate::engine::{Eval, In, Money, Return, Rule, rule, unsupported};
 use crate::facts;
 
 unsupported! {
@@ -143,6 +143,25 @@ unsupported! {
     reason = "Your federal credit for your children came to $0. New York isn't clear about whether that counts as claiming it, which changes its own child credit, so we can't work it out.",
 }
 
+#[rule(
+    fact = found::CareCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-216, Who qualifies",
+)]
+fn paid_for_care(any: In<facts::HasDependents>, paid: In<facts::PaidForCare>) -> Eval<bool> {
+    Ok(any.get()? && paid.get()?)
+}
+
+unsupported! {
+    fact = unhandled::CareCredit,
+    years = 2023..,
+    applies_if = found::CareCredit,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York has its own credit for childcare (Form IT-216), which can pay you even if you owe no tax. We can't work it out yet.",
+}
+
 pub const RULES: &[Rule] = &[
     NONCITIZEN_CHILD,
     UNCLEAR_FEDERAL_CLAIM,
@@ -159,4 +178,6 @@ pub const RULES: &[Rule] = &[
     BOND_FUND_DIVIDENDS,
     UNCLEAR_PENSION,
     WITHHELD_ON1099S,
+    PAID_FOR_CARE,
+    CARE_CREDIT,
 ];

@@ -305,6 +305,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualCare,
+    years = 2023..,
+    applies_if = found::UnusualCare,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can only handle the credit for childcare when the care was for children under 13, given and paid for in the same year, while you (and your spouse, if you file jointly) worked. We can't yet handle care for someone older or disabled, a parent who was a student or disabled, or someone who worked in your home, because you may owe employment taxes for them (Schedule H).",
+}
+
+unsupported! {
     fact = unhandled::UnusualHsa,
     years = 2023..,
     applies_if = found::UnusualHsa,
@@ -473,6 +482,7 @@ pub const RULES: &[Rule] = &[
     SPECIAL_DIVIDENDS,
     BRIEFLY_HELD_DIVIDENDS,
     SPECIAL_RETIREMENT,
+    UNUSUAL_CARE,
     UNUSUAL_HSA,
     EXCESS_HSA,
     UNMENTIONED_HSA,

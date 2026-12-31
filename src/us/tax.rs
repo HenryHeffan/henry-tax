@@ -11,10 +11,10 @@ use super::unhandled::{
     SingleWithChildren, VehicleCreditRepayment,
 };
 use super::{
-    AdditionalMedicareTax, AlternativeMinimumTax, ChildCredits, EarlyWithdrawalTax,
+    AdditionalMedicareTax, AlternativeMinimumTax, CareCredit, ChildCredits, EarlyWithdrawalTax,
     ForeignTaxCredit, IncomeTax, LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits,
-    OtherTaxes, TaxAfterCredits, TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits,
-    TotalOtherTaxes, TotalTax,
+    OtherTaxes, Schedule3Credits, TaxAfterCredits, TaxBeforeCredits, TaxableIncome,
+    TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
 };
 use crate::engine::{
     Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all,
@@ -136,19 +136,33 @@ fn tax_before_credits(
 }
 
 #[rule(
+    fact = Schedule3Credits,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 3 (Form 1040), line 8",
+)]
+fn schedule_3_credits(
+    foreign: In<ForeignTaxCredit>,
+    care: In<CareCredit>,
+    credits: In<NonrefundableCredits>,
+) -> Eval<Money> {
+    let (foreign, care, credits) = read_all!(foreign, care, credits)?;
+    Ok(foreign + care + credits)
+}
+
+#[rule(
     fact = TotalNonrefundableCredits,
     scope = Return,
     years = 2023..,
     cite = "Form 1040, lines 19 to 21",
 )]
 fn total_nonrefundable_credits(
-    foreign: In<ForeignTaxCredit>,
-    credits: In<NonrefundableCredits>,
+    credits: In<Schedule3Credits>,
     children: In<ChildCredits>,
     single: In<SingleWithChildren>,
 ) -> Eval<Money> {
-    let (foreign, credits, children, _) = read_all!(foreign, credits, children, single)?;
-    Ok(foreign + credits + children)
+    let (credits, children, _) = read_all!(credits, children, single)?;
+    Ok(credits + children)
 }
 
 #[rule(
@@ -200,6 +214,7 @@ pub const RULES: &[Rule] = &[
     INCOME_TAX,
     FOREIGN_TAX_CREDIT,
     TAX_BEFORE_CREDITS,
+    SCHEDULE_3_CREDITS,
     TOTAL_NONREFUNDABLE_CREDITS,
     TAX_AFTER_CREDITS,
     TOTAL_OTHER_TAXES,

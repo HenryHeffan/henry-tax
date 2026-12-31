@@ -129,6 +129,7 @@ fn alone(year: u16, status: FilingStatus, wages: i64, kind: Relationship) -> Sce
         .set::<HasDependents>(true)
         .set::<dependents::Complete>(true)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::PaidForCare>(false)
         .set::<facts::MarriedOrRecentlyWidowed>(false)
         .set::<facts::HasUnlistedChild>(false)
         .set::<facts::LostChildCredits>(false);

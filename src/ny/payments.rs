@@ -1,6 +1,6 @@
 //! Total New York tax, payments, and the refund or amount owed.
 
-use super::unhandled::{WithheldOn1099s, Yonkers};
+use super::unhandled::{CareCredit, WithheldOn1099s, Yonkers};
 use super::{
     AmountOwed, ChildCredit, EarnedIncomeCredit, EstimatedPayments, Refund, RefundableCredits,
     StateWithheld, TaxAfterCredits, TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax,
@@ -143,6 +143,7 @@ fn total_payments_v2023(
     city_earned_income: In<city::EarnedIncomeCredit>,
     estimated: In<EstimatedPayments>,
     interest: In<WithheldOn1099s>,
+    care: In<CareCredit>,
 ) -> Eval<Money> {
     let before = add_payments(&[
         state.get(),
@@ -155,7 +156,7 @@ fn total_payments_v2023(
         city_earned_income.get(),
         estimated.get(),
     ]);
-    join(before, interest.get()).map(|(total, _)| total)
+    join(before, join(interest.get(), care.get())).map(|(total, _)| total)
 }
 
 #[rule(
@@ -177,6 +178,7 @@ fn total_payments(
     estimated: In<EstimatedPayments>,
     elimination: In<city::TaxEliminationCredit>,
     interest: In<WithheldOn1099s>,
+    care: In<CareCredit>,
 ) -> Eval<Money> {
     let before = add_payments(&[
         state.get(),
@@ -190,7 +192,7 @@ fn total_payments(
         estimated.get(),
         elimination.get(),
     ]);
-    join(before, interest.get()).map(|(total, _)| total)
+    join(before, join(interest.get(), care.get())).map(|(total, _)| total)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form IT-201, lines 77 and 78")]

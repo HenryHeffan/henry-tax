@@ -18,9 +18,9 @@ use super::numbers::{
     RelativeIncomeLimit,
 };
 use super::{
-    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, ChildCredits,
-    ChildCreditsAfterIncome, ChildCreditsAgiLimit, ChildCreditsNotUsed, ChildCreditsReduction,
-    ChildrenForTaxCredit, CreditsAgainstPayrollTax, EarnedIncomeCredit,
+    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, CareCredit,
+    ChildCredits, ChildCreditsAfterIncome, ChildCreditsAgiLimit, ChildCreditsNotUsed,
+    ChildCreditsReduction, ChildrenForTaxCredit, CreditsAgainstPayrollTax, EarnedIncomeCredit,
     EnoughWagesForChildTaxCredit, ExcessSocialSecurityCredit, ForeignTaxCredit, FullChildCredits,
     FullChildTaxCredit, FullCreditForOtherDependents, HasThreeChildrenForTaxCredit,
     MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit, NonrefundableCredits,
@@ -586,10 +586,11 @@ fn child_credits_after_income(
 fn tax_for_child_credits(
     tax: In<TaxBeforeCredits>,
     foreign: In<ForeignTaxCredit>,
+    care: In<CareCredit>,
     others: In<NonrefundableCredits>,
 ) -> Eval<Money> {
-    let (tax, foreign, others) = read_all!(tax, foreign, others)?;
-    Ok((tax - foreign - others).max(Money::ZERO))
+    let (tax, foreign, care, others) = read_all!(tax, foreign, care, others)?;
+    Ok((tax - foreign - care - others).max(Money::ZERO))
 }
 
 #[rule(

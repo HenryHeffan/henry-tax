@@ -230,6 +230,7 @@ fn parent(year: u16, wages: i64, born: &[u16]) -> Scenario {
         .set::<facts::PaidOverHalfOfHome>(true)
         .set::<facts::MarriedOrRecentlyWidowed>(false)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::PaidForCare>(false)
         .set::<facts::HasUnlistedChild>(false)
         .set::<facts::LostChildCredits>(false);
     born.iter()

@@ -29,6 +29,7 @@ fn parents(year: u16, wages: i64) -> Scenario {
         .set::<HasDependents>(true)
         .set::<dependents::Complete>(true)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::PaidForCare>(false)
         .set::<facts::LostChildCredits>(false);
     with_w2(couple, "w1", Money::dollars(wages), Money::ZERO)
 }
@@ -146,7 +147,8 @@ fn what_stops_a_family() {
             unanswered.blocked::<Refund>(),
             [
                 "facts.had_late_number of return/r1",
-                "facts.lost_child_credits of return/r1"
+                "facts.lost_child_credits of return/r1",
+                "facts.paid_for_care of return/r1"
             ]
         );
     }
@@ -158,6 +160,7 @@ fn single_parent(year: u16, status: FilingStatus) -> Scenario {
         .set::<HasDependents>(true)
         .set::<dependents::Complete>(true)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::PaidForCare>(false)
         .set::<facts::LostChildCredits>(false);
     with_child(filer, "d1", born(year - 5, 1, 1))
 }

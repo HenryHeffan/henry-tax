@@ -18,6 +18,7 @@
         "had_marketplace_insurance": false,
         "has_adjustments": false,
         "has_dependents": true,
+        "paid_for_care": false,
         "has_unlisted_child": false,
         "has_foreign_accounts": false,
         "has_other_credits": false,

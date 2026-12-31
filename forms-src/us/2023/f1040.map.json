@@ -57,7 +57,7 @@
     {"label": "18", "fact": "us.tax_before_credits", "field": "topmostSubform[0].Page2[0].f2_04[0]", "format": "dollars"},
     {"label": "More than four dependents", "fact": "us.over_four_dependents", "field": "topmostSubform[0].Page1[0].Dependents_ReadOrder[0].c1_12[0]", "format": "check", "when": true, "box": "1"},
     {"label": "19", "fact": "us.child_credits", "field": "topmostSubform[0].Page2[0].f2_05[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "20", "fact": "us.foreign_tax_credit", "field": "topmostSubform[0].Page2[0].f2_06[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "20", "fact": "us.schedule_3_credits", "field": "topmostSubform[0].Page2[0].f2_06[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "21", "fact": "us.total_nonrefundable_credits", "field": "topmostSubform[0].Page2[0].f2_07[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "22", "fact": "us.tax_after_credits", "field": "topmostSubform[0].Page2[0].f2_08[0]", "format": "dollars"},
     {"label": "23", "fact": "us.total_other_taxes", "field": "topmostSubform[0].Page2[0].f2_09[0]", "format": "dollars", "blank_if_zero": true},

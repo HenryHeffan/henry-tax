@@ -5,7 +5,7 @@ use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, ChildCreditsAfterIncome, EarnedIncomeCredit,
+    CapitalGainsWithoutScheduleD, CareCredit, ChildCreditsAfterIncome, EarnedIncomeCredit,
     EarnedIncomeCreditChildren, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
     IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
     MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends, OtherPayments,
@@ -186,13 +186,24 @@ fn needs_schedule_2(
 )]
 fn needs_schedule_3(
     foreign: In<ForeignTaxCredit>,
+    care: In<CareCredit>,
     credits: In<NonrefundableCredits>,
     payments: In<OtherPayments>,
 ) -> Eval<bool> {
-    let (foreign, credits, payments) = read_all!(foreign, credits, payments)?;
-    Ok([foreign, credits, payments]
+    let (foreign, care, credits, payments) = read_all!(foreign, care, credits, payments)?;
+    Ok([foreign, care, credits, payments]
         .iter()
         .any(|amount| *amount != Money::ZERO))
+}
+
+#[rule(
+    fact = needs::Form2441,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 2441, Purpose of Form",
+)]
+fn needs_form_2441(credit: In<CareCredit>) -> Eval<bool> {
+    Ok(credit.get()? != Money::ZERO)
 }
 
 #[rule(
@@ -386,6 +397,7 @@ pub const RULES: &[Rule] = &[
     NEEDS_SCHEDULE_2,
     NEEDS_SCHEDULE_3,
     NEEDS_SCHEDULE_8812,
+    NEEDS_FORM_2441,
     NEEDS_SCHEDULE_EIC,
     CAN_BE_ON_SCHEDULE_EIC,
     BIRTH_YEAR,

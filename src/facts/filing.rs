@@ -54,8 +54,16 @@ facts! {
         /// in 2025.
         #[ask("Did you pay interest on a loan for a new car, truck or motorcycle that you bought after 2024?")]
         paid_car_loan_interest: bool,
+        /// Whether anyone was paid to look after a dependent, for the credit for that. Only matters with
+        /// dependents.
+        #[ask("Did you pay someone to look after a child under 13, or a dependent who can’t care for themselves, so that you could work or look for work?", "If you file jointly, it only counts if both of you worked, looked for work, studied full-time or were disabled.")]
+        paid_for_care: bool,
+        /// Whether the credit needs more than the main part of its form.
+        // Instructions for Form 2441, Qualifying Person(s), lines 4, 5 and 9b.
+        #[ask("Does any of these apply to the care you paid for?", "Some of it was for your spouse, or for a dependent of 13 or older who can’t dress, wash or feed themselves or needs constant attention. You, or your spouse if you file jointly, were a full-time student during any part of five months, or couldn’t care for yourself. Or you paid this year for care that was given last year.")]
+        has_unusual_care: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, and the earned income credit, because we work those out. Examples are credits for education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children, childcare and other dependents, and the earned income credit, because we work those out. Examples are credits for education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
