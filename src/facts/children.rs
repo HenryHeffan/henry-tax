@@ -53,6 +53,11 @@ facts! {
         /// Whether anything unusual could change who may claim them, or for what.
         #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse, or weren’t a US citizen, US national or US resident. Or their other parent isn’t on this return and lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
         special: bool,
+        /// What was paid to look after them. Only matters for someone who was under 13 for part of the
+        /// year, on a return that says it paid for care.
+        // Form 2441, line 2, column (d); Publication 503, Work-Related Expense Test.
+        #[ask("How much did you pay during the year for someone to look after this child so that you could work?", "Count only care while you worked or looked for work (both of you, if you file jointly). Daycare, preschool, a babysitter, care before or after school and day camp count. Leave out kindergarten and later grades, overnight camp, summer school and tutoring; care on or after their 13th birthday; care given or paid for in another year; meals, clothes and outings that were charged separately; anything you list as a medical cost; what a government agency or an employer paid or will pay back; and anything paid to your spouse, the child’s parent, your dependent, or a child of yours who was under 19 at the end of the year. Enter 0 if there was none.")]
+        care_costs: Money,
         /// A relative's own income. Only matters for someone who isn't a young, student or disabled
         /// child, as do the next four.
         // Publication 501, Gross Income Test.

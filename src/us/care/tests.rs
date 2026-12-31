@@ -1,0 +1,214 @@
+//! Every person and amount here is invented.
+
+use super::*;
+use crate::engine::EntityId;
+use crate::facts::Relationship;
+use crate::facts::{self, dependents};
+use crate::scenario::Scenario;
+use crate::us::tests::{filer, married, with_w2};
+use crate::us::{ChildCredits, Refund, Schedule3Credits, TaxAfterCredits};
+
+const YEARS: [u16; 3] = [2023, 2024, 2025];
+
+/// Someone's child, who lived with them all year, and what looking after them cost.
+fn with_child(scenario: Scenario, name: &str, born: Date, cents: i64) -> Scenario {
+    let about = &format!("dependent/{name}");
+    scenario
+        .add(about)
+        .set_on::<Relationship>(about, Relationship::Son)
+        .set_on::<child::BirthDate>(about, born)
+        .set_on::<child::LivedWithYouAllYear>(about, true)
+        .set_on::<child::Special>(about, false)
+        .set_on::<child::SsnValidForWork>(about, true)
+        .set_on::<child::CareCosts>(about, Money::cents(cents))
+}
+
+fn paid(scenario: Scenario, employee: bool) -> Scenario {
+    let about = "care_providers/c1";
+    scenario
+        .set::<HasDependents>(true)
+        .set::<dependents::Complete>(true)
+        .set::<facts::HadLateNumber>(false)
+        .set::<facts::LostChildCredits>(false)
+        .set::<facts::HasUnlistedChild>(false)
+        .set::<facts::PaidOverHalfOfHome>(false)
+        .set::<PaidForCare>(true)
+        .set::<HasUnusualCare>(false)
+        .set::<care_providers::Complete>(true)
+        .add(about)
+        .set_on::<care_providers::Owner>(about, EntityId::new("p1").unwrap())
+        .set_on::<care_providers::Amount>(about, Money::dollars(9_000))
+        .set_on::<care_providers::Employee>(about, employee)
+}
+
+/// A couple who each have a job.
+fn couple(year: u16, first: i64, second: i64) -> Scenario {
+    let one = with_w2(
+        married(filer(year)),
+        "w1",
+        Money::dollars(first),
+        Money::ZERO,
+    );
+    let two = with_w2(one, "w2", Money::dollars(second), Money::ZERO)
+        .set_on::<w2s::Owner>("w2s/w2", EntityId::new("p2").unwrap());
+    paid(two, false)
+}
+
+fn young(year: u16) -> Date {
+    Date::new(year - 4, 6, 1).unwrap()
+}
+
+#[test]
+fn one_child_and_two_have_different_limits() {
+    for year in YEARS {
+        for (cents, counted) in [(299_949, 2_999), (300_000, 3_000), (300_100, 3_000)] {
+            let one = with_child(couple(year, 60_000, 60_000), "d1", young(year), cents);
+            assert_eq!(one.eval::<LimitedCareCosts>(), Ok(Money::dollars(counted)));
+        }
+        // The other child raises the limit without costing anything.
+        for (cost, counted) in [(5_999, 5_999), (6_000, 6_000), (6_001, 6_000)] {
+            let one = with_child(couple(year, 60_000, 60_000), "d1", young(year), cost * 100);
+            let two = with_child(one, "d2", young(year), 0);
+            assert_eq!(two.eval::<LimitedCareCosts>(), Ok(Money::dollars(counted)));
+            assert_eq!(
+                two.eval::<CareCredit>(),
+                Ok((Money::dollars(counted) * Rate::billionths(200_000_000))
+                    .round(DOLLAR, Rounding::HalfUp))
+            );
+        }
+    }
+}
+
+#[test]
+fn care_counts_until_the_13th_birthday() {
+    for year in YEARS {
+        for (month, day, counts) in [(1, 1, false), (1, 2, true), (12, 31, true)] {
+            let born = Date::new(year - 13, month, day).unwrap();
+            let family = with_child(couple(year, 60_000, 60_000), "d1", born, 100_000);
+            assert_eq!(
+                family.eval_on::<dependent::CanBeInCare>("dependent/d1"),
+                Ok(counts)
+            );
+            let costs = if counts { 1_000 } else { 0 };
+            assert_eq!(family.eval::<CareCosts>(), Ok(Money::dollars(costs)));
+            assert_eq!(family.blocked::<Refund>(), Vec::<String>::new());
+        }
+    }
+}
+
+#[test]
+fn the_lower_earner_limits_the_costs() {
+    for (second, counted) in [(0, 0), (2_999, 2_999), (3_000, 3_000), (3_001, 3_000)] {
+        let family = with_child(couple(2025, 80_000, second), "d1", young(2025), 500_000);
+        assert_eq!(
+            family.eval::<CareCostsThatCount>(),
+            Ok(Money::dollars(counted))
+        );
+        assert_eq!(
+            family.eval_on::<person::OtherEarnedIncomeForCare>("person/p1"),
+            Ok(Money::dollars(second))
+        );
+    }
+    // Someone alone has only their own pay, which goes on both lines.
+    let alone = with_w2(filer(2025), "w1", Money::dollars(50_000), Money::ZERO)
+        .set::<FilingStatus>(FilingStatus::Single);
+    let alone = with_child(paid(alone, false), "d1", young(2025), 500_000);
+    assert_eq!(
+        alone.eval_on::<person::OtherEarnedIncomeForCare>("person/p1"),
+        Ok(Money::dollars(50_000))
+    );
+    assert_eq!(
+        alone.eval::<CareCostsThatCount>(),
+        Ok(Money::dollars(3_000))
+    );
+}
+
+#[test]
+fn the_share_falls_with_income() {
+    for year in YEARS {
+        for (agi, percent) in [
+            (0, 35),
+            (15_000, 35),
+            (15_001, 34),
+            (17_000, 34),
+            (17_001, 33),
+            (41_000, 22),
+            (41_001, 21),
+            (43_000, 21),
+            (43_001, 20),
+            (500_000, 20),
+        ] {
+            let scenario = Scenario::new(year).set::<Agi>(Money::dollars(agi));
+            assert_eq!(scenario.eval::<CareCreditPercent>(), Ok(percent), "{agi}");
+        }
+        let cent_over = Scenario::new(year).set::<Agi>(Money::cents(1_500_001));
+        assert_eq!(cent_over.eval::<CareCreditPercent>(), Ok(34));
+    }
+}
+
+#[test]
+fn it_only_lowers_tax_and_comes_before_the_child_tax_credit() {
+    let family = with_child(couple(2025, 80_000, 40_000), "d1", young(2025), 500_000);
+    assert_eq!(family.eval::<CareCredit>(), Ok(Money::dollars(600)));
+    assert_eq!(family.eval::<ChildCredits>(), Ok(Money::dollars(2_200)));
+    let before = family.eval::<TaxBeforeCredits>().unwrap();
+    assert_eq!(
+        family.eval::<TaxAfterCredits>(),
+        Ok(before - Money::dollars(2_800))
+    );
+    // With this little tax, all of it goes to this credit, and none is left for the other.
+    let family = with_child(couple(2025, 24_000, 10_000), "d1", young(2025), 500_000);
+    let tax = family.eval::<TaxBeforeCredits>().unwrap();
+    assert!(tax > Money::ZERO && tax < Money::dollars(750));
+    assert_eq!(family.eval::<CareCredit>(), Ok(tax));
+    assert_eq!(family.eval::<Schedule3Credits>(), Ok(tax));
+    assert_eq!(family.eval::<ChildCredits>(), Ok(Money::ZERO));
+}
+
+#[test]
+fn what_stops_it() {
+    for year in YEARS {
+        let family = || with_child(couple(year, 60_000, 60_000), "d1", young(year), 100_000);
+        assert_eq!(family().blocked::<Refund>(), Vec::<String>::new());
+        let gap = ["unsupported us.unhandled.unusual_care of return/r1"];
+        assert_eq!(
+            family().set::<HasUnusualCare>(true).blocked::<Refund>(),
+            gap
+        );
+        let nanny = family().set_on::<care_providers::Employee>("care_providers/c1", true);
+        assert_eq!(nanny.blocked::<Refund>(), gap);
+        assert_eq!(
+            family().set::<PaidForCare>(false).eval::<CareCredit>(),
+            Ok(Money::ZERO)
+        );
+    }
+}
+
+#[test]
+fn the_costs_must_have_been_paid_to_someone() {
+    let gap = ["unsupported us.unhandled.unmatched_care of return/r1"];
+    let family = || couple(2025, 60_000, 60_000);
+    // The provider got 9,000.
+    for (cents, stops) in [(899_900, false), (900_000, false), (900_001, true)] {
+        let family = with_child(family(), "d1", young(2025), cents);
+        let blocked = family.blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] });
+    }
+    let one = with_child(family(), "d1", young(2025), 500_000);
+    let two = with_child(one, "d2", young(2025), 400_100);
+    assert_eq!(two.blocked::<Refund>(), gap);
+    let unpaid = with_child(family(), "d1", young(2025), 100)
+        .set_on::<care_providers::Amount>("care_providers/c1", Money::ZERO);
+    assert_eq!(unpaid.blocked::<Refund>(), gap);
+}
+
+#[test]
+fn nobody_without_dependents_is_asked() {
+    let alone = with_w2(filer(2025), "w1", Money::dollars(50_000), Money::ZERO)
+        .set::<FilingStatus>(FilingStatus::Single)
+        .set::<HasDependents>(false);
+    assert_eq!(alone.blocked::<CareCredit>(), Vec::<String>::new());
+    let unanswered = paid(alone, false);
+    let unanswered = with_child(unanswered, "d1", young(2025), 0);
+    assert_eq!(unanswered.eval::<CareCredit>(), Ok(Money::ZERO));
+}

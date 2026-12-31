@@ -47,6 +47,9 @@ pub struct Records {
     pub having: Option<Having>,
     /// How many records one copy of the form has.
     pub per_copy: usize,
+    /// Start at the first record, whatever the lists before it took, because it has places of its own.
+    #[serde(default)]
+    pub own_records: bool,
     /// Only fill in one copy. The user adds the rest, as `by_hand` says.
     #[serde(default)]
     pub rest_by_hand: bool,
@@ -128,6 +131,9 @@ pub struct Line {
     /// With `and`: it is the last name after a first name, so no comma, and nobody lacks one.
     #[serde(default)]
     pub full_name: bool,
+    /// With `and`: it goes on a second line. Only for a field that is tall enough.
+    #[serde(default)]
+    pub below: bool,
     /// For `amounts`: what each one is called on the form. The line's own fact isn't among them.
     #[serde(default)]
     pub parts: Vec<Part>,

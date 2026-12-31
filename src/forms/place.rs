@@ -69,9 +69,11 @@ impl FormMap {
         for line in self.lines.iter().filter(|line| !line.each_copy) {
             placed.line(filer, line, 0);
         }
-        let mut taken = 0;
+        let (mut taken, mut last) = (0, 0);
         for records in &self.records {
-            taken = placed.records(filer, records, taken);
+            let first = if records.own_records { 0 } else { last };
+            last = placed.records(filer, records, first);
+            taken = taken.max(last);
         }
         let by_hand = self.by_hand.iter();
         let by_hand =
@@ -314,7 +316,11 @@ impl Placed {
                 self.detail(filer, and, subject, line.optional && !line.full_name)
             && let Value::Text(text) = value
         {
-            let between = if line.full_name { " " } else { ", " };
+            let between = match (line.full_name, line.below) {
+                (true, _) => " ",
+                (_, true) => "\n",
+                _ => ", ",
+            };
             *text = format!("{}{between}{}", text.trim(), and.trim());
         }
     }
@@ -647,7 +653,14 @@ impl Line {
                 "`{text}` is longer than the {longest} characters that fit, so shorten it"
             ));
         }
-        to_latin_1(&text).map_err(|error| format!("`{text}`: {error}, so type it another way"))?;
+        // The only line break that can be here is the one that `below` asks for.
+        let letters = if self.below {
+            text.replacen('\n', " ", 1)
+        } else {
+            text.clone()
+        };
+        to_latin_1(&letters)
+            .map_err(|error| format!("`{text}`: {error}, so type it another way"))?;
         // A box that is blank on the paper is blank here.
         Ok((!text.is_empty()).then_some(match self.spacing {
             Some(apart) => Put::Spaced { text, apart },

@@ -6,6 +6,7 @@
 
 mod adjustments;
 mod benefits;
+mod care;
 mod children;
 mod deductions;
 mod detect;
@@ -24,7 +25,7 @@ mod tax;
 mod temporary;
 
 use crate::engine::{Date, Dependent, Module, Money, Person, Rate, Return, facts};
-use crate::facts::{CarLoans, DividendForms, InterestForms, W2s};
+use crate::facts::{CarLoans, CareProviders, DividendForms, InterestForms, W2s};
 
 facts! {
     us, scope = Return {
@@ -208,6 +209,26 @@ facts! {
         nonrefundable_credits: Money,
         /// The credit for foreign tax on dividends.
         foreign_tax_credit: Money,
+        /// How many children were young enough for the credit for childcare.
+        children_in_care: u32,
+        /// What was paid for their care.
+        care_costs: Money,
+        /// The same, up to the most that counts.
+        limited_care_costs: Money,
+        /// What everyone on the return earned.
+        earned_income_for_care: Money,
+        /// The costs that count, which can't be more than either spouse earned.
+        care_costs_that_count: Money,
+        /// The share of them that is a credit, in percent.
+        care_credit_percent: u32,
+        /// The credit before looking at the tax.
+        care_credit_before_limit: Money,
+        /// The tax that it can lower.
+        tax_for_care_credit: Money,
+        /// The credit for childcare.
+        care_credit: Money,
+        /// The credits on Schedule 3 that can only lower the tax to zero.
+        schedule_3_credits: Money,
         /// Income that counts for alternative minimum tax.
         minimum_tax_income: Money,
         /// The minimum tax before the regular tax is taken off.
@@ -397,6 +418,10 @@ facts! {
         unusual_hsa: bool,
         /// Whether more went in than the limit.
         excess_hsa: bool,
+        /// What they earned, which limits the credit for childcare.
+        earned_income_for_care: Money,
+        /// What their spouse earned, or they did if they don't file jointly.
+        other_earned_income_for_care: Money,
         /// Whether they have a retirement plan at work.
         has_work_plan: bool,
         /// What they put into traditional IRAs.
@@ -464,6 +489,12 @@ facts! {
         counts_for_earned_income_credit: bool,
         /// Whether Schedule EIC can list them. It has room for the first three who can be.
         can_be_on_schedule_eic: bool,
+        /// Whether they were under 13 for part of the year, so that paying for their care can count.
+        can_be_in_care: bool,
+        /// What was paid for their care.
+        care_costs: Money,
+        /// The same, in whole dollars.
+        care_costs_shown: Money,
         /// The year they were born.
         birth_year: u32,
         /// The months they lived with the filer in the US.
@@ -491,6 +522,8 @@ facts! {
         schedule_3: bool,
         /// Credits for children.
         schedule_8812: bool,
+        /// The credit for childcare.
+        form_2441: bool,
         /// The children for the earned income credit.
         schedule_eic: bool,
         /// Interest and dividends.
@@ -536,7 +569,18 @@ facts! {
 }
 
 facts! {
+    us.care_provider, scope = CareProviders {
+        /// What they were paid, in whole dollars.
+        amount_shown: Money,
+    }
+}
+
+facts! {
     us.found, scope = Return {
+        /// Whether childcare costs need more than we can do.
+        unusual_care: bool,
+        /// Whether childcare cost more than the people who gave it were paid.
+        unmatched_care: bool,
         /// Whether some unemployment compensation may not be taxable.
         unusual_unemployment: bool,
         /// Whether a health savings account needs more than we can do.
@@ -623,6 +667,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
+        /// Childcare costs that need more than we can do.
+        unusual_care: bool,
+        /// Childcare that cost more than the people who gave it were paid.
+        unmatched_care: bool,
         /// Digital assets that someone got or disposed of.
         digital_assets: bool,
         /// Estimated payments that need a former spouse's number, or a statement about a former name.
@@ -719,6 +767,7 @@ pub const MODULE: Module = Module {
         interest_form::FACTS,
         dividend_form::FACTS,
         car_loan::FACTS,
+        care_provider::FACTS,
         person::FACTS,
         dependent::FACTS,
         w2::FACTS,
@@ -728,6 +777,7 @@ pub const MODULE: Module = Module {
     rules: &[
         income::RULES,
         hsa::RULES,
+        care::RULES,
         ira::RULES,
         adjustments::RULES,
         benefits::RULES,

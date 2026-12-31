@@ -109,6 +109,34 @@
     "source": "Instructions for Form 1040 (2025), Who Qualifies as Your Dependent, Step 4",
     "value": 5200
   },
+  "first_birth_year_turning_13": {
+    "source": "Instructions for Form 2441 (2025), Qualifying Person(s), item 1",
+    "value": 2012
+  },
+  "care_costs_most_for_one": {
+    "source": "Form 2441 (2025), line 3",
+    "value": 3000
+  },
+  "care_costs_most": {
+    "source": "Form 2441 (2025), line 3",
+    "value": 6000
+  },
+  "care_credit_highest_percent": {
+    "source": "Form 2441 (2025), line 8",
+    "value": 35
+  },
+  "care_credit_lowest_percent": {
+    "source": "Form 2441 (2025), line 8",
+    "value": 20
+  },
+  "care_credit_percent_falls_from": {
+    "source": "Form 2441 (2025), line 8",
+    "value": 15000
+  },
+  "care_credit_income_step": {
+    "source": "Form 2441 (2025), line 8",
+    "value": 2000
+  },
   "born_before_for_65": {
     "source": "Instructions for Form 1040 (2025), line 12, Standard Deduction Chart",
     "note": "A birthday on January 1 of this year still counts.",

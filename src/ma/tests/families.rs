@@ -34,6 +34,7 @@ fn family(year: u16, status: FilingStatus, wages: i64, children: u16) -> Scenari
         .set::<facts::HasDependents>(children > 0)
         .set::<facts::HasUnlistedChild>(false)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::PaidForCare>(false)
         .set::<facts::LostChildCredits>(false)
         .set::<dependents::Complete>(true);
     (0..children).fold(listed, |scenario, n| {

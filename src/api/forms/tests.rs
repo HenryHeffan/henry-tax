@@ -18,11 +18,11 @@ macro_rules! blanks {
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
     "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
-    "us/2023/f8960" "us/2023/f8889" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
+    "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
+    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
-    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
     "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
@@ -1316,6 +1316,96 @@ fn each_spouse_has_their_own_form_8889() {
         // Lines 2, 3, 5 to 9, 12, 13, 14a and 16.
         let fields = [3, 4, 6, 7, 8, 9, 10, 13, 14, 15, 19];
         assert_eq!(fields.map(|field| at(&format!("f1_{field}[0]"))), rows);
+    }
+}
+
+#[test]
+fn form_2441_shows_who_was_paid_and_for_whom() {
+    for (year, case) in [
+        (
+            2024,
+            include_str!("../../../cases/us-2024-couple-childcare-child-turns-13.json"),
+        ),
+        (
+            2025,
+            include_str!("../../../cases/us-2025-couple-childcare-two-children.json"),
+        ),
+    ] {
+        let saved = with_details(case);
+        let case: Reply = serde_json::from_str(case).unwrap();
+        let expected = |fact: &str| {
+            let expected = case["expect"].as_array().unwrap();
+            let found = expected.iter().find(|line| line["fact"] == fact).unwrap();
+            let value = found["value"].to_string();
+            value.trim_matches('"').trim_end_matches(".00").to_owned()
+        };
+        let path = format!("us/{year}/f2441");
+        // Line 3 is the first field after the table for line 2.
+        let first = if year == 2024 { 30 } else { 27 };
+        let page_1 = |fields: &[String]| {
+            let names: Vec<_> = fields
+                .iter()
+                .map(|field| format!("topmostSubform[0].Page1[0].{field}[0]"))
+                .collect();
+            let names: Vec<_> = names.iter().map(String::as_str).collect();
+            texts(&saved, &path, &names)
+        };
+        let lines: Vec<_> = (first..first + 11).map(|n| format!("f1_{n}")).collect();
+        let credit = expected("us.care_credit_before_limit");
+        assert_eq!(
+            page_1(&lines),
+            [
+                expected("us.limited_care_costs"),
+                expected("us.person.earned_income_for_care"),
+                expected("us.person.other_earned_income_for_care"),
+                expected("us.care_costs_that_count"),
+                expected("us.agi"),
+                expected("us.care_credit_percent"),
+                credit.clone(),
+                "0".to_owned(),
+                credit,
+                expected("us.tax_for_care_credit"),
+                expected("us.care_credit"),
+            ]
+        );
+        // The first child is on the first row, whoever was paid. The costs are in the row's last field.
+        let row = |number: usize| {
+            let last = first - 13 + 4 * number;
+            page_1(&[format!("Table_Line2[0].Row{number}[0].f1_{last}")]).remove(0)
+        };
+        let costs: Vec<_> = case["expect"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|line| line["fact"] == "us.dependent.care_costs_shown")
+            .map(|line| {
+                line["value"]
+                    .as_str()
+                    .unwrap()
+                    .trim_end_matches(".00")
+                    .to_owned()
+            })
+            .collect();
+        assert_eq!([row(1), row(2), row(3)], [&costs[0], &costs[1], ""]);
+        // The street is above the rest of the address, in one field or two.
+        let address = "PartITable[0].BodyRow1[0].ColB[0].f1_4";
+        let provider = &case["household"]["care_providers"]["items"][0];
+        let (street, city) = (provider["street"].as_str(), provider["city"].as_str());
+        let (street, city) = (street.unwrap(), city.unwrap());
+        let shown = if year == 2024 {
+            street.to_owned()
+        } else {
+            format!("{street}\n{city}")
+        };
+        assert_eq!(page_1(&[address.to_owned()]), [shown]);
+        // "No" to a household employee, and no mark for "Yes".
+        let row = "PartITable[0].BodyRow1[0].ColD[0].c1_4";
+        let boxes = [format!("{row}[0]"), format!("{row}[1]")]
+            .map(|field| format!("topmostSubform[0].Page1[0].{field}"));
+        assert_eq!(
+            texts(&saved, &path, &boxes.each_ref().map(String::as_str)),
+            ["", "X 2"]
+        );
     }
 }
 

@@ -403,5 +403,20 @@
     "path": "us/2025/f8889",
     "source": "https://www.irs.gov/pub/irs-prior/f8889--2025.pdf",
     "sha256": "15ed4587f75bec57b0b343dfd001b4016f09698af970afee633ca1a364d5f49f"
+  },
+  {
+    "path": "us/2023/f2441",
+    "source": "https://www.irs.gov/pub/irs-prior/f2441--2023.pdf",
+    "sha256": "b21920201d629a185ef445aea7606b1d2ab476d6326043c7329cfde7e9262340"
+  },
+  {
+    "path": "us/2024/f2441",
+    "source": "https://www.irs.gov/pub/irs-prior/f2441--2024.pdf",
+    "sha256": "aaaf70baeb4b9ba3443b482dc69df96de510f05a951fc0b8c654feb6d35f4df7"
+  },
+  {
+    "path": "us/2025/f2441",
+    "source": "https://www.irs.gov/pub/irs-prior/f2441--2025.pdf",
+    "sha256": "6c3c2d19163fa4c4de829abf9a89b43f08b4f4f3cb169740fc7da43e914269ce"
   }
 ]

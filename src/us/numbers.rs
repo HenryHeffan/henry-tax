@@ -67,6 +67,20 @@ params! {
         hsa_even_share: Rate,
         /// A relative with this much income or more can't be a dependent.
         relative_income_limit: Money,
+        /// Children born after January 1 of this year were under 13 for at least part of the year.
+        first_birth_year_turning_13: u32,
+        /// The most childcare costs that count for one child.
+        care_costs_most_for_one: Money,
+        /// The most that count for two or more.
+        care_costs_most: Money,
+        /// The share of childcare costs that is a credit, at the lowest incomes.
+        care_credit_highest_percent: u32,
+        /// The same, at the highest incomes.
+        care_credit_lowest_percent: u32,
+        /// The share falls when income is over this.
+        care_credit_percent_falls_from: Money,
+        /// It falls by one percent for each of these.
+        care_credit_income_step: Money,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

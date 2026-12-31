@@ -1,4 +1,5 @@
 // A list of forms, such as W-2s, with the boxes and rows of each.
+import { useEffect, useRef } from "react";
 import type { AnswerFact, Description, FactDescription, ListDescription } from "./engine/generated/types";
 import { Question, placeOf } from "./Question";
 import {
@@ -183,7 +184,7 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
-const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home"]);
+const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home"]);
 
 /** What is only asked about someone’s own child. */
 const ABOUT_A_CHILD: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.lived_with_you_all_year", "facts.dependent.special"]);
@@ -206,6 +207,11 @@ const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
   const { description, saved, onChange, needed } = shared;
+  // Someone who clears a box to type again must not lose the box before the engine has caught up.
+  const answered = useRef(new Set<string>());
+  useEffect(() => {
+    for (const fact of IF_NEEDED) if (item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined) answered.current.add(fact);
+  });
   const wanted = (fact: string) => {
     if (ASKED_LATER.has(fact)) return false;
     // Nothing else about a loan matters unless its interest can be deducted.
@@ -215,7 +221,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
       return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     }
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
-    if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
+    if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined || answered.current.has(fact);
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;
     if (IF_WITHHELD.has(fact)) {
       const filled = item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
@@ -239,7 +245,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
       {/* With one person, whose form it is has only one answer. */}
       {owner && (people.length > 1 || item[owner.name] === undefined) && (
         <fieldset className="question owner" id={placeOf(owner.fact, of)} tabIndex={-1} data-fact={owner.fact} data-of={of}>
-          <legend>Whose is it?</legend>
+          <legend>{list.list === "care_providers" ? "Who paid them (either of you, if both did)?" : "Whose is it?"}</legend>
           <div className="choices side-by-side">
             {people.map((id) => (
               <label key={id}>

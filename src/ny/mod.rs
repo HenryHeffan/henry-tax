@@ -319,6 +319,8 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
+        /// Whether something was paid for childcare, for which the state has its own credit.
+        care_credit: bool,
         /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
         /// From 2025.
         noncitizen_child: bool,
@@ -353,6 +355,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
+        /// The state's own credit for childcare.
+        care_credit: bool,
         /// A child who may be of the wrong nationality for the child credit. From 2025.
         noncitizen_child: bool,
         /// A federal credit for children that came to nothing. Until 2024.
