@@ -118,7 +118,7 @@ fn savings_for_credit(
     Ok(ira + deferrals)
 }
 
-// Both spouses' withdrawals go in both columns.
+// Both spouses' withdrawals go in both columns. The return's own 1099-Rs only have some of them.
 #[rule(
     fact = SavingsWithdrawals,
     scope = Return,
@@ -143,12 +143,21 @@ fn savings_withdrawals(
     cite = "Instructions for Form 8880, line 4, Exception",
 )]
 fn unusual_savings_withdrawals(
+    most: Param<SavingsCreditMost>,
     withdrawn: In<SavingsWithdrawals>,
     status: In<FilingStatus>,
+    people: List<Person, person::SavingsForCredit>,
     jointly: In<FiledJointlyWhenWithdrawn>,
 ) -> Eval<bool> {
-    let (withdrawn, status) = read_all!(withdrawn, status)?;
+    let (most, withdrawn, status) = read_all!(most, withdrawn, status)?;
     if withdrawn == Money::ZERO || status != FilingStatus::MarriedJoint {
+        return Ok(false);
+    }
+    // It doesn't matter whose they were if everyone who saved has the most that counts left.
+    let matters = people.any(person::SavingsForCredit, |saved| {
+        saved != Money::ZERO && saved - withdrawn < most
+    })?;
+    if !matters {
         return Ok(false);
     }
     Ok(!jointly.get()?)

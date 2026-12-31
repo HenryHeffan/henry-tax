@@ -15,6 +15,8 @@ Add something when you find it, and remove it in the same change that finishes i
 2. **HSAs, the rest.** We stop when the high-deductible plan wasn't the same all year, when money was spent on anything but medical care, when more went in than the limit, and for money moved from an IRA, Archer MSAs, inherited HSAs and anything left over from another year. Someone who turns 55 on January 1 stops too, because the IRS doesn't say how old they are.
 3. **IRA contributions, the rest.** We stop for Social Security benefits in the same year (only a plan at work makes that hard), a spouse with both a traditional and a Roth IRA, a couple whose pay is under both their limits, too much put in, and money taken out in a year when some can't be deducted. We also stop for someone who turns 50 on January 1, even if it wouldn't matter, because the IRS doesn't say how old they are. We name Form 8606 but don't fill it in. For 2023, the IRS's form instructions and Publication 590-A round one rate differently, and we follow the instructions.
 
+4. **Roth IRAs, the income limits.** Someone whose income is too high for a Roth IRA owes a tax on what they put in (Form 5329). We know the amount now, but only check it against the yearly limit and their pay. The question about other taxes mentions it.
+
 ## Massachusetts
 
 - With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
@@ -42,7 +44,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Small things
 
-- The credit for saving for retirement (Form 8880) stops when a couple took money out in a year when they didn't file jointly, and leaves out ABLE accounts and after-tax contributions. Publication 590-A says that it never changes the refundable part of the child tax credit, but Schedule 8812's Credit Limit Worksheet A takes it off first, which does. We follow the worksheet.
+- The credit for saving for retirement (Form 8880) stops when a couple took money out in a year when they didn't file jointly, and leaves out ABLE accounts and after-tax contributions.
 - On Form 1040 for 2023 and 2024, someone who can't get the earned income credit because of their number, or because they are someone else's qualifying child, should write "No" beside line 27. It changes no tax.
 - When no child has a valid number, Schedule EIC lists up to three of them. Its instructions only ask for the first.
 - A parent whose Social Security number or ITIN came after the return was due can't get the credits for children. The return stops, but it could leave them out instead.

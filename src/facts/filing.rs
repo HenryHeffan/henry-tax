@@ -74,13 +74,13 @@ facts! {
         /// What everyone on the return took out of retirement accounts lately. Only matters for the
         /// credit for saving.
         // Form 8880, line 4, and its instructions.
-        #[ask("How much did you take out of retirement accounts, from two years before this tax year until this return is due?", "For a 2025 return, that is from January 1, 2023, until the day in 2026 when it is due, including any extension. Add up withdrawals from IRAs (Roth too), 401(k)s and other plans at work, and ABLE accounts, even if they weren’t taxed. If you file jointly, count both of you. Leave out money moved to another retirement account, loans from a plan, money put in by mistake or taken back in time, military pensions, dividends from an employer’s stock plan, and an IRA inherited from anyone but a spouse. Enter 0 if there was none.")]
+        #[ask("How much did you take out of retirement accounts, from two years before this tax year until this return is due?", "For a 2025 return, that is from January 1, 2023, until the day in 2026 when it is due, including any extension. Add up everything paid to you from IRAs (Roth too), 401(k)s, pensions and other plans at work, and ABLE accounts, even if it wasn’t taxed. Monthly pension payments count, and so does what is on this year’s 1099-Rs. If you file jointly, count both of you. Leave out money moved to another retirement account, loans from a plan, a 457(b) plan of an employer that isn’t a government, money put in by mistake or taken back in time, military pensions, dividends from an employer’s stock plan, and an IRA inherited from anyone but a spouse. Enter 0 if there was none.")]
         savings_withdrawals: Money,
         /// Whether spouses filed jointly in each of those years. Only matters if they took some out.
         #[ask("Did you two file jointly for every year in which either of you took that money out?", "For money taken out after this tax year ended, say yes if you expect to file jointly for that year too.")]
         filed_jointly_when_withdrawn: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, and the earned income credit, and the credit for saving for retirement in an IRA or a plan at work, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, money put into an ABLE account, after-tax money put into a plan at work (not Roth), being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, the earned income credit, and the credit for saving for retirement in an IRA or a plan at work, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, money put into an ABLE account, after-tax money that you chose to put into a plan at work (not Roth), being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
@@ -188,8 +188,8 @@ facts! {
         /// What they put into traditional IRAs for the year.
         #[ask("How much did you put into traditional IRAs for this year?", "Include money that went in after the year ended, by the April due date, if you told the IRA that it was for this year. Leave out money for the year before, money you took back in time, Roth IRAs, and money moved from another plan. Enter 0 if you put in nothing.")]
         ira_contributions: Money,
-        /// What they put into Roth IRAs for the year. Only matters beside a traditional one, or for the
-        /// credit for saving.
+        /// What they put into Roth IRAs for the year. It shares a limit with traditional ones, and can
+        /// give the credit for saving.
         #[ask("How much did you put into Roth IRAs for this year?", "One yearly limit covers both kinds. Leave out money that you converted, moved from another account, or took back in time. Enter 0 if you put in nothing.")]
         roth_ira_contributions: Money,
         /// Whether they were a student, who can't have the credit for saving. Only matters if they

@@ -576,7 +576,9 @@ fn child_credits_after_income(
     Ok((full - reduction).max(Money::ZERO))
 }
 
-// Worksheet B is only for credits that stop the return.
+// Worksheet B is only for credits that stop the return. Publication 590-A says that the credit for saving
+// doesn't change the refundable part of these credits, but it does: section 24(d)(1)(B) counts all of them
+// together, as this worksheet does.
 #[rule(
     fact = TaxForChildCredits,
     scope = Return,

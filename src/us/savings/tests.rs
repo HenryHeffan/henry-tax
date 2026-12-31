@@ -177,6 +177,7 @@ fn a_couple_must_have_filed_jointly_when_they_took_money_out() {
         .set_on::<w2s::Owner>("w2s/w2", EntityId::new("p2").unwrap());
     let couple = plain(with_code(couple, "c1", W2Code::D, Money::dollars(1_500)));
     assert!(couple.blocked::<Refund>().is_empty());
+    // They saved 1,500, so any withdrawal matters. With 2,001, only more than 1 would.
     let couple = couple.set::<facts::SavingsWithdrawals>(Money::dollars(1));
     assert_eq!(
         couple.blocked::<Refund>(),
@@ -189,4 +190,19 @@ fn a_couple_must_have_filed_jointly_when_they_took_money_out() {
     );
     let jointly = couple.set::<FiledJointlyWhenWithdrawn>(true);
     assert!(jointly.blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn it_only_matters_who_took_money_out_if_less_than_the_most_is_left() {
+    for (saved, withdrawn, asked) in [(300_000, 1_000, false), (300_000, 1_001, true)] {
+        let couple = with_w2(
+            married(filer(2025)),
+            "w1",
+            Money::dollars(50_000),
+            Money::ZERO,
+        );
+        let couple = plain(with_code(couple, "c1", W2Code::D, Money::cents(saved)))
+            .set::<facts::SavingsWithdrawals>(Money::dollars(withdrawn));
+        assert_eq!(couple.blocked::<Refund>().is_empty(), !asked, "{withdrawn}");
+    }
 }

@@ -50,11 +50,17 @@ fn nobody_else_is_asked_more() {
     let yes = with_w2(filer(2025), "w1", whole(60_000), Money::ZERO).set::<PutMoneyInIra>(true);
     assert_eq!(
         yes.blocked::<IraDeduction>(),
-        ["facts.person.ira_contributions of person/p1"]
+        [
+            "facts.person.ira_contributions of person/p1",
+            "facts.person.roth_ira_contributions of person/p1"
+        ]
     );
-    // Someone who put in nothing isn't asked about a Roth IRA.
-    let nothing = yes.set::<facts_person::IraContributions>(Money::ZERO);
-    assert_eq!(dollars::<IraDeduction>(&nothing), Money::ZERO);
+    // It could all be in a Roth IRA, which has the same limit.
+    let roth = yes.set::<facts_person::IraContributions>(Money::ZERO);
+    assert_eq!(
+        roth.blocked::<IraDeduction>(),
+        ["facts.person.roth_ira_contributions of person/p1"]
+    );
 }
 
 #[test]
@@ -145,6 +151,35 @@ fn the_higher_earner_can_only_use_their_own_pay() {
     // The one who earned less can use the other's.
     let scenario = couple(3_000, 12_000, (8_000, 7_000));
     assert_eq!(dollars::<IraDeduction>(&scenario), whole(15_000));
+}
+
+#[test]
+fn too_much_in_a_roth_ira_stops_too() {
+    let roth = |wages, amount| saver(2025, wages, false, 0).set::<RothIraContributions>(amount);
+    for (wages, cents, stops) in [
+        (60_000, 700_000, false),
+        (60_000, 700_001, true),
+        (3_000, 300_000, false),
+        (3_000, 300_001, true),
+    ] {
+        let found = roth(wages, Money::cents(cents)).blocked::<IraDeduction>();
+        assert_eq!(
+            found,
+            if stops { stop("excess_ira") } else { vec![] },
+            "{cents}"
+        );
+    }
+    // One spouse's pay can be enough for both, but not twice.
+    for (wages, stops) in [(14_000, false), (13_999, true)] {
+        let couple = put_in(married(roth(wages, whole(7_000))), TWO, 0)
+            .set_on::<RothIraContributions>(TWO, whole(7_000));
+        let found = couple.blocked::<IraDeduction>();
+        assert_eq!(
+            found,
+            if stops { stop("excess_ira") } else { vec![] },
+            "{wages}"
+        );
+    }
 }
 
 /// The most that this person can deduct at each income.
