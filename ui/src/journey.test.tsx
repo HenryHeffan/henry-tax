@@ -218,6 +218,13 @@ test("a Roth IRA only matters beside a traditional one", async () => {
   await waitFor(() => expect(roth()).not.toBeNull());
 });
 
+test("the IRA screen says what can't be deducted", async () => {
+  const user = await open(2025);
+  await fillIn(user, read("us-ny-2025-ira-and-student-loan-both-reduced"));
+  await go(user, "Money you put into IRAs");
+  await waitFor(() => expect(document.querySelector('[data-ira="p1"]')?.textContent).toMatch(/we deduct \$750\b.*other \$3,551\b/));
+});
+
 test("tips and overtime are asked about on each W-2, and only what someone had", async () => {
   const user = await open(2025);
   await go(user, "Your forms");

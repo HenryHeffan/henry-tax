@@ -39,7 +39,7 @@ facts! {
         #[ask("Do you want to deduct anything else that adjusts income?", "Examples are HSA contributions, teacher expenses, or unemployment from an earlier year that you paid back. IRA contributions, student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
         has_adjustments: bool,
         /// Whether anyone put money into a traditional IRA for the year.
-        #[ask("Did you put money into a traditional IRA for this year?", "It counts if you did it by the April due date of this return and told the IRA that it was for this year. A Roth IRA, a plan at work and money moved from another plan don’t count.")]
+        #[ask("Did you put money into a traditional IRA for this year?", "Money you put in during the year counts, unless you said that it was for the year before. So does money you put in after the year ended, by the April due date, if you told the IRA that it was for this year. A Roth IRA, a plan at work and money moved from another plan don’t count.")]
         put_money_in_ira: bool,
         /// Whether anyone got tips at work, for the deduction that started in 2025.
         #[ask("Did you get tips at work?")]
@@ -158,10 +158,10 @@ facts! {
         #[ask("Is your Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
         /// What they put into traditional IRAs for the year.
-        #[ask("How much did you put into traditional IRAs for this year?", "Include money that went in by the April due date, if you told the IRA that it was for this year. Leave out Roth IRAs and money moved from another plan. Enter 0 if you put in nothing.")]
+        #[ask("How much did you put into traditional IRAs for this year?", "Include money that went in after the year ended, by the April due date, if you told the IRA that it was for this year. Leave out money for the year before, money you took back in time, Roth IRAs, and money moved from another plan. Enter 0 if you put in nothing.")]
         ira_contributions: Money,
         /// What they put into Roth IRAs for the year. Only matters beside a traditional one.
-        #[ask("How much did you put into Roth IRAs for this year?", "One yearly limit covers both kinds. Leave out money that you converted or moved from another account. Enter 0 if you put in nothing.")]
+        #[ask("How much did you put into Roth IRAs for this year?", "One yearly limit covers both kinds. Leave out money that you converted, moved from another account, or took back in time. Enter 0 if you put in nothing.")]
         roth_ira_contributions: Money,
         /// Whether part of their IRA money was already taxed. Only matters if they took some out.
         #[ask("Have you ever put after-tax money into a traditional IRA?", "It counts if you put money into one without deducting it, moved after-tax money into one from a plan at work, or took back a contribution to an IRA this year. Form 8606 keeps track of after-tax money.")]

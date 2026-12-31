@@ -309,7 +309,7 @@ unsupported! {
     years = 2023..,
     applies_if = found::UnusualIra,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "We can't work out the deduction for money put into an IRA when you also got Social Security benefits, when someone filing jointly also put money into a Roth IRA, when a couple's pay is under twice the yearly limit, or for someone born on January 1 who might just have turned 50.",
 }
 

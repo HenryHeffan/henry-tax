@@ -152,15 +152,16 @@ fn person_excess_ira(
     limit: In<person::IraLimit>,
     wages: In<TotalWages>,
     own: List<W2s, w2s::Wages>,
-    amount: In<person::IraContributions>,
+    rounded: In<person::IraContributions>,
+    amount: In<facts_person::IraContributions>,
     roth: In<RothIraContributions>,
 ) -> Eval<bool> {
-    let amount = amount.get()?;
-    if amount == Money::ZERO {
+    if rounded.get()? == Money::ZERO {
         return Ok(false);
     }
+    // To the cent, because rounding both amounts could put someone at the limit over it.
     let own = own.sum(w2s::Wages);
-    let ((limit, wages, roth), own) = join(read_all!(limit, wages, roth), own)?;
+    let ((limit, wages, amount, roth), own) = join(read_all!(limit, wages, amount, roth), own)?;
     let wages = if own + own >= wages { own } else { wages };
     Ok(amount + roth > limit.min(wages))
 }

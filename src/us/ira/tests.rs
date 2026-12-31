@@ -95,6 +95,21 @@ fn both_kinds_of_ira_share_the_limit() {
 }
 
 #[test]
+fn cents_never_put_anyone_over() {
+    let pay = Money::cents(499_960);
+    let all =
+        with_w2(filer(2025), "w1", pay, Money::ZERO).set_on::<w2s::RetirementPlan>("w2s/w1", false);
+    let all = put_in(all, ONE, 0).set::<facts_person::IraContributions>(pay);
+    assert_eq!(dollars::<IraDeduction>(&all), whole(5_000));
+    let two = saver(2025, 60_000, false, 0)
+        .set::<facts_person::IraContributions>(Money::cents(350_050))
+        .set::<RothIraContributions>(Money::cents(349_950));
+    assert_eq!(dollars::<IraDeduction>(&two), whole(3_501));
+    let over = two.set::<RothIraContributions>(Money::cents(349_951));
+    assert_eq!(over.blocked::<IraDeduction>(), stop("excess_ira"));
+}
+
+#[test]
 fn pay_limits_it_too() {
     assert_eq!(
         dollars::<IraDeduction>(&saver(2025, 3_000, false, 3_000)),

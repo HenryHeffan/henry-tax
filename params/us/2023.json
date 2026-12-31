@@ -58,6 +58,7 @@
   },
   "ira_deduction_rate": {
     "source": "Instructions for Form 1040 (2023), IRA Deduction Worksheet, line 7",
+    "note": "Publication 590-A (2023), Worksheet 1-2, rounds these to 33% for a couple, and 38% from age 50. We follow the instructions for the form.",
     "single": "0.65",
     "married_joint": "0.325",
     "married_separate": "0.65",
