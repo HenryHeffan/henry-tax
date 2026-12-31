@@ -267,6 +267,16 @@ fn needs_form_6251(
 }
 
 #[rule(
+    fact = needs::Form8889,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8889, Who Must File",
+)]
+fn needs_form_8889(people: List<Person, person::HasHsa>) -> Eval<bool> {
+    people.any(person::HasHsa, |yes| yes)
+}
+
+#[rule(
     fact = needs::Form8606,
     scope = Return,
     years = 2023..,
@@ -383,6 +393,7 @@ pub const RULES: &[Rule] = &[
     NEEDS_FORM_8960,
     NEEDS_FORM_6251,
     NEEDS_FORM_8606,
+    NEEDS_FORM_8889,
     NEEDS_FORM_8995,
     NEEDS_FORM_8995A,
 ];

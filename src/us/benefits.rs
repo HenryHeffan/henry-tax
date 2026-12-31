@@ -5,8 +5,8 @@ use super::numbers::{
 };
 use super::unhandled::{OtherStatus, UnusualBenefits};
 use super::{
-    Adjustments, Benefits, EarlyWithdrawalPenalty, IncomeForBenefits, IncomeWithoutBenefits,
-    TaxableBenefits, found,
+    Adjustments, Benefits, EarlyWithdrawalPenalty, HsaDeduction, IncomeForBenefits,
+    IncomeWithoutBenefits, TaxableBenefits, found,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all, rule,
@@ -38,11 +38,12 @@ fn income_for_benefits(
     income: In<IncomeWithoutBenefits>,
     adjustments: In<Adjustments>,
     penalty: In<EarlyWithdrawalPenalty>,
+    hsa: In<HsaDeduction>,
 ) -> Eval<Money> {
-    let (rate, benefits, income, adjustments, penalty) =
-        read_all!(rate, benefits, income, adjustments, penalty)?;
+    let (rate, benefits, income, adjustments, penalty, hsa) =
+        read_all!(rate, benefits, income, adjustments, penalty, hsa)?;
     let part = (benefits * rate).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok((part + income - adjustments - penalty).max(Money::ZERO))
+    Ok((part + income - adjustments - penalty - hsa).max(Money::ZERO))
 }
 
 // Nobody is asked unless some of their benefits are taxable, because each of these can only lower

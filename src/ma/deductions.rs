@@ -101,12 +101,14 @@ fn charitable_gifts(
 )]
 fn other_deductions(
     penalty: In<us::EarlyWithdrawalPenalty>,
+    hsa: In<us::HsaDeduction>,
     gifts: In<CharitableGifts>,
     student_loans: In<us::StudentLoanDeduction>,
     unhandled: In<Unhandled>,
 ) -> Eval<Money> {
-    let (penalty, gifts, student_loans, _) = read_all!(penalty, gifts, student_loans, unhandled)?;
-    Ok(penalty + gifts + student_loans)
+    let (penalty, hsa, gifts, student_loans, _) =
+        read_all!(penalty, hsa, gifts, student_loans, unhandled)?;
+    Ok(penalty + hsa + gifts + student_loans)
 }
 
 #[rule(

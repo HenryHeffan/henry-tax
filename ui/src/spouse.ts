@@ -15,6 +15,11 @@ export const SPOUSE_QUESTIONS: Readonly<Record<AboutPerson, string>> = {
   "facts.person.ssn_valid_for_work": "Is your spouse’s Social Security number valid for work? It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.",
   "facts.person.ira_contributions": "How much did your spouse put into traditional IRAs for this year? Include money that went in after the year ended, by the April due date, if they told the IRA that it was for this year. Leave out money for the year before, money they took back in time, Roth IRAs, and money moved from another plan. Enter 0 if they put in nothing.",
   "facts.person.roth_ira_contributions": "How much did your spouse put into Roth IRAs for this year? One yearly limit covers both kinds. Leave out money that they converted, moved from another account, or took back in time. Enter 0 if they put in nothing.",
+  "facts.person.hsa_contributions": "How much did your spouse put into their own HSA for this year, outside their pay? Include what anyone but their employer put in for them, and money that went in after the year ended, by the April due date, if it was for this year. Leave out money for the year before, money that they took back in time, money moved from another account, and anything that went in through their job, because box 12 of their W-2 shows it with code W. Enter 0 if there was none.",
+  "facts.person.hsa_coverage": "Which high-deductible health plan did your spouse have? If they or their spouse had one for a family, choose that one. To count for all 12 months, they must have had the plan on the first day of each month, with no Medicare and no other health insurance that isn’t allowed beside an HSA. Dental, vision and disability insurance are allowed.",
+  "facts.person.hsa_withdrawals": "How much did your spouse take out of their HSA this year? Copy box 1 of Form 1099-SA, and add them up if they got several. Enter 0 if they took nothing out.",
+  "facts.person.hsa_only_for_medical": "Did your spouse spend all of that on medical expenses that count? They count if they were for the couple or their dependents, came after your spouse opened the HSA, and weren’t paid by insurance or anyone else. Doctors, dentists, glasses and medicine count, even without a prescription. Most insurance premiums don’t.",
+  "facts.person.has_unusual_hsa": "Does any of these apply to your spouse’s HSA? Money moved into it from an IRA, or they moved money from one HSA to another themselves. They took back money that was put in, or put in too much in an earlier year. They also had an Archer MSA. They inherited the HSA, or used it as security for a loan. Their employer put money in for a different year than their W-2. Last year they put in the full amount without having the plan all year, and they no longer have it.",
   "facts.person.has_taxed_ira_money": "Has your spouse ever put after-tax money into a traditional IRA? It counts if they put money into one without deducting it, moved after-tax money into one from a plan at work, or took back a contribution to an IRA this year. Form 8606 keeps track of after-tax money.",
   "facts.person.nonresident_alien": "Was your spouse a nonresident alien for US tax at any time in the year? Many students, teachers and trainees on F, J, M or Q visas are. It counts even if they chose to be taxed as a resident.",
   "facts.person.had_church_pay":
@@ -53,6 +58,10 @@ export const SPOUSE_CODES: { readonly [fact: string]: { readonly [code: string]:
     MoreThanOne:
       "They moved, or they had a home in another state too and were there for about half of the year or more, or they were away nearly all year and kept no home in their own state",
     NoState: "Their permanent home wasn’t in any state. Working or studying abroad for a time doesn’t change it.",
+  },
+  "facts.person.hsa_coverage": {
+    JustMe: "A plan that covered only them, for all 12 months",
+    Family: "A plan that covered them and at least one other person, for all 12 months",
   },
   "facts.new_york_person.city_residence": {
     PartOfYear: "For only part of the year, or they were away from the city nearly all year and kept no home there",

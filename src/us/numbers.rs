@@ -55,6 +55,16 @@ params! {
         ira_deduction_rate_spouse_has_plan_at_50: Rate,
         /// The least that can be deducted below that income.
         ira_deduction_least: Money,
+        /// The most that can go into an HSA for someone whose plan covers only them.
+        hsa_limit_for_one_person: Money,
+        /// The most that can go into HSAs when the plan covers a family.
+        hsa_limit_for_family: Money,
+        /// What age adds to the limit.
+        hsa_more_at_55: Money,
+        /// People born before this year are 55 or older. The one day that is unclear is January 1 of it.
+        born_before_year_for_55: u32,
+        /// What each spouse gets of one family limit, unless they agree otherwise.
+        hsa_even_share: Rate,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

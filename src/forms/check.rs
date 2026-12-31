@@ -321,7 +321,9 @@ impl Line {
     fn reaches(&self, info: &FactInfo, list: Option<&str>) -> bool {
         if let Some(list) = list {
             return match (info.scope, &self.field) {
-                (Scope::Person, Place::Rows(_)) => self.whose,
+                (Scope::Person, Place::Rows(_)) => {
+                    self.whose != (list_name(Scope::Person) == Some(list))
+                }
                 (scope @ (Scope::Item(_) | Scope::Dependent), Place::Rows(_)) => {
                     list_name(scope) == Some(list)
                 }

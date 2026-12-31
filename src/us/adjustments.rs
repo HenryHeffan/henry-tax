@@ -6,8 +6,8 @@ use super::unhandled::{
     UnusualUnemployment,
 };
 use super::{
-    Adjustments, EarlyWithdrawalPenalty, IraDeduction, StudentLoanDeduction, StudentLoanInterest,
-    TotalAdjustments, TotalIncome, Unemployment, found,
+    Adjustments, EarlyWithdrawalPenalty, HsaDeduction, IraDeduction, StudentLoanDeduction,
+    StudentLoanInterest, TotalAdjustments, TotalIncome, Unemployment, found,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, any_known, read_all, rule,
@@ -116,13 +116,14 @@ fn student_loan_deduction(
     income: In<TotalIncome>,
     adjustments: In<Adjustments>,
     penalty: In<EarlyWithdrawalPenalty>,
+    hsa: In<HsaDeduction>,
     ira: In<IraDeduction>,
 ) -> Eval<Money> {
     let interest = interest.get()?;
     if interest == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (start, step, status, _, income, adjustments, penalty, ira) = read_all!(
+    let (start, step, status, _, income, adjustments, penalty, hsa, ira) = read_all!(
         start,
         step,
         status,
@@ -130,9 +131,10 @@ fn student_loan_deduction(
         income,
         adjustments,
         penalty,
+        hsa,
         ira
     )?;
-    let over = (income - adjustments - penalty - ira - start(status)).max(Money::ZERO);
+    let over = (income - adjustments - penalty - hsa - ira - start(status)).max(Money::ZERO);
     let step = step(status);
     if over >= step {
         return Ok(Money::ZERO);
@@ -152,13 +154,14 @@ fn student_loan_deduction(
 fn total_adjustments(
     others: In<Adjustments>,
     penalty: In<EarlyWithdrawalPenalty>,
+    hsa: In<HsaDeduction>,
     ira: In<IraDeduction>,
     ira_and_payment: In<NondeductibleIraAndPayment>,
     student_loans: In<StudentLoanDeduction>,
 ) -> Eval<Money> {
-    let (others, penalty, ira, _, student_loans) =
-        read_all!(others, penalty, ira, ira_and_payment, student_loans)?;
-    Ok(others + penalty + ira + student_loans)
+    let (others, penalty, hsa, ira, _, student_loans) =
+        read_all!(others, penalty, hsa, ira, ira_and_payment, student_loans)?;
+    Ok(others + penalty + hsa + ira + student_loans)
 }
 
 pub const RULES: &[Rule] = &[

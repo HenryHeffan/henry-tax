@@ -298,7 +298,7 @@ impl Placed {
                 None => return,
             }
         }
-        self.put(
+        self.put_detail(
             copy,
             &line.label,
             line,
@@ -386,7 +386,8 @@ impl Placed {
     /// One record for each item, and more for an item whose rows go on. The first is the one with
     /// this number. Says how many are taken after that.
     fn records(&mut self, filer: &Filer, records: &Records, mut next: usize) -> usize {
-        let mut lists = filer.ruleset.lists().iter().map(|list| list.scope);
+        let lists = filer.ruleset.lists().iter().map(|list| list.scope);
+        let mut lists = lists.chain([Scope::Person]);
         let scope = lists.find(|scope| list_name(*scope) == Some(records.list.as_str()));
         let Some(scope) = scope.filter(|_| records.per_copy > 0) else {
             self.problem("records", format!("there is no list `{}`", records.list));
