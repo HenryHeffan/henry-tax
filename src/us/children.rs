@@ -26,8 +26,8 @@ use super::{
     MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit, NonrefundableCredits,
     OtherDependents, OverFourDependents, PayrollTax, PayrollTaxCounts, PayrollTaxOverCredits,
     RefundableChildTaxCreditForIncome, RefundableChildTaxCreditForWages,
-    RefundableChildTaxCreditLeft, RefundedChildTaxCredit, TaxBeforeCredits, TaxForChildCredits,
-    Wages, WagesForChildTaxCredit, dependent, unhandled,
+    RefundableChildTaxCreditLeft, RefundedChildTaxCredit, SavingsCredit, TaxBeforeCredits,
+    TaxForChildCredits, Wages, WagesForChildTaxCredit, dependent, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
@@ -587,10 +587,11 @@ fn tax_for_child_credits(
     tax: In<TaxBeforeCredits>,
     foreign: In<ForeignTaxCredit>,
     care: In<CareCredit>,
+    savings: In<SavingsCredit>,
     others: In<NonrefundableCredits>,
 ) -> Eval<Money> {
-    let (tax, foreign, care, others) = read_all!(tax, foreign, care, others)?;
-    Ok((tax - foreign - care - others).max(Money::ZERO))
+    let (tax, foreign, care, savings, others) = read_all!(tax, foreign, care, savings, others)?;
+    Ok((tax - foreign - care - savings - others).max(Money::ZERO))
 }
 
 #[rule(

@@ -10,7 +10,7 @@ use super::{
     EarnedIncomeCredit, EarnedIncomeCreditChildren, ForeignTaxCredit,
     IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
     MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends,
-    OtherPayments, PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest,
+    OtherPayments, PensionPaymentsShown, PensionRollover, Pensions, SavingsCredit, TaxableInterest,
     TotalAdjustments, TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form,
     interest_form, needs, person,
 };
@@ -189,11 +189,13 @@ fn needs_schedule_2(
 fn needs_schedule_3(
     foreign: In<ForeignTaxCredit>,
     care: In<CareCredit>,
+    savings: In<SavingsCredit>,
     credits: In<NonrefundableCredits>,
     payments: In<OtherPayments>,
 ) -> Eval<bool> {
-    let (foreign, care, credits, payments) = read_all!(foreign, care, credits, payments)?;
-    Ok([foreign, care, credits, payments]
+    let (foreign, care, savings, credits, payments) =
+        read_all!(foreign, care, savings, credits, payments)?;
+    Ok([foreign, care, savings, credits, payments]
         .iter()
         .any(|amount| *amount != Money::ZERO))
 }

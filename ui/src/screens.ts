@@ -165,7 +165,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "ira",
     title: "Money you put into IRAs",
-    intro: "This can come off your income. We work out how much from your income and from box 13 of your W-2, which shows whether you have a retirement plan at work. Your IRA’s own statement (Form 5498) shows what you put in.",
+    intro: "Money in a traditional IRA can come off your income, and either kind can give you a credit if your income is low. We work out how much from your income and from box 13 of your W-2, which shows whether you have a retirement plan at work. Your IRA’s own statement (Form 5498) shows what you put in.",
     onlyIf: "facts.put_money_in_ira",
     facts: ["facts.person.ira_contributions", "facts.person.roth_ira_contributions"],
   },
@@ -209,6 +209,13 @@ export const SCREENS: readonly Screen[] = [
     intro: "Your income is low enough for this credit, which can pay you even if you owe no tax. A few more things decide whether you get it.",
     onlyAbove: "us.possible_earned_income_credit",
     facts: ["facts.person.ssn_valid_for_work", ALSO_A_DETAIL, "facts.is_anothers_qualifying_child", "facts.lost_earned_income_credit"],
+  },
+  {
+    id: "savings-credit",
+    title: "Credit for saving",
+    intro: "You saved for retirement and your income is low enough for a credit of up to $1,000 for each of you (the saver’s credit). Your answers here decide how much you get.",
+    onlyAbove: "us.savings_credit_rate",
+    facts: ["facts.person.was_full_time_student", "facts.person.own_457b_savings", "facts.savings_withdrawals", "facts.filed_jointly_when_withdrawn"],
   },
   {
     id: "payments",

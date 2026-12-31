@@ -18,11 +18,11 @@ macro_rules! blanks {
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
     "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
-    "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
+    "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2023/f8880" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
+    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2024/f8880" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
-    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441" "us/2025/f8880"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it216" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it216" "ny/2024/it2" "ny/2024/it1099r"
     "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it216" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
@@ -803,6 +803,12 @@ fn check_case(name: &str, case: &str, needed: &str) {
         let lines = map["lines"].as_array().unwrap().iter();
         // What has no field of its own can't be looked up.
         for line in lines.filter(|line| !line["field"].is_object()) {
+            // Such as the spouse's column, for someone who files alone.
+            let status = &case["household"]["returns"][0]["filing_status"];
+            let codes = line["only"]["codes"].as_array();
+            if line["only"]["fact"] == "facts.filing_status" && !codes.unwrap().contains(status) {
+                continue;
+            }
             // Someone who isn't on the return has no expected answers.
             let of = line["person"].as_u64().map(|person| {
                 let id = &people[usize::try_from(person).unwrap() - 1];
@@ -833,7 +839,9 @@ fn check_case(name: &str, case: &str, needed: &str) {
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
                     // Such as how many steps income is over a limit.
-                    (Reply::String(number), "text") if line["says"].is_null() => {
+                    (Reply::String(number), "text")
+                        if line["says"].is_null() && line["character"].is_null() =>
+                    {
                         (!without).then(|| Put::Text(number.clone()))
                     }
                     (answer, "check") if *answer == line["when"] => {
@@ -899,6 +907,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
         "2024-head-of-household-city-all-credits": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
         "2024-couple-payroll-tax-sets-child-credit": "f1040 f1040sb f1040s8 it201 it213 it2"
+        "2024-city-savers-credit-with-ira-deduction": "f1040 f1040s1 f1040s3 f8880 it201 it2"
         "2024-couple-iras-one-work-plan": "f1040 f1040s1 it201 it2"
         "2024-head-of-household-grown-child-24": "f1040 f1040s8 it201 it2"
         "2024-single-city-two-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
@@ -1556,6 +1565,39 @@ fn form_it216_shows_what_counts_after_benefits() {
     let shown = texts(&with_details(case), "ny/2025/it216", &names);
     assert_eq!(shown, ["3900", "3300", "3300"]);
     assert_eq!(texts(&with_details(plain), "ny/2024/it216", &names)[1], "");
+}
+
+/// The spouse's column is blank for someone who files alone, and zero for a spouse who can't have it.
+#[test]
+fn form_8880_has_a_column_for_each_spouse() {
+    let page = |case: &str, year: u16| {
+        let names: Vec<_> = (3..=20)
+            .map(|n| match (n - 1) / 2 {
+                row @ 1..=6 => {
+                    format!("topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow{row}[0].f1_{n}[0]")
+                }
+                _ => format!("topmostSubform[0].Page1[0].f1_{n}[0]"),
+            })
+            .collect();
+        let names: Vec<_> = names.iter().map(String::as_str).collect();
+        texts(&with_details(case), &format!("us/{year}/f8880"), &names).join(" ")
+    };
+    let couple = include_str!("../../../cases/us-2025-couple-savers-credit-one-student.json");
+    assert_eq!(
+        page(couple, 2025),
+        "0 0 2410 0 2410 0 0 0 2410 0 2000 0 2000 51000 2 400 1953 400"
+    );
+    let couple = include_str!("../../../cases/us-2023-couple-savers-credit-after-withdrawals.json");
+    assert_eq!(
+        page(couple, 2023),
+        "0 0 3181 1150 3181 1150 1321 1321 1860 0 1860 0 1860 62691 1 186 3757 186"
+    );
+    let single =
+        include_str!("../../../cases/us-ny-2024-city-savers-credit-with-ira-deduction.json");
+    assert_eq!(
+        page(single, 2024),
+        "3151  0  3151  0  3151  2000  2000 24604 2 400 1003 400"
+    );
 }
 
 /// The names of the answers that a form leaves a blank for.

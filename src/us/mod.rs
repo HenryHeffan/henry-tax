@@ -21,6 +21,7 @@ mod numbers;
 mod paperwork;
 mod payments;
 pub mod retirement;
+mod savings;
 mod tax;
 mod temporary;
 
@@ -235,6 +236,19 @@ facts! {
         tax_for_care_credit: Money,
         /// The credit for childcare.
         care_credit: Money,
+        /// What people on the return took out of retirement accounts lately, which lowers the credit
+        /// for saving. Zero if there is no such credit.
+        savings_withdrawals: Money,
+        /// What was saved for retirement that counts for the credit.
+        savings_that_count: Money,
+        /// The share of it that is a credit. Zero if nobody can have it.
+        savings_credit_rate: Rate,
+        /// The credit before looking at the tax.
+        savings_credit_before_limit: Money,
+        /// The tax that it can lower.
+        tax_for_savings_credit: Money,
+        /// The credit for saving for retirement.
+        savings_credit: Money,
         /// The credits on Schedule 3 that can only lower the tax to zero.
         schedule_3_credits: Money,
         /// Income that counts for alternative minimum tax.
@@ -430,6 +444,16 @@ facts! {
         earned_income_for_care: Money,
         /// What their spouse earned, or they did if they don't file jointly.
         other_earned_income_for_care: Money,
+        /// What they put into IRAs of either kind, if they can have the credit for saving.
+        ira_savings: Money,
+        /// What they saved from their pay in plans at work, if they can have it.
+        deferrals_for_credit: Money,
+        /// Both together.
+        savings_for_credit: Money,
+        /// What is left after recent withdrawals.
+        savings_after_withdrawals: Money,
+        /// The part of that which counts.
+        savings_that_count: Money,
         /// Whether they have a retirement plan at work.
         has_work_plan: bool,
         /// What they put into traditional IRAs.
@@ -532,6 +556,8 @@ facts! {
         schedule_8812: bool,
         /// The credit for childcare.
         form_2441: bool,
+        /// The credit for saving for retirement.
+        form_8880: bool,
         /// The children for the earned income credit.
         schedule_eic: bool,
         /// Interest and dividends.
@@ -593,6 +619,8 @@ facts! {
         unusual_care_benefits: bool,
         /// Whether what someone paid for childcare seems to include what an employer's plan paid.
         unmatched_care_benefits: bool,
+        /// Whether spouses took money out of retirement accounts in a year when they didn't file jointly.
+        unusual_savings_withdrawals: bool,
         /// Whether some unemployment compensation may not be taxable.
         unusual_unemployment: bool,
         /// Whether a health savings account needs more than we can do.
@@ -687,6 +715,8 @@ facts! {
         unusual_care_benefits: bool,
         /// Childcare costs that seem to include what an employer's plan paid.
         unmatched_care_benefits: bool,
+        /// Retirement withdrawals that lower each spouse's credit for saving differently.
+        unusual_savings_withdrawals: bool,
         /// Digital assets that someone got or disposed of.
         digital_assets: bool,
         /// Estimated payments that need a former spouse's number, or a statement about a former name.
@@ -794,6 +824,7 @@ pub const MODULE: Module = Module {
         income::RULES,
         hsa::RULES,
         care::RULES,
+        savings::RULES,
         ira::RULES,
         adjustments::RULES,
         benefits::RULES,

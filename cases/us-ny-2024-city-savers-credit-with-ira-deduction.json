@@ -1,0 +1,656 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-city-savers-credit-with-ira-deduction",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 8880 and its instructions (lines 1 to 12; Credit Limit Worksheet); 2024 Form W-2, Instructions for Employee (box 12); 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 3; 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form 1040 instructions (Schedule 1, line 20, with the IRA Deduction Worksheet); Publication 590-A (2024), chapter 1; 2024 Form IT-201 and its instructions (lines 28 to 80), and the 2024 New York State and City tax tables",
+  "worked_by": "case-writer-savers-credit",
+  "note": "A New York City resident who put 3,150.50 into a traditional IRA. All of it is deducted, and up to 2,000 of it counts for the credit too. The deduction brings AGI down from 27,755, where the rate is 10%, to 24,604, where it is 20%. New York has no such credit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": true,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "savings_withdrawals": "0.00"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1990-04-05",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "ira_contributions": "3150.50",
+        "roth_ira_contributions": "0.00",
+        "was_full_time_student": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "27540.35",
+          "federal_withheld": "890.60",
+          "social_security_wages": "27540.35",
+          "social_security_withheld": "1707.50",
+          "medicare_wages": "27540.35",
+          "medicare_withheld": "399.34",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "27540.35",
+                "withheld": "905.40"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "27540.35",
+                "withheld": "610.20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "215.40",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "27540",
+      "working": "Form 1040 line 1a, W-2 box 1: 27,540.35, rounded to 27,540"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "215",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 215.40, rounded to 215"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "27755",
+      "working": "Form 1040 line 9: 27,540 + 215"
+    },
+    {
+      "fact": "us.person.has_work_plan",
+      "of": "person/p1",
+      "value": false,
+      "working": "IRA Deduction Worksheet line 1a: the retirement plan box in W-2 box 13 is not checked"
+    },
+    {
+      "fact": "us.person.ira_contributions",
+      "of": "person/p1",
+      "value": "3151",
+      "working": "IRA Deduction Worksheet line 11a: 3,150.50, rounded to 3,151"
+    },
+    {
+      "fact": "us.person.ira_limit",
+      "of": "person/p1",
+      "value": "7000",
+      "working": "Publication 590-A (2024), General Limit: 7,000, because they were born 1990-04-05 and are under 50 at the end of 2024. Pay of 27,540 is more"
+    },
+    {
+      "fact": "us.person.ira_deduction",
+      "of": "person/p1",
+      "value": "3151",
+      "working": "IRA Deduction Worksheet line 12a: the smallest of 7,000 (line 7a), 27,540 (line 10) and 3,151 (line 11a)"
+    },
+    {
+      "fact": "us.person.nondeductible_ira",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Form 8606: 3,151 - 3,151"
+    },
+    {
+      "fact": "us.person.excess_ira",
+      "of": "person/p1",
+      "value": false,
+      "working": "Publication 590-A (2024), Excess Contributions: 3,151 (traditional) + 0 (Roth) is not over 7,000"
+    },
+    {
+      "fact": "us.person.unusual_ira",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20, item 2: nothing went into a Roth IRA"
+    },
+    {
+      "fact": "us.person.nondeductible_ira_and_payment",
+      "of": "person/p1",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA this year"
+    },
+    {
+      "fact": "us.people_with_work_plan",
+      "value": 0,
+      "working": "IRA Deduction Worksheet lines 1a and 1b: nobody has a plan at work"
+    },
+    {
+      "fact": "us.ira_deduction",
+      "value": "3151",
+      "working": "Schedule 1 line 20: 3,151"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "3151",
+      "working": "Schedule 1 line 26: 3,151 (line 20)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 3,151 of adjustments from Schedule 1"
+    },
+    {
+      "fact": "us.needs.form_8606",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20: no traditional IRA contribution is left that can't be deducted"
+    },
+    {
+      "fact": "us.found.unusual_ira",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20, item 2: nobody has both a traditional and a Roth IRA contribution on this return"
+    },
+    {
+      "fact": "us.found.excess_ira",
+      "value": false,
+      "working": "Publication 590-A (2024), Excess Contributions: nobody is over 7,000"
+    },
+    {
+      "fact": "us.found.nondeductible_ira_and_payment",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA this year"
+    },
+    {
+      "fact": "us.person.most_ira_deduction",
+      "of": "person/p1",
+      "value": "7000",
+      "working": "IRA Deduction Worksheet line 1a is No, so lines 2 to 6 are skipped and line 7a is 7,000 (under 50)"
+    },
+    {
+      "fact": "us.agi",
+      "value": "24604",
+      "working": "Form 1040 line 11: 27,755 - 3,151 (line 10)"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "14600",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: single, 14,600"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "10004",
+      "working": "Form 1040 line 15: 24,604 - 14,600"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "1003",
+      "working": "Form 1040 line 16, 2024 Tax Table row 10,000 to 10,050, single column: 1,003"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 10,004 + 14,600 = 24,604; line 5: 85,700; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "1003",
+      "working": "Form 1040 line 18: 1,003 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.savings_withdrawals",
+      "value": "0",
+      "working": "Form 8880 (2024) line 4: nothing taken out of an IRA or a retirement plan after 2021 and before the due date of the 2024 return: 0"
+    },
+    {
+      "fact": "us.person.ira_savings",
+      "of": "person/p1",
+      "value": "3151",
+      "working": "Form 8880 (2024) line 1, p1: traditional IRA contributions, 3,150.50, rounded to 3,151"
+    },
+    {
+      "fact": "us.person.deferrals_for_credit",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Form 8880 (2024) line 2, p1: no plan contributions in W-2 box 12: 0"
+    },
+    {
+      "fact": "us.person.savings_for_credit",
+      "of": "person/p1",
+      "value": "3151",
+      "working": "Form 8880 (2024) line 3, p1: 3,151 + 0. Born 1990-04-05, so not after January 1, 2007; not a student, and nobody can claim them"
+    },
+    {
+      "fact": "us.person.savings_after_withdrawals",
+      "of": "person/p1",
+      "value": "3151",
+      "working": "Form 8880 (2024) line 5, p1: 3,151 - 0"
+    },
+    {
+      "fact": "us.person.savings_that_count",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "Form 8880 (2024) line 6, p1: the smaller of 3,151 (line 5) and 2,000"
+    },
+    {
+      "fact": "us.savings_that_count",
+      "value": "2000",
+      "working": "Form 8880 (2024) line 7: 2,000"
+    },
+    {
+      "fact": "us.savings_credit_rate",
+      "value": "0.2",
+      "working": "Form 8880 (2024) line 8: 24,604 (Form 1040 line 11); line 9, over 23,000 but not over 25,000, single column: 0.2"
+    },
+    {
+      "fact": "us.savings_credit_before_limit",
+      "value": "400",
+      "working": "Form 8880 (2024) line 10: 2,000 x 0.2 = 400.00"
+    },
+    {
+      "fact": "us.tax_for_savings_credit",
+      "value": "1003",
+      "working": "Form 8880 (2024) line 11, Credit Limit Worksheet: 1,003 (Form 1040 line 18) - 0 (Schedule 3 lines 1 to 3, 6d and 6l)"
+    },
+    {
+      "fact": "us.savings_credit",
+      "value": "400",
+      "working": "Form 8880 (2024) line 12, to Schedule 3 line 4: the smaller of 400 (line 10) and 1,003 (line 11)"
+    },
+    {
+      "fact": "us.schedule_3_credits",
+      "value": "400",
+      "working": "Schedule 3 (2024) line 8: 400 (line 4), and every other line is blank"
+    },
+    {
+      "fact": "us.needs.form_8880",
+      "value": true,
+      "working": "Schedule 3 (2024) line 4: Form 8880 is attached to claim the credit of 400"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": true,
+      "working": "Form 1040 line 20: the credits of 400 come from Schedule 3 line 8"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "400",
+      "working": "Form 1040 line 21: 0 (line 19) + 400 (line 20, from Schedule 3 line 8)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "603",
+      "working": "Form 1040 line 22: 1,003 - 400"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 27,540.35, rounded to 27,540. Not over 200,000 for single, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "215",
+      "working": "Form 8960 line 1, taxable interest: 215; line 2, ordinary dividends: 0; lines 8 and 12: 215, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 24,604 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "603",
+      "working": "Form 1040 line 24: 603 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "891",
+      "working": "Form 1040 line 25a, W-2 box 2: 890.60, rounded to 891"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "891",
+      "working": "Form 1040 line 33: 891 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "288",
+      "working": "Form 1040 line 34: 891 - 603"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 603 is not more than payments of 891, so 0"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "24604",
+      "working": "IT-201 line 33: 24,604 (line 19, federal AGI, which is after the IRA deduction of 3,151 on line 18) + 0 additions - 0. New York has no addition for IRA contributions"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "16604",
+      "working": "IT-201 lines 35 to 38: 24,604 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "750",
+      "working": "IT-201 line 39: 2024 New York State Tax Table. Table row 16,600 to 16,650, single column: 750"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 24,604 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "40",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 24,604 is over 20,000 but not over 25,000"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "710",
+      "working": "IT-201 lines 44 and 46: 750 - 40"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "1253",
+      "working": "IT-201 line 61: 710 state + 543 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "905",
+      "working": "IT-201 line 72, W-2 box 17: 905.40, rounded to 905"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "1609",
+      "working": "IT-201 line 76: 63 (line 69) + 31 (line 69a) + 905 (line 72) + 610 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "356",
+      "working": "IT-201 lines 77 and 78: 1,609 - 1,253"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 1,253 is not more than payments of 1,609, so 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "543",
+      "working": "IT-201 line 47a: 2024 New York City Tax Table. Table row 16,600 to 16,650, single column: 543"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 4 (single): federal AGI of 24,604 is over 12,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "543",
+      "working": "IT-201 lines 49 and 54: 543 - 0"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 24,604 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "31",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (16,604 - 12,000) = 31.497, rounded to 31"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "610",
+      "working": "IT-201 line 73, W-2 box 19: 610.20, rounded to 610"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "us.found.unusual_savings_withdrawals",
+      "value": false,
+      "working": "Form 8880 (2024) instructions, line 4: no money was taken out, so the columns can't differ"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 24,604 is not less than 18,591 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 1,707.50"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}
