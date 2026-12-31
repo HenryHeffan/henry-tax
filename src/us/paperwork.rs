@@ -4,9 +4,9 @@ use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, ExtensionPayment, ForeignTaxCredit,
-    IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
-    MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, OrdinaryDividends, PensionPaymentsShown,
+    CapitalGainsWithoutScheduleD, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
+    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
+    MinimumTaxBeforeRegularTax, OrdinaryDividends, OtherPayments, PensionPaymentsShown,
     PensionRollover, Pensions, TaxableInterest, TotalAdjustments, TotalNonrefundableCredits,
     TotalOtherTaxes, TotalWages, Unemployment, Wages, dividend_form, interest_form, needs,
 };
@@ -182,10 +182,10 @@ fn needs_schedule_2(
 )]
 fn needs_schedule_3(
     credits: In<TotalNonrefundableCredits>,
-    extension: In<ExtensionPayment>,
+    payments: In<OtherPayments>,
 ) -> Eval<bool> {
-    let (credits, extension) = read_all!(credits, extension)?;
-    Ok(credits != Money::ZERO || extension != Money::ZERO)
+    let (credits, payments) = read_all!(credits, payments)?;
+    Ok(credits != Money::ZERO || payments != Money::ZERO)
 }
 
 #[rule(

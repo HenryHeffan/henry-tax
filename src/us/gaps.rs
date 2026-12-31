@@ -362,10 +362,10 @@ unsupported! {
 unsupported! {
     fact = unhandled::ExcessSocialSecurity,
     years = 2023..,
-    applies_if = found::ExcessSocialSecurity,
+    applies_if = found::EmployerOverSocialSecurityLimit,
     otherwise = false,
     effect = MayOverpay,
-    reason = "Too much Social Security tax may have been withheld.",
+    reason = "One employer withheld more Social Security tax than anyone owes. Ask that employer to correct it, because the return usually can't.",
 }
 
 pub const RULES: &[Rule] = &[

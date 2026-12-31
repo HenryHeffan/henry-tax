@@ -1,10 +1,10 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone, ExcessDeferrals,
-    ExcessSocialSecurity, ForeignTaxNeedsForm, LowEarnedIncome, Nonresident, OtherStatus,
-    SelfEmploymentTax, SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code,
-    UnexplainedW2Amount,
+    BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone,
+    EmployerOverSocialSecurityLimit, ExcessDeferrals, ExcessSocialSecurity, ForeignTaxNeedsForm,
+    LowEarnedIncome, Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends,
+    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
 };
 use super::numbers::{
     BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65, ChildInvestmentIncomeLimit,
@@ -13,7 +13,7 @@ use super::numbers::{
 };
 use super::{
     Agi, CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits,
-    TaxableInterest, Unemployment, Wages, born_before_january_2, person,
+    TaxableInterest, Unemployment, Wages, born_before_january_2, person, w2,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
@@ -417,6 +417,37 @@ fn over_social_security_limit(
     Ok(withheld > limit)
 }
 
+#[rule(
+    fact = w2::Employer,
+    scope = W2s,
+    years = 2023..,
+    cite = "Form W-2, box b",
+)]
+fn w2_employer(number: In<w2s::EmployerEin>) -> Eval<String> {
+    let number = number.get()?;
+    Ok(number.chars().filter(char::is_ascii_digit).collect())
+}
+
+// Nobody is asked who the employers are unless too much was withheld in all.
+#[rule(
+    fact = person::EmployerOverSocialSecurityLimit,
+    scope = Person,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 11",
+)]
+fn person_employer_over_limit(
+    limit: Param<SocialSecurityTaxLimit>,
+    over: In<person::OverSocialSecurityLimit>,
+    forms: List<W2s, (w2::Employer, w2s::SocialSecurityWithheld)>,
+) -> Eval<bool> {
+    if !over.get()? {
+        return Ok(false);
+    }
+    let limit = limit.get()?;
+    let withheld = forms.by(w2::Employer).sum(w2s::SocialSecurityWithheld)?;
+    Ok(withheld.into_values().any(|withheld| withheld > limit))
+}
+
 // The instructions measure it separately for each spouse.
 #[rule(
     fact = ExcessSocialSecurity,
@@ -426,6 +457,19 @@ fn over_social_security_limit(
 )]
 fn excess_social_security(people: List<Person, person::OverSocialSecurityLimit>) -> Eval<bool> {
     people.any(person::OverSocialSecurityLimit, |yes| yes)
+}
+
+// The instructions don't say whether someone with another job can still claim the rest.
+#[rule(
+    fact = EmployerOverSocialSecurityLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 11",
+)]
+fn employer_over_social_security_limit(
+    people: List<Person, person::EmployerOverSocialSecurityLimit>,
+) -> Eval<bool> {
+    people.any(person::EmployerOverSocialSecurityLimit, |yes| yes)
 }
 
 pub const RULES: &[Rule] = &[
@@ -446,4 +490,7 @@ pub const RULES: &[Rule] = &[
     LOW_EARNED_INCOME,
     OVER_SOCIAL_SECURITY_LIMIT,
     EXCESS_SOCIAL_SECURITY,
+    EMPLOYER_OVER_SOCIAL_SECURITY_LIMIT,
+    W2_EMPLOYER,
+    PERSON_EMPLOYER_OVER_LIMIT,
 ];

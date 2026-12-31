@@ -1,14 +1,18 @@
 //! Payments, and the refund or amount owed.
 
+use super::numbers::SocialSecurityTaxLimit;
 use super::unhandled::{
     EarnedIncomeCredit, ExcessSocialSecurity, PaymentsUnderAnotherName, SpecialDividends,
     SpecialInterest,
 };
 use super::{
-    AdditionalMedicareWithheld, AmountOwed, EstimatedPayments, ExtensionPayment, Refund,
-    RefundableCredits, TotalPayments, TotalTax, TotalWithheld, WithheldFromWages, WithheldOn1099s,
+    AdditionalMedicareWithheld, AmountOwed, EstimatedPayments, ExcessSocialSecurityCredit,
+    ExtensionPayment, OtherPayments, Refund, RefundableCredits, TotalPayments, TotalTax,
+    TotalWithheld, WithheldFromWages, WithheldOn1099s, found, person,
 };
-use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
+use crate::engine::{
+    Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
+};
 use crate::facts::{
     self, BenefitForms, DividendForms, InterestForms, RetirementForms, UnemploymentForms, W2s,
     benefit_forms, dividend_forms, interest_forms, retirement_forms, unemployment_forms, w2s,
@@ -103,6 +107,56 @@ fn extension_payment(
 }
 
 #[rule(
+    fact = person::ExcessSocialSecurity,
+    scope = Person,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 11",
+)]
+fn person_excess_social_security(
+    limit: Param<SocialSecurityTaxLimit>,
+    withheld: List<W2s, w2s::SocialSecurityWithheld>,
+) -> Eval<Money> {
+    let limit = limit.get()?;
+    let withheld = withheld.sum(w2s::SocialSecurityWithheld)?;
+    Ok((withheld - limit).max(Money::ZERO))
+}
+
+#[rule(
+    fact = ExcessSocialSecurityCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 3, line 11",
+)]
+fn excess_social_security_credit(
+    any: In<found::ExcessSocialSecurity>,
+    people: List<Person, person::ExcessSocialSecurity>,
+    from_one_employer: In<ExcessSocialSecurity>,
+) -> Eval<Money> {
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (excess, _) = join(
+        people.sum(person::ExcessSocialSecurity),
+        from_one_employer.get(),
+    )?;
+    Ok(excess.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = OtherPayments,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 3 (Form 1040), line 15",
+)]
+fn other_payments(
+    extension: In<ExtensionPayment>,
+    social_security: In<ExcessSocialSecurityCredit>,
+) -> Eval<Money> {
+    let (extension, social_security) = read_all!(extension, social_security)?;
+    Ok(extension + social_security)
+}
+
+#[rule(
     fact = TotalPayments,
     scope = Return,
     years = 2023..,
@@ -111,20 +165,13 @@ fn extension_payment(
 fn total_payments(
     withheld: In<TotalWithheld>,
     estimated: In<EstimatedPayments>,
-    extension: In<ExtensionPayment>,
+    others: In<OtherPayments>,
     credits: In<RefundableCredits>,
     earned_income: In<EarnedIncomeCredit>,
-    social_security: In<ExcessSocialSecurity>,
 ) -> Eval<Money> {
-    let (withheld, estimated, extension, credits, ..) = read_all!(
-        withheld,
-        estimated,
-        extension,
-        credits,
-        earned_income,
-        social_security
-    )?;
-    Ok(withheld + estimated + extension + credits)
+    let (withheld, estimated, others, credits, _) =
+        read_all!(withheld, estimated, others, credits, earned_income)?;
+    Ok(withheld + estimated + others + credits)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form 1040, lines 34 and 35a")]
@@ -145,6 +192,9 @@ pub const RULES: &[Rule] = &[
     TOTAL_WITHHELD,
     ESTIMATED_PAYMENTS,
     EXTENSION_PAYMENT,
+    PERSON_EXCESS_SOCIAL_SECURITY,
+    EXCESS_SOCIAL_SECURITY_CREDIT,
+    OTHER_PAYMENTS,
     TOTAL_PAYMENTS,
     REFUND,
     AMOUNT_OWED,

@@ -19,7 +19,7 @@ pub mod retirement;
 mod tax;
 
 use crate::engine::{Date, Module, Money, Person, Return, facts};
-use crate::facts::{DividendForms, InterestForms};
+use crate::facts::{DividendForms, InterestForms, W2s};
 
 facts! {
     us, scope = Return {
@@ -203,6 +203,10 @@ facts! {
         estimated_payments: Money,
         /// What was paid when asking for more time to file.
         extension_payment: Money,
+        /// The credit for Social Security tax withheld above the most that anyone owes.
+        excess_social_security_credit: Money,
+        /// Payments other than tax withheld and estimated tax.
+        other_payments: Money,
         /// Credits that are paid out even when there is no tax.
         refundable_credits: Money,
         /// All the tax withheld.
@@ -232,6 +236,17 @@ facts! {
         over_deferral_limit: bool,
         /// Whether more Social Security tax was withheld than anyone owes.
         over_social_security_limit: bool,
+        /// Whether one employer withheld more Social Security tax than anyone owes.
+        employer_over_social_security_limit: bool,
+        /// The Social Security tax withheld above the most that anyone owes.
+        excess_social_security: Money,
+    }
+}
+
+facts! {
+    us.w2, scope = W2s {
+        /// The digits of the employer's number, however it was typed.
+        employer: String,
     }
 }
 
@@ -325,8 +340,10 @@ facts! {
         child_with_investment_income: bool,
         /// Whether the earned income credit might apply.
         low_earned_income: bool,
-        /// Whether too much Social Security tax may have been withheld from anyone.
+        /// Whether too much Social Security tax was withheld from anyone.
         excess_social_security: bool,
+        /// Whether one employer withheld too much of it, which the return can't fix.
+        employer_over_social_security_limit: bool,
     }
 }
 
@@ -399,7 +416,7 @@ facts! {
         marketplace_insurance: bool,
         /// The earned income credit.
         earned_income_credit: bool,
-        /// The credit for too much Social Security tax.
+        /// Too much Social Security tax withheld by one employer.
         excess_social_security: bool,
     }
 }
@@ -411,6 +428,7 @@ pub const MODULE: Module = Module {
         interest_form::FACTS,
         dividend_form::FACTS,
         person::FACTS,
+        w2::FACTS,
         found::FACTS,
         unhandled::FACTS,
     ],

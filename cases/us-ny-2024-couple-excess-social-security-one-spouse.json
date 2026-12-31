@@ -1,0 +1,723 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-couple-excess-social-security-one-spouse",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions (Rounding Off to Whole Dollars; Schedule 3, line 11) and Tax Computation Worksheet; 2024 Schedule 3 (Form 1040); 2024 Form 6251, Form 8959 and Form 8960; 2024 Form IT-2 and the instructions on its back; 2024 Form IT-201 and its instructions (lines 28 to 80, rate schedule and tax computation worksheet 2)",
+  "worked_by": "case-writer-1",
+  "note": "One spouse has three W-2s, two of them from the same employer, and is over the year's Social Security limit. No employer is over it, even with its two W-2s added together. The couple together are far under two people's limits, so the credit shows that each person is measured alone. The cents are added first: 792.49 rounds to 792, while rounding each box 4 first would give 793. The same employer's number is typed with a hyphen on one W-2 and without it on the other.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1981-09-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1983-02-05",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "61848.34",
+          "federal_withheld": "9120.41",
+          "social_security_wages": "61848.34",
+          "social_security_withheld": "3834.60",
+          "medicare_wages": "61848.34",
+          "medicare_withheld": "896.80",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "61848.34",
+                "withheld": "3580.44"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p1",
+          "employer_ein": "000000001",
+          "wages": "47219.29",
+          "federal_withheld": "6480.32",
+          "social_security_wages": "47219.29",
+          "social_security_withheld": "2927.60",
+          "medicare_wages": "47219.29",
+          "medicare_withheld": "684.68",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "47219.29",
+                "withheld": "2610.52"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w3",
+          "owner": "p1",
+          "employer_ein": "00-0000002",
+          "wages": "72314.29",
+          "federal_withheld": "11235.18",
+          "social_security_wages": "72314.29",
+          "social_security_withheld": "4483.49",
+          "medicare_wages": "72314.29",
+          "medicare_withheld": "1048.56",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w3s1",
+                "state": "NY",
+                "wages": "72314.29",
+                "withheld": "4205.61"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w4",
+          "owner": "p2",
+          "employer_ein": "00-0000003",
+          "wages": "38907.54",
+          "federal_withheld": "4104.26",
+          "social_security_wages": "38907.54",
+          "social_security_withheld": "2412.27",
+          "medicare_wages": "38907.54",
+          "medicare_withheld": "564.16",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w4s1",
+                "state": "NY",
+                "wages": "38907.54",
+                "withheld": "1925.38"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "220289",
+      "working": "Form 1040 line 1a, W-2 box 1: 61,848.34 + 47,219.29 + 72,314.29 + 38,907.54 = 220,289.46, rounded to 220,289"
+    },
+    {
+      "fact": "us.total_wages",
+      "value": "220289",
+      "working": "Form 1040 line 1z: 220,289 (line 1a), and nothing on lines 1b to 1h"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "220289",
+      "working": "Form 1040 line 9: 220,289"
+    },
+    {
+      "fact": "us.agi",
+      "value": "220289",
+      "working": "Form 1040 line 11: 220,289 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "29200",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: married filing jointly, 29,200"
+    },
+    {
+      "fact": "us.total_deductions",
+      "value": "29200",
+      "working": "Form 1040 line 14: 29,200 (line 12) + 0 (line 13)"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "191089",
+      "working": "Form 1040 line 15: 220,289 - 29,200"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "32146",
+      "working": "Form 1040 line 16, 2024 Tax Computation Worksheet, Section B (married filing jointly), row \"At least 100,000 but not over 201,050\": 191,089 x 0.22 = 42,039.58; - 9,894.00 = 32,145.58, rounded to 32,146"
+    },
+    {
+      "fact": "us.minimum_tax_income",
+      "value": "220289",
+      "working": "Form 6251 (2024) line 1: 191,089; line 2a: 29,200; line 4: 191,089 + 29,200"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 5: 220,289 is not over 1,218,700, so 133,300; line 6: 220,289 - 133,300 = 86,989; line 7, not over 232,600: 86,989 x 0.26 = 22,617.14, rounded to 22,617; line 10: 32,146; line 11: 22,617 is not more than 32,146, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 61,848.34 + 47,219.29 + 72,314.29 + 38,907.54 = 220,289.46, rounded to 220,289. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 220,289 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "32146",
+      "working": "Form 1040 line 18: 32,146 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20). The credit for excess Social Security tax is in Part II of Schedule 3, so it is not here"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "32146",
+      "working": "Form 1040 line 22: 32,146 - 0"
+    },
+    {
+      "fact": "us.total_other_taxes",
+      "value": "0",
+      "working": "Form 1040 line 23, Schedule 2 line 21: no other taxes, 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "32146",
+      "working": "Form 1040 line 24: 32,146 (line 22) + 0 (line 23)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "30940",
+      "working": "Form 1040 line 25a, W-2 box 2: 9,120.41 + 6,480.32 + 11,235.18 + 4,104.26 = 30,940.17, rounded to 30,940"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_withheld",
+      "value": "30940",
+      "working": "Form 1040 line 25d: 30,940 (line 25a) + 0 (line 25b) + 0 (line 25c)"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), standard deduction: born 1981-09-17, which is not before January 2, 1960"
+    },
+    {
+      "fact": "us.w2.employer",
+      "of": "w2s/w1",
+      "value": "000000001",
+      "working": "Form W-2 (2024), box b, employer identification number: 00-0000001, without the hyphen"
+    },
+    {
+      "fact": "us.w2.employer",
+      "of": "w2s/w2",
+      "value": "000000001",
+      "working": "Form W-2 (2024), box b, employer identification number: 000000001, typed without a hyphen, the same nine digits as on w1"
+    },
+    {
+      "fact": "us.w2.employer",
+      "of": "w2s/w3",
+      "value": "000000002",
+      "working": "Form W-2 (2024), box b, employer identification number: 00-0000002, without the hyphen"
+    },
+    {
+      "fact": "us.w2.employer",
+      "of": "w2s/w4",
+      "value": "000000003",
+      "working": "Form W-2 (2024), box b, employer identification number: 00-0000003, without the hyphen"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p1",
+      "value": true,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20. W-2 box 4: 3,834.60 + 2,927.60 + 4,483.49 = 11,245.69, over it, with more than one employer"
+    },
+    {
+      "fact": "us.person.excess_social_security",
+      "of": "person/p1",
+      "value": "792.49",
+      "working": "Schedule 3 instructions, line 11 (2024), figured separately for each person: 11,245.69 - 10,453.20 = 792.49"
+    },
+    {
+      "fact": "us.person.employer_over_social_security_limit",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024), W-2 box 4 added up for each employer (box b number): 00-0000001 withheld 3,834.60 + 2,927.60 = 6,762.20; 00-0000002 withheld 4,483.49. No one employer is over 10,453.20"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p2",
+      "value": false,
+      "working": "Form 1040 instructions (2024), standard deduction: born 1983-02-05, which is not before January 2, 1960"
+    },
+    {
+      "fact": "us.person.over_social_security_limit",
+      "of": "person/p2",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20. W-2 box 4: 2,412.27, not over it"
+    },
+    {
+      "fact": "us.person.excess_social_security",
+      "of": "person/p2",
+      "value": "0",
+      "working": "Schedule 3 instructions, line 11 (2024), figured separately for each person: 2,412.27 is not over 10,453.20, so 0"
+    },
+    {
+      "fact": "us.person.employer_over_social_security_limit",
+      "of": "person/p2",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024), W-2 box 4 added up for each employer (box b number): 00-0000003 withheld 2,412.27. No one employer is over 10,453.20"
+    },
+    {
+      "fact": "us.excess_social_security_credit",
+      "value": "792",
+      "working": "Schedule 3 (2024) line 11: 792.49 (p1) + 0.00 (p2) = 792.49, rounded to 792. Form 1040 instructions, Rounding Off to Whole Dollars: include cents when adding and round off only the total"
+    },
+    {
+      "fact": "us.other_payments",
+      "value": "792",
+      "working": "Schedule 3 line 15: 0 (line 9) + 0 (line 10) + 792 (line 11) + 0 (line 12) + 0 (line 14); Form 1040 line 31"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "31732",
+      "working": "Form 1040 line 33: 30,940 (line 25d) + 0 (line 26) + 792 (line 32, from line 31, Schedule 3 line 15)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 31,732 are not more than tax of 32,146, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "414",
+      "working": "Form 1040 line 37: 32,146 - 31,732"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": false,
+      "working": "Schedule B instructions: no interest and no dividends"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": false,
+      "working": "Schedule 2 instructions: there are no taxes for Form 1040 lines 17 and 23"
+    },
+    {
+      "fact": "us.needs.schedule_3",
+      "value": true,
+      "working": "Schedule 3 instructions: the excess Social Security tax of 792 is claimed on line 11"
+    },
+    {
+      "fact": "us.needs.form_6251",
+      "value": false,
+      "working": "Form 6251 instructions, Who Must File: line 7 is 22,617, not more than line 10, 32,146"
+    },
+    {
+      "fact": "us.needs.form_8959",
+      "value": false,
+      "working": "Form 8959 instructions, Who Must File: no W-2 has more than 200,000 in box 5, and the total of 220,289 is not over 250,000"
+    },
+    {
+      "fact": "us.needs.form_8960",
+      "value": false,
+      "working": "Form 8960 instructions, Who Must File: AGI of 220,289 is not over 250,000"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "220289",
+      "working": "IT-201 line 33: 220,289 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "16050",
+      "working": "IT-201 instructions, New York State standard deduction table: married filing joint return, 16,050"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "204239",
+      "working": "IT-201 lines 35 to 38: 220,289 - 16,050 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "12254",
+      "working": "IT-201 line 39, New York AGI is more than 107,650 and taxable income is 204,239, so 2024 tax computation worksheet 2. Line 3, rate schedule: 8,553 + 0.06 x (204,239 - 161,550) = 11,114.34, rounded to 11,114; line 4: 333; line 5: 807; line 6: 220,289 - 161,550 = 58,739; line 7: 50,000; line 8: 50,000 / 50,000 = 1.0000; line 9: 807 x 1.0000 = 807; line 10: 11,114 + 333 + 807"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "1140",
+      "working": "IT-201 line 39 less the rate schedule's tax on line 38: 12,254 - 11,114"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2 (married filing jointly, 2 people counted): federal AGI of 220,289 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "12254",
+      "working": "IT-201 lines 44 and 46: 12,254 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "12254",
+      "working": "IT-201 line 61: 12,254 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Neither lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Not New York City residents, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "Not New York City residents, so IT-201 line 48 is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Not New York City residents, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Not New York City residents, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Not New York City residents, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: Forms W-2 were received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.needs.it1099r",
+      "value": false,
+      "working": "IT-201 instructions, lines 72 to 74: no New York tax was withheld from pension or IRA payments"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "12322",
+      "working": "IT-201 line 72, Form IT-2 box 17a, each W-2 in whole dollars: 3,580.44 is 3,580, 2,610.52 is 2,611, 4,205.61 is 4,206, 1,925.38 is 1,925; 3,580 + 2,611 + 4,206 + 1,925 = 12,322"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "12322",
+      "working": "IT-201 line 76: 0 (line 69) + 0 (line 69a) + 12,322 (line 72) + 0 (line 73). Excess Social Security tax is a federal credit and has no line here"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "68",
+      "working": "IT-201 lines 77 and 78: 12,322 - 12,254"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 12,254 is not more than payments of 12,322, so 0"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Nothing in W-2 box 14"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 220,289 is not less than 25,511 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": true,
+      "working": "Schedule 3 instructions, line 11 (2024), figured separately for each person: p1 3,834.60 + 2,927.60 + 4,483.49 = 11,245.69, over 10,453.20; p2 2,412.27, not over it"
+    },
+    {
+      "fact": "us.found.employer_over_social_security_limit",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): no one employer withheld more than 10,453.20 from a person, so the excess is claimed on the return"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "Both New York State residents all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Neither was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Neither lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "No Form 1099"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Neither had a New York City home and spent 184 days or more there (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Neither lived in New York City"
+    }
+  ]
+}

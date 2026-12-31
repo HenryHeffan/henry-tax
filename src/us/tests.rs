@@ -764,6 +764,68 @@ fn limits_for_each_person() {
     }
 }
 
+/// Someone with a job at each of these, and this much Social Security tax withheld in cents.
+fn jobs(year: u16, jobs: &[(&str, i64)]) -> Scenario {
+    let mut scenario = worker(year);
+    for (number, (employer, withheld)) in jobs.iter().enumerate() {
+        let name = format!("w{}", number + 1);
+        let about = &format!("w2s/{name}");
+        if number > 0 {
+            scenario = with_w2(scenario, &name, Money::ZERO, Money::ZERO);
+        }
+        scenario = scenario
+            .set_on::<w2s::EmployerEin>(about, (*employer).to_owned())
+            .set_on::<w2s::SocialSecurityWithheld>(about, Money::cents(*withheld));
+    }
+    scenario
+}
+
+// The limits are in the instructions for Schedule 3, line 11.
+#[test]
+fn too_much_social_security_tax_comes_back() {
+    let (one, two) = ("00-0000001", "00-0000002");
+    for (year, limit) in [(2023, 993_240), (2024, 1_045_320), (2025, 1_091_820)] {
+        let with = |over: i64| jobs(year, &[(one, limit - 100_000), (two, 100_000 + over)]);
+        for (over, credit) in [(-100, 0), (0, 0), (49, 0), (50, 1), (100, 1), (12_345, 123)] {
+            let scenario = with(over);
+            let credit = Money::dollars(credit);
+            assert_eq!(dollars::<ExcessSocialSecurityCredit>(&scenario), credit);
+            assert_eq!(dollars::<OtherPayments>(&scenario), credit);
+            assert_eq!(
+                dollars::<TotalPayments>(&scenario) - dollars::<TotalPayments>(&with(0)),
+                credit
+            );
+            assert_eq!(
+                scenario.eval::<needs::Schedule3>(),
+                Ok(credit != Money::ZERO)
+            );
+        }
+    }
+}
+
+#[test]
+fn one_employer_that_withheld_too_much_stops_the_return() {
+    let stop = [gap("unhandled.excess_social_security")];
+    let limit = 1_091_820;
+    let (one, two) = ("00-0000001", "00-0000002");
+    for (withheld, stops) in [(limit - 100, false), (limit, false), (limit + 1, true)] {
+        let scenario = jobs(2025, &[(one, withheld), (two, 500)]);
+        assert_eq!(scenario.blocked::<Refund>() == stop, stops, "{withheld}");
+    }
+    // Two W-2s from the same employer are one, however its number was typed.
+    for same in [one, "000000001"] {
+        let scenario = jobs(2025, &[(one, 600_000), (same, 600_000)]);
+        assert_eq!(scenario.blocked::<Refund>(), stop);
+    }
+    // The number is only asked for if it matters.
+    let unnamed = |withheld| {
+        with_w2(worker(2025), "w2", Money::ZERO, Money::ZERO)
+            .set_on::<w2s::SocialSecurityWithheld>("w2s/w2", Money::cents(withheld))
+    };
+    assert_eq!(unnamed(limit).blocked::<Refund>(), Vec::<String>::new());
+    assert_eq!(unnamed(limit + 1).blocked::<Refund>().len(), 2);
+}
+
 #[test]
 fn a_married_child_filing_jointly() {
     let young = Date::new(2004, 5, 5).unwrap();
