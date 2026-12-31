@@ -1,13 +1,14 @@
 //! Numbers that can change every year. The sources are in `params/ma`.
 
 use crate::engine::params;
+use crate::facts::FilingStatus;
 
 params! {
     ma, from = "params/ma", years = 2023..=2025 {
-        /// The personal exemption for a single filer.
-        personal_exemption_single: Money,
-        /// The personal exemption for a couple filing jointly.
-        personal_exemption_joint: Money,
+        /// The exemption that everybody gets.
+        personal_exemption: Money by FilingStatus,
+        /// The exemption for each dependent.
+        dependent_exemption: Money,
         /// The exemption for each person who is 65 or older.
         senior_exemption: Money,
         /// People born before this year get it.
@@ -16,10 +17,8 @@ params! {
         blind_exemption: Money,
         /// People born before this year were adults for all of the tax year.
         born_before_for_adults: u32,
-        /// Interest from Massachusetts banks that isn't taxed, for a single filer.
-        bank_interest_exemption_single: Money in 2023..=2023,
-        /// Interest from Massachusetts banks that isn't taxed, for a couple filing jointly.
-        bank_interest_exemption_joint: Money in 2023..=2023,
+        /// Interest from Massachusetts banks that isn't taxed.
+        bank_interest_exemption: Money by FilingStatus in 2023..=2023,
         /// The most that each person can deduct for Social Security, Medicare and public pensions.
         retirement_contribution_limit: Money,
         /// How much of the rent can be deducted.
@@ -32,19 +31,23 @@ params! {
         tax_table_limit: Money,
         /// The surtax applies to taxable income over this.
         surtax_threshold: Money,
-        /// A single filer with no more Massachusetts AGI than this owes no tax.
-        no_tax_limit_single: Money,
-        /// A couple with no more Massachusetts AGI than this owes no tax.
-        no_tax_limit_joint: Money,
-        /// The most Massachusetts AGI for the limited income credit, for a single filer.
-        limited_credit_limit_single: Money,
-        /// The most Massachusetts AGI for the limited income credit, for a couple.
-        limited_credit_limit_joint: Money,
+        /// Someone with no more Massachusetts AGI than this owes no tax.
+        no_tax_limit: Money by FilingStatus,
+        /// What each dependent adds to that.
+        no_tax_limit_each: Money,
+        /// The most Massachusetts AGI for the limited income credit.
+        limited_credit_limit: Money by FilingStatus,
+        /// What each dependent adds to that.
+        limited_credit_limit_each: Money,
         /// The limited income credit leaves this share of income over the no-tax limit as tax.
         limited_credit_rate: Rate,
         /// The most that one person pays for family and medical leave.
         family_leave_limit: Money,
         /// The part of the federal earned income credit that the state adds.
         earned_income_credit_rate: Rate,
+        /// The credit for each dependent who is young, or can't care for themselves.
+        family_credit: Money,
+        /// Someone born in this year or later was under 13 at the end of the year.
+        first_birth_year_under_13: u32,
     }
 }

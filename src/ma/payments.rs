@@ -3,9 +3,9 @@
 use super::numbers::EarnedIncomeCreditRate;
 use super::unhandled::{OverpaidFamilyLeave, SeniorCredit, WithheldOnInvestments};
 use super::{
-    AmountOwed, EarnedIncomeCredit, EstimatedPayments, ExtensionPayment, OtherWithheld, Refund,
-    RefundApplied, TotalPayments, TotalRefundableCredits, TotalTax, TotalWithheld, WagesWithheld,
-    retirement_form_state, unemployment_form,
+    AmountOwed, EarnedIncomeCredit, EstimatedPayments, ExtensionPayment, FamilyCredit,
+    OtherWithheld, Refund, RefundApplied, TotalPayments, TotalRefundableCredits, TotalTax,
+    TotalWithheld, WagesWithheld, retirement_form_state, unemployment_form,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -215,10 +215,11 @@ fn earned_income_credit(
 )]
 fn total_refundable_credits(
     earned_income: In<EarnedIncomeCredit>,
+    family: In<FamilyCredit>,
     senior: In<SeniorCredit>,
 ) -> Eval<Money> {
-    let (earned_income, _) = read_all!(earned_income, senior)?;
-    Ok(earned_income)
+    let (earned_income, family, _) = read_all!(earned_income, family, senior)?;
+    Ok(earned_income + family)
 }
 
 #[rule(

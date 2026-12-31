@@ -1,17 +1,15 @@
 //! Massachusetts deductions and exemptions.
 
 use super::numbers::{
-    BlindExemption as BlindAmount, BornBeforeFor65, PersonalExemptionJoint,
-    PersonalExemptionSingle, RentDeductionLimit, RentShare, RetirementContributionLimit,
-    SeniorExemption as SeniorAmount,
+    BlindExemption as BlindAmount, BornBeforeFor65, PersonalExemption as PersonalAmount,
+    RentDeductionLimit, RentShare, RetirementContributionLimit, SeniorExemption as SeniorAmount,
 };
-use super::unhandled::Dependents;
 use super::unhandled::{GaveOtherThings, OtherDeductions as Unhandled, UnclearAge};
 use super::{
-    BlindExemption, BlindPeople, CharitableGifts, ExemptionsOnGains, ExemptionsOnInterest, Income,
-    IncomeAfterDeductions, IncomeAfterExemptions, InterestAndDividends, MedicalExemption,
-    OtherDeductions, PeopleOver65, PersonalExemption, Rent, RentDeduction, SeniorExemption,
-    TotalDeductions, TotalExemptions, UsesExcessExemptions, person,
+    BlindExemption, BlindPeople, CharitableGifts, DependentExemption, ExemptionsOnGains,
+    ExemptionsOnInterest, Income, IncomeAfterDeductions, IncomeAfterExemptions,
+    InterestAndDividends, MedicalExemption, OtherDeductions, PeopleOver65, PersonalExemption, Rent,
+    RentDeduction, SeniorExemption, TotalDeductions, TotalExemptions, UsesExcessExemptions, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -144,17 +142,12 @@ fn income_after_deductions(income: In<Income>, deductions: In<TotalDeductions>) 
     cite = "Form 1, line 2a",
 )]
 fn personal_exemption(
-    single: Param<PersonalExemptionSingle>,
-    joint: Param<PersonalExemptionJoint>,
+    amount: Param<PersonalAmount>,
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
 ) -> Eval<Money> {
-    let (single, joint, status, _) = read_all!(single, joint, status, other_status)?;
-    Ok(if status == FilingStatus::MarriedJoint {
-        joint
-    } else {
-        single
-    })
+    let (amount, status, _) = read_all!(amount, status, other_status)?;
+    Ok(amount(status))
 }
 
 // The return stops for a birthday on January 1, and when someone died.
@@ -231,7 +224,6 @@ fn medical_exemption(itemizes: In<us::Itemizes>, medical: In<us::MedicalDeductio
     medical.get()
 }
 
-// The exemption on line 2b is for dependents, and we don't handle those yet.
 #[rule(
     fact = TotalExemptions,
     scope = Return,
@@ -240,14 +232,14 @@ fn medical_exemption(itemizes: In<us::Itemizes>, medical: In<us::MedicalDeductio
 )]
 fn total_exemptions(
     personal: In<PersonalExemption>,
-    dependents: In<Dependents>,
+    dependents: In<DependentExemption>,
     senior: In<SeniorExemption>,
     blind: In<BlindExemption>,
     medical: In<MedicalExemption>,
 ) -> Eval<Money> {
-    let (personal, _, senior, blind, medical) =
+    let (personal, dependents, senior, blind, medical) =
         read_all!(personal, dependents, senior, blind, medical)?;
-    Ok(personal + senior + blind + medical)
+    Ok(personal + dependents + senior + blind + medical)
 }
 
 #[rule(

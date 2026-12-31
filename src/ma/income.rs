@@ -1,7 +1,7 @@
 //! Massachusetts income of each kind.
 
 use super::detect::UNCLEAR_RETIREMENT;
-use super::numbers::{BankInterestExemptionJoint, BankInterestExemptionSingle};
+use super::numbers::BankInterestExemption as BankAmount;
 use super::unhandled::{
     NotResidentAllYear, OtherState, TaxExemptInterest, UnclearRetirement, UnclearWages,
 };
@@ -137,17 +137,12 @@ fn bank_interest(
     cite = "Form 1 (2023), line 5b",
 )]
 fn bank_interest_exemption(
-    single: Param<BankInterestExemptionSingle>,
-    joint: Param<BankInterestExemptionJoint>,
+    amount: Param<BankAmount>,
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
 ) -> Eval<Money> {
-    let (single, joint, status, _) = read_all!(single, joint, status, other_status)?;
-    Ok(if status == FilingStatus::MarriedJoint {
-        joint
-    } else {
-        single
-    })
+    let (amount, status, _) = read_all!(amount, status, other_status)?;
+    Ok(amount(status))
 }
 
 #[rule(

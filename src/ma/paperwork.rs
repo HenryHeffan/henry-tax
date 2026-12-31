@@ -1,11 +1,10 @@
 //! Which other forms go with a Massachusetts return, and what only a form asks.
 
-use super::unhandled::Dependents;
 use super::{
-    AllInterestAndDividends, BankInterest, CampaignFundGifts, FamilySize, IraDistributions,
-    OtherDeductions, OtherWithheld, needs,
+    AllInterestAndDividends, BankInterest, CampaignFundGifts, Dependents, FamilySize,
+    IraDistributions, OtherDeductions, OtherWithheld, needs,
 };
-use crate::engine::{Eval, In, List, Money, Person, Return, Rule, read_all, rule};
+use crate::engine::{Eval, In, List, Money, Person, Return, Rule, join, read_all, rule};
 use crate::facts::massachusetts_person::GivesToCampaignFund;
 use crate::facts::person::BirthDate;
 use crate::us;
@@ -73,8 +72,10 @@ fn needs_schedule_62_wh(withheld: In<OtherWithheld>) -> Eval<bool> {
     cite = "Schedule HC Instructions, line 1c",
 )]
 fn family_size(people: List<Person, BirthDate>, dependents: In<Dependents>) -> Eval<u32> {
-    dependents.get()?;
-    Ok(u32::try_from(people.count()?).unwrap_or(u32::MAX))
+    let (people, dependents) = join(people.count(), dependents.get())?;
+    Ok(u32::try_from(people)
+        .unwrap_or(u32::MAX)
+        .saturating_add(dependents))
 }
 
 #[rule(
