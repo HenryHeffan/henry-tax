@@ -627,7 +627,6 @@ fn what_stops_the_federal_return_stops_this_one() {
             facts::DeductionKind::SomethingElse,
             Money::dollars(1),
         ),
-        city_worker(2025).set::<facts::HasDependents>(true),
         city_worker(2025).set::<FilingStatus>(FilingStatus::HeadOfHousehold),
         city_worker(2025).set::<facts::person::CanBeClaimed>(true),
         city_worker(2025).set::<facts::person::NonresidentAlien>(true),
@@ -677,3 +676,5 @@ fn nothing_is_assumed() {
         );
     }
 }
+
+mod families;

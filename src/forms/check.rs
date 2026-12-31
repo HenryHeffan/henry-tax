@@ -301,7 +301,7 @@ impl Line {
                 Kind::Text,
                 _,
             )
-            | (Format::Text, Kind::Count, _)
+            | (Format::Text, Kind::Count | Kind::Rate, _)
             | (Format::ZeroIfNo, Kind::Bool, _)
             | (Format::Date, Kind::Date, _)
             | (Format::Check, Kind::Bool, Some(Answer::YesNo(_)))

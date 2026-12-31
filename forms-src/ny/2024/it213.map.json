@@ -1,0 +1,44 @@
+{
+  "title": "Form IT-213",
+  "needed_if": "ny.needs.it213",
+  "lines": [
+    {"label": "Your name", "fact": "facts.identity.last_name", "person": 1, "field": "Your last name", "format": "text", "and": "facts.identity.first_name", "full_name": true, "longest": 60, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Your SSN", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "Spouse's name", "fact": "facts.identity.last_name", "person": 2, "field": "Spouse's last name", "format": "text", "and": "facts.identity.first_name", "full_name": true, "longest": 60, "optional": true},
+    {"label": "Spouse's Social Security number", "fact": "facts.identity.social_security_number", "person": 2, "field": "Spouse's SSN", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "1, Yes", "fact": "ny.needs.it213", "field": "Line 1", "format": "check", "when": true, "box": "Yes"},
+    {"label": "2, Yes", "fact": "ny.child_credit_parts.claimed_federal_credit", "field": "Line 2", "format": "check", "when": true, "box": "Yes"},
+    {"label": "2, No", "fact": "ny.child_credit_parts.claimed_federal_credit", "field": "Line 2", "format": "check", "when": false, "box": "No"},
+    {"label": "3, Yes", "fact": "ny.child_credit_parts.income_within_limit", "field": "Line 3", "format": "check", "when": true, "box": "Yes"},
+    {"label": "3, No", "fact": "ny.child_credit_parts.income_within_limit", "field": "Line 3", "format": "check", "when": false, "box": "No"},
+    {"label": "4", "fact": "ny.child_credit_parts.children", "field": "Line 4", "format": "text"},
+    {"label": "5", "fact": "ny.child_credit_parts.old_credit_against_tax", "field": "Line 6 Dollars", "format": "dollars", "blank_unless": "ny.child_credit_parts.old_federal_credit"},
+    {"label": "6", "fact": "ny.child_credit_parts.old_refunded_credit", "field": "Line 7 Dollars", "format": "dollars", "blank_unless": "ny.child_credit_parts.old_federal_credit"},
+    {"label": "7", "fact": "ny.child_credit_parts.old_credit", "field": "Line 8 Dollars", "format": "dollars", "blank_unless": "ny.child_credit_parts.old_federal_credit"},
+    {"label": "8", "fact": "ny.child_credit_parts.share_of_old_credit", "field": "Line 9 Dollars", "format": "dollars"},
+    {"label": "9", "fact": "ny.child_credit_parts.least", "field": "Line 13 Dollars", "format": "dollars", "blank_if_zero": true},
+    {"label": "10", "fact": "ny.child_credit", "field": "Line 14 Dollars", "format": "dollars"}
+  ],
+  "records": [
+    {
+      "list": "dependents",
+      "only_if": "facts.has_dependents",
+      "having": {"amount": "ny.dependent.counts_for_child_credit"},
+      "per_copy": 6,
+      "rest_not_needed": true,
+      "lines": [
+        {"label": "First name", "fact": "facts.dependent.first_name", "field": ["First Name 1", "First Name 2", "First Name 3", "First Name 4", "First Name 5", "First Name 6"], "format": "text", "longest": 30, "optional": true},
+        {"label": "Last name", "fact": "facts.dependent.last_name", "field": ["Last Name 1", "Last Name 2", "Last Name 3", "Last Name 4", "Last Name 5", "Last Name 6"], "format": "text", "longest": 30, "optional": true},
+        {"label": "SSN", "fact": "facts.dependent.social_security_number", "field": ["SSN 1", "SSN 2", "SSN 3", "SSN 4", "SSN 5", "SSN 6"], "format": "digits", "exactly": 9, "optional": true},
+        {"label": "Date of birth", "fact": "facts.dependent.birth_date", "field": ["Year of Birth 1", "Year of Birth 2", "Year of Birth 3", "Year of Birth 4", "Year of Birth 5", "Year of Birth 6"], "format": "date"}
+      ]
+    }
+  ],
+  "unplaced": [
+    {"fact": "ny.child_credit_parts.income_over_limit", "why": "It is on line 6 of Worksheet A, which stays with the person."},
+    {"fact": "ny.child_credit_parts.old_federal_credit", "why": "It is on line 8 of Worksheet A, which stays with the person."}
+  ],
+  "by_hand": [
+    {"label": "Child information", "what": "Form IT-213-ATT, with the same information for every child after the sixth", "if_records_over": 6}
+  ]
+}

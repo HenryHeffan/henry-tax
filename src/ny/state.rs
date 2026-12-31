@@ -3,17 +3,17 @@
 use std::num::NonZeroU32;
 
 use super::numbers::{
-    BasicStandardDeduction, HouseholdCreditJoint, HouseholdCreditSingle, RecaptureBase,
-    RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn, RecaptureStart,
-    RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate, TopRateThreshold,
+    BasicStandardDeduction, HouseholdCreditEach, HouseholdCreditJoint, HouseholdCreditSingle,
+    RecaptureBase, RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn,
+    RecaptureStart, RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate,
+    TopRateThreshold,
 };
-use super::unhandled::Dependents;
 use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
 use super::{
-    Agi, BondFundDividends, Deduction, GovernmentPensions, HouseholdCredit, IncomeAfterDeduction,
-    IncomeTax, IncomeWithAdditions, OtherChanges, PensionExclusion, RecapturedBenefit,
-    StandardDeduction, TaxAfterCredits, TaxableIncome, TotalCredits, TotalSubtractions,
-    UsBondIncome, UsBondInterest, found, unhandled,
+    Agi, BondFundDividends, Deduction, DependentExemption, FamilySize, GovernmentPensions,
+    HouseholdCredit, IncomeAfterDeduction, IncomeTax, IncomeWithAdditions, OtherChanges,
+    PensionExclusion, RecapturedBenefit, StandardDeduction, TaxAfterCredits, TaxableIncome,
+    TotalCredits, TotalSubtractions, UsBondIncome, UsBondInterest, found, unhandled,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
@@ -21,7 +21,7 @@ use crate::engine::{
 };
 use crate::facts::{self, FilingStatus, InterestForms, interest_forms};
 use crate::us;
-use crate::us::unhandled::{ClaimedBySomeone, Nonresident, OtherStatus};
+use crate::us::unhandled::{ClaimedBySomeone, Nonresident, OtherStatus, SingleWithChildren};
 
 #[rule(
     fact = UsBondInterest,
@@ -153,16 +153,20 @@ fn income_after_deduction(agi: In<Agi>, deduction: In<Deduction>) -> Eval<Money>
     Ok((agi - deduction).max(Money::ZERO))
 }
 
-// The exemption on line 36 is only for dependents, and we don't handle those yet.
+// Someone who files as single, but should be a head of household, gets the wrong deduction here too.
 #[rule(
     fact = TaxableIncome,
     scope = Return,
     years = 2023..,
     cite = "Form IT-201, lines 36 to 38",
 )]
-fn taxable_income(income: In<IncomeAfterDeduction>, dependents: In<Dependents>) -> Eval<Money> {
-    let (income, _) = read_all!(income, dependents)?;
-    Ok(income)
+fn taxable_income(
+    income: In<IncomeAfterDeduction>,
+    dependents: In<DependentExemption>,
+    single_parent: In<SingleWithChildren>,
+) -> Eval<Money> {
+    let (income, dependents, _) = read_all!(income, dependents, single_parent)?;
+    Ok((income - dependents).max(Money::ZERO))
 }
 
 #[rule(
@@ -278,30 +282,58 @@ fn middle_of_row(taxable: Money) -> Money {
     }
 }
 
+/// A single filer's dependents add nothing. For everyone else the tables start with two people,
+/// because a head of household has at least one dependent.
+pub fn for_household(
+    status: FilingStatus,
+    family: u32,
+    federal_agi: Money,
+    single: Schedule,
+    joint: Schedule,
+    each: Schedule,
+) -> Money {
+    let dollars = |table: Schedule| {
+        let exact = table.at(federal_agi);
+        exact.round(RoundTo::Dollar, Rounding::HalfUp)
+    };
+    if status == FilingStatus::Single {
+        dollars(single)
+    } else {
+        dollars(joint) + dollars(each).times(family.saturating_sub(2))
+    }
+}
+
 #[rule(
     fact = HouseholdCredit,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form IT-201, line 40, tables 1 and 2",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each part of the printed tables"
+)]
 fn household_credit(
     single: Param<HouseholdCreditSingle>,
     joint: Param<HouseholdCreditJoint>,
+    each: Param<HouseholdCreditEach>,
     status: In<FilingStatus>,
+    family: In<FamilySize>,
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
-    let (single, joint, status, federal_agi, ..) =
-        read_all!(single, joint, status, federal_agi, other_status, claimed)?;
-    let table = if status == FilingStatus::MarriedJoint {
-        joint
-    } else {
-        single
-    };
-    Ok(table
-        .at(federal_agi)
-        .round(RoundTo::Dollar, Rounding::HalfUp))
+    let (single, joint, each) = read_all!(single, joint, each)?;
+    let (status, family, federal_agi, ..) =
+        read_all!(status, family, federal_agi, other_status, claimed)?;
+    Ok(for_household(
+        status,
+        family,
+        federal_agi,
+        single,
+        joint,
+        each,
+    ))
 }
 
 #[rule(

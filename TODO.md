@@ -7,7 +7,7 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Massachusetts tax withheld from interest and dividends.** The amount is already asked for (box 17 of Form 1099-INT, box 16 of Form 1099-DIV), but not which state it was for. Ask for that, and the payer's number for Schedule 62-WH, only when the box isn't blank. New York keeps stopping: its instructions for Form IT-201, lines 72 to 74, list Forms W-2, 1099-R, 1099-G and W-2G, and don't say what to do with these.
-2. **Children, the rest of the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal return: head of household, the child tax credit, the $500 credit and the earned income credit (Schedules 8812 and EIC). Next: New York's and Massachusetts's versions, which stop for now. Shared custody, children there for part of the year, other relatives and childcare costs come later.
+2. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Shared custody, children there for part of the year, other relatives and childcare costs still stop.
 3. **The 2025 deductions for tips, overtime and car loan interest.** Schedule 1-A is already filled in for the senior deduction.
 4. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
 
@@ -18,6 +18,13 @@ Add something when you find it, and remove it in the same change that finishes i
 - The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 may answer it, but we couldn't find it on mass.gov.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.
+
+## New York
+
+- From 2025, the instructions for Form IT-213 and the law only name children who are citizens or nationals, or who have an ITIN. The state's website only asks for a number. We stop for a child with a Social Security number who is neither.
+- Until 2024, line 2 of Form IT-213 asks whether a federal credit for the children was claimed. We stop when that credit came to $0 and the answer changes New York's credit.
+- In 2025, line 36 of Form IT-201 has room for less than $10,000, so a family with ten or more dependents can't get the form.
+- With more than six children for the child credit, or seven dependents, the person has to fill in Form IT-213-ATT or a separate sheet by hand.
 
 ## Later
 

@@ -10,5 +10,8 @@ testReturns([
   "us-ny-2025-city-all-direct-payments",
   "us-ny-2025-benefits-penalty-and-student-loan",
   "us-ny-2025-couple-city-three-w2s",
+  "us-ny-2025-couple-city-children-around-4-and-17",
+  "us-ny-2025-couple-city-tax-partly-eliminated",
+  "us-ny-2025-head-of-household-city-seven-children",
 ]);
 testReturns(["us-ma-2025-couple-public-pension-two-insurers", "us-ma-2025-single-tax-table-deductions", "us-ma-2025-couple-grown-disabled-child"], "MA");

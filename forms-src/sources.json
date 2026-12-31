@@ -215,6 +215,11 @@
     "sha256": "da2499c378a91509fbd0edd8ad3451076f64c2ced649d651c8fea3234a5c9f15"
   },
   {
+    "path": "ny/2023/it213",
+    "source": "https://www.tax.ny.gov/pdf/2023/inc/it213_2023_fill_in.pdf",
+    "sha256": "5d5b638c4538a7e0262c74a21516d240bff3194ab71ab7c6c3afa0b227e6dc85"
+  },
+  {
     "path": "ny/2023/it215",
     "source": "https://www.tax.ny.gov/pdf/2023/inc/it215_2023_fill_in.pdf",
     "sha256": "184440023a6752733de1ca70550915d3fab1043e661bd45b9c3ad137cf990204"
@@ -223,6 +228,11 @@
     "path": "ny/2023/it2",
     "source": "https://www.tax.ny.gov/pdf/2023/inc/it2_2023_fill_in.pdf",
     "sha256": "c9361924015a5c242050cb5af3e6bbe3567126db4d6047dd9c0ad72a5787225d"
+  },
+  {
+    "path": "ny/2024/it213",
+    "source": "https://www.tax.ny.gov/pdf/2024/inc/it213_2024_fill_in.pdf",
+    "sha256": "d8e29440ff78dd7b08b3ded04b7cb2f0bd82b34862a154f50dcc27fd873020c9"
   },
   {
     "path": "ny/2024/it215",
@@ -235,9 +245,19 @@
     "sha256": "97a3d96448ec5a078b868905c1a79118e4ef8f880d06908b701a9f396fe77a13"
   },
   {
+    "path": "ny/2025/it213",
+    "source": "https://www.tax.ny.gov/pdf/2025/inc/it213_2025_fill_in.pdf",
+    "sha256": "bec59b0410b4098075161320b945a4d91b34337f79f2090b5ec0f42e32415895"
+  },
+  {
     "path": "ny/2025/it215",
     "source": "https://www.tax.ny.gov/pdf/2025/inc/it215_2025_fill_in.pdf",
     "sha256": "a78af9f80c94aa6da2e27f3cbb366582cf65f538d67b070d7d5e0cfe34e787ee"
+  },
+  {
+    "path": "ny/2025/it270",
+    "source": "https://www.tax.ny.gov/pdf/2025/inc/it270_2025_fill_in.pdf",
+    "sha256": "7a97ec1670f6ecb6965ab9d15261974c51096c90c75d76ba1b4ca38d4b1fe860"
   },
   {
     "path": "ny/2025/it2",

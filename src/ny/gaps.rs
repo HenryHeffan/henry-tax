@@ -5,15 +5,6 @@ use crate::engine::{Money, Rule, unsupported};
 use crate::facts;
 
 unsupported! {
-    fact = unhandled::Dependents,
-    years = 2023..,
-    applies_if = facts::HasDependents,
-    otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't handle dependents on a New York return yet.",
-}
-
-unsupported! {
     fact = OtherChanges,
     years = 2023..,
     applies_if = facts::new_york::HasOtherChanges,
@@ -130,8 +121,31 @@ unsupported! {
     reason = "We can't yet count state tax withheld from interest or dividends, or local tax withheld from retirement payments.",
 }
 
+// The instructions name citizens, nationals and people with a taxpayer identification number, but
+// the state's website only asks for a number.
+unsupported! {
+    fact = unhandled::NoncitizenChild,
+    years = 2025..,
+    applies_if = found::NoncitizenChild,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York isn't clear about whether its child credit covers a child with a Social Security number who isn't a US citizen or national, so we can't work it out.",
+}
+
+// The form asks whether a federal credit was claimed, but the law gives a share of what was allowed
+// under the old federal rules.
+unsupported! {
+    fact = unhandled::UnclearFederalClaim,
+    years = 2023..=2024,
+    applies_if = found::UnclearFederalClaim,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Your federal credit for your children came to $0. New York isn't clear about whether that counts as claiming it, which changes its own child credit, so we can't work it out.",
+}
+
 pub const RULES: &[Rule] = &[
-    DEPENDENTS,
+    NONCITIZEN_CHILD,
+    UNCLEAR_FEDERAL_CLAIM,
     OTHER_CHANGES,
     USE_TAX,
     REFUNDABLE_CREDITS,

@@ -6,12 +6,13 @@ use super::city::{
     HouseholdCredit, IncomeTax, Resident, SchoolCredit, SchoolCreditRateReduction, TaxAfterCredits,
 };
 use super::numbers::{
-    CityHouseholdCreditJoint, CityHouseholdCreditSingle, CitySchoolCredit,
+    CityHouseholdCreditEach, CityHouseholdCreditJoint, CityHouseholdCreditSingle, CitySchoolCredit,
     CitySchoolCreditIncomeLimit, CitySchoolCreditRates, CitySchoolCreditRatesIncomeLimit,
     CityTaxRates, TaxTableLimit,
 };
+use super::state::for_household;
 use super::unhandled::{MixedCityResidence, PartYearCityResident, PossibleCityResident};
-use super::{TaxableIncome, city};
+use super::{FamilySize, TaxableIncome, city};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
     read_all, rule,
@@ -106,10 +107,16 @@ fn middle_of_row(taxable: Money) -> Money {
     years = 2023..,
     cite = "Instructions for Form IT-201, line 48, tables 4 and 5",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each part of the printed tables"
+)]
 fn household_credit(
     single: Param<CityHouseholdCreditSingle>,
     joint: Param<CityHouseholdCreditJoint>,
+    each: Param<CityHouseholdCreditEach>,
     status: In<FilingStatus>,
+    family: In<FamilySize>,
     resident: In<Resident>,
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
@@ -118,16 +125,17 @@ fn household_credit(
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
-    let (single, joint, status, federal_agi, ..) =
-        read_all!(single, joint, status, federal_agi, other_status, claimed)?;
-    let table = if status == FilingStatus::MarriedJoint {
-        joint
-    } else {
-        single
-    };
-    Ok(table
-        .at(federal_agi)
-        .round(RoundTo::Dollar, Rounding::HalfUp))
+    let (single, joint, each) = read_all!(single, joint, each)?;
+    let (status, family, federal_agi, ..) =
+        read_all!(status, family, federal_agi, other_status, claimed)?;
+    Ok(for_household(
+        status,
+        family,
+        federal_agi,
+        single,
+        joint,
+        each,
+    ))
 }
 
 #[rule(

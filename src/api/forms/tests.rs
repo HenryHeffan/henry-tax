@@ -24,8 +24,8 @@ const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
-    "ny/2023/it201" "ny/2023/it196" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
-    "ny/2025/it201" "ny/2025/it196" "ny/2025/it215" "ny/2025/it2" "ny/2025/it1099r"
+    "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
+    "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
 };
 
 /// Forms that we can only name, for each year.
@@ -88,8 +88,8 @@ fn every_map_fits_its_pdf_and_its_rules(year: u16) {
             continue;
         };
         // The right form for the right year, as the PDF itself says.
-        // These don't have a title. Someone read the form's name and year on the page itself.
-        if ["ma/2023/schb", "ma/2023/schdi"].contains(&form.path) {
+        // These don't have a title that says so. Someone read the form's name and year on the page itself.
+        if ["ma/2023/schb", "ma/2023/schdi", "ny/2025/it213"].contains(&form.path) {
             checked += 1;
             continue;
         }
@@ -815,10 +815,9 @@ fn check_case(name: &str, case: &str, needed: &str) {
                 field => vec![field.clone()],
             };
             for (answer, field) in answers.zip(lines) {
+                let without = |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
                 let put = match (&answer["value"], line["format"].as_str().unwrap()) {
                     (Reply::String(amount), "dollars") => {
-                        let without =
-                            |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
                         let beside =
                             |e: &Reply| e["fact"] == line["but_zero_beside"] && e["value"] != "0";
                         let blank = amount == "0"
@@ -828,7 +827,8 @@ fn check_case(name: &str, case: &str, needed: &str) {
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
                     (answer, "check") if *answer == line["when"] => {
-                        Some(Put::Check(line["box"].as_str().unwrap().into()))
+                        let blank = expected.iter().any(without);
+                        (!blank).then(|| Put::Check(line["box"].as_str().unwrap().into()))
                     }
                     _ => continue,
                 };
@@ -866,6 +866,8 @@ fn a_return_has_the_forms_it_needs_in_2023() {
         "2023-minimum-tax-while-itemizing": "f1040 f1040s2 f1040s3 f1040sa f1040sb f6251 f8995a f8960 it201 it196 it2"
         "2023-retired-couple-iras-and-pensions": "f1040 f1040sb it201 it1099r"
         "2023-retired-medical-costs": "f1040 f1040sa f1040sb it201 it196 it1099r"
+        "2023-couple-over-child-credit-limit": "f1040 f1040s8 it201 it213 it2"
+        "2023-couple-city-seven-children-low-income": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
     }
 }
 
@@ -884,6 +886,9 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-upstate-couple-earned-income-credit": "f1040 f1040s1 it201 it215 it2"
         "2024-upstate-treasury-fund-dividends": "f1040 it201 it2"
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
+        "2024-head-of-household-city-all-credits": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2024-couple-payroll-tax-sets-child-credit": "f1040 f1040sb f1040s8 it201 it213 it2"
+        "2024-single-city-two-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
     }
 }
 
@@ -903,6 +908,10 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-roth-and-ira": "f1040 f1040s1a f1040sb it201 it1099r"
         "2025-single-senior-deduction-phase-out": "f1040 f1040s1a f1040sb it201 it2"
         "2025-student-loan-phase-out": "f1040 f1040s1 it201 it2"
+        "2025-head-of-household-city-tax-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
+        "2025-couple-city-tax-partly-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
+        "2025-couple-city-children-around-4-and-17": "f1040 f1040s8 it201 it213 it2"
+        "2025-head-of-household-city-seven-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
     }
 }
 
@@ -1626,4 +1635,70 @@ fn schedule_eic_lists_three_children() {
     assert_eq!(value("c1_3[0]"), no);
     assert_eq!(value("Line4b_Child3_Yes_ReadOrder[0].c1_6[0]"), yes);
     assert_eq!(value("f1_26[0]"), Some(Put::Text("12".into())));
+}
+
+// Line 36 has the number of dependents until 2024, and dollars after that.
+#[test]
+fn new_york_lists_the_children() {
+    let of_2024 = include_str!("../../../cases/us-ny-2024-head-of-household-city-all-credits.json");
+    let of_2025 =
+        include_str!("../../../cases/us-ny-2025-head-of-household-city-seven-children.json");
+    for (case, year, children, line_36) in [(of_2024, 2024, 2, "2"), (of_2025, 2025, 7, "7000")] {
+        let mut file: Reply = serde_json::from_str(&saved(case)).unwrap();
+        // Everyone is young enough for the child credit.
+        for child in file["household"]["dependents"]["items"]
+            .as_array_mut()
+            .unwrap()
+        {
+            child["birth_date"] = "2012-02-03".into();
+        }
+        let child = &mut file["household"]["dependents"]["items"][0];
+        child["first_name"] = "Robin".into();
+        child["last_name"] = "Sample".into();
+        let born = "02032012";
+
+        let path = |form: &str| format!("ny/{year}/{form}");
+        let last = format!("H_dependent_dob{children}");
+        let after = format!("H_dependent_dob{}", children + 1);
+        let shown = texts(
+            &file,
+            &path("it201"),
+            &["H_first1", "H_last1", "H_dependent_dob1", "Line36"],
+        );
+        assert_eq!(shown, ["Robin", "Sample", born, line_36]);
+        assert_ne!(texts(&file, &path("it201"), &[&last]), [""]);
+        if children < 7 {
+            assert_eq!(texts(&file, &path("it201"), &[&after]), [""]);
+        }
+
+        let boxes: &[&str] = if year == 2024 {
+            &[
+                "First Name 1",
+                "Last Name 1",
+                "Year of Birth 1",
+                "Line 1",
+                "Line 2",
+            ]
+        } else {
+            &["Page 1 Zone 51", "Page 1 Zone 63", "Page 1 Zone 81"]
+        };
+        let shown = texts(&file, &path("it213"), boxes);
+        assert_eq!(shown[..3], ["Robin", "Sample", born]);
+        assert!(shown[3..].iter().all(|mark| mark == "X Yes"));
+        let more = notes(&file, "it213").join(" ").contains("IT-213-ATT");
+        assert_eq!(more, children > 6);
+
+        let shown = texts(
+            &file,
+            &path("it215"),
+            &["ln34fn1", "ln34birth1", "month1", "Line 3"],
+        );
+        assert_eq!(shown, ["Robin", born, "12", "X Yes"]);
+
+        // A name that is too long is left to write in.
+        file["household"]["dependents"]["items"][0]["first_name"] = "Maximiliana Josephine".into();
+        assert_eq!(texts(&file, &path("it215"), &["ln34fn1"]), [""]);
+        let left = notes(&file, "it215").join(" ");
+        assert!(left.contains("`Maximiliana Josephine`"), "{left}");
+    }
 }

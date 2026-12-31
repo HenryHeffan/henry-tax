@@ -1,0 +1,23 @@
+{
+  "title": "Form IT-270",
+  "needed_if": "ny.needs.it270",
+  "lines": [
+    {"label": "Names as shown on return", "fact": "facts.identity.last_name", "field": "NameReturn", "format": "names", "longest": 60, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "SSN", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "A, Yes", "fact": "ny.needs.it270", "field": "LineA", "format": "check", "when": true, "box": "Yes"},
+    {"label": "B, No", "fact": "ny.needs.it270", "field": "LineB", "format": "check", "when": true, "box": "No"},
+    {"label": "C, No", "fact": "ny.needs.it270", "field": "LineC", "format": "check", "when": true, "box": "No"},
+    {"label": "D, No", "fact": "ny.needs.it270", "field": "LineD", "format": "check", "when": true, "box": "No"},
+    {"label": "E, No", "fact": "ny.needs.it270", "field": "LineE", "format": "check", "when": true, "box": "No"},
+    {"label": "1", "fact": "us.agi", "field": "Line1", "format": "dollars"},
+    {"label": "2", "fact": "ny.city_tax_elimination.income_limit", "field": "Line2", "format": "dollars"},
+    {"label": "3", "fact": "ny.city_tax_elimination.income_over_limit", "field": "Line3", "format": "dollars"},
+    {"label": "4", "fact": "ny.city_tax_elimination.income_left", "field": "Line4", "format": "dollars"},
+    {"label": "5", "fact": "ny.city_tax_elimination.share", "field": "Line5", "format": "text"},
+    {"label": "6", "fact": "ny.city.tax_after_credits", "field": "Line6", "format": "dollars"},
+    {"label": "8", "fact": "ny.city.earned_income_credit", "field": "Line8", "format": "dollars"},
+    {"label": "9", "fact": "ny.city.earned_income_credit", "field": "Line9", "format": "dollars"},
+    {"label": "10", "fact": "ny.city_tax_elimination.tax_left", "field": "Line10", "format": "dollars"},
+    {"label": "11", "fact": "ny.city.tax_elimination_credit", "field": "Line11", "format": "dollars"}
+  ]
+}

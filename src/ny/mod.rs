@@ -1,12 +1,15 @@
 //! New York and New York City rules. May read federal facts.
 //!
-//! So far this covers a single person or a couple filing jointly who lived in New York State all
-//! year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
+//! So far this covers single people, couples filing jointly and heads of household, with their own
+//! children, who lived in New York State all year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
 //! for it. A federal gap stops this one too when it changes something that New York uses.
 
+mod child_credit;
 mod copies;
+mod dependents;
 mod detect;
 mod earned_income;
+mod elimination;
 mod gaps;
 mod itemized;
 mod local;
@@ -16,7 +19,7 @@ mod payments;
 mod retirement;
 mod state;
 
-use crate::engine::{Module, Money, Person, Return, facts};
+use crate::engine::{Dependent, Module, Money, Person, Rate, Return, facts};
 use crate::facts::{RetirementForms, W2s, retirement_forms, w2s};
 
 facts! {
@@ -78,6 +81,12 @@ facts! {
         deduction: Money,
         /// Income after the deduction, before any exemption.
         income_after_deduction: Money,
+        /// How many dependents are on the return.
+        dependents: u32,
+        /// The exemption for them.
+        dependent_exemption: Money,
+        /// How many people are on the return, with the dependents.
+        family_size: u32,
         /// New York taxable income.
         taxable_income: Money,
         /// New York State income tax, before credits.
@@ -109,6 +118,8 @@ facts! {
         household_credit_already_used: Money,
         /// The state earned income credit.
         earned_income_credit: Money,
+        /// The Empire State child credit.
+        child_credit: Money,
         /// Any other credits that are paid out even when there is no tax, other than the city's.
         refundable_credits: Money,
         /// Total payments.
@@ -121,6 +132,54 @@ facts! {
         has_city_living_quarters: bool,
         /// The most days that anyone on the return was in the city. Zero without living quarters there.
         days_in_city: u32,
+    }
+}
+
+facts! {
+    ny.dependent, scope = Dependent {
+        /// Whether they count for the Empire State child credit.
+        counts_for_child_credit: bool,
+        /// Whether they count for it and are under 4. Only from 2025.
+        is_under_4: bool,
+    }
+}
+
+facts! {
+    ny.child_credit_parts, scope = Return {
+        /// How many children count.
+        children: u32,
+        /// How many of them are under 4. Only from 2025.
+        under_4: u32,
+        /// How many of them are 4 or older. Only from 2025.
+        from_4: u32,
+        /// The credit for those under 4.
+        for_under_4: Money,
+        /// The credit for those who are 4 or older.
+        for_from_4: Money,
+        /// Both of those.
+        before_income: Money,
+        /// Federal AGI, rounded down to $1,000.
+        income: Money,
+        /// How much of it is over the limit.
+        income_over_limit: Money,
+        /// How much that takes off the credit.
+        reduction: Money,
+        /// Whether the federal return claims any credit for children or other dependents. Until 2024.
+        claimed_federal_credit: bool,
+        /// Whether federal AGI is no more than the limit. Until 2024.
+        income_within_limit: bool,
+        /// What the federal credit would be under its rules from 2017, before any limit by tax.
+        old_federal_credit: Money,
+        /// The part of it that would lower the tax.
+        old_credit_against_tax: Money,
+        /// The part of it that would be refunded.
+        old_refunded_credit: Money,
+        /// Both of those.
+        old_credit: Money,
+        /// The state's share of it.
+        share_of_old_credit: Money,
+        /// The least that the state gives for the children, if income is within the limit.
+        least: Money,
     }
 }
 
@@ -157,14 +216,38 @@ facts! {
         school_credit_rate_reduction: Money,
         /// The city earned income credit.
         earned_income_credit: Money,
+        /// The credit that takes away the city income tax of families with a low income. From 2025.
+        tax_elimination_credit: Money,
         /// New York City tax withheld on every W-2.
         withheld: Money,
     }
 }
 
 facts! {
+    // The city income tax elimination credit (Form IT-270), from 2025.
+    ny.city_tax_elimination, scope = Return {
+        /// Whether the answers in part 1 allow the credit.
+        qualifies: bool,
+        /// Up to this federal AGI, the credit is for all of the tax.
+        income_limit: Money,
+        /// How much federal AGI is over that.
+        income_over_limit: Money,
+        /// How far that is from the point where the credit ends.
+        income_left: Money,
+        /// The share of the tax that the credit is for.
+        share: Rate,
+        /// The city tax that is left after other credits.
+        tax_left: Money,
+    }
+}
+
+facts! {
     // Which other forms the return has.
     ny.needs, scope = Return {
+        /// The claim for the child credit.
+        it213: bool,
+        /// The claim for the credit that takes away the city income tax.
+        it270: bool,
         /// A copy of every W-2.
         it2: bool,
         /// The claim for the earned income credits.
@@ -236,6 +319,12 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
+        /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
+        /// From 2025.
+        noncitizen_child: bool,
+        /// Whether it would change the child credit if a federal credit that came to nothing counts
+        /// as claimed. Until 2024.
+        unclear_federal_claim: bool,
         /// Whether anyone lived outside New York State at any time.
         not_resident_all_year: bool,
         /// Whether anyone was a city resident for part of the year.
@@ -264,8 +353,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
-        /// Dependents.
-        dependents: bool,
+        /// A child who may be of the wrong nationality for the child credit. From 2025.
+        noncitizen_child: bool,
+        /// A federal credit for children that came to nothing. Until 2024.
+        unclear_federal_claim: bool,
         /// Someone who wasn't a state resident all year.
         not_resident_all_year: bool,
         /// Someone who was a city resident for part of the year.
@@ -292,8 +383,11 @@ facts! {
 pub const MODULE: Module = Module {
     facts: &[
         FACTS,
+        dependent::FACTS,
+        child_credit_parts::FACTS,
         person::FACTS,
         city::FACTS,
+        city_tax_elimination::FACTS,
         needs::FACTS,
         w2::FACTS,
         w2_coded::FACTS,
@@ -309,6 +403,7 @@ pub const MODULE: Module = Module {
         state::RULES,
         itemized::RULES,
         local::RULES,
+        elimination::RULES,
         earned_income::RULES,
         payments::RULES,
         paperwork::RULES,
@@ -316,6 +411,8 @@ pub const MODULE: Module = Module {
         retirement::RULES,
         detect::RULES,
         gaps::RULES,
+        dependents::RULES,
+        child_credit::RULES,
     ],
     params: &[numbers::PARAMS],
     outcomes: &[

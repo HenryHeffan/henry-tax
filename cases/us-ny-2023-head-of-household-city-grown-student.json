@@ -1,0 +1,745 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-head-of-household-city-grown-student",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040, its instructions (Filing Status, Head of household; Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2023 Publication 501 (Head of Household); 2023 Schedule 8812 and its instructions; 2023 Form 6251, Form 8959 and Form 8960 and their instructions; 2023 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2023 Form IT-213 and its instructions (Worksheets A and B)",
+  "worked_by": "case-writer-ny-families",
+  "note": "A student who turned 23 during the year and turns 24 the day after it gives an exemption but no child credit. AGI is over the 75,000 limit for a head of household, so line 3 of Form IT-213 is No.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1",
+          "d2"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1973-11-20",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2000-01-01",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "full_time_student": true
+        },
+        {
+          "id": "d2",
+          "relationship": "daughter",
+          "birth_date": "2012-06-27",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "78419.75",
+          "federal_withheld": "5700.00",
+          "social_security_wages": "78419.75",
+          "social_security_withheld": "4862.02",
+          "medicare_wages": "78419.75",
+          "medicare_withheld": "1137.09",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "78419.75",
+                "withheld": "3600.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "78419.75",
+                "withheld": "2350.00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "78420",
+      "working": "Form 1040 line 1a, W-2 box 1: 78,419.75, rounded to 78,420"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "78420",
+      "working": "Form 1040 line 9: 78,420 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "78420",
+      "working": "Form 1040 line 11: 78,420 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "20800",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: head of household, 20,800"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "57620",
+      "working": "Form 1040 line 15: 78,420 - 20,800"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "6601",
+      "working": "Form 1040 line 16, 2023 Tax Table row 57,600 to 57,650, head of household column: 6,601"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 57,620 + 20,800 = 78,420; line 5: 81,300; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "6601",
+      "working": "Form 1040 line 18: 6,601 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 1,
+      "working": "Schedule 8812 (2023) line 4: d2, 11 at the end of 2023, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 1,
+      "working": "Schedule 8812 (2023) line 6: d1, 23 at the end of 2023"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "2000",
+      "working": "Schedule 8812 (2023) line 5: 1 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "500",
+      "working": "Schedule 8812 (2023) line 7: 1 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "2500",
+      "working": "Schedule 8812 (2023) line 5: 1 x 2,000 = 2,000; line 7: 1 x 500 = 500; line 8: 2,000 + 500"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "200000",
+      "working": "Schedule 8812 (2023) line 9: any status except married filing jointly, 200,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 10: 78,420 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 3: 78,420; line 9: 200,000; line 10: less than zero, so 0; line 11: 0"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "2500",
+      "working": "Schedule 8812 (2023) line 12: 2,500 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "6601",
+      "working": "Schedule 8812 (2023) line 13, Credit Limit Worksheet A: 6,601 (Form 1040 line 18) - 0 (Schedule 3 line 1) = 6,601"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "2500",
+      "working": "Schedule 8812 (2023) line 13: 6,601; line 14, to Form 1040 line 19: the smaller of 2,500 and 6,601"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 16a: 2,500 - 2,500"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 16a: 0, so stop there and line 17 is not reached, 0"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2023), EIC Step 1 question 1: AGI of 78,420 is not less than 56,838, the limit with 3 or more children for anyone not married filing jointly"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2023), EIC Step 1: AGI of 78,420 is not less than 17,640 with no children"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2023) line 16b: 1 x 1,600 = 1,600, not 4,800 or more"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 16a is zero, so there is no additional child tax credit"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "2500",
+      "working": "Form 1040 line 21: 2,500 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "4101",
+      "working": "Form 1040 line 22: 6,601 - 2,500"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 78,419.75, rounded to 78,420. Not over 200,000 for head of household, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 78,420 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "4101",
+      "working": "Form 1040 line 24: 4,101 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "5700",
+      "working": "Form 1040 line 25a, W-2 box 2: 5,700.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "5700",
+      "working": "Form 1040 line 33: 5,700 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "1599",
+      "working": "Form 1040 line 34: 5,700 - 4,101"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 4,101 is not more than payments of 5,700, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2023), line 19: Schedule 8812 is attached to claim these credits. 2,500 on line 19 and 0 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: the box is checked with more than four dependents. There are 2"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: born 2000-01-01, 23 at the end of 2023, under 24 and a full-time student"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 3: 23, so not under 17 at the end of 2023. The credit for other dependents instead"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 23 at the end of 2023, under 24 and a full-time student"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 23 at the end of 2023, under 24 and a full-time student, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: born 2012-06-27, 11 at the end of 2023, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 3: under 17 at the end of 2023, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 11 at the end of 2023, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 11 at the end of 2023, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "78420",
+      "working": "IT-201 line 33: 78,420 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "11200",
+      "working": "IT-201 instructions, New York State standard deduction table: head of household (with qualifying person), 11,200"
+    },
+    {
+      "fact": "ny.dependents",
+      "value": 2,
+      "working": "IT-201 item H (2023): every dependent claimed on Form 1040: d1 and d2"
+    },
+    {
+      "fact": "ny.dependent_exemption",
+      "value": "2000",
+      "working": "IT-201 line 36: 2 x 1,000"
+    },
+    {
+      "fact": "ny.family_size",
+      "value": 3,
+      "working": "IT-201 instructions (2023), household credit tables 2 and 5: 2 listed in item H, plus one for you"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "65220",
+      "working": "IT-201 line 35: 78,420 - 11,200 = 67,220; line 36: 2,000; lines 37 and 38: 67,220 - 2,000"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3339",
+      "working": "IT-201 line 39: taxable income is 65,000 or more, so the New York State tax rate schedule for 2023, head of household: 901 + 0.055 x (65,220 - 20,900) = 3,338.6, rounded to 3,339"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 78,420 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2 (head of household, 3 people counted): federal AGI of 78,420 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "3339",
+      "working": "IT-201 lines 44 and 46: 3,339 - 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.taxable_income",
+      "value": "65220",
+      "working": "IT-201 line 47: no gift to the Charitable Gifts Trust Fund, so line 38, 65,220"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "2378",
+      "working": "IT-201 line 47a: taxable income is 65,000 or more, so the New York City tax rate schedule for 2023, head of household: 2,176 + 0.03876 x (65,220 - 60,000) = 2,378.3272, rounded to 2,378"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 5 (head of household, 3 people counted): federal AGI of 78,420 is over 22,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_household_credit",
+      "value": "2378",
+      "working": "IT-201 lines 49 and 52: 2,378 (line 47a) - 0 (line 48), with nothing on lines 50 and 51"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "2378",
+      "working": "IT-201 lines 49 and 54: 2,378 (line 47a) - 0 (line 48)"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: head of household, income of 78,420 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "141",
+      "working": "IT-201 line 69a, head of household, city taxable income over 14,400: 25 + 0.228% x (65,220 - 14,400) = 140.8696, rounded to 141"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "5717",
+      "working": "IT-201 line 61: 3,339 state + 2,378 city + 0 use tax"
+    },
+    {
+      "fact": "ny.child_credit_parts.children",
+      "value": 1,
+      "working": "Form IT-213 (2023) line 4: d2, under 17 on December 31, 2023, who qualify for the federal child tax credit, whether or not it was claimed"
+    },
+    {
+      "fact": "ny.child_credit_parts.claimed_federal_credit",
+      "value": true,
+      "working": "Form IT-213 (2023) line 2: 2,500 on Form 1040 line 19 and 0 on line 28, so Yes"
+    },
+    {
+      "fact": "ny.child_credit_parts.income_within_limit",
+      "value": false,
+      "working": "Form IT-213 (2023) line 3, single or head of household: AGI of 78,420 is not 75,000 or less"
+    },
+    {
+      "fact": "ny.child_credit_parts.income_over_limit",
+      "value": "4000",
+      "working": "Form IT-213-I (2023), Worksheet A line 4: 78,420; line 5: 75,000; line 6: 3,420, raised to the next multiple of 1,000"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_federal_credit",
+      "value": "800",
+      "working": "Form IT-213-I (2023), Worksheet A line 1: 1 x 1,000 = 1,000; line 7: 4,000 x 0.05 = 200; line 8: 1,000 - 200"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_credit_against_tax",
+      "value": "800",
+      "working": "Form IT-213-I (2023), Worksheet A line 9: 6,601 (Form 1040 line 18); line 10: 0 (Schedule 3 is blank); line 11: 0; line 12: 6,601; line 13: line 8, 800, is not more than 6,601, so 800"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_refunded_credit",
+      "value": "0",
+      "working": "Form IT-213-I (2023), Worksheet B not used: Worksheet A line 13 is No, so 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_credit",
+      "value": "800",
+      "working": "Form IT-213 (2023) line 8: 800 + 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.share_of_old_credit",
+      "value": "264",
+      "working": "Form IT-213 (2023) line 9: 800 x 0.33 = 264"
+    },
+    {
+      "fact": "ny.child_credit_parts.least",
+      "value": "0",
+      "working": "Form IT-213 (2023) line 13: line 3 is No, so it is skipped, 0"
+    },
+    {
+      "fact": "ny.child_credit",
+      "value": "264",
+      "working": "Form IT-213 (2023) line 14, to IT-201 line 63: line 3 is No, so line 9, 264"
+    },
+    {
+      "fact": "ny.needs.it213",
+      "value": true,
+      "working": "IT-201 instructions, line 63: a credit is claimed, so Form IT-213 is submitted"
+    },
+    {
+      "fact": "ny.dependent.counts_for_child_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form IT-213-I (2023), Qualifying child: born 2000-01-01, 23 on December 31, 2023, not under 17"
+    },
+    {
+      "fact": "ny.dependent.counts_for_child_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form IT-213-I (2023), Qualifying child: born 2012-06-27, 11 on December 31, 2023, under 17"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "3600",
+      "working": "IT-201 line 72, W-2 box 17: 3,600.00"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "2350",
+      "working": "IT-201 line 73, W-2 box 19: 2,350.00"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "6418",
+      "working": "IT-201 line 76: 264 (line 63) + 0 (line 65) + 63 (line 69) + 141 (line 69a) + 0 (line 70) + 3,600 (line 72) + 2,350 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "701",
+      "working": "IT-201 lines 77 and 78: 6,418 - 5,717"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 5,717 is not more than payments of 6,418, so 0"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Who Qualifies as Your Dependent, Steps 1 and 2: every dependent is their own child, lived with them all year, is young enough, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2023), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Filing Status, Head of household, Test 2: unmarried, and paid over half the cost of the home where their own child, a dependent, lived with them all year"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it. p1: 4,862.02"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already full-year New York City resident, so there is no doubt to raise"
+    }
+  ]
+}

@@ -579,6 +579,7 @@ impl Line {
                 Value::Text(text),
             ) => plain(text),
             (Format::Text, Value::Count(count)) => count.to_string(),
+            (Format::Text, Value::Rate(rate)) => rate.to_string(),
             (Format::ZeroIfNo, Value::Bool(false)) => "0".into(),
             (Format::ZeroIfNo, Value::Bool(true)) => {
                 return Err("isn't zero, and this form can't show it yet".into());
