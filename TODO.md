@@ -13,6 +13,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Massachusetts
 
+- With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.
 

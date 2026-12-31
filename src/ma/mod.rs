@@ -1,7 +1,7 @@
 //! Massachusetts rules. May read federal facts.
 //!
-//! So far this covers a single person or a couple filing jointly who lived in Massachusetts and had
-//! health insurance all year. `detect` notices everything else, and `gaps` stops the return for it.
+//! So far this covers single people, couples filing jointly and heads of household, with their own
+//! children, who lived in Massachusetts and had health insurance all year. `detect` notices everything else, and `gaps` stops the return for it.
 //!
 //! Wages, pensions and interest from Massachusetts banks are one kind of income. Other interest and
 //! dividends are another, and long-term gains a third. All are taxed at the same rate, but

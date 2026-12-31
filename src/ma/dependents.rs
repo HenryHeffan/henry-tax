@@ -3,7 +3,6 @@
 use super::numbers::{
     DependentExemption as ExemptionEach, FamilyCredit as CreditEach, FirstBirthYearUnder13,
 };
-use super::unhandled::ManyDependents;
 use super::{
     DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
 };
@@ -35,13 +34,12 @@ fn dependents(
     all: List<Dependent, us::dependent::Supported>,
     any: In<us::found::ListedDependents>,
     unusual: In<us::unhandled::Dependents>,
-    many: In<ManyDependents>,
 ) -> Eval<u32> {
     if !any.get()? {
         return unusual.get().map(|_| 0);
     }
     let count = all.only(us::dependent::Supported, |yes| yes).count();
-    let (_, count) = join(join(unusual.get(), many.get()), count)?;
+    let (_, count) = join(unusual.get(), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 

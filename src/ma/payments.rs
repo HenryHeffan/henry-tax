@@ -1,7 +1,7 @@
 //! What was already paid, and the refund or amount owed.
 
 use super::numbers::EarnedIncomeCreditRate;
-use super::unhandled::{OverpaidFamilyLeave, SeniorCredit, WithheldOnInvestments};
+use super::unhandled::{ManyDependents, OverpaidFamilyLeave, SeniorCredit, WithheldOnInvestments};
 use super::{
     AmountOwed, EarnedIncomeCredit, EstimatedPayments, ExtensionPayment, FamilyCredit,
     OtherWithheld, Refund, RefundApplied, TotalPayments, TotalRefundableCredits, TotalTax,
@@ -222,6 +222,7 @@ fn total_refundable_credits(
     Ok(earned_income + family)
 }
 
+// Too many dependents for the form changes no amount, so only the result stops.
 #[rule(
     fact = TotalPayments,
     scope = Return,
@@ -235,14 +236,16 @@ fn total_payments(
     extension: In<ExtensionPayment>,
     credits: In<TotalRefundableCredits>,
     family_leave: In<OverpaidFamilyLeave>,
+    many: In<ManyDependents>,
 ) -> Eval<Money> {
-    let (withheld, refund, estimated, extension, credits, _) = read_all!(
+    let (withheld, refund, estimated, extension, credits, ..) = read_all!(
         withheld,
         refund,
         estimated,
         extension,
         credits,
-        family_leave
+        family_leave,
+        many
     )?;
     Ok(withheld + refund + estimated + extension + credits)
 }
