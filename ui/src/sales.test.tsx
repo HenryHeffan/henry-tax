@@ -35,10 +35,8 @@ test("questions about sales and old losses are only for people who have them", a
   expect(nav().queryByRole("button", { name: "Losses from earlier years" })).toBeNull();
   await go(user, "Questions everyone must answer");
   expect(fund()).toBeNull();
-  await go(user, "What else applies");
   await put(user, question("facts.has_capital_loss_carryover", "return/r1"), true);
+  await waitFor(() => expect(fund()).toBeTruthy());
   await go(user, "Losses from earlier years");
   await waitFor(() => question("facts.short_loss_carryover", "return/r1"));
-  await go(user, "Questions everyone must answer");
-  await waitFor(() => expect(fund()).toBeTruthy());
 });
