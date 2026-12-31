@@ -16,13 +16,16 @@ const OLD = [
 
 const THREE_IN_ONE = "has_tips_overtime_or_car_loan";
 
-/** A no was a no to all three. A yes doesn't say which, so it is asked again. */
+/**
+ * A no still holds for tips and overtime. The question about loans now names trucks and motorcycles too,
+ * so it is asked again. So is everything after a yes, which doesn't say what it was for.
+ */
 function inThree(saved: Saved): Saved {
   const old = (saved.household.returns as Holder[] | undefined) ?? [];
   if (!old.some((about) => THREE_IN_ONE in about)) return saved;
   const copy = structuredClone(saved);
   for (const about of copy.household.returns as Holder[]) {
-    if (about[THREE_IN_ONE] === false) for (const name of ["had_tips", "had_overtime", "paid_car_loan_interest"]) about[name] ??= false;
+    if (about[THREE_IN_ONE] === false) for (const name of ["had_tips", "had_overtime"]) about[name] ??= false;
     delete about[THREE_IN_ONE];
   }
   return copy;

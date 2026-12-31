@@ -832,6 +832,10 @@ fn check_case(name: &str, case: &str, needed: &str) {
                             || without;
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
+                    // Such as how many steps income is over a limit.
+                    (Reply::String(number), "text") if line["says"].is_null() => {
+                        (!without).then(|| Put::Text(number.clone()))
+                    }
                     (answer, "check") if *answer == line["when"] => {
                         (!without).then(|| Put::Check(line["box"].as_str().unwrap().into()))
                     }

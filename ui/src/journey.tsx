@@ -73,6 +73,7 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
     const value = item[fact.name];
     const owner = description.lists.some((list) => list.owner === fact.fact);
     if (fact.of !== list || owner || ASKED_LATER.has(fact.fact) || value === undefined || value === null) continue;
+    if (list === "car_loans" && item.qualifies === false && !fact.fact.endsWith(".qualifies")) continue;
     // A question about a child can wait for an earlier answer.
     if (list === "dependent") {
       await settled();

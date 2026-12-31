@@ -205,6 +205,8 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const { description, saved, onChange, needed } = shared;
   const wanted = (fact: string) => {
     if (ASKED_LATER.has(fact)) return false;
+    // Nothing else about a loan matters unless its interest can be deducted.
+    if (list.list === "car_loans" && !fact.endsWith(".qualifies")) return item.qualifies === true;
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;

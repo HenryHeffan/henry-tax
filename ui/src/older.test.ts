@@ -47,7 +47,8 @@ test("one question about tips, overtime and car loans became three", () => {
     saved.household.returns = [{ id: "r1", ...old }];
     return (upToDate(saved, undefined).household.returns as Holder[])[0];
   };
-  const none = { had_tips: false, had_overtime: false, paid_car_loan_interest: false };
+  // The question about loans now names trucks and motorcycles too.
+  const none = { had_tips: false, had_overtime: false };
   expect(answers({ has_tips_overtime_or_car_loan: false })).toEqual({ id: "r1", ...none });
   // A yes doesn't say which one it was for.
   expect(answers({ has_tips_overtime_or_car_loan: true })).toEqual({ id: "r1" });

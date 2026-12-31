@@ -442,6 +442,9 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dividend_forms.state_withheld",
   "facts.dividend_forms.withheld_state",
   "facts.dividend_forms.payer_id",
+  "facts.car_loans.qualifies",
+  "facts.car_loans.vin",
+  "facts.car_loans.interest",
 ];
 
 /** Questions that only matter to one state's return, on a screen that others see. */
