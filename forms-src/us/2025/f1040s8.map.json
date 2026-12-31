@@ -4,8 +4,8 @@
   "lines": [
     {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_1[0]", "format": "names", "optional": true},
     {"label": "Your social security number", "fact": "facts.identity.social_security_number", "field": "topmostSubform[0].Page1[0].f1_2[0]", "format": "ssn", "person": 1, "optional": true},
-    {"label": "1", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_3[0]", "format": "dollars"},
-    {"label": "3", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_8[0]", "format": "dollars"},
+    {"label": "1", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_3[0]", "format": "dollars", "loss": "parentheses"},
+    {"label": "3", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_8[0]", "format": "dollars", "loss": "parentheses"},
     {"label": "4", "fact": "us.children_for_tax_credit", "field": "topmostSubform[0].Page1[0].f1_9[0]", "format": "text"},
     {"label": "5", "fact": "us.full_child_tax_credit", "field": "topmostSubform[0].Page1[0].f1_10[0]", "format": "dollars"},
     {"label": "6", "fact": "us.other_dependents", "field": "topmostSubform[0].Page1[0].Line6ReadOrder[0].f1_11[0]", "format": "text"},

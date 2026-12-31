@@ -294,6 +294,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ma.unhandled, scope = Return {
+        /// Sales of investments, or losses from earlier years.
+        sales: bool,
         /// More dependents than the form has room for.
         many_dependents: bool,
         /// A disabled dependent who can care for themselves.

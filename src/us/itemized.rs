@@ -204,7 +204,7 @@ fn medical_expenses(items: List<Deductions, (Kind, Amount)>) -> Eval<Money> {
 )]
 fn medical_floor(rate: Param<MedicalFloorRate>, agi: In<Agi>) -> Eval<Money> {
     let (rate, agi) = read_all!(rate, agi)?;
-    Ok((agi * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+    Ok((agi.max(Money::ZERO) * rate).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
 #[rule(

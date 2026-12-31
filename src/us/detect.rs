@@ -11,8 +11,8 @@ use super::numbers::{
     SimpleDeferralLimit, SocialSecurityTaxLimit,
 };
 use super::{
-    CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits,
-    TaxableInterest, Unemployment, born_before_january_2, person, w2,
+    CapitalGain, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits, TaxableInterest,
+    Unemployment, born_before_january_2, person, w2,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, any_known, join, outcomes, read_all, rule,
@@ -378,7 +378,7 @@ fn child_with_investment_income(
     limit: Param<ChildInvestmentIncomeLimit>,
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
-    gains: In<CapitalGainDistributions>,
+    gains: In<CapitalGain>,
     iras: In<IraDistributions>,
     pensions: In<Pensions>,
     benefits: In<TaxableBenefits>,

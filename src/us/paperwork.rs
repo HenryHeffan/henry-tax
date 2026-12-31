@@ -114,8 +114,12 @@ fn pension_rollover(forms: List<RetirementForms, (Ira, Code)>) -> Eval<bool> {
     years = 2023..,
     cite = "Instructions for Form 1040, line 7 (line 7a in 2025), Exception 1",
 )]
-fn capital_gains_without_schedule_d(gains: In<CapitalGainDistributions>) -> Eval<bool> {
-    Ok(gains.get()? != Money::ZERO)
+fn capital_gains_without_schedule_d(
+    gains: In<CapitalGainDistributions>,
+    schedule_d: In<needs::ScheduleD>,
+) -> Eval<bool> {
+    let (gains, schedule_d) = read_all!(gains, schedule_d)?;
+    Ok(gains != Money::ZERO && !schedule_d)
 }
 
 #[rule(

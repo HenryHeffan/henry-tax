@@ -6,9 +6,9 @@ use super::unhandled::{
     UnexplainedW2Amount,
 };
 use super::{
-    Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions, LowerRateIncome,
-    OrdinaryDividends, OtherIncome, Pensions, QualifiedDividends, TaxableBenefits, TaxableInterest,
-    TotalAdjustments, TotalIncome, TotalWages, Unemployment, Wages,
+    Agi, CapitalGain, IncomeWithoutBenefits, IraDistributions, LongTermGain, LowerRateIncome,
+    OrdinaryDividends, OtherIncome, OverallGain, Pensions, QualifiedDividends, TaxableBenefits,
+    TaxableInterest, TotalAdjustments, TotalIncome, TotalWages, Unemployment, Wages,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
@@ -85,36 +85,21 @@ fn qualified_dividends(
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// Schedule D isn't needed, because sales, old losses and boxes 2b to 2d stop the return.
-#[rule(
-    fact = CapitalGainDistributions,
-    scope = Return,
-    years = 2023..,
-    cite = "Instructions for Form 1040, line 7 (line 7a in 2025), Exception 1",
-)]
-fn capital_gain_distributions(
-    forms: List<DividendForms, dividend_forms::CapitalGain>,
-    special: In<SpecialDividends>,
-    other: In<OtherIncome>,
-) -> Eval<Money> {
-    read_all!(special, other)?;
-    let total = forms.sum(dividend_forms::CapitalGain)?;
-    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
-}
-
 #[rule(
     fact = LowerRateIncome,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, line 16, \
-            \"Qualified Dividends and Capital Gain Tax Worksheet\", line 4",
+            \"Qualified Dividends and Capital Gain Tax Worksheet\", lines 2 to 4; \
+            Schedule D (Form 1040), lines 15 to 17",
 )]
 fn lower_rate_income(
     qualified: In<QualifiedDividends>,
-    gains: In<CapitalGainDistributions>,
+    long: In<LongTermGain>,
+    overall: In<OverallGain>,
 ) -> Eval<Money> {
-    let (qualified, gains) = read_all!(qualified, gains)?;
-    Ok(qualified + gains)
+    let (qualified, long, overall) = read_all!(qualified, long, overall)?;
+    Ok(qualified + long.min(overall).max(Money::ZERO))
 }
 
 // Everything on line 9 but Social Security, whose taxable part depends on the rest.
@@ -131,7 +116,7 @@ fn income_without_benefits(
     dividends: In<OrdinaryDividends>,
     iras: In<IraDistributions>,
     pensions: In<Pensions>,
-    gains: In<CapitalGainDistributions>,
+    gains: In<CapitalGain>,
     unemployment: In<Unemployment>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
@@ -178,7 +163,6 @@ pub const RULES: &[Rule] = &[
     TAXABLE_INTEREST,
     ORDINARY_DIVIDENDS,
     QUALIFIED_DIVIDENDS,
-    CAPITAL_GAIN_DISTRIBUTIONS,
     LOWER_RATE_INCOME,
     INCOME_WITHOUT_BENEFITS,
     TOTAL_INCOME,

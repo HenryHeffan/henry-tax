@@ -101,6 +101,15 @@ export function CollegeResult({ paid, evaluated }: { paid: boolean; evaluated: E
   return <p data-college="none">Your college costs don’t lower your federal tax, because {why}.</p>;
 }
 
+/** We don’t work out what is left of a loss, but nobody should lose it by not knowing. */
+export function LossResult({ evaluated }: { evaluated: Evaluated }) {
+  const amount = (fact: string) => Number(outcome(evaluated, fact, "return/r1")?.value ?? 0);
+  const overall = amount("us.overall_gain");
+  const counted = amount("us.capital_gain");
+  if (overall >= 0 || (overall === counted && amount("us.taxable_income") > 0)) return null;
+  return <p data-loss="left">Some of your investment loss may be left for next year, when it can lower your tax again. Keep a copy of this return, and use the Capital Loss Carryover Worksheet in next year’s instructions for Schedule D.</p>;
+}
+
 export function Reasons({ gaps }: { gaps: Gap[] }) {
   return (
     <ul className="reasons">

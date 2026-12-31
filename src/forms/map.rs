@@ -97,7 +97,10 @@ pub struct Line {
     /// For dollars: leave the line blank instead of writing 0.
     #[serde(default)]
     pub blank_if_zero: bool,
-    /// With `blank_if_zero`: write the 0 after all if this other amount on the return isn't zero.
+    /// For dollars: how to write a loss. Without this, a negative amount is a mistake.
+    pub loss: Option<Loss>,
+    /// With `blank_if_zero`: write the 0 after all if this other fact about the return isn't zero
+    /// or no.
     pub but_zero_beside: Option<String>,
     /// Leave the line blank if this other fact about the return is zero, no or not known. If it isn't
     /// optional, the form waits until that is known.
@@ -195,12 +198,24 @@ pub struct Part {
     pub name: String,
 }
 
+/// How a form wants a loss written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Loss {
+    /// As (1,000).
+    Parentheses,
+    /// The parentheses are already on the paper.
+    PrintedParentheses,
+    /// As -1,000.
+    Minus,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Format {
     /// The first five digits of a ZIP code.
     Zip5,
-    /// Whole dollars, without commas. Refuses cents and negative amounts.
+    /// Whole dollars, without commas. Refuses cents, and a loss unless `loss` says how to write it.
     Dollars,
     /// Text, a code, a decimal, or how many there are of something.
     Text,

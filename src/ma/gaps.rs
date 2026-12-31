@@ -3,6 +3,7 @@
 use super::{found, unhandled};
 use crate::engine::{Rule, unsupported};
 use crate::facts;
+use crate::us;
 
 unsupported! {
     fact = unhandled::ManyDependents,
@@ -40,6 +41,15 @@ unsupported! {
     otherwise = false,
     effect = MayOverpay,
     reason = "We can't work out the credit for tax paid to another state yet.",
+}
+
+unsupported! {
+    fact = unhandled::Sales,
+    years = 2023..,
+    applies_if = us::needs::ScheduleD,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Massachusetts taxes sales of investments, and losses from earlier years, by its own rules, which we can't work out yet.",
 }
 
 unsupported! {
@@ -183,6 +193,7 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_DISABILITY,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
+    SALES,
     UNCLEAR_WAGES,
     UNCLEAR_RETIREMENT,
     TAX_EXEMPT_INTEREST,

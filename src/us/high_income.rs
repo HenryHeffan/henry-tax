@@ -11,13 +11,13 @@ use super::numbers::{
 use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
 use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverInvestmentTaxLimit,
-    AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions, EarlyWithdrawalPenalty,
-    IncomeTax, InvestmentDeductions, InvestmentIncome, InvestmentTaxAgiLimit,
-    InvestmentTaxDeduction, ItemizedDeductions, Itemizes, LowerRateIncome, MedicareWages,
-    MedicareWagesLimit, MedicareWagesOverLimit, MedicareWithheld, MinimumTaxBeforeRegularTax,
-    MinimumTaxIncome, NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome,
-    PropertyTaxPaid, RegularMedicareTax, StateIncomeTaxPaid, StateTaxDeduction, TaxableIncome,
-    TaxableInterest, TaxedInvestmentIncome, TemporaryDeductions, person,
+    AlternativeMinimumTax, BusinessDeduction, CapitalGain, EarlyWithdrawalPenalty, IncomeTax,
+    InvestmentDeductions, InvestmentIncome, InvestmentTaxAgiLimit, InvestmentTaxDeduction,
+    ItemizedDeductions, Itemizes, LowerRateIncome, MedicareWages, MedicareWagesLimit,
+    MedicareWagesOverLimit, MedicareWithheld, MinimumTaxBeforeRegularTax, MinimumTaxIncome,
+    NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, PropertyTaxPaid,
+    RegularMedicareTax, StateIncomeTaxPaid, StateTaxDeduction, TaxableIncome, TaxableInterest,
+    TaxedInvestmentIncome, TemporaryDeductions, person,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
@@ -158,7 +158,7 @@ fn additional_medicare_withheld(
 fn investment_income(
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
-    gains: In<CapitalGainDistributions>,
+    gains: In<CapitalGain>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
     let (interest, dividends, gains, _) = read_all!(interest, dividends, gains, other)?;
@@ -185,7 +185,8 @@ fn investment_tax_deduction(
     let (income, agi, itemizes, deducted, income_tax, property_tax) =
         read_all!(income, agi, itemizes, deducted, income_tax, property_tax)?;
     let share = |part: Money, whole| Rate::ratio(part, whole, 4, Rounding::HalfUp);
-    let investment = share(income.min(agi), agi);
+    // A loss leaves no income to share the tax with.
+    let investment = share(income.min(agi).max(Money::ZERO), agi);
     let income_tax_share = share(income_tax, income_tax + property_tax);
     Ok(match (itemizes, investment, income_tax_share) {
         (true, Some(investment), Some(income_tax_share)) => {

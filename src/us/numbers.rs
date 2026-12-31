@@ -25,6 +25,8 @@ impl ChildCount {
 
 params! {
     us, from = "params/us", years = 2023..=2025 {
+        /// The most that losses on investments can lower other income by.
+        capital_loss_limit: Money by FilingStatus,
         /// The most student loan interest that can be deducted.
         student_loan_limit: Money,
         /// Income over this lowers the deduction.

@@ -15,11 +15,11 @@ use super::numbers::{
     EarnedIncomeCreditPhaseOutStartJoint, EarnedIncomeCreditRate,
 };
 use super::{
-    Agi, BarredFromEarnedIncomeCredit, CapitalGainDistributions, EarnedIncomeCredit,
-    EarnedIncomeCreditChildren, EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages,
-    EarnedIncomeCreditIncomeLimit, ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit,
-    OrdinaryDividends, PossibleEarnedIncomeCredit, TaxableInterest, Wages, born_before_january_2,
-    dependent, unhandled,
+    Agi, BarredFromEarnedIncomeCredit, CapitalGain, EarnedIncomeCredit, EarnedIncomeCreditChildren,
+    EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages, EarnedIncomeCreditIncomeLimit,
+    ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit, OrdinaryDividends,
+    PossibleEarnedIncomeCredit, TaxableInterest, Wages, born_before_january_2, dependent,
+    unhandled,
 };
 use crate::engine::{
     Dependent, Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding,
@@ -140,7 +140,7 @@ fn low_earned_income(
     ])
 }
 
-// Tax-exempt interest counts too, but it stops the return.
+// Tax-exempt interest counts too, but it stops the return. A loss counts as zero.
 #[rule(
     fact = InvestmentIncomeForCredit,
     scope = Return,
@@ -150,10 +150,10 @@ fn low_earned_income(
 fn investment_income_for_credit(
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
-    gains: In<CapitalGainDistributions>,
+    gains: In<CapitalGain>,
 ) -> Eval<Money> {
     let (interest, dividends, gains) = read_all!(interest, dividends, gains)?;
-    Ok(interest + dividends + gains)
+    Ok(interest + dividends + gains.max(Money::ZERO))
 }
 
 #[rule(

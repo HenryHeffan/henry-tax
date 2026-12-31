@@ -77,9 +77,10 @@ impl Form {
         for (line, list) in on_form.chain(in_records) {
             let mut problem = |what: String| problems.push(format!("line {}: {what}", line.label));
             if let Some(other) = &line.but_zero_beside {
-                let amount = info(ruleset, other)
-                    .is_some_and(|info| (info.kind, info.scope) == (Kind::Money, Scope::Return));
-                if !amount || !line.blank_if_zero || line.optional {
+                let decides = info(ruleset, other).is_some_and(|info| {
+                    matches!(info.kind, Kind::Money | Kind::Bool) && info.scope == Scope::Return
+                });
+                if !decides || !line.blank_if_zero || line.optional {
                     problem(format!("`{other}` can't bring back a zero here"));
                 }
             }

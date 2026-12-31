@@ -1,4 +1,12 @@
 {
+  "capital_loss_limit": {
+    "source": "Schedule D (Form 1040) (2025), line 21",
+    "single": 3000,
+    "married_joint": 3000,
+    "married_separate": 1500,
+    "head_of_household": 3000,
+    "surviving_spouse": 3000
+  },
   "basic_standard_deduction": {
     "source": "Form 1040 (2025), page 2, standard deduction amounts",
     "single": 15750,
