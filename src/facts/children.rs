@@ -24,7 +24,7 @@ pub const DEPENDENTS: &[ListInfo] = &[ListInfo {
 
 choice! {
     /// How they are related to the people on the return. An adopted child is a son or daughter.
-    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child or relative instead. A foster child counts as one only if an agency or a court placed them with you.")]
+    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child or relative instead. A foster child counts as one only if an agency or a court placed them with you. A stepparent, foster parent or step-grandparent is someone else.")]
     facts.dependent.relationship, scope = Dependent {
         Son, Daughter, Stepson, Stepdaughter, FosterChild, Parent, ParentInLaw, Grandparent, Brother,
         Sister, Other,
@@ -40,7 +40,7 @@ facts! {
         #[ask("What is this person’s last name, as on their Social Security card?")]
         last_name: String,
         /// The Social Security number. It only goes on the forms.
-        #[ask("What is this person’s Social Security number?")]
+        #[ask("What is this person’s Social Security number?", "If they have an ITIN instead, enter that.")]
         social_security_number: String,
         /// The date of birth.
         #[ask("When was this person born?")]
@@ -60,17 +60,17 @@ facts! {
         gross_income: Money,
         /// Whether the filer provided over half of a relative's support.
         // Publication 501, Support Test (To Be a Qualifying Relative).
-        #[ask("Did you pay for more than half of this person’s support?", "Compare what you paid with everything spent on their housing, food, clothes, medical care and other needs, including what they spent from their own money, such as Social Security. Money that they saved doesn’t count.")]
+        #[ask("Did you pay for more than half of this person’s support?", "Compare what you paid with everything spent on their housing, food, clothes, medical care and other needs, including what they spent from their own money, such as Social Security. If they lived in a home that you own, count what it would cost to rent as paid by you. Money that they saved doesn’t count.")]
         over_half_of_support: bool,
         /// Whether anything unusual could change who may claim a relative.
-        #[ask("Does any of these apply to this person?", "They were married at the end of the year, died during the year, don’t have a Social Security number or ITIN that was issued before this return is due (including any extension), or weren’t a US citizen, US national or US resident. Or someone else could claim them, such as a parent they lived with while under 19, a student under 24, or disabled. Or you and others share their support and agreed who claims them.")]
+        #[ask("Does any of these apply to this person?", "They were married at the end of the year, died during the year, don’t have a Social Security number or ITIN that was issued before this return is due (including any extension), or weren’t a US citizen, US national or US resident. Or they lived with you outside the US. Or someone else could claim them, such as a parent they lived with while under 19, a student under 24, or disabled. Or you and others share their support and agreed who claims them.")]
         special_relative: bool,
         /// Whether a relative lived with the filer for more than half of the year.
-        #[ask("Did this person live with you in the US for more than half of the year?", "Count time away at school, on vacation, in the hospital or in military service as time at home.")]
+        #[ask("Did this person live with you for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home.")]
         lived_with_you_most_of_year: bool,
         /// Whether the filer kept up the home of a parent who lived somewhere else.
         // Instructions for Form 1040, Head of Household, Test 1; Publication 501, Special rule for parent.
-        #[ask("Did you pay more than half of what it cost to keep up this parent’s home for the whole year?", "It must have been their main home all year. Paying more than half of the cost of a rest home or a home for the elderly counts too.")]
+        #[ask("Did you pay more than half of what it cost to keep up this parent’s home for the whole year?", "It must have been their main home all year. Paying more than half of the cost of a rest home or a home for the elderly counts too. Money in their own name, such as their Social Security, counts as paid by them.")]
         kept_up_their_home: bool,
         /// Whether they have a Social Security number that the child tax credit and the earned
         /// income credit need. Only matters under 17, or when income is low.

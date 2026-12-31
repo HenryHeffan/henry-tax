@@ -4,7 +4,7 @@ use crate::engine::{Date, Money, Person, Return, choice, codes, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced (the divorce had to be final by then), legally separated by a court, or widowed before this tax year and not remarried. Head of household is for someone in that position who also paid for more than half of the home that they shared with their child.")]
+    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced (the divorce had to be final by then), legally separated by a court, or widowed before this tax year and not remarried. Head of household is for someone in that position who also paid for more than half of the home that they shared with their child or another relative they support, or of the home of a parent they support.")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -72,7 +72,7 @@ facts! {
         /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
         /// dependent.
         // Publication 501, Keeping Up a Home and Worksheet 1.
-        #[ask("Did you pay more than half of what it cost to keep up your home during the year?", "Count rent, mortgage interest, property tax, insurance on the home, repairs, utilities and food eaten at home, whoever paid them. Leave out clothes, school, medical costs, vacations, life insurance and transportation. Money from TANF or similar help counts as paid by you, but money in your child’s name, such as their Social Security, doesn’t.")]
+        #[ask("Did you pay more than half of what it cost to keep up your home during the year?", "Count rent, mortgage interest, property tax, insurance on the home, repairs, utilities and food eaten at home, whoever paid them. Leave out clothes, school, medical costs, vacations, life insurance and transportation. Money from TANF or similar help counts as paid by you, but money in the name of your child or relative, such as their Social Security, doesn’t.")]
         paid_over_half_of_home: bool,
         /// Whether a head of household was still married, or could be a surviving spouse, which gives a
         /// lower tax. Only matters for a head of household.

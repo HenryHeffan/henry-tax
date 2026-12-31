@@ -229,3 +229,27 @@ fn relatives_do_not_count_for_the_earned_income_credit() {
         assert_eq!(young.eval::<EarnedIncomeCredit>(), Ok(Money::ZERO));
     }
 }
+
+// Schedule EIC names a child without a valid number, but never a relative.
+#[test]
+fn relatives_are_never_on_schedule_eic() {
+    use crate::us::dependent::CanBeOnScheduleEic;
+    for year in YEARS {
+        let both = with_child(
+            alone(
+                year,
+                FilingStatus::HeadOfHousehold,
+                15_000,
+                Relationship::Parent,
+            ),
+            "d1",
+            born(year - 6, 3, 1),
+        )
+        .set_on::<child::SsnValidForWork>("dependent/d1", false)
+        .set::<facts::PaidOverHalfOfHome>(true);
+        assert_eq!(both.eval::<EarnedIncomeCreditChildren>(), Ok(0));
+        let on_it = |about| both.eval_on::<CanBeOnScheduleEic>(about);
+        assert_eq!(on_it("dependent/d1"), Ok(true));
+        assert_eq!(on_it(ON), Ok(false));
+    }
+}

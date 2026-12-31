@@ -6,7 +6,11 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Next
 
-1. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Shared custody, children there for part of the year, other relatives and childcare costs still stop.
+1. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Parents, parents-in-law, grandparents, brothers, sisters and grown children with little income count as relatives they support. These still stop:
+   - Shared custody, children there for part of the year, and childcare costs.
+   - Brothers and sisters who are under 19, students under 24 or disabled, and grandchildren, nieces and nephews, who could be qualifying children.
+   - Stepparents, aunts, uncles, other in-laws, and people who aren't related but lived there all year.
+   - In Massachusetts, a relative of 65 or older, or disabled, who lives somewhere else. Its instructions disagree about whether the family credit covers them.
 2. **HSAs, the rest.** We stop when the high-deductible plan wasn't the same all year, when money was spent on anything but medical care, when more went in than the limit, and for money moved from an IRA, Archer MSAs, inherited HSAs and anything left over from another year. Someone who turns 55 on January 1 stops too, because the IRS doesn't say how old they are.
 3. **IRA contributions, the rest.** We stop for Social Security benefits in the same year (only a plan at work makes that hard), a spouse with both a traditional and a Roth IRA, a couple whose pay is under both their limits, too much put in, and money taken out in a year when some can't be deducted. We also stop for someone who turns 50 on January 1, even if it wouldn't matter, because the IRS doesn't say how old they are. We name Form 8606 but don't fill it in. For 2023, the IRS's form instructions and Publication 590-A round one rate differently, and we follow the instructions.
 

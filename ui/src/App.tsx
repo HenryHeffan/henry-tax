@@ -9,7 +9,7 @@ import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
 import { finalOf, IraResult, Reasons, Summary, Working } from "./Results";
-import { answerTo, empty, type Items, peopleOn, type Saved } from "./saved";
+import { answerTo, empty, type Item, type Items, peopleOn, type Saved } from "./saved";
 import { ASKED_LATER, asList, belongs, inParts, isPaper, saidYes, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
@@ -137,10 +137,13 @@ export function App() {
     return state === undefined || residentOf(state);
   });
   const agencies = ["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])];
+  const isJoint = (saved.household.returns as Item[] | undefined)?.[0]?.filing_status === "married_joint";
   // Someone isn't asked for what only another state's return shows.
   const described = {
     ...description,
     facts: description.facts.filter(({ fact }) => {
+      // Before 2025, a couple's federal return doesn't show where a relative lived, but Massachusetts asks.
+      if (fact === "facts.dependent.lived_with_you_most_of_year" && saved.year < 2025 && isJoint) return residentOf("MA");
       const states = STATE_FACTS[fact];
       return states === undefined || states.some(residentOf);
     }),

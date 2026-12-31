@@ -331,7 +331,8 @@ fn needs_schedule_eic(credit: In<EarnedIncomeCredit>, children: In<ListedChildre
     ])
 }
 
-// When no child has a valid number, the schedule still says that there is a child.
+// When no child has a valid number, the schedule still says that there is a child. Relatives never go
+// on it.
 #[rule(
     fact = dependent::CanBeOnScheduleEic,
     scope = Dependent,
@@ -339,10 +340,14 @@ fn needs_schedule_eic(credit: In<EarnedIncomeCredit>, children: In<ListedChildre
     cite = "Schedule EIC (Form 1040), Qualifying child doesn't have an SSN",
 )]
 fn can_be_on_schedule_eic(
+    child: In<dependent::Supported>,
     counts: In<dependent::CountsForEarnedIncomeCredit>,
     others: In<EarnedIncomeCreditChildren>,
 ) -> Eval<bool> {
-    any_known([counts.get(), others.get().map(|others| others == 0)])
+    all_known([
+        child.get(),
+        any_known([counts.get(), others.get().map(|others| others == 0)]),
+    ])
 }
 
 #[rule(

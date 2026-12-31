@@ -108,8 +108,9 @@ test("a parent brings up the questions for a relative, not the ones for a child"
   await go(user, "Your dependents");
   await user.click(screen.getByRole("button", { name: "Add a person" }));
   await waitFor(() => expect(asks("relationship")).toBe(true));
-  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "1950-05-05");
   await put(user, question("facts.dependent.relationship", "dependent/d1"), "parent");
+  await waitFor(() => expect(asks("special")).toBe(false));
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "1950-05-05");
   await waitFor(() => expect(asks("gross_income")).toBe(true));
   for (const name of ["over_half_of_support", "special_relative", "lived_with_you_most_of_year"]) expect(asks(name)).toBe(true);
   for (const name of ["special", "lived_with_you_all_year", "full_time_student", "kept_up_their_home"]) expect(asks(name)).toBe(false);

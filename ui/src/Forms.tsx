@@ -210,8 +210,9 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
     if (ASKED_LATER.has(fact)) return false;
     // Nothing else about a loan matters unless its interest can be deducted.
     if (list.list === "car_loans" && !fact.endsWith(".qualifies")) return item.qualifies === true;
+    if (ABOUT_A_CHILD.has(fact) && NEVER_A_CHILD.has(item.relationship)) return false;
     if (ABOUT_A_CHILD.has(fact) && item.relationship !== undefined && item.birth_date !== undefined) {
-      return !NEVER_A_CHILD.has(item.relationship) && (needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined);
+      return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     }
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
