@@ -124,7 +124,9 @@ facts! {
         child_credit: Money,
         /// What was paid for childcare, in whole dollars.
         care_costs: Money,
-        /// The part of it that is within the state's limit.
+        /// The most costs that count for this many children, less an employer's benefits.
+        care_limit_after_benefits: Money,
+        /// The part of the costs that is within that limit.
         limited_care_costs: Money,
         /// The part of that which isn't more than either spouse's pay.
         care_costs_that_count: Money,

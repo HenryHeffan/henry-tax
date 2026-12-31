@@ -857,9 +857,10 @@ fn w2_boxes_that_stop_the_return() {
     let name = "unhandled.special_w2_box";
     let dollar = Money::dollars(1);
     stops(|s| s.set_on::<w2s::AllocatedTips>("w2s/w1", dollar), name);
+    // They have nobody that it could be for.
     stops(
         |s| s.set_on::<w2s::DependentCareBenefits>("w2s/w1", dollar),
-        name,
+        "unhandled.unusual_care_benefits",
     );
     stops(
         |s| s.set_on::<w2s::NonqualifiedPlans>("w2s/w1", dollar),

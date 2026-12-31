@@ -1503,6 +1503,61 @@ fn texts(saved: &Reply, path: &str, names: &[&str]) -> Vec<String> {
     shown.collect()
 }
 
+/// An employer's benefits are on the second page, and lower what counts on the first.
+#[test]
+fn form_2441_shows_benefits_from_an_employer() {
+    let page_2 = |saved: &Reply, year: u16| {
+        let names: Vec<_> = (1..=20)
+            .map(|n| match n {
+                5 => "topmostSubform[0].Page2[0].Line16_ReadOrder[0].f2_5[0]".to_owned(),
+                n => format!("topmostSubform[0].Page2[0].f2_{n}[0]"),
+            })
+            .chain([0, 1].map(|n| format!("topmostSubform[0].Page2[0].c2_1[{n}]")))
+            .collect();
+        let names: Vec<_> = names.iter().map(String::as_str).collect();
+        texts(saved, &format!("us/{year}/f2441"), &names).join(" ")
+    };
+    let line_3 = |saved: &Reply, year: u16, field: u16| {
+        let name = format!("topmostSubform[0].Page1[0].f1_{field}[0]");
+        texts(saved, &format!("us/{year}/f2441"), &[&name]).remove(0)
+    };
+    // Lines 12 to 31, and then the boxes on line 22. Lines 13 and 14 are blank.
+    let both = with_details(include_str!(
+        "../../../cases/us-2025-couple-childcare-benefits-two-children.json"
+    ));
+    assert_eq!(
+        page_2(&both, 2025),
+        "5000   5000 8640 5000 71480 45211 5000 5000 0 5000 0 5000 0 6000 5000 1000 3640 1000 X 1 "
+    );
+    assert_eq!(line_3(&both, 2025, 27), "1000");
+
+    // Without a credit, the page ends at line 26, and the lines for the credit are blank.
+    let none = with_details(include_str!(
+        "../../../cases/us-2023-couple-childcare-benefits-no-credit.json"
+    ));
+    assert_eq!(
+        page_2(&none, 2023),
+        "5000   5000 6150 5000 58320 39741 5000 5000 0 5000 0 5000 0      X 1 "
+    );
+    assert_eq!(line_3(&none, 2023, 30), "");
+
+    let plain = with_details(include_str!(
+        "../../../cases/us-2025-couple-childcare-two-children.json"
+    ));
+    assert_eq!(page_2(&plain, 2025).trim(), "");
+}
+
+#[test]
+fn form_it216_shows_what_counts_after_benefits() {
+    let case =
+        include_str!("../../../cases/us-ny-2025-couple-childcare-benefits-three-children.json");
+    let plain = include_str!("../../../cases/us-ny-2024-couple-childcare-income-at-60000.json");
+    let names = ["3a dollars16", "3b dollars16", "5 dollars16"];
+    let shown = texts(&with_details(case), "ny/2025/it216", &names);
+    assert_eq!(shown, ["3900", "3300", "3300"]);
+    assert_eq!(texts(&with_details(plain), "ny/2024/it216", &names)[1], "");
+}
+
 /// The names of the answers that a form leaves a blank for.
 fn blanks(saved: &Reply, form: &str) -> Vec<String> {
     let status = status(&saved.to_string(), form);

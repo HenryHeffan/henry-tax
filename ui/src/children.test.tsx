@@ -18,6 +18,8 @@ const FAMILIES = [
   "us-2025-couple-under-25-only-child-without-work-ssn",
   "us-2025-couple-parent-and-child",
   "us-2025-couple-childcare-two-children",
+  "us-2025-couple-childcare-benefits-two-children",
+  "us-2023-couple-childcare-benefits-no-credit",
   "us-2024-couple-childcare-child-turns-13",
   "us-2023-head-of-household-childcare-limited-by-tax",
   "us-2025-couple-childcare-lower-earner",
@@ -142,4 +144,11 @@ test("someone is told why childcare lowers no tax", { timeout: 60_000 }, async (
   for (const id of ["d1", "d2"]) await put(user, question("facts.dependent.care_costs", `dependent/${id}`), "0");
   await go(user, "Childcare");
   await waitFor(() => expect(note()).toContain("while they were under 13"));
+});
+
+test("someone whose employer paid for childcare is told why there is no credit", { timeout: 60_000 }, async () => {
+  const user = await open(2023);
+  await fillIn(user, read("us-2023-couple-childcare-benefits-no-credit"), null);
+  await go(user, "Childcare");
+  await waitFor(() => expect(document.querySelector('[data-care="none"]')?.textContent).toContain("as much as the credit allows"));
 });

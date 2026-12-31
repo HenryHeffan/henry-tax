@@ -63,16 +63,18 @@ export function IraResult({ people, evaluated }: { people: readonly string[]; ev
 
 /** Why paying for childcare lowers no tax, once that is known. */
 export function CareResult({ paid, evaluated }: { paid: boolean; evaluated: Evaluated }) {
-  const none = (fact: string) => {
+  const amount = (fact: string) => {
     const found = outcome(evaluated, fact, "return/r1")?.value;
-    return typeof found === "string" && isZero(found);
+    return typeof found === "string" ? found : undefined;
   };
+  const none = (fact: string) => isZero(amount(fact) ?? "1");
   if (!paid || !none("us.care_credit")) return null;
-  const why = none("us.care_costs")
-    ? "none of the costs you entered were for a child on your list while they were under 13"
-    : none("us.care_costs_that_count")
-      ? "you (or either of you, if you file jointly) had no pay from a job this year"
-      : "you have no federal tax left for it to lower";
+  const helped = !isZero(amount("us.care_benefits") ?? "0");
+  let why = "you have no federal tax left for it to lower";
+  if (helped && none("us.care_limit_after_benefits")) why = "your employer’s plan already paid as much as the credit allows";
+  else if (helped && none("us.care_costs")) why = "your employer’s plan paid all of them";
+  else if (none("us.care_costs")) why = "none of the costs you entered were for a child on your list while they were under 13";
+  else if (none("us.care_costs_that_count")) why = "you (or either of you, if you file jointly) had no pay from a job this year";
   return <p data-care="none">Your childcare costs don’t lower your federal tax, because {why}.</p>;
 }
 

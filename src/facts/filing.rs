@@ -56,12 +56,21 @@ facts! {
         paid_car_loan_interest: bool,
         /// Whether anyone was paid to look after a dependent, for the credit for that. Only matters with
         /// dependents.
-        #[ask("Did you pay someone to look after a child under 13, or a dependent who can’t care for themselves, so that you could work or look for work?", "If you file jointly, it only counts if both of you worked, looked for work, studied full-time or were disabled.")]
+        #[ask("Did you pay someone to look after a child under 13, or a dependent who can’t care for themselves, so that you could work or look for work?", "Say yes if an employer’s plan, such as a dependent care FSA, paid for any of it. If you file jointly, it only counts if both of you worked, looked for work, studied full-time or were disabled.")]
         paid_for_care: bool,
         /// Whether the credit needs more than the main part of its form.
         // Instructions for Form 2441, Qualifying Person(s), lines 4, 5 and 9b.
         #[ask("Does any of these apply to the care you paid for?", "Your spouse, or anyone of 13 or older who lived with you for more than half of the year, couldn’t dress, wash or feed themselves or needed constant attention, even if their care cost nothing. Some of the care was for your spouse, or for a child or adult who isn’t on your list of dependents. You couldn’t care for yourself, or you or your spouse were a full-time student during any part of five months. You paid this year for care that was given last year, or want to count care given this year that you paid for in an earlier year. Or someone you paid won’t give you their Social Security number, ITIN or EIN.")]
         has_unusual_care: bool,
+        /// What the care given in the year cost, with what an employer's plan paid. Only matters with
+        /// benefits in box 10 of a W-2.
+        // Form 2441, line 16.
+        #[ask("What did all the childcare this year cost, including what your employer’s plan paid?", "Box 10 of a W-2 has childcare benefits, such as money from a dependent care FSA, so we need the full cost. Count care for your children under 13 that was given this year so that you could work, whoever paid for it and whenever they did. Leave out what you left out for each child, such as kindergarten, overnight camp and meals that were charged separately.")]
+        care_costs_incurred: Money,
+        /// Whether the benefits need more than the simplest part of the form.
+        // Instructions for Form 2441, line 1, columns (a) and (b), and lines 12 to 14 and 21.
+        #[ask("Does any of these apply to the childcare benefits in box 10 of a W-2?", "You lost some of the money because you didn’t use it in time, or you can still use some of it next year. You used money this year that was left over from last year. Box 10 has more than your plan allows for a year, or some of it is in box 1 too. Or your employer gave the care itself, such as at work, or hired the person who gave it.")]
+        has_unusual_care_benefits: bool,
         /// Whether there are credits to claim.
         #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, and the earned income credit, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,

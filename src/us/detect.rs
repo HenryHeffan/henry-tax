@@ -87,24 +87,22 @@ fn self_employment_tax(
     ])
 }
 
-// Box 8 needs Form 4137, box 10 Form 2441 and a statutory employee Schedule C. Box 11 can mean
-// that part of box 1 belongs on a different line.
+// Box 8 needs Form 4137, and a statutory employee Schedule C. Box 11 can mean that part of box 1
+// belongs on a different line. Box 10 is in `care`.
 #[rule(
     fact = SpecialW2Box,
     scope = Return,
     years = 2023..,
-    cite = "Form W-2, Instructions for Employee, boxes 8, 10, 11 and 13; \
+    cite = "Form W-2, Instructions for Employee, boxes 8, 11 and 13; \
             Instructions for Form 1040, line 1a",
 )]
 fn special_w2_box(
     tips: List<W2s, w2s::AllocatedTips>,
-    care: List<W2s, w2s::DependentCareBenefits>,
     plans: List<W2s, w2s::NonqualifiedPlans>,
     statutory: List<W2s, w2s::StatutoryEmployee>,
 ) -> Eval<bool> {
     any_known([
         tips.any(w2s::AllocatedTips, filled),
-        care.any(w2s::DependentCareBenefits, filled),
         plans.any(w2s::NonqualifiedPlans, filled),
         statutory.any(w2s::StatutoryEmployee, |yes| yes),
     ])

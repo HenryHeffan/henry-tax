@@ -24,7 +24,7 @@ list! {
         /// What they were paid.
         // Instructions for Form 2441, line 1, column (e). It has what was paid in the year, whenever
         // the care was given.
-        #[ask("How much did you pay them during the year?", "Count everything you paid them, for all of your children, even if someone paid some of it back to you. Leave out what you paid in another year.")]
+        #[ask("How much did you pay them during the year?", "Count everything you paid them, for all of your children, even if someone paid some of it back to you, and anything an employer paid them for you. Leave out what you paid in another year.")]
         amount: Money,
         /// Whether they were a household employee, which can mean other taxes.
         // Instructions for Form 2441, line 1, column (d); Publication 926.

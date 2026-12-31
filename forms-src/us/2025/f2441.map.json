@@ -4,17 +4,36 @@
   "lines": [
     {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_1[0]", "format": "names", "optional": true},
     {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_2[0]", "format": "ssn", "optional": true},
-    {"label": "3", "fact": "us.limited_care_costs", "field": "topmostSubform[0].Page1[0].f1_27[0]", "format": "dollars"},
-    {"label": "4", "fact": "us.person.earned_income_for_care", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars", "person": 1},
-    {"label": "5", "fact": "us.person.other_earned_income_for_care", "field": "topmostSubform[0].Page1[0].f1_29[0]", "format": "dollars", "person": 1},
-    {"label": "6", "fact": "us.care_costs_that_count", "field": "topmostSubform[0].Page1[0].f1_30[0]", "format": "dollars"},
-    {"label": "7", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"},
-    {"label": "8", "fact": "us.care_credit_percent", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "text"},
-    {"label": "9a", "fact": "us.care_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_33[0]", "format": "dollars"},
-    {"label": "9b", "fact": "us.care_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_34[0]", "format": "text", "says": "0"},
-    {"label": "9c", "fact": "us.care_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_35[0]", "format": "dollars"},
-    {"label": "10", "fact": "us.tax_for_care_credit", "field": "topmostSubform[0].Page1[0].f1_36[0]", "format": "dollars"},
-    {"label": "11", "fact": "us.care_credit", "field": "topmostSubform[0].Page1[0].f1_37[0]", "format": "dollars"}
+    {"label": "3", "fact": "us.limited_care_costs", "field": "topmostSubform[0].Page1[0].f1_27[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "4", "fact": "us.person.earned_income_for_care", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars", "person": 1, "blank_unless": "us.care_credit"},
+    {"label": "5", "fact": "us.person.other_earned_income_for_care", "field": "topmostSubform[0].Page1[0].f1_29[0]", "format": "dollars", "person": 1, "blank_unless": "us.care_credit"},
+    {"label": "6", "fact": "us.care_costs_that_count", "field": "topmostSubform[0].Page1[0].f1_30[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "7", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "8", "fact": "us.care_credit_percent", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "text", "blank_unless": "us.care_credit"},
+    {"label": "9a", "fact": "us.care_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_33[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "9b", "fact": "us.care_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_34[0]", "format": "text", "says": "0", "blank_unless": "us.care_credit"},
+    {"label": "9c", "fact": "us.care_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_35[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "10", "fact": "us.tax_for_care_credit", "field": "topmostSubform[0].Page1[0].f1_36[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "11", "fact": "us.care_credit", "field": "topmostSubform[0].Page1[0].f1_37[0]", "format": "dollars", "blank_unless": "us.care_credit"},
+    {"label": "12", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_1[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "15", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_4[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "16", "fact": "us.care_costs_incurred", "field": "topmostSubform[0].Page2[0].Line16_ReadOrder[0].f2_5[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "17", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_6[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "18", "fact": "us.person.earned_income_for_care", "field": "topmostSubform[0].Page2[0].f2_7[0]", "format": "dollars", "person": 1, "blank_unless": "us.care_benefits"},
+    {"label": "19", "fact": "us.person.other_earned_income_for_care", "field": "topmostSubform[0].Page2[0].f2_8[0]", "format": "dollars", "person": 1, "blank_unless": "us.care_benefits"},
+    {"label": "20", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_9[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "21", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_10[0]", "format": "text", "says": "5000", "blank_unless": "us.care_benefits"},
+    {"label": "22, No", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].c2_1[0]", "format": "check", "box": "1", "blank_unless": "us.care_benefits"},
+    {"label": "22", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_11[0]", "format": "text", "says": "0", "blank_unless": "us.care_benefits"},
+    {"label": "23", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_12[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "24", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_13[0]", "format": "text", "says": "0", "blank_unless": "us.care_benefits"},
+    {"label": "25", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_14[0]", "format": "dollars", "blank_unless": "us.care_benefits"},
+    {"label": "26", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_15[0]", "format": "text", "says": "0", "blank_unless": "us.care_benefits"},
+    {"label": "27", "fact": "us.care_costs_limit", "field": "topmostSubform[0].Page2[0].f2_16[0]", "format": "dollars", "blank_unless": "us.care_benefits", "and_unless": "us.care_credit"},
+    {"label": "28", "fact": "us.care_benefits", "field": "topmostSubform[0].Page2[0].f2_17[0]", "format": "dollars", "blank_unless": "us.care_benefits", "and_unless": "us.care_credit"},
+    {"label": "29", "fact": "us.care_limit_after_benefits", "field": "topmostSubform[0].Page2[0].f2_18[0]", "format": "dollars", "blank_unless": "us.care_benefits", "and_unless": "us.care_credit"},
+    {"label": "30", "fact": "us.care_costs", "field": "topmostSubform[0].Page2[0].f2_19[0]", "format": "dollars", "blank_unless": "us.care_benefits", "and_unless": "us.care_credit"},
+    {"label": "31", "fact": "us.limited_care_costs", "field": "topmostSubform[0].Page2[0].f2_20[0]", "format": "dollars", "blank_unless": "us.care_benefits", "and_unless": "us.care_credit"}
   ],
   "records": [
     {"list": "care_providers", "only_if": "facts.paid_for_care", "per_copy": 3, "rest_by_hand": true, "lines": [
@@ -32,7 +51,6 @@
     ]}
   ],
   "unplaced": [
-    {"fact": "us.care_costs", "why": "Line 2 lists it for each child."},
     {"fact": "us.earned_income_for_care", "why": "Lines 4 and 5 have each spouse's."}
   ],
   "by_hand": [

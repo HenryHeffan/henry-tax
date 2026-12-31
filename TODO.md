@@ -8,7 +8,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 1. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Parents, parents-in-law, grandparents, brothers, sisters and grown children with little income count as relatives they support. These still stop:
    - Shared custody, and children there for part of the year.
-   - Childcare benefits from an employer (box 10 of a W-2), care for a spouse or for anyone of 13 or older, parents who were students or disabled, someone who worked in the home, a provider who won't give a number, and care paid for in a different year. For care that was prepaid, Publication 503 counts it in the year it was given, but Form 2441 doesn't say how to show it.
+   - Childcare benefits from an employer (box 10 of a W-2) when some are taxable, were lost or moved to another year, or are care that the employer gave itself; care for a spouse or for anyone of 13 or older, parents who were students or disabled, someone who worked in the home, a provider who won't give a number, and care paid for in a different year. For care that was prepaid, Publication 503 counts it in the year it was given, but Form 2441 doesn't say how to show it.
    - Brothers and sisters who are under 19, students under 24 or disabled, and grandchildren, nieces and nephews, who could be qualifying children.
    - Stepparents, aunts, uncles, other in-laws, and people who aren't related but lived there all year.
    - In Massachusetts, a relative of 65 or older, or disabled, who lives somewhere else. Its instructions disagree about whether the family credit covers them.

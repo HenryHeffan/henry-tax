@@ -74,6 +74,8 @@ export const SCREENS: readonly Screen[] = [
     title: "Your W-2s",
     intro: "Add a W-2 for each job, and copy each box as it is printed. Leave a box empty if it is blank on the paper.",
     list: { name: "w2s", kind: "W-2, from an employer", one: "W-2", add: "Add a W-2" },
+    // Only asked if box 10 has something.
+    facts: ["facts.care_costs_incurred", "facts.has_unusual_care_benefits"],
   },
   {
     id: "interest",
