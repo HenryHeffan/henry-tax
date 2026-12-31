@@ -66,7 +66,7 @@ test("only people with dependents see the screen, and only what matters is asked
   expect(document.querySelector('label[data-list="dependent"]')).toBeNull();
 });
 
-test("only Massachusetts asks whether an older child can care for themselves", { timeout: 30_000 }, async () => {
+test("each state only asks its own questions about a child", { timeout: 30_000 }, async () => {
   const user = await open(2025);
   await put(user, question(HOME, "person/p1"), "NY");
   await put(user, question("facts.has_dependents", "return/r1"), true);
@@ -78,11 +78,20 @@ test("only Massachusetts asks whether an older child can care for themselves", {
   // The engine works out every state, so it needs the answer even here.
   await waitFor(() => expect(document.querySelector('.summary[aria-busy="false"]')).toBeTruthy());
   expect(asks("cannot_care_for_self")).toBe(false);
+  // It comes up as soon as the child is known to count, before any income is.
+  await put(user, question("facts.dependent.relationship", "dependent/d1"), "daughter");
+  await put(user, question("facts.dependent.lived_with_you_all_year", "dependent/d1"), true);
+  await put(user, question("facts.dependent.special", "dependent/d1"), false);
+  await waitFor(() => expect(asks("citizen_or_national")).toBe(true));
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2008-12-31");
+  await waitFor(() => expect(asks("citizen_or_national")).toBe(false));
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2010-05-05");
 
   await go(user, "About you");
   await put(user, question(HOME, "person/p1"), "MA");
   await go(user, "Your children");
   await waitFor(() => expect(asks("cannot_care_for_self")).toBe(true));
+  expect(asks("citizen_or_national")).toBe(false);
   await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2013-01-01");
   await waitFor(() => expect(asks("cannot_care_for_self")).toBe(false));
 });

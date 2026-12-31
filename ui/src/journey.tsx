@@ -77,8 +77,9 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
     if (list === "dependent") {
       await settled();
       // From 17, their number only matters once the income is known to be low. `goBackToChildren` answers it then.
+      // Nobody is asked whether they are a citizen at that age.
       const asked = document.querySelector(`[data-fact="${fact.fact}"][data-of="${to}"]`);
-      if (!asked && fact.fact === "facts.dependent.ssn_valid_for_work") continue;
+      if (!asked && ["facts.dependent.ssn_valid_for_work", "facts.dependent.citizen_or_national"].includes(fact.fact)) continue;
       await waitFor(() => question(fact.fact, to));
     }
     await put(user, question(fact.fact, to), value);
