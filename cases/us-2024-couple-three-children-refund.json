@@ -30,6 +30,7 @@
         "has_foreign_fund_or_company": false,
         "has_other_credits": false,
         "has_other_income": false,
+        "has_capital_loss_carryover": false,
         "had_digital_assets": false,
         "made_other_payments": false,
         "owes_other_taxes": false,
@@ -200,6 +201,10 @@
       "items": []
     },
     "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
       "complete": true,
       "items": []
     },

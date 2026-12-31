@@ -14,8 +14,9 @@ use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
 use crate::facts::{
-    self, BenefitForms, DividendForms, InterestForms, RetirementForms, UnemploymentForms, W2s,
-    benefit_forms, dividend_forms, interest_forms, retirement_forms, unemployment_forms, w2s,
+    self, BenefitForms, BrokerForms, DividendForms, InterestForms, RetirementForms,
+    UnemploymentForms, W2s, benefit_forms, broker_forms, dividend_forms, interest_forms,
+    retirement_forms, unemployment_forms, w2s,
 };
 
 #[rule(
@@ -35,9 +36,11 @@ fn withheld_from_wages(forms: List<W2s, w2s::FederalWithheld>) -> Eval<Money> {
     years = 2023..,
     cite = "Instructions for Form 1040, line 25b",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each kind of form")]
 fn withheld_on_1099s(
     interest: List<InterestForms, interest_forms::FederalWithheld>,
     dividends: List<DividendForms, dividend_forms::FederalWithheld>,
+    sales: List<BrokerForms, broker_forms::FederalWithheld>,
     retirement: List<RetirementForms, retirement_forms::FederalWithheld>,
     benefits: List<BenefitForms, benefit_forms::FederalWithheld>,
     unemployment: List<UnemploymentForms, unemployment_forms::FederalWithheld>,
@@ -47,6 +50,7 @@ fn withheld_on_1099s(
     read_all!(special_interest, special_dividends)?;
     let total = interest.sum(interest_forms::FederalWithheld)?
         + dividends.sum(dividend_forms::FederalWithheld)?
+        + sales.sum(broker_forms::FederalWithheld)?
         + retirement.sum(retirement_forms::FederalWithheld)?
         + benefits.sum(benefit_forms::FederalWithheld)?
         + unemployment.sum(unemployment_forms::FederalWithheld)?;

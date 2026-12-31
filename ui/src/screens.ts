@@ -92,6 +92,12 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "dividend_forms", kind: "1099-DIV, or any dividends without a form", one: "1099-DIV", add: "Add a 1099-DIV" },
   },
   {
+    id: "sales",
+    title: "Your 1099-Bs",
+    intro: "Add a 1099-B for each broker or fund company you sold investments through. You don’t need to enter each sale, only the totals. A yearly statement usually has them in a summary, with short-term and long-term sales apart. Leave a box empty if you had no sales of that kind.",
+    list: { name: "broker_forms", kind: "1099-B, for selling stock, funds or other investments", one: "1099-B", add: "Add a 1099-B" },
+  },
+  {
     id: "retirement",
     title: "Your 1099-Rs",
     intro: "Add a 1099-R for each payment from a pension, an IRA or another retirement plan, such as a 401(k). Include money you moved straight to another plan. Railroad retirement (Form RRB-1099-R) doesn’t go here.",
@@ -142,6 +148,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.has_foreign_trust",
       "facts.has_large_foreign_assets",
       "facts.has_foreign_fund_or_company",
+      "facts.sold_opportunity_fund",
     ],
   },
   {
@@ -152,6 +159,7 @@ export const SCREENS: readonly Screen[] = [
     facts: [
       "facts.person.nonresident_alien",
       "facts.has_other_income",
+      "facts.has_capital_loss_carryover",
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_unusual_benefits",
@@ -176,6 +184,13 @@ export const SCREENS: readonly Screen[] = [
       "facts.made_other_payments",
       "facts.someone_died",
     ],
+  },
+  {
+    id: "losses",
+    title: "Losses from earlier years",
+    intro: "Investment losses that didn’t fit on last year’s return lower this year’s gains, and then up to $3,000 of your other income. You need last year’s return for these.",
+    onlyIf: "facts.has_capital_loss_carryover",
+    facts: ["facts.short_loss_carryover", "facts.long_loss_carryover"],
   },
   {
     id: "ira",
@@ -532,6 +547,13 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.interest_forms.state_withheld",
   "facts.interest_forms.withheld_state",
   "facts.interest_forms.payer_id",
+  "facts.broker_forms.needs_form_8949",
+  "facts.broker_forms.short_proceeds",
+  "facts.broker_forms.short_cost",
+  "facts.broker_forms.long_proceeds",
+  "facts.broker_forms.long_cost",
+  "facts.broker_forms.federal_withheld",
+  "facts.broker_forms.state_withheld",
   "facts.dividend_forms.state_withheld",
   "facts.dividend_forms.withheld_state",
   "facts.dividend_forms.payer_id",

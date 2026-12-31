@@ -25,6 +25,7 @@
         "has_foreign_fund_or_company": false,
         "has_other_credits": false,
         "has_other_income": false,
+        "has_capital_loss_carryover": false,
         "had_digital_assets": false,
         "put_money_in_ira": false,
         "paid_for_college": false,
@@ -239,6 +240,10 @@
       "items": []
     },
     "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
       "complete": true,
       "items": []
     },

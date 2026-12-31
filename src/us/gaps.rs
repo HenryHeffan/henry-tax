@@ -458,6 +458,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualSales,
+    years = 2023..,
+    applies_if = found::UnusualSales,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Some of your sales need Form 8949 or more, such as wash sales or a cost that the broker didn't report, and we can't fill that in yet. We also can't handle state tax withheld by a broker, or opportunity funds.",
+}
+
+unsupported! {
     fact = unhandled::ForeignTrust,
     years = 2023..,
     applies_if = facts::HasForeignTrust,
@@ -571,6 +580,7 @@ pub const RULES: &[Rule] = &[
     EARLY_WITHDRAWAL_EXCEPTION,
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
+    UNUSUAL_SALES,
     FOREIGN_TRUST,
     FOREIGN_FUND_OR_COMPANY,
     LARGE_FOREIGN_ASSETS,

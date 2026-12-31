@@ -5,8 +5,8 @@ use crate::engine::{Date, EntityId, Fact, RoundTo, Rounding};
 use crate::facts::w2s::{coded, other};
 use crate::facts::{
     self, Box14Kind, DeductionKind, FilingStatus, RetirementCode, RetirementSource, W2Code,
-    benefit_forms, deductions, dividend_forms, interest_forms, mortgages, person, retirement_forms,
-    student_loans, unemployment_forms, w2s,
+    benefit_forms, broker_forms, deductions, dividend_forms, interest_forms, mortgages, person,
+    retirement_forms, student_loans, unemployment_forms, w2s,
 };
 use crate::scenario::Scenario;
 
@@ -23,6 +23,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::SomeoneDied>(false)
         .set::<facts::HasDependents>(false)
         .set::<facts::HasOtherIncome>(false)
+        .set::<facts::HasCapitalLossCarryover>(false)
         .set::<facts::HadDigitalAssets>(false)
         .set::<facts::HasAdjustments>(false)
         .set::<facts::PutMoneyInIra>(false)
@@ -44,6 +45,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
+        .set::<broker_forms::Complete>(true)
         .set::<retirement_forms::Complete>(true)
         .set::<benefit_forms::Complete>(true)
         .set::<unemployment_forms::Complete>(true)

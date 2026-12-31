@@ -42,7 +42,7 @@
     {"label": "5b", "fact": "us.pensions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_48[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.pension_payments_shown"},
     {"label": "6a", "fact": "us.benefits", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_49[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "6b", "fact": "us.taxable_benefits", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_50[0]", "format": "dollars", "blank_unless": "us.benefits"},
-    {"label": "7", "fact": "us.capital_gain_distributions", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_51[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "7", "fact": "us.capital_gain", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_51[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.needs.schedule_d", "loss": "parentheses"},
     {"label": "7, Schedule D not required", "fact": "us.capital_gains_without_schedule_d", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].c1_22[0]", "format": "check", "when": true, "box": "1"},
     {"label": "8", "fact": "us.unemployment", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_52[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "9", "fact": "us.total_income", "field": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_53[0]", "format": "dollars"},

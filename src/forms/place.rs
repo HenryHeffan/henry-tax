@@ -1,6 +1,6 @@
 //! Puts the facts about one return on a form, as its map says.
 
-use super::map::{Answer, ByHand, FormMap, Format, Line, Pick, Place, Records, list_name};
+use super::map::{Answer, ByHand, FormMap, Format, Line, Loss, Pick, Place, Records, list_name};
 use super::pdf::{Put, to_latin_1};
 use crate::engine::{
     Blocked, Evaluation, FactInfo, FactRef, Money, Ruleset, Scope, Source, Subject, TaxReturn,
@@ -609,14 +609,24 @@ impl Line {
                 if self.blank_if_zero && *amount == Money::ZERO {
                     return Ok(None);
                 }
-                if *amount < Money::ZERO {
-                    return Err(format!("can't show the negative amount {amount} yet"));
+                let is_loss = *amount < Money::ZERO;
+                let size = if is_loss {
+                    Money::ZERO - *amount
+                } else {
+                    *amount
                 }
-                let amount = amount.to_string();
-                let dollars = amount.strip_suffix(".00").ok_or_else(|| {
+                .to_string();
+                let dollars = size.strip_suffix(".00").ok_or_else(|| {
                     format!("{amount} has cents, and the form takes whole dollars")
                 })?;
-                dollars.to_owned()
+                match (is_loss, self.loss) {
+                    (false, _) | (true, Some(Loss::PrintedParentheses)) => dollars.to_owned(),
+                    (true, Some(Loss::Parentheses)) => format!("({dollars})"),
+                    (true, Some(Loss::Minus)) => format!("-{dollars}"),
+                    (true, None) => {
+                        return Err(format!("can't show the negative amount {amount} yet"));
+                    }
+                }
             }
             (
                 Format::Text | Format::FirstAndMiddle | Format::Names | Format::Amounts,

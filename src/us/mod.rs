@@ -12,6 +12,7 @@ mod deductions;
 mod detect;
 mod earned_income;
 mod education;
+mod gains;
 mod gaps;
 mod high_income;
 mod hsa;
@@ -41,6 +42,30 @@ facts! {
         qualified_dividends: Money,
         /// Capital gains that funds passed on.
         capital_gain_distributions: Money,
+        /// What short-term sales brought in.
+        short_term_proceeds: Money,
+        /// What the investments sold in them had cost.
+        short_term_cost: Money,
+        /// What long-term sales brought in.
+        long_term_proceeds: Money,
+        /// What the investments sold in them had cost.
+        long_term_cost: Money,
+        /// The gain on short-term sales. Negative for a loss.
+        short_term_sales_gain: Money,
+        /// The gain on long-term sales. Negative for a loss.
+        long_term_sales_gain: Money,
+        /// Short-term losses from earlier years, as a positive amount.
+        short_loss_carried: Money,
+        /// Long-term losses from earlier years, as a positive amount.
+        long_loss_carried: Money,
+        /// The short-term gain, after losses from earlier years. Negative for a loss.
+        short_term_gain: Money,
+        /// The same for long-term gains, with what funds passed on.
+        long_term_gain: Money,
+        /// Both together.
+        overall_gain: Money,
+        /// The gain that counts as income, or as much of a loss as one year allows. Negative for a loss.
+        capital_gain: Money,
         /// Taxable payments from IRAs.
         ira_distributions: Money,
         /// Taxable payments from pensions, annuities and retirement plans at work.
@@ -61,6 +86,16 @@ facts! {
         ira_rollover: bool,
         /// Whether money was moved straight from another plan.
         pension_rollover: bool,
+        /// Whether gains and losses together come to a gain.
+        has_overall_gain: bool,
+        /// The same, when the long-term ones also do. Then the lower rates apply to some of it.
+        has_long_term_gain: bool,
+        /// Whether they come to a loss.
+        has_overall_loss: bool,
+        /// Whether only dividends, and no gain, can be taxed at the lower rates.
+        has_only_qualified_dividends: bool,
+        /// Whether nothing can.
+        has_no_lower_rates: bool,
         /// Whether there are capital gains, all of them from funds.
         capital_gains_without_schedule_d: bool,
         /// Social Security benefits, before deciding how much is taxed.
@@ -595,6 +630,8 @@ facts! {
         schedule_eic: bool,
         /// Interest and dividends.
         schedule_b: bool,
+        /// Sales of investments, and losses from earlier years.
+        schedule_d: bool,
         /// The extra Medicare tax.
         form_8959: bool,
         /// The tax on investment income.
@@ -667,6 +704,8 @@ facts! {
 
 facts! {
     us.found, scope = Return {
+        /// Whether sales of investments need more than their totals.
+        unusual_sales: bool,
         /// Whether there is enough money abroad to need a form that we can't fill in.
         large_foreign_assets: bool,
         /// Whether the credits for college costs need more than we can do.
@@ -859,6 +898,8 @@ facts! {
         foreign_tax: bool,
         /// A loss that lowers the deduction for REIT dividends.
         partnership_loss: bool,
+        /// Sales of investments that need more than their totals.
+        unusual_sales: bool,
         /// Dealings with a trust abroad.
         foreign_trust: bool,
         /// A foreign fund, or a large part of a foreign company or partnership.
@@ -893,6 +934,7 @@ pub const MODULE: Module = Module {
     ],
     rules: &[
         income::RULES,
+        gains::RULES,
         hsa::RULES,
         care::RULES,
         savings::RULES,

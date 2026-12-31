@@ -435,14 +435,29 @@
     "sha256": "6c3c2d19163fa4c4de829abf9a89b43f08b4f4f3cb169740fc7da43e914269ce"
   },
   {
+    "path": "us/2023/f1040sd",
+    "source": "https://www.irs.gov/pub/irs-prior/f1040sd--2023.pdf",
+    "sha256": "3421941cbc675e004d38ff3045e865f82bb97a5db080c9630a34057f4165ec07"
+  },
+  {
     "path": "us/2023/f8880",
     "source": "https://www.irs.gov/pub/irs-prior/f8880--2023.pdf",
     "sha256": "2841b80fa3ec56c1a120d53ee7a943a81c58a39c9ac5b51744e4611694a15632"
   },
   {
+    "path": "us/2024/f1040sd",
+    "source": "https://www.irs.gov/pub/irs-prior/f1040sd--2024.pdf",
+    "sha256": "5a006b1a9a17c19af294a3da0971528276598e6a54ac4ca1670656d71476b6f5"
+  },
+  {
     "path": "us/2024/f8880",
     "source": "https://www.irs.gov/pub/irs-prior/f8880--2024.pdf",
     "sha256": "d09e2b78605b4910876f156c4910a5f2e145ea72cc63fc4f9a0b43a6cce61022"
+  },
+  {
+    "path": "us/2025/f1040sd",
+    "source": "https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf",
+    "sha256": "90564c8b7e49280363612639b804d113ebedb516c2e87c70649f29c844da1d2e"
   },
   {
     "path": "us/2025/f8880",

@@ -11,13 +11,13 @@ use super::numbers::{
 use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
 use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverInvestmentTaxLimit,
-    AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions, EarlyWithdrawalPenalty,
-    IncomeTax, InvestmentDeductions, InvestmentIncome, InvestmentTaxAgiLimit,
-    InvestmentTaxDeduction, ItemizedDeductions, Itemizes, LowerRateIncome, MedicareWages,
-    MedicareWagesLimit, MedicareWagesOverLimit, MedicareWithheld, MinimumTaxBeforeRegularTax,
-    MinimumTaxIncome, NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome,
-    PropertyTaxPaid, RegularMedicareTax, StateIncomeTaxPaid, StateTaxDeduction, TaxableIncome,
-    TaxableInterest, TaxedInvestmentIncome, TemporaryDeductions, person,
+    AlternativeMinimumTax, BusinessDeduction, CapitalGain, EarlyWithdrawalPenalty, IncomeTax,
+    InvestmentDeductions, InvestmentIncome, InvestmentTaxAgiLimit, InvestmentTaxDeduction,
+    ItemizedDeductions, Itemizes, LowerRateIncome, MedicareWages, MedicareWagesLimit,
+    MedicareWagesOverLimit, MedicareWithheld, MinimumTaxBeforeRegularTax, MinimumTaxIncome,
+    NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, PropertyTaxPaid,
+    RegularMedicareTax, StateIncomeTaxPaid, StateTaxDeduction, TaxableIncome, TaxableInterest,
+    TaxedInvestmentIncome, TemporaryDeductions, person,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
@@ -158,7 +158,7 @@ fn additional_medicare_withheld(
 fn investment_income(
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
-    gains: In<CapitalGainDistributions>,
+    gains: In<CapitalGain>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
     let (interest, dividends, gains, _) = read_all!(interest, dividends, gains, other)?;

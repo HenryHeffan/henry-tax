@@ -30,8 +30,24 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
+        #[ask("Did you have any other income?", "Examples are selling a home or anything else that isn’t on a 1099-B, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or your share of a partnership’s or trust’s income.")]
         has_other_income: bool,
+        /// Whether losses on investments are left from earlier years.
+        // Instructions for Schedule D, Capital Loss Carryover Worksheet.
+        #[ask("Do you have losses on investments left over from an earlier year?", "Last year’s return shows a loss of more than $3,000 ($1,500 if married and filing separately) on Schedule D, line 21 or 16, if you do. You can also have some left if your income was very low.")]
+        has_capital_loss_carryover: bool,
+        /// Short-term losses from earlier years, as a positive amount. Only matters if there are any.
+        // Capital Loss Carryover Worksheet, line 8.
+        #[ask("How much short-term loss is left over from last year?", "Line 8 of the Capital Loss Carryover Worksheet, in this year’s instructions for Schedule D. Enter it without a minus sign, or 0 if there is none.")]
+        short_loss_carryover: Money,
+        /// Long-term losses from earlier years, as a positive amount. Only matters if there are any.
+        // Capital Loss Carryover Worksheet, line 13.
+        #[ask("How much long-term loss is left over from last year?", "Line 13 of the same worksheet. Enter it without a minus sign, or 0 if there is none.")]
+        long_loss_carryover: Money,
+        /// Whether anyone gave up an investment in a qualified opportunity fund. Only matters with Schedule D.
+        // Schedule D, the question above Part I.
+        #[ask("Did you sell, or otherwise give up, any investment in a qualified opportunity fund?", "These are funds that invest in certain low-income areas and let people put off tax on a gain. If you had one, you would have filed Form 8997.")]
+        sold_opportunity_fund: bool,
         /// Whether there was anything to report about digital assets.
         #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
         had_digital_assets: bool,

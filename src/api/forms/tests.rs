@@ -17,11 +17,11 @@ macro_rules! blanks {
 /// Every form that we can fill in, with its PDF and its map.
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
-    "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
+    "us/2023/f1040sb" "us/2023/f1040sd" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
     "us/2023/f8960" "us/2023/f8889" "us/2023/f2441" "us/2023/f8863" "us/2023/f8880" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
-    "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
+    "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f1040sd" "us/2024/f8995" "us/2024/f8995a"
     "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2024/f2441" "us/2024/f8863" "us/2024/f8880" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
-    "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
+    "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb" "us/2025/f1040sd"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441" "us/2025/f8863" "us/2025/f8880"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it216" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it216" "ny/2024/it2" "ny/2024/it1099r"
@@ -1599,6 +1599,67 @@ fn form_8880_has_a_column_for_each_spouse() {
         page(single, 2024),
         "3151  0  3151  0  3151  2000  2000 24604 2 400 1003 400"
     );
+}
+
+/// Schedule D, and a loss as each government wants it written.
+#[test]
+fn a_loss_is_shown_on_every_form() {
+    let shown = |case: &str, form: &str, fields: &[&str]| {
+        let fields: Vec<_> = (fields.iter())
+            .map(|field| format!("topmostSubform[0].{field}"))
+            .collect();
+        let fields: Vec<_> = fields.iter().map(String::as_str).collect();
+        texts(&with_details(case), form, &fields)
+    };
+    let loss = include_str!("../../../cases/us-2024-single-stock-loss-over-3000-dividends.json");
+    let fields = [
+        "Page1[0].c1_1[0]",
+        "Page1[0].c1_1[1]",
+        "Page1[0].f1_22[0]",
+        "Page1[0].f1_43[0]",
+        "Page2[0].f2_01[0]",
+        "Page2[0].c2_1[0]",
+        "Page2[0].c2_1[1]",
+        "Page2[0].c2_2[0]",
+        "Page2[0].TagCorrectingSubform[0].f2_04[0]",
+        "Page2[0].c2_3[0]",
+        "Page2[0].c2_3[1]",
+    ];
+    // The last amount goes between parentheses that are printed on the form.
+    assert_eq!(
+        shown(loss, "us/2024/f1040sd", &fields),
+        [
+            "", "X 2", "(8576)", "2397", "(6179)", "", "", "", "3000", "X 1", ""
+        ]
+    );
+    let line_7 = "Page1[0].Line4a-11_ReadOrder[0].f1_52[0]";
+    assert_eq!(shown(loss, "us/2024/f1040", &[line_7]), ["(3000)"]);
+
+    let gain = include_str!("../../../cases/us-ny-2025-couple-city-stock-loss-carryovers.json");
+    let fields = [
+        "Page1[0].f1_22[0]",
+        "Page1[0].f1_43[0]",
+        "Page2[0].f2_1[0]",
+        "Page2[0].c2_1[0]",
+        "Page2[0].c2_2[0]",
+        "Page2[0].f2_4[0]",
+        "Page2[0].c2_3[0]",
+        "Page2[0].c2_3[1]",
+    ];
+    assert_eq!(
+        shown(gain, "us/2025/f1040sd", &fields),
+        ["6740", "7284", "14024", "X 1", "X 1", "", "", ""]
+    );
+    let mut lost = with_details(gain);
+    for broker in lost["household"]["broker_forms"]["items"]
+        .as_array_mut()
+        .unwrap()
+    {
+        for amount in ["short_proceeds", "long_proceeds"] {
+            broker[amount] = "0.00".into();
+        }
+    }
+    assert_eq!(texts(&lost, "ny/2025/it201", &["Line7"]), ["-3000"]);
 }
 
 /// The boxes for an account abroad, on the federal form and the state's.
