@@ -270,6 +270,11 @@
       "working": "Schedule 8812 (2023) line 16a: 2,500 - 2,500"
     },
     {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 16a: 0, so stop there and line 17 is not reached, 0"
+    },
+    {
       "fact": "us.found.children_with_low_income",
       "value": false,
       "working": "Form 1040 instructions (2023), EIC Step 1 question 1: AGI of 78,420 is not less than 56,838, the limit with 3 or more children for anyone not married filing jointly"

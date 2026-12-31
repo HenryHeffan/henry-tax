@@ -3,7 +3,7 @@
   "id": "us-ny-2025-head-of-household-city-seven-children",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040, its instructions (Filing Status, Head of household; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table); 2025 Schedule EIC and its instructions; 2025 Publication 501 (Head of Household); 2025 Schedule 8812 and its instructions; 2025 Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-215 and its instructions; 2025 New York State and City tax tables, worked from the rate schedules in Form IT-201-I",
+  "source": "2025 Form 1040, its instructions (Filing Status, Head of household; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table); 2025 Schedule EIC and its instructions; 2025 Publication 501 (Head of Household); 2025 Schedule 8812 and its instructions; 2025 Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-215 and its instructions; 2025 Form IT-270 and its instructions; 2025 New York State and City tax tables, worked from the rate schedules in Form IT-201-I",
   "worked_by": "case-writer-ny-families",
   "note": "Eight people in New York City, so both household credits use the column for over 7 once, and both are less than the tax. The oldest is a student of 20 and the next is 17, so five of the seven count for the child credit, one of them under 4.",
   "household": {
@@ -1174,9 +1174,49 @@
       "working": "IT-201 instructions, lines 65 and 70: a credit is claimed, so Form IT-215 is submitted"
     },
     {
+      "fact": "ny.city_tax_elimination.qualifies",
+      "value": true,
+      "working": "Form IT-270 (2025) Part 1, A, Yes: 7 in item H; B, No: IT-201 line 54 is 50; C, No: AGI of 22,431 is not over 74,565 by more than 5,000; D, No: investment income of 0 is not more than 10,000; E, No: no pass-through entity tax credit"
+    },
+    {
+      "fact": "ny.city_tax_elimination.income_limit",
+      "value": "74565",
+      "working": "Form IT-270 (2025) line 2, Form IT-270-I income thresholds table: head of household, 7 dependents, 74,565"
+    },
+    {
+      "fact": "ny.city_tax_elimination.income_over_limit",
+      "value": "0",
+      "working": "Form IT-270 (2025) line 3: 22,431 is not more than 74,565, so 0"
+    },
+    {
+      "fact": "ny.city_tax_elimination.income_left",
+      "value": "5000",
+      "working": "Form IT-270 (2025) line 4: 5,000 - 0"
+    },
+    {
+      "fact": "ny.city_tax_elimination.share",
+      "value": "1",
+      "working": "Form IT-270 (2025) line 5: 5,000 / 5,000 = 1"
+    },
+    {
+      "fact": "ny.city_tax_elimination.tax_left",
+      "value": "0",
+      "working": "Form IT-270 (2025) line 6: 50; lines 7 to 9: 0 + 1,218 (Form IT-215 line 27); line 10: 50 - 1,218 is less than zero, so 0"
+    },
+    {
+      "fact": "ny.city.tax_elimination_credit",
+      "value": "0",
+      "working": "Form IT-270 (2025) line 10 is 0 or less, so they are not eligible to claim the credit (Form IT-270-I, Line 10), 0"
+    },
+    {
+      "fact": "ny.needs.it270",
+      "value": false,
+      "working": "Form IT-270-I (2025), Line 10: if the amount is 0 or less, do not complete this form or submit it"
+    },
+    {
       "fact": "ny.total_payments",
       "value": "6493",
-      "working": "IT-201 line 76: 2,320 (line 63) + 2,294 (line 65) + 63 (line 69) + 7 (line 69a) + 1,218 (line 70) + 350 (line 72) + 241 (line 73)"
+      "working": "IT-201 line 76: 2,320 (line 63) + 2,294 (line 65) + 63 (line 69) + 7 (line 69a) + 1,218 (line 70) + 0 (line 70a) + 350 (line 72) + 241 (line 73)"
     },
     {
       "fact": "ny.refund",

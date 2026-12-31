@@ -815,10 +815,9 @@ fn check_case(name: &str, case: &str, needed: &str) {
                 field => vec![field.clone()],
             };
             for (answer, field) in answers.zip(lines) {
+                let without = |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
                 let put = match (&answer["value"], line["format"].as_str().unwrap()) {
                     (Reply::String(amount), "dollars") => {
-                        let without =
-                            |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
                         let beside =
                             |e: &Reply| e["fact"] == line["but_zero_beside"] && e["value"] != "0";
                         let blank = amount == "0"
@@ -828,7 +827,8 @@ fn check_case(name: &str, case: &str, needed: &str) {
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
                     (answer, "check") if *answer == line["when"] => {
-                        Some(Put::Check(line["box"].as_str().unwrap().into()))
+                        let blank = expected.iter().any(without);
+                        (!blank).then(|| Put::Check(line["box"].as_str().unwrap().into()))
                     }
                     _ => continue,
                 };
@@ -908,6 +908,8 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-roth-and-ira": "f1040 f1040s1a f1040sb it201 it1099r"
         "2025-single-senior-deduction-phase-out": "f1040 f1040s1a f1040sb it201 it2"
         "2025-student-loan-phase-out": "f1040 f1040s1 it201 it2"
+        "2025-head-of-household-city-tax-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
+        "2025-couple-city-tax-partly-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
         "2025-couple-city-children-around-4-and-17": "f1040 f1040s8 it201 it213 it2"
         "2025-head-of-household-city-seven-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
     }

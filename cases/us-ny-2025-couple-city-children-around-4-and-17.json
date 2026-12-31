@@ -3,7 +3,7 @@
   "id": "us-ny-2025-couple-city-children-around-4-and-17",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040, its instructions (Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2025 Schedule 8812 and its instructions; 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules and tax computation worksheet 1); 2025 Form IT-213 and its instructions",
+  "source": "2025 Form 1040, its instructions (Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2025 Schedule 8812 and its instructions; 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules and tax computation worksheet 1); 2025 Form IT-213 and its instructions; 2025 Form IT-270 and its instructions",
   "worked_by": "case-writer-ny-families",
   "note": "A New York City couple over 110,000. The 2025 form rounds AGI down, unlike 2024. The children are on each side of 4 and of 17: one turned 17 on the last day of the year and one turns 17 the day after, one turned 4 on the last day and one turns 4 the day after. The reduction ends in 50 cents, which goes up.",
   "household": {
@@ -369,6 +369,11 @@
       "fact": "us.child_credits_not_used",
       "value": "0",
       "working": "Schedule 8812 (2025) line 16a: 7,100 - 7,100"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 16a: 0, so stop there and line 17 is not reached, 0"
     },
     {
       "fact": "us.found.children_with_low_income",
@@ -804,9 +809,34 @@
       "working": "IT-201 line 73, W-2 box 19: 2,260.00 + 1,475.20 = 3,735.20, rounded to 3,735"
     },
     {
+      "fact": "ny.city_tax_elimination.qualifies",
+      "value": false,
+      "working": "Form IT-270 (2025) Part 1, C, Yes: AGI of 117,968 is over 61,071 by 56,897, more than 5,000, so stop"
+    },
+    {
+      "fact": "ny.city_tax_elimination.income_limit",
+      "value": "61071",
+      "working": "Form IT-270 (2025) line 2, Form IT-270-I income thresholds table: married filing jointly, 4 dependents, 61,071"
+    },
+    {
+      "fact": "ny.city_tax_elimination.income_over_limit",
+      "value": "56897",
+      "working": "Form IT-270 (2025) line 3: 117,968 - 61,071"
+    },
+    {
+      "fact": "ny.city.tax_elimination_credit",
+      "value": "0",
+      "working": "Form IT-270 (2025) Part 1: they do not qualify, so there is no credit"
+    },
+    {
+      "fact": "ny.needs.it270",
+      "value": false,
+      "working": "Form IT-270-I (2025): they do not qualify, so the form is not submitted"
+    },
+    {
       "fact": "ny.total_payments",
       "value": "11350",
-      "working": "IT-201 line 76: 1,544 (line 63) + 0 (line 65) + 125 (line 69) + 211 (line 69a) + 0 (line 70) + 5,735 (line 72) + 3,735 (line 73)"
+      "working": "IT-201 line 76: 1,544 (line 63) + 0 (line 65) + 125 (line 69) + 211 (line 69a) + 0 (line 70) + 0 (line 70a) + 5,735 (line 72) + 3,735 (line 73)"
     },
     {
       "fact": "ny.refund",
