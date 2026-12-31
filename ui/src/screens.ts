@@ -392,6 +392,7 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.ssn_valid_for_work",
   "facts.dependent.full_time_student",
   "facts.dependent.disabled",
+  "facts.dependent.cannot_care_for_self",
   "facts.w2s.employer_name",
   "facts.w2s.employer_street",
   "facts.w2s.employer_city",

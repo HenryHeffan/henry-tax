@@ -1,0 +1,177 @@
+//! Tests of what Massachusetts gives for dependents. Every person here is invented.
+
+use super::*;
+use crate::facts::{Relationship, dependent as child, dependents};
+use crate::ma::found;
+
+fn born(year: u16, month: u8, day: u8) -> Date {
+    Date::new(year, month, day).unwrap()
+}
+
+fn with_child(scenario: Scenario, name: &str, birth: Date) -> Scenario {
+    let about = &format!("dependent/{name}");
+    scenario
+        .add(about)
+        .set_on::<Relationship>(about, Relationship::Son)
+        .set_on::<child::BirthDate>(about, birth)
+        .set_on::<child::LivedWithYouAllYear>(about, true)
+        .set_on::<child::Special>(about, false)
+        .set_on::<child::SsnValidForWork>(about, true)
+}
+
+/// Someone with this status, wages and number of children who are 5.
+fn family(year: u16, status: FilingStatus, wages: i64, children: u16) -> Scenario {
+    let one = wages_only(year, wages);
+    let adults = match status {
+        FilingStatus::MarriedJoint => couple(one),
+        FilingStatus::HeadOfHousehold => one
+            .set::<FilingStatus>(status)
+            .set::<facts::MarriedOrRecentlyWidowed>(false),
+        _ => one,
+    };
+    let listed = adults
+        .set::<facts::PaidOverHalfOfHome>(status == FilingStatus::HeadOfHousehold)
+        .set::<facts::HasDependents>(children > 0)
+        .set::<facts::HasUnlistedChild>(false)
+        .set::<facts::HadLateNumber>(false)
+        .set::<facts::LostChildCredits>(false)
+        .set::<dependents::Complete>(true);
+    (0..children).fold(listed, |scenario, n| {
+        with_child(scenario, &format!("d{n}"), born(year - 5, 3, 1))
+    })
+}
+
+const STATUSES: [FilingStatus; 3] = [
+    FilingStatus::Single,
+    FilingStatus::MarriedJoint,
+    FilingStatus::HeadOfHousehold,
+];
+
+#[test]
+fn each_dependent_adds_an_exemption() {
+    for year in YEARS {
+        for (status, personal) in STATUSES.into_iter().zip([4_400, 8_800, 6_800]) {
+            for children in [1, 2, 4] {
+                let home = family(year, status, 60_000, children);
+                assert_eq!(home.eval::<Dependents>(), Ok(u32::from(children)));
+                assert_eq!(
+                    home.eval::<PersonalExemption>(),
+                    Ok(Money::dollars(personal))
+                );
+                let each = Money::dollars(1_000 * i64::from(children));
+                assert_eq!(home.eval::<DependentExemption>(), Ok(each));
+                let total = Money::dollars(personal) + each;
+                assert_eq!(home.eval::<TotalExemptions>(), Ok(total));
+            }
+        }
+    }
+}
+
+#[test]
+fn dependents_raise_the_limits_for_low_income() {
+    for year in YEARS {
+        for (status, no_tax, limited, counts) in [
+            (FilingStatus::Single, 8_000, 14_000, 0),
+            (FilingStatus::MarriedJoint, 16_400, 28_700, 1),
+            (FilingStatus::HeadOfHousehold, 14_400, 25_200, 1),
+        ] {
+            for children in [1, 3] {
+                let with =
+                    |agi| family(year, status, 60_000, children).set::<Agi>(Money::dollars(agi));
+                let more = i64::from(children) * counts;
+                let no_tax = no_tax + 1_000 * more;
+                for (agi, expected) in [(no_tax - 1, true), (no_tax, true), (no_tax + 1, false)] {
+                    assert_eq!(
+                        with(agi).eval::<NoTaxStatus>(),
+                        Ok(expected),
+                        "{status:?} {agi}"
+                    );
+                }
+                let limited = limited + 1_750 * more;
+                for (agi, some) in [(limited - 1, true), (limited, true), (limited + 1, false)] {
+                    let credit = with(agi)
+                        .set::<TaxBeforeCredits>(Money::dollars(5_000))
+                        .eval::<LimitedIncomeCredit>()
+                        .unwrap();
+                    assert_eq!(credit > Money::ZERO, some, "{status:?} {agi}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn the_family_credit_depends_on_age_or_disability() {
+    for (year, each) in [(2023, 310), (2024, 440), (2025, 440)] {
+        let aged = |birth| {
+            let none = family(year, FilingStatus::HeadOfHousehold, 60_000, 0);
+            with_child(none.set::<facts::HasDependents>(true), "d1", birth)
+        };
+        let twelve = aged(born(year - 12, 1, 1));
+        assert_eq!(twelve.eval::<FamilyCredit>(), Ok(Money::dollars(each)));
+        let thirteen = || aged(born(year - 13, 12, 31));
+        assert_eq!(
+            thirteen().blocked::<FamilyCredit>(),
+            ["facts.dependent.cannot_care_for_self of dependent/d1"]
+        );
+        for (cannot, expected) in [(true, each), (false, 0)] {
+            let answered = thirteen().set_on::<child::CannotCareForSelf>("dependent/d1", cannot);
+            assert_eq!(
+                answered.eval::<FamilyCredit>(),
+                Ok(Money::dollars(expected))
+            );
+        }
+    }
+    let four = family(2025, FilingStatus::MarriedJoint, 90_000, 4);
+    assert_eq!(
+        four.eval::<TotalRefundableCredits>(),
+        Ok(Money::dollars(1_760))
+    );
+}
+
+#[test]
+fn a_family_includes_everyone() {
+    for year in YEARS {
+        for (status, adults) in STATUSES.into_iter().zip([1, 2, 1]) {
+            for children in [0, 2] {
+                let home = family(year, status, 60_000, children);
+                assert_eq!(home.eval::<FamilySize>(), Ok(adults + u32::from(children)));
+                assert_eq!(home.eval::<needs::ScheduleDi>(), Ok(children > 0));
+            }
+        }
+    }
+}
+
+#[test]
+fn schedule_di_has_room_for_ten() {
+    for year in YEARS {
+        for (children, too_many) in [(9, false), (10, false), (11, true)] {
+            let home = family(year, FilingStatus::MarriedJoint, 90_000, children);
+            assert_eq!(home.eval::<found::ManyDependents>(), Ok(too_many));
+            let gap = "unsupported ma.unhandled.many_dependents of return/r1".to_owned();
+            assert_eq!(home.blocked::<Refund>().contains(&gap), too_many);
+        }
+    }
+}
+
+// The federal rules stop for these, and so must Massachusetts.
+#[test]
+fn an_unusual_dependent_stops_this_return_too() {
+    for year in YEARS {
+        let home = family(year, FilingStatus::MarriedJoint, 90_000, 1)
+            .set_on::<child::Special>("dependent/d0", true);
+        let gap = "unsupported us.unhandled.dependents of return/r1".to_owned();
+        assert!(home.blocked::<Refund>().contains(&gap));
+    }
+}
+
+#[test]
+fn heads_of_household_keep_100_dollars_of_bank_interest() {
+    for (status, exempt) in STATUSES.into_iter().zip([100, 200, 100]) {
+        let home = family(2023, status, 60_000, 1);
+        assert_eq!(
+            home.eval::<BankInterestExemption>(),
+            Ok(Money::dollars(exempt))
+        );
+    }
+}

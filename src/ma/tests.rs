@@ -741,11 +741,6 @@ fn federal_gaps_that_matter_here() {
         assert!(blocked.contains(&"unsupported us.unhandled.other_status of return/r1".into()));
     }
     let blocked = commuter(2025)
-        .set::<facts::HasDependents>(true)
-        .blocked::<Refund>();
-    let gap = "unsupported ma.unhandled.dependents of return/r1".to_owned();
-    assert!(blocked.contains(&gap), "{blocked:?}");
-    let blocked = commuter(2025)
         .set::<facts::SomeoneDied>(true)
         .blocked::<Refund>();
     let gap = "unsupported us.unhandled.someone_died of return/r1".to_owned();
@@ -831,3 +826,5 @@ fn a_dollar_each_for_campaigns() {
         [Ok(0), Ok(1), Ok(2)]
     );
 }
+
+mod families;

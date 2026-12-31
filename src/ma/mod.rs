@@ -147,6 +147,8 @@ facts! {
     ma.dependent, scope = Dependent {
         /// Whether they count for the child and family tax credit.
         counts_for_family_credit: bool,
+        /// Whether they are 13 or older and can't care for themselves.
+        counts_as_disabled: bool,
         /// Whether they count for the earned income credit on this return.
         counts_for_earned_income_credit: bool,
     }
@@ -211,6 +213,8 @@ facts! {
 facts! {
     // Which other forms the return has.
     ma.needs, scope = Return {
+        /// For dependents.
+        schedule_di: bool,
         /// For interest, dividends and capital gains.
         schedule_b: bool,
         /// For long-term capital gains.

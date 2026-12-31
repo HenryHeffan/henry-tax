@@ -4,7 +4,9 @@ use super::numbers::{
     DependentExemption as ExemptionEach, FamilyCredit as CreditEach, FirstBirthYearUnder13,
 };
 use super::unhandled::ManyDependents;
-use super::{DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found};
+use super::{
+    DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
+};
 use crate::engine::{Dependent, Eval, In, List, Money, Param, Return, Rule, join, read_all, rule};
 use crate::facts::dependent::{BirthDate, CannotCareForSelf};
 use crate::us;
@@ -54,6 +56,23 @@ fn dependent_exemption(each: Param<ExemptionEach>, people: In<Dependents>) -> Ev
     Ok(each.times(people))
 }
 
+// Nobody is asked about a younger child, who gets the credit anyway.
+#[rule(
+    fact = dependent::CountsAsDisabled,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 46 and Schedule DI; mass.gov, Massachusetts Child and Family \
+            Tax Credit, Qualifying Individuals",
+)]
+fn counts_as_disabled(
+    under_13: Param<FirstBirthYearUnder13>,
+    born: In<BirthDate>,
+    cannot: In<CannotCareForSelf>,
+) -> Eval<bool> {
+    let under_13 = under_13.get()?;
+    Ok(u32::from(born.get()?.year()) < under_13 && cannot.get()?)
+}
+
 // A dependent here is always the filer's own child who lived with them all year. None is 65.
 #[rule(
     fact = dependent::CountsForFamilyCredit,
@@ -65,10 +84,10 @@ fn dependent_exemption(each: Param<ExemptionEach>, people: In<Dependents>) -> Ev
 fn counts_for_family_credit(
     under_13: Param<FirstBirthYearUnder13>,
     born: In<BirthDate>,
-    cannot: In<CannotCareForSelf>,
+    disabled: In<dependent::CountsAsDisabled>,
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
-    Ok(u32::from(born.get()?.year()) >= under_13 || cannot.get()?)
+    Ok(u32::from(born.get()?.year()) >= under_13 || disabled.get()?)
 }
 
 #[rule(
@@ -115,12 +134,24 @@ fn counts_for_earned_income_credit(
     Ok(credit.get()? != Money::ZERO && counts.get()?)
 }
 
+#[rule(
+    fact = needs::ScheduleDi,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, Schedule DI",
+)]
+fn needs_schedule_di(people: In<Dependents>) -> Eval<bool> {
+    Ok(people.get()? > 0)
+}
+
 pub const RULES: &[Rule] = &[
     MANY_DEPENDENTS,
     DEPENDENTS,
     DEPENDENT_EXEMPTION,
+    COUNTS_AS_DISABLED,
     COUNTS_FOR_FAMILY_CREDIT,
     FAMILY_CREDIT_PEOPLE,
     FAMILY_CREDIT,
     COUNTS_FOR_EARNED_INCOME_CREDIT,
+    NEEDS_SCHEDULE_DI,
 ];
