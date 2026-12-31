@@ -179,9 +179,27 @@ facts! {
         /// What was paid when asking for more time to file. Only matters if anything was paid directly.
         #[ask("How much did you pay the IRS when you asked for more time to file this return?", "Include what your spouse paid if you file jointly, and leave out any card fee.")]
         extension_payment: Money,
-        /// Whether anyone had money or a trust abroad.
-        #[ask("Did you have any foreign accounts or dealings with a foreign trust?", "It counts if you had a bank, investment or insurance account in another country, such as a mutual fund or life insurance with a cash value, or could sign for one that belongs to someone else.")]
+        /// Whether anyone had an account abroad, however small.
+        // Instructions for Schedule B, line 7a, Question 1. Until this was two questions, a yes could
+        // also mean a trust. The next question finds that out.
+        #[ask("Did you have a financial account in another country at any time in the year?", "Say yes however little was in it, and even if it earned nothing or is closed now. It counts if you owned it, alone or with someone, or could sign for one that belongs to someone else. Bank, investment and retirement accounts, foreign mutual funds, and life insurance or annuities with a cash value all count. What matters is where the account is: a branch in the US of a foreign bank doesn’t count, but a branch abroad of a US bank does.")]
         has_foreign_accounts: bool,
+        /// Whether anyone had to do with a trust abroad.
+        // Schedule B, line 8.
+        #[ask("Did you get anything from a foreign trust, set one up, or put anything into one?", "A loan from one counts too.")]
+        has_foreign_trust: bool,
+        /// Whether the accounts abroad must also be reported to FinCEN. Only matters if there are any.
+        // Instructions for Schedule B, line 7a, Question 2.
+        #[ask("Do you have to report those accounts on FinCEN Form 114 (the FBAR)?", "You generally do if all of them together had more than $10,000 at any time in the year, even for one day. A few people don’t, such as some who can only sign for an employer’s account. The form’s own instructions, at fincen.gov, say who. If you file jointly, say yes if either of you has to.")]
+        must_report_foreign_accounts: bool,
+        /// The countries that they are in. Only matters if they must be reported.
+        // Schedule B, line 7b.
+        #[ask("Which countries are the accounts in?")]
+        foreign_account_countries: String,
+        /// Whether there is enough abroad to need Form 8938. Only matters with an account abroad.
+        // Instructions for Form 8938, Reporting Thresholds, for people who live in the United States.
+        #[ask("Were your foreign accounts and other foreign investments worth more than $50,000 at the end of the year, or more than $75,000 at any time in it?", "If you file jointly, the limits are $100,000 and $150,000 for both of you together. Other foreign investments are foreign stock that isn’t in an account, a share of a foreign partnership, and the like. Accounts that you can only sign for don’t count.")]
+        has_large_foreign_assets: bool,
     }
 }
 

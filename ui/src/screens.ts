@@ -128,6 +128,20 @@ export const SCREENS: readonly Screen[] = [
     facts: ["facts.federal_deduction"],
   },
   {
+    id: "declarations",
+    title: "Questions everyone must answer",
+    intro: "Your forms ask these directly, and you sign that the answers are true. So there is no button that answers them all at once.",
+    formsNeed: true,
+    facts: [
+      "facts.had_digital_assets",
+      "facts.has_foreign_accounts",
+      "facts.must_report_foreign_accounts",
+      "facts.foreign_account_countries",
+      "facts.has_large_foreign_assets",
+      "facts.has_foreign_trust",
+    ],
+  },
+  {
     id: "else",
     title: "What else applies",
     intro: "Tick anything that applies. Most people tick few of these, or none. We can’t handle many of them yet, and will say what each one means for your return.",
@@ -135,7 +149,6 @@ export const SCREENS: readonly Screen[] = [
     facts: [
       "facts.person.nonresident_alien",
       "facts.has_other_income",
-      "facts.had_digital_assets",
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_unusual_benefits",
@@ -153,7 +166,6 @@ export const SCREENS: readonly Screen[] = [
       "facts.had_marketplace_insurance",
       "facts.transferred_vehicle_credit",
       "facts.kept_incentive_stock",
-      "facts.has_foreign_accounts",
       "facts.person.had_church_pay",
       "facts.person.had_foreign_government_pay",
       "facts.person.can_be_claimed",

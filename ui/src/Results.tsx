@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { isZero, showAmount } from "./amounts";
 import { engine } from "./engine/client";
 import type { About, Blocker, Evaluated, ExplainedStep, Gap, Outcome, Return } from "./engine/generated/types";
-import { nameOfPerson, type Saved } from "./saved";
+import { type Item, nameOfPerson, type Saved } from "./saved";
 
 export type Final =
   | { state: "refund" | "owed" | "even"; amount: string }
@@ -76,6 +76,13 @@ export function CareResult({ paid, evaluated }: { paid: boolean; evaluated: Eval
   else if (none("us.care_costs")) why = "none of the costs you entered were for a child on your list while they were under 13";
   else if (none("us.care_costs_that_count")) why = "you (or either of you, if you file jointly) had no pay from a job this year";
   return <p data-care="none">Your childcare costs don’t lower your federal tax, because {why}.</p>;
+}
+
+/** Accounts abroad can need a report that isn’t part of any tax return. */
+export function ForeignReport({ saved }: { saved: Saved }) {
+  const about = (saved.household.returns as Item[] | undefined)?.[0];
+  if (about?.has_foreign_accounts !== true || about.must_report_foreign_accounts !== true) return null;
+  return <p data-foreign="report">You also have to report your foreign accounts online at fincen.gov, on FinCEN Form 114 (the FBAR). It is separate from your tax returns, and we can’t fill it in for you. The penalties for leaving it out can be large.</p>;
 }
 
 /** Why paying for college lowers no tax, once that is known. */

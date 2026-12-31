@@ -19,6 +19,7 @@
         "has_adjustments": false,
         "has_dependents": false,
         "has_foreign_accounts": false,
+        "has_foreign_trust": false,
         "has_other_credits": false,
         "has_other_income": false,
         "put_money_in_ira": false,

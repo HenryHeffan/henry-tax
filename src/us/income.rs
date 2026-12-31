@@ -1,8 +1,9 @@
 //! Income, up to adjusted gross income.
 
 use super::unhandled::{
-    BrieflyHeldDividends, DigitalAssets, ExcessDeferrals, ForeignAccounts, SelfEmploymentTax,
-    SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    BrieflyHeldDividends, DigitalAssets, ExcessDeferrals, ForeignTrust, LargeForeignAssets,
+    SelfEmploymentTax, SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code,
+    UnexplainedW2Amount,
 };
 use super::{
     Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions, LowerRateIncome,
@@ -42,9 +43,10 @@ fn taxable_interest(
     ordinary: List<InterestForms, interest_forms::Interest>,
     us_bonds: List<InterestForms, interest_forms::UsBondInterest>,
     special: In<SpecialInterest>,
-    foreign: In<ForeignAccounts>,
+    trust: In<ForeignTrust>,
+    assets: In<LargeForeignAssets>,
 ) -> Eval<Money> {
-    read_all!(special, foreign)?;
+    read_all!(special, trust, assets)?;
     let total =
         ordinary.sum(interest_forms::Interest)? + us_bonds.sum(interest_forms::UsBondInterest)?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
@@ -59,9 +61,10 @@ fn taxable_interest(
 fn ordinary_dividends(
     forms: List<DividendForms, dividend_forms::Ordinary>,
     special: In<SpecialDividends>,
-    foreign: In<ForeignAccounts>,
+    trust: In<ForeignTrust>,
+    assets: In<LargeForeignAssets>,
 ) -> Eval<Money> {
-    read_all!(special, foreign)?;
+    read_all!(special, trust, assets)?;
     let total = forms.sum(dividend_forms::Ordinary)?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }

@@ -264,6 +264,20 @@ fn special_interest(
     ])
 }
 
+// Nobody else is asked how much there is.
+#[rule(
+    fact = super::found::LargeForeignAssets,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8938, Reporting Thresholds, Taxpayers living in the United States",
+)]
+fn large_foreign_assets(
+    accounts: In<facts::HasForeignAccounts>,
+    large: In<facts::HasLargeForeignAssets>,
+) -> Eval<bool> {
+    Ok(accounts.get()? && large.get()?)
+}
+
 // Boxes 2b to 2d need Schedule D, and boxes 9 and 10 are sales. Box 3 is taxed once it has paid back
 // what the stock cost, and boxes 12 and 13 are interest that a state may tax.
 #[rule(
@@ -470,6 +484,7 @@ pub const RULES: &[Rule] = &[
     OVER_DEFERRAL_LIMIT,
     EXCESS_DEFERRALS,
     SPECIAL_INTEREST,
+    LARGE_FOREIGN_ASSETS,
     SPECIAL_DIVIDENDS,
     BRIEFLY_HELD_DIVIDENDS,
     FOREIGN_TAX_NEEDS_FORM,

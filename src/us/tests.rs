@@ -38,6 +38,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::KeptIncentiveStock>(false)
         .set::<facts::TransferredVehicleCredit>(false)
         .set::<facts::HasForeignAccounts>(false)
+        .set::<facts::HasForeignTrust>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
@@ -387,6 +388,28 @@ fn stops(change: impl Fn(Scenario) -> Scenario, name: &str) {
 }
 
 #[test]
+fn an_account_abroad_only_needs_schedule_b() {
+    for year in [2023, 2024, 2025] {
+        let none = with_w2(filer(year), "w1", Money::dollars(40_000), Money::ZERO);
+        assert_eq!(none.eval::<crate::us::needs::ScheduleB>(), Ok(false));
+        // Only someone with an account is asked how much there is.
+        let some = none.clone().set::<facts::HasForeignAccounts>(true);
+        assert_eq!(
+            some.blocked::<Refund>(),
+            ["facts.has_large_foreign_assets of return/r1"]
+        );
+        let small = some.clone().set::<facts::HasLargeForeignAssets>(false);
+        assert_eq!(small.eval::<Refund>(), none.eval::<Refund>());
+        assert_eq!(small.eval::<crate::us::needs::ScheduleB>(), Ok(true));
+        let large = some.set::<facts::HasLargeForeignAssets>(true);
+        assert_eq!(
+            large.blocked::<Refund>(),
+            ["unsupported us.unhandled.large_foreign_assets of return/r1"]
+        );
+    }
+}
+
+#[test]
 fn answers_that_stop_the_return() {
     stops(|s| s.set::<facts::HasOtherIncome>(true), "other_income");
     stops(
@@ -396,8 +419,8 @@ fn answers_that_stop_the_return() {
     stops(|s| s.set::<facts::HasAdjustments>(true), "adjustments");
     stops(|s| s.set::<facts::OwesOtherTaxes>(true), "other_taxes");
     stops(
-        |s| s.set::<facts::HasForeignAccounts>(true),
-        "unhandled.foreign_accounts",
+        |s| s.set::<facts::HasForeignTrust>(true),
+        "unhandled.foreign_trust",
     );
     stops(
         |s| s.set::<facts::HadMarketplaceInsurance>(true),

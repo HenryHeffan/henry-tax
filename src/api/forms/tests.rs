@@ -1601,6 +1601,58 @@ fn form_8880_has_a_column_for_each_spouse() {
     );
 }
 
+/// The boxes for an account abroad, on the federal form and the state's.
+#[test]
+fn an_account_abroad_is_declared() {
+    for (year, case) in [
+        (
+            2023,
+            include_str!("../../../cases/us-ny-2023-city-savings-penalties.json"),
+        ),
+        (2025, TWO_JOBS_2025),
+    ] {
+        let mut saved = with_details(case);
+        let part = if year == 2025 {
+            "TagcorrectingSubform[0]."
+        } else {
+            ""
+        };
+        let page = "topmostSubform[0].Page1[0].";
+        let fields = [
+            format!("{page}{part}c1_1[0]"),
+            format!("{page}{part}c1_1[1]"),
+            format!("{page}c1_2[0]"),
+            format!("{page}c1_2[1]"),
+            format!("{page}f1_65[0]"),
+            format!("{page}c1_3[0]"),
+            format!("{page}c1_3[1]"),
+        ];
+        let part_3 = |saved: &Reply| {
+            let names = fields.each_ref().map(String::as_str);
+            texts(saved, &format!("us/{year}/f1040sb"), &names)
+        };
+        let state = |saved: &Reply| {
+            texts(saved, &format!("ny/{year}/it201"), &["Foreign_account"]).remove(0)
+        };
+        assert_eq!(state(&saved), "X no");
+        let answers = &mut saved["household"]["returns"][0];
+        answers["has_foreign_accounts"] = true.into();
+        answers["has_large_foreign_assets"] = false.into();
+        answers["must_report_foreign_accounts"] = false.into();
+        assert_eq!(part_3(&saved), ["X 1", "", "", "X 2", "", "", "X 2"]);
+        assert_eq!(state(&saved), "X yes");
+        // The countries are only for accounts that must be reported.
+        saved["household"]["returns"][0]["must_report_foreign_accounts"] = true.into();
+        let asked = status(&saved.to_string(), "f1040sb");
+        assert_eq!(asked["ready"], false, "{asked}");
+        saved["household"]["returns"][0]["foreign_account_countries"] = "Canada, Norway".into();
+        assert_eq!(
+            part_3(&saved),
+            ["X 1", "", "X 1", "", "Canada, Norway", "", "X 2"]
+        );
+    }
+}
+
 /// Page 1 has the totals, and page 2 is again for each student.
 #[test]
 fn form_8863_has_a_page_for_each_student() {

@@ -33,6 +33,7 @@
         "paid_for_care": false,
         "has_unlisted_child": false,
         "has_foreign_accounts": false,
+        "has_foreign_trust": false,
         "has_other_credits": false,
         "has_other_income": false,
         "had_digital_assets": false,
