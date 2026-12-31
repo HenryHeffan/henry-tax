@@ -1,8 +1,7 @@
 //! Federal law that we don't handle yet, and what detects it.
 
 use super::{
-    Adjustments, NonrefundableCredits, OtherIncome, OtherTaxes, RefundableCredits,
-    TemporaryDeductions, found, unhandled,
+    Adjustments, NonrefundableCredits, OtherIncome, OtherTaxes, RefundableCredits, found, unhandled,
 };
 use crate::engine::{Money, Rule, unsupported};
 use crate::facts;
@@ -41,15 +40,6 @@ unsupported! {
     otherwise = Money::ZERO,
     effect = MayOverpay,
     reason = "The only adjustments to income we can work out so far are student loan interest and the penalty for taking savings out early.",
-}
-
-unsupported! {
-    fact = TemporaryDeductions,
-    years = 2025..,
-    applies_if = facts::HasTipsOvertimeOrCarLoan,
-    otherwise = Money::ZERO,
-    effect = MayOverpay,
-    reason = "We can't work out the deductions for tips, overtime or car loan interest yet.",
 }
 
 unsupported! {
@@ -400,7 +390,6 @@ pub const RULES: &[Rule] = &[
     DIGITAL_ASSETS,
     PAYMENTS_UNDER_ANOTHER_NAME,
     ADJUSTMENTS,
-    TEMPORARY_DEDUCTIONS,
     NONREFUNDABLE_CREDITS,
     OTHER_TAXES,
     REFUNDABLE_CREDITS,

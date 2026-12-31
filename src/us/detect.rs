@@ -223,6 +223,7 @@ outcomes! {
         DisabilityInsurance => "It is part of the state tax that can be itemized.",
         FamilyLeaveInsurance => "It is part of the state tax that can be itemized.",
         UnionDues => "Only New York lets people deduct them.",
+        TipsOrOvertime => "We ask about both separately, from 2025.",
         SomethingElse => UNEXPLAINED_W2_AMOUNT,
     }
 }

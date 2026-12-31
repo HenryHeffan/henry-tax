@@ -14,7 +14,7 @@ codes! {
     /// What an amount in box 14 is for. Employers write their own labels, so the user picks.
     Box14Kind {
         PublicPension414h, FlexibleBenefits125, DisabilityInsurance, FamilyLeaveInsurance,
-        UnionDues, SomethingElse,
+        UnionDues, TipsOrOvertime, SomethingElse,
     }
 }
 
@@ -106,6 +106,12 @@ list! {
         #[paper("13")]
         #[ask("Box 13: is the third-party sick pay box checked?")]
         third_party_sick_pay: bool,
+        /// The tips from this job that can be deducted. No box shows only these in 2025.
+        #[ask("How much did you get in qualified tips at this job?", "Start with box 7, or with what you reported to your employer if that is more. Count only tips in cash, by card or by app that customers chose to give, and your share of a tip pool, for work that IRS.gov/TippedOccupations lists. Leave out service charges that were added to the bill, tips for anything illegal, and tips you didn’t report to your employer. Enter 0 if there were none.")]
+        qualified_tips: Money,
+        /// The overtime pay from this job that can be deducted. No box shows only this in 2025.
+        #[ask("How much qualified overtime pay did you get at this job?", "This is only the extra half in “time and a half”, and only if federal law (the FLSA) required it. Use the amount in box 14 or from your employer if there is one. Otherwise add up your pay for overtime hours, then divide by 3 if it was time and a half, or by 4 if it was double time. Overtime that only a contract or state law required doesn’t count. Enter 0 if there was none.")]
+        qualified_overtime: Money,
         /// One amount with a code.
         #[paper("12")]
         #[ask("Have you listed every code in box 12 of this W-2?")]

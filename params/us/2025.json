@@ -269,6 +269,58 @@
     "source": "Schedule 1-A (Form 1040) (2025), Part V, line 34",
     "value": "0.06"
   },
+  "tips_deduction_most": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part II, line 7",
+    "value": 25000
+  },
+  "tips_deduction_phase_out_start": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part II, line 9",
+    "single": 150000,
+    "married_joint": 300000,
+    "married_separate": 150000,
+    "head_of_household": 150000,
+    "surviving_spouse": 150000
+  },
+  "tips_deduction_phase_out_step": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part II, line 12",
+    "value": 100
+  },
+  "overtime_deduction_most": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part III, line 15",
+    "single": 12500,
+    "married_joint": 25000,
+    "married_separate": 12500,
+    "head_of_household": 12500,
+    "surviving_spouse": 12500
+  },
+  "overtime_deduction_phase_out_start": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part III, line 17",
+    "single": 150000,
+    "married_joint": 300000,
+    "married_separate": 150000,
+    "head_of_household": 150000,
+    "surviving_spouse": 150000
+  },
+  "overtime_deduction_phase_out_step": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part III, line 20",
+    "value": 100
+  },
+  "car_loan_deduction_most": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part IV, line 24",
+    "value": 10000
+  },
+  "car_loan_deduction_phase_out_start": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part IV, line 26",
+    "single": 100000,
+    "married_joint": 200000,
+    "married_separate": 100000,
+    "head_of_household": 100000,
+    "surviving_spouse": 100000
+  },
+  "car_loan_deduction_phase_out_step": {
+    "source": "Schedule 1-A (Form 1040) (2025), Part IV, line 29",
+    "value": 200
+  },
   "lower_rate_zero_limit": {
     "source": "Instructions for Form 1040 (2025), Qualified Dividends and Capital Gain Tax Worksheet, line 6",
     "single": 48350,

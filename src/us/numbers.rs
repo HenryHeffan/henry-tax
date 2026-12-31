@@ -125,6 +125,24 @@ params! {
         senior_deduction_phase_out_start: Money by FilingStatus in 2025..,
         /// How fast it shrinks.
         senior_deduction_phase_out_rate: Rate in 2025..,
+        /// The most tips that can be deducted.
+        tips_deduction_most: Money in 2025..,
+        /// The income where that deduction starts to shrink.
+        tips_deduction_phase_out_start: Money by FilingStatus in 2025..,
+        /// How much it shrinks for each full $1,000 of income over that.
+        tips_deduction_phase_out_step: Money in 2025..,
+        /// The most overtime pay that can be deducted.
+        overtime_deduction_most: Money by FilingStatus in 2025..,
+        /// The income where that deduction starts to shrink.
+        overtime_deduction_phase_out_start: Money by FilingStatus in 2025..,
+        /// How much it shrinks for each full $1,000 of income over that.
+        overtime_deduction_phase_out_step: Money in 2025..,
+        /// The most car loan interest that can be deducted.
+        car_loan_deduction_most: Money in 2025..,
+        /// The income where that deduction starts to shrink.
+        car_loan_deduction_phase_out_start: Money by FilingStatus in 2025..,
+        /// How much it shrinks for each $1,000 of income over that, or part of it.
+        car_loan_deduction_phase_out_step: Money in 2025..,
         /// Up to this taxable income, qualified dividends and capital gains aren't taxed.
         lower_rate_zero_limit: Money by FilingStatus,
         /// Up to this taxable income, they are taxed at the middle rate.

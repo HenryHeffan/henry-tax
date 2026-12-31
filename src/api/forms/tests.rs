@@ -774,6 +774,7 @@ fn check_case(name: &str, case: &str, needed: &str) {
     let people = &case["household"]["returns"][0]["people"];
     let mut checked = 0;
     let reply: Reply = serde_json::from_str(&forms(&saved).unwrap()).unwrap();
+    let results: Reply = serde_json::from_str(&crate::api::evaluate(&saved).unwrap()).unwrap();
     let mut found = Vec::new();
     for status in reply["forms"].as_array().unwrap() {
         let form = status["form"].as_str().unwrap();
@@ -814,8 +815,13 @@ fn check_case(name: &str, case: &str, needed: &str) {
                 Reply::Array(rows) => rows.clone(),
                 field => vec![field.clone()],
             };
+            // The case may not expect the amount that decides whether the line is blank.
+            let without = line["blank_unless"].as_str().is_some_and(|other| {
+                let zero: [Reply; 3] = ["0".into(), "0.00".into(), false.into()];
+                let mut results = results["results"].as_array().unwrap().iter();
+                results.any(|result| result["fact"] == other && zero.contains(&result["value"]))
+            });
             for (answer, field) in answers.zip(lines) {
-                let without = |e: &Reply| e["fact"] == line["blank_unless"] && e["value"] == "0";
                 let put = match (&answer["value"], line["format"].as_str().unwrap()) {
                     (Reply::String(amount), "dollars") => {
                         let beside =
@@ -823,12 +829,11 @@ fn check_case(name: &str, case: &str, needed: &str) {
                         let blank = amount == "0"
                             && line["blank_if_zero"] == true
                             && !expected.iter().any(beside)
-                            || expected.iter().any(without);
+                            || without;
                         (!blank).then(|| Put::Text(amount.clone()))
                     }
                     (answer, "check") if *answer == line["when"] => {
-                        let blank = expected.iter().any(without);
-                        (!blank).then(|| Put::Check(line["box"].as_str().unwrap().into()))
+                        (!without).then(|| Put::Check(line["box"].as_str().unwrap().into()))
                     }
                     _ => continue,
                 };
@@ -1734,4 +1739,68 @@ fn massachusetts_lists_tax_withheld_from_interest_and_dividends() {
     assert_eq!(row(3), ["Invented Fund", "000000081", "7"]);
     assert_eq!(row(4), ["", "", ""]);
     assert!(steps(&file).contains(title) && steps(&file).contains("Add some 1099-DIVs"));
+}
+
+#[test]
+fn schedule_1a_shows_tips_overtime_and_car_loans() {
+    let mut file: Reply = serde_json::from_str(&saved(TWO_JOBS_2025)).unwrap();
+    let path = "us/2025/f1040s1a";
+    let answers = &mut file["household"]["returns"][0];
+    for gate in ["had_tips", "had_overtime", "paid_car_loan_interest"] {
+        answers[gate] = true.into();
+    }
+    for (job, (tips, overtime)) in [("1000.40", "0"), ("0.40", "300")].into_iter().enumerate() {
+        let job = &mut file["household"]["w2s"]["items"][job];
+        job["qualified_tips"] = tips.into();
+        job["qualified_overtime"] = overtime.into();
+    }
+    let car = |id: &str, vin: &str, qualifies: bool, interest: &str| {
+        serde_json::json!({
+            "id": id, "owner": "p1", "vin": vin, "qualifies": qualifies, "interest": interest
+        })
+    };
+    let first = car("c1", "00000000000000001", true, "400.40");
+    let used = car("c2", "00000000000000002", false, "900");
+    let second = car("c3", "00000000000000003", true, "50.40");
+    file["household"]["car_loans"] =
+        serde_json::json!({ "complete": true, "items": [first, used, second] });
+
+    let page_1 = |file: &Reply, numbers: std::ops::RangeInclusive<u32>| {
+        let names: Vec<_> = numbers
+            .map(|number| format!("form1[0].Page1[0].f1_{number:02}[0]"))
+            .collect();
+        texts(
+            file,
+            path,
+            &names.iter().map(String::as_str).collect::<Vec<_>>(),
+        )
+    };
+    // Lines 4a to 7. There are two employers.
+    assert_eq!(
+        page_1(&file, 10..=15),
+        ["0", "0", "1001", "", "1001", "1001"]
+    );
+    // Lines 9 to 13. Income is under the limit, so the form skips lines 11 and 12.
+    assert_eq!(page_1(&file, 17..=21), ["150000", "0", "", "", "1001"]);
+    assert_eq!(page_1(&file, 22..=25), ["300", "", "300", "300"]);
+    assert_eq!(page_1(&file, 27..=31), ["150000", "0", "", "", "300"]);
+
+    let table = "form1[0].Page2[0].Table_Line22[0].";
+    let rows = [
+        "Line22a[0].VIN-1_Comb[0].f2_01[0]",
+        "Line22a[0].f2_02[0]",
+        "Line22a[0].f2_03[0]",
+        "Line22b[0].VIN-2_Comb[0].f2_04[0]",
+        "Line22b[0].f2_05[0]",
+        "Line22b[0].f2_06[0]",
+    ]
+    .map(|name| format!("{table}{name}"));
+    let shown = texts(&file, path, &rows.each_ref().map(String::as_str));
+    let (one, three) = ("00000000000000001", "00000000000000003");
+    assert_eq!(shown, [one, "", "400", three, "", "50"]);
+    let page_2 = ["07", "08", "14", "15", "19", "22", "23"]
+        .map(|number| format!("form1[0].Page2[0].f2_{number}[0]"));
+    let shown = texts(&file, path, &page_2.each_ref().map(String::as_str));
+    // 400.40 + 50.40. The part for people who are 65 stays blank.
+    assert_eq!(shown, ["451", "451", "451", "", "", "", "1752"]);
 }

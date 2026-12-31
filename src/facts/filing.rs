@@ -38,9 +38,16 @@ facts! {
         /// Whether there are adjustments to income.
         #[ask("Do you want to deduct anything else that adjusts income?", "Examples are IRA or HSA contributions, teacher expenses, or unemployment from an earlier year that you paid back. Student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
         has_adjustments: bool,
-        /// Whether any of the deductions that started in 2025 might apply.
-        #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
-        has_tips_overtime_or_car_loan: bool,
+        /// Whether anyone got tips at work, for the deduction that started in 2025.
+        #[ask("Did you get tips at work?")]
+        had_tips: bool,
+        /// Whether anyone was paid for overtime, for the deduction that started in 2025.
+        #[ask("Were you paid extra for working overtime?")]
+        had_overtime: bool,
+        /// Whether anyone paid interest on a car loan that might count, for the deduction that started
+        /// in 2025.
+        #[ask("Did you pay interest on a loan for a new car, truck or motorcycle that you bought after 2024?")]
+        paid_car_loan_interest: bool,
         /// Whether there are credits to claim.
         #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, and the earned income credit, because we work those out. Examples are credits for education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,

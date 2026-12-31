@@ -374,6 +374,7 @@ outcomes! {
         DisabilityInsurance => "Massachusetts has no deduction for it.",
         FamilyLeaveInsurance => ONE_OVERPAID_FAMILY_LEAVE,
         UnionDues => "Massachusetts has no deduction for them.",
+        TipsOrOvertime => "Only the federal return has a deduction for them.",
         SomethingElse => "The federal return stops for it.",
     }
 }
