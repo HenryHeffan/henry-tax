@@ -14,7 +14,7 @@ facts! {
         #[ask("How much of the dividends in box 1a of your 1099-DIVs is from US government bonds and isn’t taxed by New York?", "Your fund or broker gives a percentage for each fund, often in a tax guide on its website. Multiply box 1a by it, and add up the funds. Include your spouse’s if you file jointly. Leave out a fund that didn’t meet New York’s 50% asset requirement in every quarter. The guide says so.")]
         bond_fund_dividends: Money,
         /// Whether there are New York credits to claim.
-        #[ask("Do you want to claim any New York credit?", "Examples are for college tuition, property tax or rent, tax paid to another state, or as a parent paying child support.")]
+        #[ask("Do you want to claim any New York credit?", "Examples are for child care (even if you didn’t claim the federal credit), college tuition, property tax or rent, tax paid to another state, or as a parent paying child support.")]
         has_other_credits: bool,
         /// Whether sales or use tax is due.
         #[ask("Did you buy anything for use in New York without paying New York sales tax?", "It could be online or in another state.")]

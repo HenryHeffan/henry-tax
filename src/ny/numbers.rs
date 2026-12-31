@@ -97,6 +97,12 @@ params! {
         child_credit_first_birth_year: u32,
         /// Over this federal AGI, the child credit shrinks.
         child_credit_income_limit: Money by FilingStatus,
+        /// The most federal AGI for all of the city tax elimination credit, by how many dependents.
+        city_tax_elimination_income_limit: Schedule by FilingStatus in 2025..=2025,
+        /// How much more federal AGI than that ends the credit.
+        city_tax_elimination_phase_out: Money in 2025..=2025,
+        /// The most investment income for the credit.
+        city_tax_elimination_investment_limit: Money in 2025..=2025,
         /// Someone born in this year or later was under 4 on December 31.
         child_credit_first_birth_year_under_4: u32 in 2025..=2025,
         /// The credit for each child under 4.

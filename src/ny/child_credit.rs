@@ -14,12 +14,13 @@ use super::numbers::{
     ChildCreditOldIncomeFloor, ChildCreditOldReductionRate, ChildCreditOldRefundRate,
     ChildCreditReductionRate, ChildCreditUnder4,
 };
-use super::unhandled::UnclearChildNumber;
+use super::unhandled::{NoncitizenChild, UnclearFederalClaim};
 use super::{ChildCredit, dependent, found};
 use crate::engine::{
-    Dependent, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
+    Dependent, Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, join, read_all,
+    rule,
 };
-use crate::facts::dependent::{BirthDate, SsnValidForWork};
+use crate::facts::dependent::{BirthDate, CitizenOrNational};
 use crate::facts::{FilingStatus, HasDependents};
 use crate::us;
 use std::num::NonZeroU32;
@@ -30,8 +31,8 @@ fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
 }
 
-// Until 2024 a number that isn't valid for work is enough, so more children can count than for the
-// federal child tax credit. From 2025 such a number stops the return.
+// A number that isn't valid for work is enough here, so more children can count than for the
+// federal child tax credit.
 #[rule(
     fact = dependent::CountsForChildCredit,
     scope = Dependent,
@@ -49,29 +50,29 @@ fn counts_for_child_credit(
 }
 
 #[rule(
-    fact = found::UnclearChildNumber,
+    fact = found::NoncitizenChild,
     scope = Return,
     years = 2025..,
-    cite = "Instructions for Form IT-213 (2025), Qualifying child",
+    cite = "Instructions for Form IT-213 (2025), Qualifying child; Tax Law section 606(c-1)(1-a)(D)",
 )]
-fn unclear_child_number(
+fn noncitizen_child(
     any: In<HasDependents>,
-    all: List<Dependent, (dependent::CountsForChildCredit, SsnValidForWork)>,
+    all: List<Dependent, (dependent::CountsForChildCredit, CitizenOrNational)>,
 ) -> Eval<bool> {
     if !any.get()? {
         return Ok(false);
     }
     all.only(dependent::CountsForChildCredit, |yes| yes)
-        .any(SsnValidForWork, |valid| !valid)
+        .any(CitizenOrNational, |yes| !yes)
 }
 
 #[rule(
     fact = Children,
     scope = Return,
-    years = 2023..=2024,
-    cite = "Form IT-213, line 4",
+    years = 2023..,
+    cite = "Form IT-213, line 4 (lines 1 and 3 in 2025)",
 )]
-fn children_v2023(
+fn children(
     any: In<HasDependents>,
     unusual: In<us::unhandled::Dependents>,
     late: In<us::unhandled::LateNumber>,
@@ -82,27 +83,6 @@ fn children_v2023(
     }
     let count = all.only(dependent::CountsForChildCredit, |yes| yes).count();
     let (_, count) = join(join(unusual.get(), late.get()), count)?;
-    Ok(u32::try_from(count).unwrap_or(u32::MAX))
-}
-
-#[rule(
-    fact = Children,
-    scope = Return,
-    years = 2025..,
-    cite = "Form IT-213, lines 1 and 3",
-)]
-fn children(
-    any: In<HasDependents>,
-    unusual: In<us::unhandled::Dependents>,
-    late: In<us::unhandled::LateNumber>,
-    number: In<UnclearChildNumber>,
-    all: List<Dependent, dependent::CountsForChildCredit>,
-) -> Eval<u32> {
-    if !any.get()? {
-        return Ok(0);
-    }
-    let count = all.only(dependent::CountsForChildCredit, |yes| yes).count();
-    let (_, count) = join(join(join(unusual.get(), late.get()), number.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -240,12 +220,22 @@ fn reduction(rate: Param<ChildCreditReductionRate>, over: In<IncomeOverLimit>) -
     years = 2025..,
     cite = "Form IT-213 (2025), line 9; Form IT-201, line 63",
 )]
-fn child_credit(before: In<BeforeIncome>, reduction: In<Reduction>) -> Eval<Money> {
-    let before = before.get()?;
-    if before == Money::ZERO {
-        return Ok(Money::ZERO);
+fn child_credit(
+    before: In<BeforeIncome>,
+    reduction: In<Reduction>,
+    noncitizen: In<NoncitizenChild>,
+) -> Eval<Money> {
+    let before = before.get();
+    if before == Ok(Money::ZERO) {
+        return before;
     }
-    Ok((before - reduction.get()?).max(Money::ZERO))
+    let credit = join(before, reduction.get())
+        .map(|(before, reduction)| (before - reduction).max(Money::ZERO));
+    if credit == Ok(Money::ZERO) {
+        // Nobody is asked about their children when there is nothing to gain.
+        return credit;
+    }
+    join(credit, noncitizen.get()).map(|(credit, _)| credit)
 }
 
 #[rule(
@@ -322,6 +312,47 @@ fn old_credit_against_tax(
     Ok(credit.min(tax.get()?))
 }
 
+fn share_of_wages(wages: Money, floor: Money, rate: Rate) -> Money {
+    let over = (dollars(wages) - floor).max(Money::ZERO);
+    (over * rate).round(RoundTo::Dollar, Rounding::HalfUp)
+}
+
+// Someone with children for a federal credit can get none of it, because it isn't refunded and they
+// have no tax. Then this is Worksheet B, as if line 2 were a yes.
+#[rule(
+    fact = found::UnclearFederalClaim,
+    scope = Return,
+    years = 2023..=2024,
+    cite = "Form IT-213, line 2; Tax Law section 606(c-1)(1)",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each part of Worksheet B"
+)]
+fn unclear_federal_claim(
+    each: Param<ChildCreditOldAmount>,
+    floor: Param<ChildCreditOldIncomeFloor>,
+    rate: Param<ChildCreditOldRefundRate>,
+    share: Param<ChildCreditFederalShare>,
+    children: In<Children>,
+    claimed: In<ClaimedFederalCredit>,
+    wages: In<us::Wages>,
+    payroll_tax: In<us::PayrollTaxOverCredits>,
+    least: In<Least>,
+) -> Eval<bool> {
+    let children = children.get()?;
+    if children == 0 || claimed.get()? {
+        return Ok(false);
+    }
+    let (each, floor, rate, share, least) = read_all!(each, floor, rate, share, least)?;
+    let mut refunded = share_of_wages(wages.get()?, floor, rate);
+    if children >= 3 {
+        refunded = refunded.max(payroll_tax.get()?);
+    }
+    let credit = refunded.min(each.times(children)) * share;
+    Ok(credit.round(RoundTo::Dollar, Rounding::HalfUp) > least)
+}
+
 #[rule(
     fact = OldRefundedCredit,
     scope = Return,
@@ -342,8 +373,7 @@ fn old_refunded_credit(
     if left == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let over = (dollars(wages.get()?) - floor).max(Money::ZERO);
-    let for_wages = (over * rate).round(RoundTo::Dollar, Rounding::HalfUp);
+    let for_wages = share_of_wages(wages.get()?, floor, rate);
     if for_wages >= left || children.get()? < 3 {
         return Ok(for_wages.min(left));
     }
@@ -402,15 +432,19 @@ fn least(
     years = 2023..=2024,
     cite = "Form IT-213, line 10 (line 14 in 2023); Form IT-201, line 63",
 )]
-fn child_credit_v2023(share: In<ShareOfOldCredit>, least: In<Least>) -> Eval<Money> {
-    let (share, least) = read_all!(share, least)?;
+fn child_credit_v2023(
+    share: In<ShareOfOldCredit>,
+    least: In<Least>,
+    unclear: In<UnclearFederalClaim>,
+) -> Eval<Money> {
+    let (share, least, _) = read_all!(share, least, unclear)?;
     Ok(share.max(least))
 }
 
 pub const RULES: &[Rule] = &[
     COUNTS_FOR_CHILD_CREDIT,
-    UNCLEAR_CHILD_NUMBER,
-    CHILDREN_V2023,
+    NONCITIZEN_CHILD,
+    UNCLEAR_FEDERAL_CLAIM,
     CHILDREN,
     IS_UNDER_4,
     UNDER_4,

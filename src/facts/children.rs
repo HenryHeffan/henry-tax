@@ -68,5 +68,9 @@ facts! {
         // Persons not able to care for themselves.
         #[ask("At the end of the year, was this child physically or mentally unable to care for themselves?", "It means they couldn’t dress, wash or feed themselves, or needed constant attention so that they didn’t hurt themselves or others. Massachusetts gives a credit for a child of 13 or older like this.")]
         cannot_care_for_self: bool,
+        /// Whether they were a citizen or national. Only New York needs it, from 2025, under 17.
+        // Instructions for Form IT-213 (2025), Qualifying child.
+        #[ask("Is this child a US citizen or US national?", "People born in American Samoa are US nationals. New York’s child credit needs this. A child with a green card or a visa is neither.")]
+        citizen_or_national: bool,
     }
 }

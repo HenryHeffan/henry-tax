@@ -29,8 +29,8 @@
       "per_copy": 6,
       "rest_not_needed": true,
       "lines": [
-        {"label": "First name", "fact": "facts.dependent.first_name", "field": ["First Name 1", "First Name 2", "First Name 3", "First Name 4", "First Name 5", "First Name 6"], "format": "text", "optional": true},
-        {"label": "Last name", "fact": "facts.dependent.last_name", "field": ["Last Name 1", "Last Name 2", "Last Name 3", "Last Name 4", "Last Name 5", "Last Name 6"], "format": "text", "optional": true},
+        {"label": "First name", "fact": "facts.dependent.first_name", "field": ["First Name 1", "First Name 2", "First Name 3", "First Name 4", "First Name 5", "First Name 6"], "format": "text", "longest": 30, "optional": true},
+        {"label": "Last name", "fact": "facts.dependent.last_name", "field": ["Last Name 1", "Last Name 2", "Last Name 3", "Last Name 4", "Last Name 5", "Last Name 6"], "format": "text", "longest": 30, "optional": true},
         {"label": "SSN", "fact": "facts.dependent.social_security_number", "field": ["SSN 1", "SSN 2", "SSN 3", "SSN 4", "SSN 5", "SSN 6"], "format": "digits", "exactly": 9, "optional": true},
         {"label": "Date of birth", "fact": "facts.dependent.birth_date", "field": ["Year of Birth 1", "Year of Birth 2", "Year of Birth 3", "Year of Birth 4", "Year of Birth 5", "Year of Birth 6"], "format": "date"}
       ]

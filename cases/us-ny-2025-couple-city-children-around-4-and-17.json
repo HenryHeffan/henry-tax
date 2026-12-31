@@ -77,6 +77,7 @@
           "relationship": "son",
           "birth_date": "2008-12-31",
           "lived_with_you_all_year": true,
+          "citizen_or_national": true,
           "special": false
         },
         {
@@ -84,6 +85,7 @@
           "relationship": "daughter",
           "birth_date": "2009-01-01",
           "lived_with_you_all_year": true,
+          "citizen_or_national": true,
           "special": false,
           "ssn_valid_for_work": true
         },
@@ -92,6 +94,7 @@
           "relationship": "son",
           "birth_date": "2021-12-31",
           "lived_with_you_all_year": true,
+          "citizen_or_national": true,
           "special": false,
           "ssn_valid_for_work": true
         },
@@ -100,6 +103,7 @@
           "relationship": "daughter",
           "birth_date": "2022-01-01",
           "lived_with_you_all_year": true,
+          "citizen_or_national": true,
           "special": false,
           "ssn_valid_for_work": true
         }

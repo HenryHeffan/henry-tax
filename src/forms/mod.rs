@@ -95,7 +95,7 @@ const MAPS: &[(&str, &str)] = maps! {
     "ny/2024/it1099r"
     "ny/2025/it201"
     "ny/2025/it196"
-    "ny/2025/it213" "ny/2025/it215"
+    "ny/2025/it213" "ny/2025/it215" "ny/2025/it270"
     "ny/2025/it2"
     "ny/2025/it1099r"
     "ma/2023/form1"

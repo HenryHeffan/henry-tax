@@ -62,9 +62,9 @@
     {"label": "34, Itemized", "fact": "ny.itemizes", "field": "34Deduction", "format": "check", "when": true, "box": "Itemized"},
     {"label": "34", "fact": "ny.deduction", "field": "Line34", "format": "dollars"},
     {"label": "35", "fact": "ny.income_after_deduction", "field": "Line35", "format": "dollars", "blank_if_zero": true},
-    {"label": "36", "fact": "ny.dependent_exemption", "field": "Line36", "format": "dollars", "blank_if_zero": true},
-    {"label": "37", "fact": "ny.taxable_income", "field": "Line37", "format": "dollars"},
-    {"label": "38", "fact": "ny.taxable_income", "field": "Line38", "format": "dollars"},
+    {"label": "36", "fact": "ny.dependents", "field": "Line36", "format": "text", "blank_unless": "ny.dependents"},
+    {"label": "37", "fact": "ny.taxable_income", "field": "Line37", "format": "dollars", "blank_if_zero": true},
+    {"label": "38", "fact": "ny.taxable_income", "field": "Line38", "format": "dollars", "blank_if_zero": true},
     {"label": "39", "fact": "ny.income_tax", "field": "Line39", "format": "dollars"},
     {"label": "40", "fact": "ny.household_credit", "field": "Line40", "format": "dollars", "blank_if_zero": true},
     {"label": "43", "fact": "ny.total_credits", "field": "Line43", "format": "dollars", "blank_if_zero": true},
@@ -131,8 +131,8 @@
       "per_copy": 7,
       "rest_not_needed": true,
       "lines": [
-        {"label": "H, first name", "fact": "facts.dependent.first_name", "field": ["H_first1", "H_first2", "H_first3", "H_first4", "H_first5", "H_first6", "H_first7"], "format": "text", "optional": true},
-        {"label": "H, last name", "fact": "facts.dependent.last_name", "field": ["H_last1", "H_last2", "H_last3", "H_last4", "H_last5", "H_last6", "H_last7"], "format": "text", "optional": true},
+        {"label": "H, first name", "fact": "facts.dependent.first_name", "field": ["H_first1", "H_first2", "H_first3", "H_first4", "H_first5", "H_first6", "H_first7"], "format": "text", "longest": 25, "optional": true},
+        {"label": "H, last name", "fact": "facts.dependent.last_name", "field": ["H_last1", "H_last2", "H_last3", "H_last4", "H_last5", "H_last6", "H_last7"], "format": "text", "longest": 25, "optional": true},
         {"label": "H, relationship", "fact": "facts.dependent.relationship", "field": ["H_relationship1", "H_relationship2", "H_relationship3", "H_relationship4", "H_relationship5", "H_relationship6", "H_relationship7"], "format": "text", "words": {"son": "Son", "daughter": "Daughter", "stepson": "Stepson", "stepdaughter": "Stepdaughter", "foster_child": "Foster child"}},
         {"label": "H, Social Security number", "fact": "facts.dependent.social_security_number", "field": ["H_dependent_ssn1", "H_dependent_ssn2", "H_dependent_ssn3", "H_dependent_ssn4", "H_dependent_ssn5", "H_dependent_ssn6", "H_dependent_ssn7"], "format": "digits", "exactly": 9, "optional": true},
         {"label": "H, date of birth", "fact": "facts.dependent.birth_date", "field": ["H_dependent_dob1", "H_dependent_dob2", "H_dependent_dob3", "H_dependent_dob4", "H_dependent_dob5", "H_dependent_dob6", "H_dependent_dob7"], "format": "date"}
@@ -140,6 +140,7 @@
     }
   ],
   "unplaced": [
+    {"fact": "ny.dependent_exemption", "why": "Line 36 has the number of dependents, with its thousands printed."},
     {"fact": "us.other_income", "why": "It mixes lines 4 to 16. Each needs a fact of its own.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "Line 18 needs the name of each, and we don't know them.", "must_be_zero": true},
     {"fact": "ny.other_changes", "why": "It mixes additions on lines 20 to 23 with subtractions on lines 25 to 31.", "must_be_zero": true},

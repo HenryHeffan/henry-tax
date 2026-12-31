@@ -183,7 +183,7 @@ pub enum Format {
     Zip5,
     /// Whole dollars, without commas. Refuses cents and negative amounts.
     Dollars,
-    /// Text, a code, or how many there are of something.
+    /// Text, a code, a decimal, or how many there are of something.
     Text,
     /// The digits of a number that is written with hyphens.
     Digits,

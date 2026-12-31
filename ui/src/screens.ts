@@ -393,6 +393,7 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.full_time_student",
   "facts.dependent.disabled",
   "facts.dependent.cannot_care_for_self",
+  "facts.dependent.citizen_or_national",
   "facts.w2s.employer_name",
   "facts.w2s.employer_street",
   "facts.w2s.employer_city",
@@ -411,6 +412,7 @@ export const IN_ORDER: readonly AnswerFact[] = [
 /** Questions that only matter to one state's return, on a screen that others see. */
 export const STATE_FACTS: { readonly [fact: string]: readonly State[] } = {
   "facts.dependent.cannot_care_for_self": ["MA"],
+  "facts.dependent.citizen_or_national": ["NY"],
   "facts.retirement_forms.source": ["NY"],
   "facts.w2s.employer_name": ["NY"],
   "facts.w2s.employer_street": ["NY"],

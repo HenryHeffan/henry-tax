@@ -30,8 +30,8 @@
       "per_copy": 3,
       "rest_not_needed": true,
       "lines": [
-        {"label": "4, first name", "fact": "facts.dependent.first_name", "field": ["ln34fn1", "ln34fn2", "ln34fn3"], "format": "text", "optional": true},
-        {"label": "4, last name", "fact": "facts.dependent.last_name", "field": ["ln34ln1", "ln34ln2", "ln34ln3"], "format": "text", "optional": true},
+        {"label": "4, first name", "fact": "facts.dependent.first_name", "field": ["ln34fn1", "ln34fn2", "ln34fn3"], "format": "text", "longest": 20, "optional": true},
+        {"label": "4, last name", "fact": "facts.dependent.last_name", "field": ["ln34ln1", "ln34ln2", "ln34ln3"], "format": "text", "longest": 45, "optional": true},
         {"label": "4, relationship", "fact": "facts.dependent.relationship", "field": ["ln34real1", "ln34real2", "ln34real3"], "format": "text", "words": {"son": "Son", "daughter": "Daughter", "stepson": "Stepson", "stepdaughter": "Stepdaughter", "foster_child": "Foster child"}},
         {"label": "4, months", "fact": "us.dependent.months_at_home", "field": ["month1", "month2", "month3"], "format": "text"},
         {"label": "4, full-time student", "fact": "us.dependent.student_under_24", "field": ["ln34student1", "ln34student2", "ln34student3"], "format": "check", "when": true, "box": "Yes"},

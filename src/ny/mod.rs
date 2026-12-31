@@ -9,6 +9,7 @@ mod copies;
 mod dependents;
 mod detect;
 mod earned_income;
+mod elimination;
 mod gaps;
 mod itemized;
 mod local;
@@ -18,7 +19,7 @@ mod payments;
 mod retirement;
 mod state;
 
-use crate::engine::{Dependent, Module, Money, Person, Return, facts};
+use crate::engine::{Dependent, Module, Money, Person, Rate, Return, facts};
 use crate::facts::{RetirementForms, W2s, retirement_forms, w2s};
 
 facts! {
@@ -215,8 +216,28 @@ facts! {
         school_credit_rate_reduction: Money,
         /// The city earned income credit.
         earned_income_credit: Money,
+        /// The credit that takes away the city income tax of families with a low income. From 2025.
+        tax_elimination_credit: Money,
         /// New York City tax withheld on every W-2.
         withheld: Money,
+    }
+}
+
+facts! {
+    // The city income tax elimination credit (Form IT-270), from 2025.
+    ny.city_tax_elimination, scope = Return {
+        /// Whether the answers in part 1 allow the credit.
+        qualifies: bool,
+        /// Up to this federal AGI, the credit is for all of the tax.
+        income_limit: Money,
+        /// How much federal AGI is over that.
+        income_over_limit: Money,
+        /// How far that is from the point where the credit ends.
+        income_left: Money,
+        /// The share of the tax that the credit is for.
+        share: Rate,
+        /// The city tax that is left after other credits.
+        tax_left: Money,
     }
 }
 
@@ -225,6 +246,8 @@ facts! {
     ny.needs, scope = Return {
         /// The claim for the child credit.
         it213: bool,
+        /// The claim for the credit that takes away the city income tax.
+        it270: bool,
         /// A copy of every W-2.
         it2: bool,
         /// The claim for the earned income credits.
@@ -296,9 +319,12 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
-        /// Whether a child is young enough for the child credit, but has a Social Security number
-        /// that isn't valid for work. From 2025.
-        unclear_child_number: bool,
+        /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
+        /// From 2025.
+        noncitizen_child: bool,
+        /// Whether it would change the child credit if a federal credit that came to nothing counts
+        /// as claimed. Until 2024.
+        unclear_federal_claim: bool,
         /// Whether anyone lived outside New York State at any time.
         not_resident_all_year: bool,
         /// Whether anyone was a city resident for part of the year.
@@ -327,8 +353,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
-        /// A child whose number may be of the wrong kind for the child credit. From 2025.
-        unclear_child_number: bool,
+        /// A child who may be of the wrong nationality for the child credit. From 2025.
+        noncitizen_child: bool,
+        /// A federal credit for children that came to nothing. Until 2024.
+        unclear_federal_claim: bool,
         /// Someone who wasn't a state resident all year.
         not_resident_all_year: bool,
         /// Someone who was a city resident for part of the year.
@@ -359,6 +387,7 @@ pub const MODULE: Module = Module {
         child_credit_parts::FACTS,
         person::FACTS,
         city::FACTS,
+        city_tax_elimination::FACTS,
         needs::FACTS,
         w2::FACTS,
         w2_coded::FACTS,
@@ -374,6 +403,7 @@ pub const MODULE: Module = Module {
         state::RULES,
         itemized::RULES,
         local::RULES,
+        elimination::RULES,
         earned_income::RULES,
         payments::RULES,
         paperwork::RULES,

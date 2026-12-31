@@ -21,7 +21,9 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## New York
 
-- From 2025, the instructions for Form IT-213 only name children who are citizens or nationals, or who have an ITIN. We stop when a child's Social Security number isn't valid for work. A citizen with such a number would count, but nobody asks about that.
+- From 2025, the instructions for Form IT-213 and the law only name children who are citizens or nationals, or who have an ITIN. The state's website only asks for a number. We stop for a child with a Social Security number who is neither.
+- Until 2024, line 2 of Form IT-213 asks whether a federal credit for the children was claimed. We stop when that credit came to $0 and the answer changes New York's credit.
+- In 2025, line 36 of Form IT-201 has room for less than $10,000, so a family with ten or more dependents can't get the form.
 - With more than six children for the child credit, or seven dependents, the person has to fill in Form IT-213-ATT or a separate sheet by hand.
 
 ## Later

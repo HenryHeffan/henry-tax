@@ -6,7 +6,7 @@ use super::{
     StateWithheld, TaxAfterCredits, TotalLocalTax, TotalPayments, TotalStateTax, TotalTax, UseTax,
     city, retirement_form_state, w2_locality, w2_state,
 };
-use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, read_all, rule};
+use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::w2s::{localities, states};
 use crate::facts::{
     self, State, TaxPlace, UnemploymentForms, retirement_forms, unemployment_forms, w2s,
@@ -116,10 +116,52 @@ fn estimated_payments(
     Ok(paid.get()?.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
+// It looks at every line, so that everything missing is reported at once.
+fn add_payments(lines: &[Eval<Money>]) -> Eval<Money> {
+    let mut total = Ok(Money::ZERO);
+    for line in lines {
+        total = join(total, line.clone()).map(|(total, line)| total + line);
+    }
+    total
+}
+
 #[rule(
     fact = TotalPayments,
     scope = Return,
-    years = 2023..,
+    years = 2023..=2024,
+    cite = "Form IT-201, lines 63 to 76",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each line that is added")]
+fn total_payments_v2023(
+    state: In<StateWithheld>,
+    city: In<city::Withheld>,
+    school: In<city::SchoolCredit>,
+    school_rate: In<city::SchoolCreditRateReduction>,
+    credits: In<RefundableCredits>,
+    child: In<ChildCredit>,
+    earned_income: In<EarnedIncomeCredit>,
+    city_earned_income: In<city::EarnedIncomeCredit>,
+    estimated: In<EstimatedPayments>,
+    interest: In<WithheldOn1099s>,
+) -> Eval<Money> {
+    let before = add_payments(&[
+        state.get(),
+        city.get(),
+        school.get(),
+        school_rate.get(),
+        credits.get(),
+        child.get(),
+        earned_income.get(),
+        city_earned_income.get(),
+        estimated.get(),
+    ]);
+    join(before, interest.get()).map(|(total, _)| total)
+}
+
+#[rule(
+    fact = TotalPayments,
+    scope = Return,
+    years = 2025..,
     cite = "Form IT-201, lines 63 to 76",
 )]
 #[expect(clippy::too_many_arguments, reason = "one for each line that is added")]
@@ -133,21 +175,22 @@ fn total_payments(
     earned_income: In<EarnedIncomeCredit>,
     city_earned_income: In<city::EarnedIncomeCredit>,
     estimated: In<EstimatedPayments>,
+    elimination: In<city::TaxEliminationCredit>,
     interest: In<WithheldOn1099s>,
 ) -> Eval<Money> {
-    let (state, city, school, school_rate, credits, child, earned, city_earned, estimated, _) = read_all!(
-        state,
-        city,
-        school,
-        school_rate,
-        credits,
-        child,
-        earned_income,
-        city_earned_income,
-        estimated,
-        interest
-    )?;
-    Ok(state + city + school + school_rate + credits + child + earned + city_earned + estimated)
+    let before = add_payments(&[
+        state.get(),
+        city.get(),
+        school.get(),
+        school_rate.get(),
+        credits.get(),
+        child.get(),
+        earned_income.get(),
+        city_earned_income.get(),
+        estimated.get(),
+        elimination.get(),
+    ]);
+    join(before, interest.get()).map(|(total, _)| total)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form IT-201, lines 77 and 78")]
@@ -169,6 +212,7 @@ pub const RULES: &[Rule] = &[
     STATE_WITHHELD,
     ESTIMATED_PAYMENTS,
     CITY_WITHHELD,
+    TOTAL_PAYMENTS_V2023,
     TOTAL_PAYMENTS,
     REFUND,
     AMOUNT_OWED,
