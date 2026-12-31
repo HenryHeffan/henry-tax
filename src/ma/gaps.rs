@@ -5,12 +5,23 @@ use crate::engine::{Rule, unsupported};
 use crate::facts;
 
 unsupported! {
-    fact = unhandled::Dependents,
+    fact = unhandled::ManyDependents,
     years = 2023..,
-    applies_if = facts::HasDependents,
+    applies_if = found::ManyDependents,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't handle dependents on a Massachusetts return yet.",
+    reason = "Schedule DI only has room for 10 dependents, and we can't add the statement for more yet.",
+}
+
+// The instructions for line 46 list "disabled" beside "incapable of taking care of himself or
+// herself", but mass.gov says that they are the same.
+unsupported! {
+    fact = unhandled::UnclearDisability,
+    years = 2023..,
+    applies_if = found::UnclearDisability,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Massachusetts isn't clear about whether its family credit covers a disabled child who can care for themselves, so we can't work it out.",
 }
 
 unsupported! {
@@ -177,7 +188,8 @@ unsupported! {
 }
 
 pub const RULES: &[Rule] = &[
-    DEPENDENTS,
+    MANY_DEPENDENTS,
+    UNCLEAR_DISABILITY,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
     UNCLEAR_WAGES,

@@ -3,14 +3,14 @@
 use std::num::NonZeroU32;
 
 use super::numbers::{
-    LimitedCreditLimitJoint, LimitedCreditLimitSingle, LimitedCreditRate, NoTaxLimitJoint,
-    NoTaxLimitSingle, TaxRate, TaxTableLimit,
+    LimitedCreditLimit, LimitedCreditLimitEach, LimitedCreditRate, NoTaxLimit, NoTaxLimitEach,
+    TaxRate, TaxTableLimit,
 };
 use super::unhandled::{
     MixedInsurance, NotInsuredAllYear, OtherCredits, Surtax, UseTax, YoungFiler,
 };
 use super::{
-    Agi, BankInterest, ExemptionsOnGains, ExemptionsOnInterest, GainsTax, Income,
+    Agi, BankInterest, Dependents, ExemptionsOnGains, ExemptionsOnInterest, GainsTax, Income,
     IncomeAfterExemptions, IncomeTax, InterestAndDividends, LimitedIncomeCredit, NoTaxStatus,
     TaxAfterCredits, TaxBeforeCredits, TaxableIncome, TaxedBankInterest, TaxedGains,
     TaxedInterestAndDividends, TotalTax,
@@ -129,6 +129,15 @@ fn agi(
     Ok(income + (banks - taxed_banks) + interest + gains)
 }
 
+/// What dependents add to a limit. They add nothing for a single filer, who can have some too.
+fn for_dependents(status: FilingStatus, each: Money, dependents: u32) -> Money {
+    if status == FilingStatus::Single {
+        Money::ZERO
+    } else {
+        each.times(dependents)
+    }
+}
+
 #[rule(
     fact = NoTaxStatus,
     scope = Return,
@@ -136,19 +145,16 @@ fn agi(
     cite = "Form 1 Instructions, line 27",
 )]
 fn no_tax_status(
-    single: Param<NoTaxLimitSingle>,
-    joint: Param<NoTaxLimitJoint>,
+    limit: Param<NoTaxLimit>,
+    each: Param<NoTaxLimitEach>,
     status: In<FilingStatus>,
+    dependents: In<Dependents>,
     agi: In<Agi>,
     other_status: In<OtherStatus>,
 ) -> Eval<bool> {
-    let (single, joint, status, agi, _) = read_all!(single, joint, status, agi, other_status)?;
-    let limit = if status == FilingStatus::MarriedJoint {
-        joint
-    } else {
-        single
-    };
-    Ok(agi <= limit)
+    let (each, status, dependents, agi, _) =
+        read_all!(each, status, dependents, agi, other_status)?;
+    Ok(agi <= limit.get()?(status) + for_dependents(status, each, dependents))
 }
 
 // Gains taxed at other rates, credits taken back and installment sales are kinds of income that the
@@ -178,24 +184,21 @@ fn tax_before_credits(
 )]
 #[expect(clippy::too_many_arguments, reason = "the numbers for each status")]
 fn limited_income_credit(
-    no_tax_single: Param<NoTaxLimitSingle>,
-    no_tax_joint: Param<NoTaxLimitJoint>,
-    single: Param<LimitedCreditLimitSingle>,
-    joint: Param<LimitedCreditLimitJoint>,
+    no_tax: Param<NoTaxLimit>,
+    no_tax_each: Param<NoTaxLimitEach>,
+    limit: Param<LimitedCreditLimit>,
+    limit_each: Param<LimitedCreditLimitEach>,
     rate: Param<LimitedCreditRate>,
     status: In<FilingStatus>,
+    dependents: In<Dependents>,
     agi: In<Agi>,
     tax: In<TaxBeforeCredits>,
     other_status: In<OtherStatus>,
 ) -> Eval<Money> {
-    let (no_tax_single, no_tax_joint, single, joint, rate) =
-        read_all!(no_tax_single, no_tax_joint, single, joint, rate)?;
-    let (status, agi, tax, _) = read_all!(status, agi, tax, other_status)?;
-    let (no_tax, limit) = if status == FilingStatus::MarriedJoint {
-        (no_tax_joint, joint)
-    } else {
-        (no_tax_single, single)
-    };
+    let (no_tax_each, limit_each, rate) = read_all!(no_tax_each, limit_each, rate)?;
+    let (status, dependents, agi, tax, _) = read_all!(status, dependents, agi, tax, other_status)?;
+    let no_tax = no_tax.get()?(status) + for_dependents(status, no_tax_each, dependents);
+    let limit = limit.get()?(status) + for_dependents(status, limit_each, dependents);
     if agi <= no_tax || agi > limit {
         return Ok(Money::ZERO);
     }

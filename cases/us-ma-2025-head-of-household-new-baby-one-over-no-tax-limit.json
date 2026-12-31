@@ -1,0 +1,463 @@
+{
+  "format": 1,
+  "id": "us-ma-2025-head-of-household-new-baby-one-over-no-tax-limit",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 5, 10 to 22, line 27 (Massachusetts AGI worksheet, No Tax Status), line 29 (Limited Income Credit worksheet), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit), Schedule DI and the income tax table; 2025 Schedule HC instructions, line 1c; mass.gov, Massachusetts Child and Family Tax Credit (updated March 11, 2026), Qualifying Individuals; 2025 Form 1040, its instructions (Earned Income Credit, Worksheet A and the EIC Table; standard deduction, Tax Table) and 2025 Schedule 8812",
+  "worked_by": "case-writer-ma-families",
+  "note": "A head of household with three children, one born in November, whose Massachusetts AGI is one dollar over the no-tax limit of 17,400. The Limited Income Credit takes off all but 10 cents of the tax. The child of 16 can care for themselves, so only the younger two count for the family credit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1",
+          "d2",
+          "d3"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "has_unlisted_child": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false,
+        "contact.main_home_in_us": true,
+        "is_anothers_qualifying_child": false,
+        "lost_earned_income_credit": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1988-10-19",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "MassHealth",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "daughter",
+          "birth_date": "2009-06-04",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true,
+          "cannot_care_for_self": false
+        },
+        {
+          "id": "d2",
+          "relationship": "son",
+          "birth_date": "2018-01-25",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        },
+        {
+          "id": "d3",
+          "relationship": "daughter",
+          "birth_date": "2025-11-05",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "17401.00",
+          "federal_withheld": "0.00",
+          "social_security_wages": "17401.00",
+          "social_security_withheld": "1078.86",
+          "medicare_wages": "17401.00",
+          "medicare_withheld": "252.31",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "17401.00",
+                "withheld": "188.40"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "17401",
+      "working": "Form 1040 line 1a, W-2 box 1: 17,401.00"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "17401",
+      "working": "Form 1040 line 11a: 17,401 + 0, with no adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "23625",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: head of household, 23,625"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "0",
+      "working": "Form 1040 line 15: 17,401 - 23,625 is less than zero, so 0"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "0",
+      "working": "Form 1040 line 16: taxable income is 0, so there is no tax"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 3,
+      "working": "Schedule 8812 (2025) line 4, under 17 at the end of 2025 with a number valid for work: d1 (16), d2 (7), d3 (0)"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2025) line 6, every other dependent: none"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "0",
+      "working": "Schedule 8812 (2025) lines 5 to 14: 3 x 2,200 + 0 x 500 = 6,600, not reduced at AGI of 17,401; the smaller of that and the tax of 0"
+    },
+    {
+      "fact": "us.earned_income_credit_children",
+      "value": 3,
+      "working": "2025 Form 1040 instructions, EIC Step 3, with a number valid for work: d1 (16), d2 (7), d3 (0)"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "7841",
+      "working": "Form 1040 line 27a, 2025 EIC Worksheet A: line 1: 17,401; line 2, EIC Table row 17,400 to 17,450, head of household, 3 children: 7,841; AGI is the same"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "2235",
+      "working": "Schedule 8812 (2025): line 16a: 6,600 - 0 = 6,600; line 16b: 3 x 1,700 = 5,100; line 17: 5,100; line 20: (17,401 - 2,500) x 0.15 = 2,235; Part II-B: payroll tax of 1,331 less the earned income credit of 7,841 is 0, no more than line 20; line 27: 2,235"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0 - 0"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "0",
+      "working": "Form 1040 line 25a, W-2 box 2: 0.00"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "10076",
+      "working": "Form 1040 line 33: 0 + 7,841 + 2,235"
+    },
+    {
+      "fact": "us.refund",
+      "value": "10076",
+      "working": "Form 1040 line 34: 10,076 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: 0 - 10,076, not more than zero, so 0"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "6800",
+      "working": "2025 Form 1 line 2a: head of household, 6,800"
+    },
+    {
+      "fact": "ma.dependents",
+      "value": 3,
+      "working": "2025 Form 1 line 2b, the number of dependents listed on U.S. Form 1040: 3"
+    },
+    {
+      "fact": "ma.dependent_exemption",
+      "value": "3000",
+      "working": "2025 Form 1 line 2b: 3 x 1,000"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "9800",
+      "working": "2025 Form 1 lines 2g and 18: 6,800 + 3,000, nobody is 65 or older or blind"
+    },
+    {
+      "fact": "ma.wages",
+      "value": "17401",
+      "working": "2025 Form 1 line 3, W-2 box 16: 17,401"
+    },
+    {
+      "fact": "ma.income",
+      "value": "17401",
+      "working": "2025 Form 1 line 10: 17,401 (line 3) + 0 (line 5)"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "1331",
+      "working": "2025 Form 1 line 11a: 1078.86 + 252.31 = 1331.17, rounded to 1,331; not more than 2,000 each"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "1331",
+      "working": "2025 Form 1 line 16: 1,331 (line 11) + 0 (line 14)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "16070",
+      "working": "2025 Form 1 line 17: 17,401 - 1,331"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "6270",
+      "working": "2025 Form 1 line 19: 16,070 - 9,800"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "6270",
+      "working": "2025 Form 1 line 21: 6,270 + 0"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "314",
+      "working": "2025 Form 1 line 22, tax table: 6,270 is more than 6,250 but not more than 6,300: 314"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "17401",
+      "working": "2025 Form 1 line 27, Massachusetts AGI worksheet: line 1: 17,401; line 2: 0; line 5: 0; line 7: 17,401. Line 11, rent and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2025 Form 1 line 27, No Tax Status: 17,401 is more than 14,400 + 3 x 1,000 = 17,400"
+    },
+    {
+      "fact": "ma.tax_before_credits",
+      "value": "314",
+      "working": "2025 Form 1 line 28: 314 (line 22)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
+      "value": "314",
+      "working": "2025 Form 1 line 29: 17,401 is not more than 30,450. Worksheet line 3: 17,401 - 17,400 = 1; line 5: 1 x 0.10 = 0.1; line 6: 314 - 0.1 = 313.9, rounded to 314"
+    },
+    {
+      "fact": "ma.tax_after_credits",
+      "value": "0",
+      "working": "2025 Form 1 line 32: 314 - 314"
+    },
+    {
+      "fact": "ma.total_tax",
+      "value": "0",
+      "working": "2025 Form 1 line 37: 0, with no use tax, penalty or gifts"
+    },
+    {
+      "fact": "ma.total_withheld",
+      "value": "188",
+      "working": "2025 Form 1 line 38, W-2 box 17: 188.40"
+    },
+    {
+      "fact": "ma.earned_income_credit",
+      "value": "3136",
+      "working": "2025 Form 1 line 43: 7,841 (line 43b) x 0.40 = 3,136.4"
+    },
+    {
+      "fact": "ma.family_credit_people",
+      "value": 2,
+      "working": "2025 Form 1 line 46a: d1: 16 at the end of 2025, 13 or older and can care for themselves, does not count; d2: 7 at the end of 2025, under 13, counts; d3: 0 at the end of 2025, under 13, counts"
+    },
+    {
+      "fact": "ma.family_credit",
+      "value": "880",
+      "working": "2025 Form 1 line 46: 2 x 440"
+    },
+    {
+      "fact": "ma.total_refundable_credits",
+      "value": "4016",
+      "working": "2025 Form 1 line 48: 3,136 (line 43) + 880 (line 46)"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "4204",
+      "working": "2025 Form 1 line 51: 188 (line 38) + 4,016 (line 48)"
+    },
+    {
+      "fact": "ma.refund",
+      "value": "4204",
+      "working": "2025 Form 1 lines 52 and 54: 4,204 - 0"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2025 Form 1 line 55: 0 - 4,204, not more than zero, so 0"
+    },
+    {
+      "fact": "ma.family_size",
+      "value": 4,
+      "working": "2025 Schedule HC line 1c: 1 filing + 3 dependents"
+    },
+    {
+      "fact": "ma.needs.schedule_di",
+      "value": true,
+      "working": "2025 Form 1 instructions, Schedule DI: needed for dependent exemptions on line 2b and credits on lines 43 and 46"
+    },
+    {
+      "fact": "ma.found.many_dependents",
+      "value": false,
+      "working": "2025 Schedule DI has room for 10 dependents, and there are 3"
+    },
+    {
+      "fact": "ma.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are not"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "2025 Form 1 line 46: born 2009-06-04, 16 at the end of 2025, not under 13, and can care for themselves"
+    },
+    {
+      "fact": "ma.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "2025 Schedule DI, qualifying child for the earned income credit: yes, and the credit is claimed"
+    },
+    {
+      "fact": "ma.dependent.counts_as_disabled",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are under 13, so it isn't asked"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "2025 Form 1 line 46: born 2018-01-25, 7 at the end of 2025, under 13"
+    },
+    {
+      "fact": "ma.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "2025 Schedule DI, qualifying child for the earned income credit: yes, and the credit is claimed"
+    },
+    {
+      "fact": "ma.dependent.counts_as_disabled",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are under 13, so it isn't asked"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "2025 Form 1 line 46: born 2025-11-05, 0 at the end of 2025, under 13"
+    },
+    {
+      "fact": "ma.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "2025 Schedule DI, qualifying child for the earned income credit: yes, and the credit is claimed"
+    }
+  ]
+}

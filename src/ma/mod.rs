@@ -1,13 +1,14 @@
 //! Massachusetts rules. May read federal facts.
 //!
-//! So far this covers a single person or a couple filing jointly who lived in Massachusetts and had
-//! health insurance all year. `detect` notices everything else, and `gaps` stops the return for it.
+//! So far this covers single people, couples filing jointly and heads of household, with their own
+//! children, who lived in Massachusetts and had health insurance all year. `detect` notices everything else, and `gaps` stops the return for it.
 //!
 //! Wages, pensions and interest from Massachusetts banks are one kind of income. Other interest and
 //! dividends are another, and long-term gains a third. All are taxed at the same rate, but
 //! deductions only lower the first, and only exemptions that it doesn't use up lower the others.
 
 mod deductions;
+mod dependents;
 mod detect;
 mod gaps;
 mod income;
@@ -18,7 +19,7 @@ mod payments;
 mod residency;
 mod tax;
 
-use crate::engine::{Module, Money, Person, Return, facts};
+use crate::engine::{Dependent, Module, Money, Person, Return, facts};
 use crate::facts::{UnemploymentForms, W2s, retirement_forms};
 
 facts! {
@@ -61,6 +62,10 @@ facts! {
         income_after_deductions: Money,
         /// The exemption that everybody gets.
         personal_exemption: Money,
+        /// How many dependents are on the return.
+        dependents: u32,
+        /// The exemption for them.
+        dependent_exemption: Money,
         /// How many people on the return are 65 or older.
         people_over_65: u32,
         /// The exemption for them.
@@ -119,6 +124,10 @@ facts! {
         extension_payment: Money,
         /// The earned income credit.
         earned_income_credit: Money,
+        /// How many dependents are under 13, or can't care for themselves.
+        family_credit_people: u32,
+        /// The child and family tax credit.
+        family_credit: Money,
         /// Credits that are paid out even when there is no tax.
         total_refundable_credits: Money,
         /// Total payments.
@@ -127,10 +136,21 @@ facts! {
         refund: Money,
         /// The amount owed, before any interest or penalty.
         amount_owed: Money,
-        /// How many people are on the return.
+        /// How many people are on the return, with the dependents.
         family_size: u32,
         /// How many dollars go to election campaigns, one for each person who wants that.
         campaign_fund_gifts: u32,
+    }
+}
+
+facts! {
+    ma.dependent, scope = Dependent {
+        /// Whether they count for the child and family tax credit.
+        counts_for_family_credit: bool,
+        /// Whether they are 13 or older and can't care for themselves.
+        counts_as_disabled: bool,
+        /// Whether they count for the earned income credit on this return.
+        counts_for_earned_income_credit: bool,
     }
 }
 
@@ -193,6 +213,8 @@ facts! {
 facts! {
     // Which other forms the return has.
     ma.needs, scope = Return {
+        /// For dependents.
+        schedule_di: bool,
         /// For interest, dividends and capital gains.
         schedule_b: bool,
         /// For long-term capital gains.
@@ -208,6 +230,10 @@ facts! {
 
 facts! {
     ma.found, scope = Return {
+        /// Whether there are more dependents than Schedule DI has room for.
+        many_dependents: bool,
+        /// Whether a dependent is disabled, but can care for themselves.
+        unclear_disability: bool,
         /// Whether anyone lived outside Massachusetts at any time.
         not_resident_all_year: bool,
         /// Whether a form is from another state.
@@ -246,8 +272,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ma.unhandled, scope = Return {
-        /// Dependents.
-        dependents: bool,
+        /// More dependents than the form has room for.
+        many_dependents: bool,
+        /// A disabled dependent who can care for themselves.
+        unclear_disability: bool,
         /// Someone who wasn't a resident all year.
         not_resident_all_year: bool,
         /// Income from another state.
@@ -291,6 +319,7 @@ pub const MODULE: Module = Module {
     facts: &[
         FACTS,
         person::FACTS,
+        dependent::FACTS,
         w2::FACTS,
         retirement_form_state::FACTS,
         unemployment_form::FACTS,
@@ -302,6 +331,7 @@ pub const MODULE: Module = Module {
         residency::RULES,
         income::RULES,
         deductions::RULES,
+        dependents::RULES,
         tax::RULES,
         payments::RULES,
         paperwork::RULES,

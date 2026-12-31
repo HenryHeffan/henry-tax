@@ -11,4 +11,4 @@ testReturns([
   "us-ny-2023-city-savings-penalties",
   "us-ny-2023-city-earned-income-credit",
 ]);
-testReturns(["us-ma-2023-couple-public-pension-two-insurers", "us-ma-2023-single-tax-table-deductions"], "MA");
+testReturns(["us-ma-2023-couple-public-pension-two-insurers", "us-ma-2023-single-tax-table-deductions", "us-ma-2023-couple-children-around-13"], "MA");

@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { showAmount } from "./amounts";
 import { card, fillIn, go, kept, open, put, question, read } from "./journey";
 import type { Item, Items, Saved } from "./saved";
+import { HOME } from "./states";
 
 const FAMILIES = [
   "us-2023-couple-refund-from-payroll-tax",
@@ -63,4 +64,25 @@ test("only people with dependents see the screen, and only what matters is asked
   // It isn't one of the paper forms.
   await go(user, "Your forms");
   expect(document.querySelector('label[data-list="dependent"]')).toBeNull();
+});
+
+test("only Massachusetts asks whether an older child can care for themselves", { timeout: 30_000 }, async () => {
+  const user = await open(2025);
+  await put(user, question(HOME, "person/p1"), "NY");
+  await put(user, question("facts.has_dependents", "return/r1"), true);
+  await put(user, question("facts.filing_status", "return/r1"), "married_joint");
+  await go(user, "Your children");
+  await user.click(screen.getByRole("button", { name: "Add a child" }));
+  await waitFor(() => expect(asks("birth_date")).toBe(true));
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2010-05-05");
+  // The engine works out every state, so it needs the answer even here.
+  await waitFor(() => expect(document.querySelector('.summary[aria-busy="false"]')).toBeTruthy());
+  expect(asks("cannot_care_for_self")).toBe(false);
+
+  await go(user, "About you");
+  await put(user, question(HOME, "person/p1"), "MA");
+  await go(user, "Your children");
+  await waitFor(() => expect(asks("cannot_care_for_self")).toBe(true));
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2013-01-01");
+  await waitFor(() => expect(asks("cannot_care_for_self")).toBe(false));
 });

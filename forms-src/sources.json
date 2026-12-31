@@ -270,6 +270,11 @@
     "sha256": "5d547fe39378e02dac0316ad83d475670b6c1b5deceb3a445145a91a645c7cc2"
   },
   {
+    "path": "ma/2023/schdi",
+    "source": "https://www.mass.gov/doc/2023-schedule-di-dependent-information/download",
+    "sha256": "8fdb1af922825ccb861826f49c7e89424dd1f75c5ac28967e2c08eb242adee66"
+  },
+  {
     "path": "ma/2023/schb",
     "source": "https://www.mass.gov/doc/2023-schedule-b-interest-dividends-and-certain-capital-gains-and-losses/download",
     "sha256": "c77acaa96c54dd961dc259629813102130f190e3ad27bb16f08de7397a29f404"
@@ -300,6 +305,11 @@
     "sha256": "8386ef9256f3548eea7aebb89801be1682eac452ae6c14fa8e6896456e024c97"
   },
   {
+    "path": "ma/2024/schdi",
+    "source": "https://www.mass.gov/doc/2024-schedule-di-dependent-information/download",
+    "sha256": "dd0ceb1bba933908159c4fe3aa4c2e2fc1c063e11bde3c7d23e96876e3d1eb76"
+  },
+  {
     "path": "ma/2024/schb",
     "source": "https://www.mass.gov/doc/2024-schedule-b-interest-dividends-and-certain-capital-gains-and-losses/download",
     "sha256": "c4836670c22563783bc7bb6d659d27bd15f6e269d57b9dbcce174730bd194e79"
@@ -328,6 +338,11 @@
     "path": "ma/2025/schhc",
     "source": "https://www.mass.gov/doc/2025-schedule-hc-health-care-information/download",
     "sha256": "3f4f6f04e4a82de0b938a0d7e780039730cb60a41561f788aa515c638eabb970"
+  },
+  {
+    "path": "ma/2025/schdi",
+    "source": "https://www.mass.gov/doc/2025-schedule-di-dependent-information/download",
+    "sha256": "0e03054ee72011bfee4820220ae555591752219c143bdeaf1245540f2ca8364b"
   },
   {
     "path": "ma/2025/schb",

@@ -13,6 +13,9 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Massachusetts
 
+- With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
+- A head of household who let the other parent claim a child should fill in the "Custodial parent" oval on Form 1. We don't mention it. It changes no amount.
+- The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 may answer it, but we couldn't find it on mass.gov.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.
 

@@ -1,0 +1,23 @@
+{
+  "title": "Schedule DI",
+  "needed_if": "ma.needs.schedule_di",
+  "lines": [
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "SSN", "format": "digits", "exactly": 9, "optional": true}
+  ],
+  "records": [
+    {
+      "list": "dependents",
+      "only_if": "facts.has_dependents",
+      "per_copy": 10,
+      "lines": [
+        {"label": "First name", "fact": "facts.dependent.first_name", "field": ["fname.0", "fname.1", "fname.2", "fname.3", "fname.4", "fname.5", "fname.6", "fname.7", "fname.8", "fname.9"], "format": "text", "optional": true},
+        {"label": "Last name", "fact": "facts.dependent.last_name", "field": ["lname.0", "lname.1", "lname.2", "lname.3", "lname.4", "lname.5", "lname.6", "lname.7", "lname.8", "lname.9"], "format": "text", "optional": true},
+        {"label": "Social Security number", "fact": "facts.dependent.social_security_number", "field": ["SSN1.0", "SSN1.1", "SSN1.2", "SSN1.3", "SSN1.4", "SSN1.5", "SSN1.6", "SSN1.7", "SSN1.8", "SSN1.9"], "format": "digits", "exactly": 9, "optional": true},
+        {"label": "Relationship to taxpayer", "fact": "facts.dependent.relationship", "field": ["Relation.0.0", "Relation.0.1", "Relation.0.2", "Relation.0.3", "Relation.0.4", "Relation.0.5", "Relation.0.6", "Relation.0.7", "Relation.0.8", "Relation.0.9"], "format": "text", "words": {"son": "Son", "daughter": "Daughter", "stepson": "Stepson", "stepdaughter": "Stepdaughter", "foster_child": "Foster child"}},
+        {"label": "Earned income credit", "fact": "ma.dependent.counts_for_earned_income_credit", "field": ["check1.0", "check1.1", "check1.2", "check1.3", "check1.4", "check1.5", "check1.6", "check1.7", "check1.8", "check1.9"], "format": "check", "when": true, "box": "Yes"},
+        {"label": "Disabled", "fact": "ma.dependent.counts_as_disabled", "field": ["check2.0.0", "check2.0.1", "check2.0.2", "check2.0.3", "check2.0.4", "check2.0.5", "check2.0.6", "check2.0.7", "check2.0.8", "check2.0.9"], "format": "check", "when": true, "box": "Yes"},
+        {"label": "Date of birth", "fact": "facts.dependent.birth_date", "field": ["date.0", "date.1", "date.2", "date.3", "date.4", "date.5", "date.6", "date.7", "date.8", "date.9"], "format": "date"}
+      ]
+    }
+  ]
+}

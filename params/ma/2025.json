@@ -1,11 +1,17 @@
 {
-  "personal_exemption_single": {
-    "source": "Form 1 (2025), line 2a",
-    "value": 4400
+  "personal_exemption": {
+    "source": "Form 1 Instructions (2025), line 2a",
+    "note": "Couples who file separately and surviving spouses are never used, because their returns stop.",
+    "single": 4400,
+    "married_joint": 8800,
+    "married_separate": 4400,
+    "head_of_household": 6800,
+    "surviving_spouse": 4400
   },
-  "personal_exemption_joint": {
-    "source": "Form 1 (2025), line 2a",
-    "value": 8800
+  "dependent_exemption": {
+    "source": "Form 1 Instructions (2025), line 2b",
+    "note": "For each dependent.",
+    "value": 1000
   },
   "senior_exemption": {
     "source": "Form 1 Instructions (2025), line 2c, Age 65 or Over Before 2026",
@@ -54,23 +60,33 @@
     "source": "Schedule 4% Surtax (2025), line 5",
     "value": 1083150
   },
-  "no_tax_limit_single": {
+  "no_tax_limit": {
     "source": "Form 1 Instructions (2025), line 27, Massachusetts AGI Worksheet",
-    "value": 8000
+    "note": "Couples who file separately and surviving spouses are never used, because their returns stop.",
+    "single": 8000,
+    "married_joint": 16400,
+    "married_separate": 8000,
+    "head_of_household": 14400,
+    "surviving_spouse": 8000
   },
-  "no_tax_limit_joint": {
-    "source": "Form 1 Instructions (2025), line 27, No Tax Status/Limited Income Credit Chart",
-    "note": "For a couple with no dependents.",
-    "value": 16400
-  },
-  "limited_credit_limit_single": {
+  "no_tax_limit_each": {
     "source": "Form 1 Instructions (2025), line 27, Massachusetts AGI Worksheet",
-    "value": 14000
+    "note": "Added for each dependent, except for a single filer.",
+    "value": 1000
   },
-  "limited_credit_limit_joint": {
-    "source": "Form 1 Instructions (2025), line 27, No Tax Status/Limited Income Credit Chart",
-    "note": "For a couple with no dependents.",
-    "value": 28700
+  "limited_credit_limit": {
+    "source": "Form 1 Instructions (2025), line 27, Limited Income Credit",
+    "note": "Couples who file separately and surviving spouses are never used, because their returns stop.",
+    "single": 14000,
+    "married_joint": 28700,
+    "married_separate": 14000,
+    "head_of_household": 25200,
+    "surviving_spouse": 14000
+  },
+  "limited_credit_limit_each": {
+    "source": "Form 1 Instructions (2025), line 27, Limited Income Credit",
+    "note": "Added for each dependent, except for a single filer.",
+    "value": 1750
   },
   "limited_credit_rate": {
     "source": "Form 1 Instructions (2025), line 29 worksheet, line 5",
@@ -85,5 +101,15 @@
     "source": "Form 1 Instructions (2025), line 43",
     "note": "The part of the federal credit that Massachusetts adds.",
     "value": "0.4"
+  },
+  "family_credit": {
+    "source": "Form 1 Instructions (2025), line 46",
+    "note": "For each person who counts.",
+    "value": 440
+  },
+  "first_birth_year_under_13": {
+    "source": "Form 1 Instructions (2025), line 46; mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals",
+    "note": "Someone born in this year or later was under 13 at the end of the year.",
+    "value": 2013
   }
 }
