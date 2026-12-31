@@ -1258,6 +1258,29 @@ fn with_details(case: &str) -> Reply {
     saved
 }
 
+/// The amounts are invented. New York's box has room for 30 characters, and its instructions ask for a
+/// list on a separate sheet when that isn't enough.
+#[test]
+fn a_long_list_of_adjustments_goes_on_its_own_sheet() {
+    let case = include_str!("../../../cases/us-ny-2025-ira-and-student-loan-both-reduced.json");
+    let mut saved = with_details(case);
+    let household = &mut saved["household"];
+    household["returns"][0]["had_hsa"] = true.into();
+    let person = &mut household["people"][0];
+    person["hsa_contributions"] = "1000".into();
+    person["hsa_coverage"] = "JustMe".into();
+    person["hsa_withdrawals"] = "0".into();
+    person["has_unusual_hsa"] = false.into();
+    let status = status(&saved.to_string(), "it201");
+    assert_eq!(status["ready"], true, "{status}");
+    let notes = notes(&saved, "it201");
+    let sheet = notes.iter().find(|note| note.contains("separate sheet"));
+    assert!(
+        sheet.is_some_and(|note| note.contains("HSA 1000")),
+        "{notes:?}"
+    );
+}
+
 /// The case has the amounts, and says where each comes from.
 #[test]
 fn each_spouse_has_their_own_form_8889() {
@@ -1270,14 +1293,14 @@ fn each_spouse_has_their_own_form_8889() {
             "",
             "900-00-0001",
             [
-                "4000", "8550", "8550", "5500", "1000", "6500", "2500", "4000", "4000", "",
+                "4000", "8550", "8550", "5500", "1000", "6500", "2500", "4000", "4000", "", "",
             ],
         ),
         (
             "Copy 2.",
             "900-00-0002",
             [
-                "3050", "8550", "8550", "3050", "", "3050", "", "3050", "3050", "1385",
+                "3050", "8550", "8550", "3050", "", "3050", "", "3050", "3050", "1385", "0",
             ],
         ),
     ] {
@@ -1289,8 +1312,8 @@ fn each_spouse_has_their_own_form_8889() {
         assert_eq!(at("f1_1[0]"), "Maria Q Example & Sam Example-Sample");
         assert_eq!(at("f1_2[0]"), number);
         assert_eq!([at("c1_1[0]"), at("c1_1[1]")], ["", "X 2"]);
-        // Lines 2, 3, 5 to 9, 12, 13 and 14a.
-        let fields = [3, 4, 6, 7, 8, 9, 10, 13, 14, 15];
+        // Lines 2, 3, 5 to 9, 12, 13, 14a and 16.
+        let fields = [3, 4, 6, 7, 8, 9, 10, 13, 14, 15, 19];
         assert_eq!(fields.map(|field| at(&format!("f1_{field}[0]"))), rows);
     }
 }

@@ -20,11 +20,12 @@
       {"label": "8", "fact": "us.person.hsa_limit", "field": ["topmostSubform[0].Page1[0].f1_9[0]"], "format": "dollars", "blank_if_zero": true},
       {"label": "9", "fact": "us.person.employer_hsa", "field": ["topmostSubform[0].Page1[0].f1_10[0]"], "format": "dollars", "blank_if_zero": true},
       {"label": "11", "fact": "us.person.employer_hsa", "field": ["topmostSubform[0].Page1[0].f1_12[0]"], "format": "dollars", "blank_if_zero": true},
-      {"label": "12", "fact": "us.person.hsa_limit_left", "field": ["topmostSubform[0].Page1[0].f1_13[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "12", "fact": "us.person.hsa_limit_left", "field": ["topmostSubform[0].Page1[0].f1_13[0]"], "format": "dollars", "blank_unless": "us.person.hsa_put_in"},
       {"label": "13", "fact": "us.person.hsa_deduction", "field": ["topmostSubform[0].Page1[0].f1_14[0]"], "format": "dollars", "blank_if_zero": true},
       {"label": "14a", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_15[0]"], "format": "dollars", "blank_if_zero": true},
       {"label": "14c", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_17[0]"], "format": "dollars", "blank_if_zero": true},
-      {"label": "15", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_18[0]"], "format": "dollars", "blank_if_zero": true}
+      {"label": "15", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_18[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "16", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_19[0]"], "format": "text", "says": "0", "blank_unless": "us.person.hsa_withdrawals"}
     ]
   }]
 }

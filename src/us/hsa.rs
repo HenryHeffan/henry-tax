@@ -228,8 +228,7 @@ fn person_hsa_needed(
     on_line_7: In<person::HsaMoreOnLine7>,
 ) -> Eval<Money> {
     let (put_in, on_line_7) = read_all!(put_in, on_line_7)?;
-    let needed = (put_in - on_line_7).max(Money::ZERO);
-    Ok(needed.round(RoundTo::Dollar, Rounding::Up))
+    Ok((put_in - on_line_7).max(Money::ZERO))
 }
 
 #[rule(
@@ -269,7 +268,8 @@ fn hsa_share(
     }
     let (own, all) = read_all!(own, all)?;
     let half = (limit * half).round(RoundTo::Dollar, Rounding::Down);
-    let other = all - own;
+    let other = (all - own).round(RoundTo::Dollar, Rounding::HalfUp);
+    let own = own.round(RoundTo::Dollar, Rounding::HalfUp);
     Ok(if other > half {
         (limit - other).max(Money::ZERO)
     } else {
@@ -333,6 +333,7 @@ fn hsa_deduction(
     people.sum(person::HsaDeduction)
 }
 
+// Tax can be due on an earlier year's money when none moved this year, so everyone who says yes is asked.
 // The instructions don't say whether someone who turns 55 on January 1 counts as 55 the day before.
 #[rule(
     fact = person::UnusualHsa,
@@ -346,7 +347,7 @@ fn hsa_deduction(
 )]
 fn person_unusual_hsa(
     before: Param<BornBeforeYearFor55>,
-    has: In<person::HasHsa>,
+    any: In<HadHsa>,
     put_in: In<person::HsaPutIn>,
     birth: In<BirthDate>,
     coverage: In<facts_person::HsaCoverage>,
@@ -354,7 +355,7 @@ fn person_unusual_hsa(
     medical: In<facts_person::HsaOnlyForMedical>,
     unusual: In<facts_person::HasUnusualHsa>,
 ) -> Eval<bool> {
-    if !has.get()? {
+    if !any.get()? {
         return Ok(false);
     }
     let contributor = put_in.get().and_then(|put_in| {
@@ -389,18 +390,31 @@ fn unusual_hsa(people: List<Person, person::UnusualHsa>) -> Eval<bool> {
     people.any(person::UnusualHsa, |yes| yes)
 }
 
+// A couple with a family plan is over it together. This is to the cent, because rounding each share could
+// put a couple at the limit over it.
 #[rule(
     fact = person::ExcessHsa,
     scope = Person,
     years = 2023..,
     cite = "Instructions for Form 8889, line 13, Excess Contributions You Make and Excess Employer Contributions",
 )]
-fn person_excess_hsa(put_in: In<person::HsaPutIn>, limit: In<person::HsaLimit>) -> Eval<bool> {
+fn person_excess_hsa(
+    put_in: In<person::HsaPutIn>,
+    status: In<FilingStatus>,
+    family: In<person::FamilyHsa>,
+    needed: In<HsaNeeded>,
+    limit: In<person::HsaLimitForCoverage>,
+) -> Eval<bool> {
     let put_in = put_in.get()?;
     if put_in == Money::ZERO {
         return Ok(false);
     }
-    Ok(put_in > limit.get()?)
+    let (status, family, limit) = read_all!(status, family, limit)?;
+    Ok(if status == FilingStatus::MarriedJoint && family {
+        needed.get()? > limit
+    } else {
+        put_in > limit
+    })
 }
 
 #[rule(

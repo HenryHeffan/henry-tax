@@ -590,15 +590,15 @@ const CODES: Pick<
     NotAllYear: "I didn’t have insurance that meets the standard for the whole year",
   },
   "facts.person.hsa_coverage": {
-    JustMe: "A plan that covered only me, for all 12 months",
-    Family: "A plan that covered me and at least one other person, for all 12 months",
+    JustMe: "A plan for only me, and my spouse had no family plan, for all 12 months",
+    Family: "A family plan, mine or my spouse’s, for all 12 months",
     Other: "None, not for all 12 months, or it changed from one kind to the other",
   },
   "facts.deductions.kind": {
     PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",
     GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
-    Medical: "Medical or dental costs that you paid yourself for you, your spouse if you file jointly, or your dependents, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
+    Medical: "Medical or dental costs that you paid yourself for you, your spouse if you file jointly, or your dependents, including Medicare premiums taken from Social Security. Leave out anything paid from an HSA or FSA, insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
     StateTaxPaidDirectly: "State or city income tax that you paid yourself during the year, whichever year it was for: with a return, when you asked for more time to file, as estimated tax, or with a refund that you applied. Don’t take off any state refund. Leave out penalties and interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:

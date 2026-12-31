@@ -352,7 +352,11 @@ impl Placed {
             // Such as a long name. It can't be made shorter, but there may be room beside the box.
             self.by_hand.push(ByHand {
                 label: label.to_owned(),
-                what: format!("`{text}`, because it is too long for us to fit"),
+                what: if line.format == Format::Amounts {
+                    format!("`{text}` is too long for the box. List them on a separate sheet with your name and Social Security number, and send it with this form")
+                } else {
+                    format!("`{text}`, because it is too long for us to fit")
+                },
                 if_records_over: None,
             });
             return;
@@ -462,6 +466,11 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
+            if let Some(other) = &line.blank_unless
+                && (self.about(filer, other, item.clone())).is_none_or(|other| is_zero(&other))
+            {
+                continue;
+            }
             let owner = if line.whose {
                 filer.evaluation.above(item, Scope::Person).ok().flatten()
             } else {

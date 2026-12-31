@@ -78,20 +78,27 @@ fn only_what_applies_is_asked() {
     let zero = job(2025).set::<facts_person::HsaContributions>(Money::ZERO);
     assert_eq!(
         zero.blocked::<HsaDeduction>(),
-        ["facts.person.hsa_withdrawals of person/p1"]
+        [
+            "facts.person.has_unusual_hsa of person/p1",
+            "facts.person.hsa_withdrawals of person/p1"
+        ]
     );
-    // Nothing went in or out, so nothing else matters.
+    // Nothing went in or out, but an earlier year can still matter.
     let zero = zero.set::<facts_person::HsaWithdrawals>(Money::ZERO);
+    assert_eq!(
+        zero.blocked::<HsaDeduction>(),
+        ["facts.person.has_unusual_hsa of person/p1"]
+    );
+    let earlier = zero.clone().set::<facts_person::HasUnusualHsa>(true);
+    assert_eq!(earlier.blocked::<HsaDeduction>(), stop("unusual_hsa"));
+    let zero = zero.set::<facts_person::HasUnusualHsa>(false);
     assert_eq!(deduction(&zero), Money::ZERO);
     assert_eq!(zero.eval::<Form8889>(), Ok(false));
     // Someone who only took money out isn't asked about their plan.
     let spent = zero.set::<facts_person::HsaWithdrawals>(whole(400));
     assert_eq!(
         spent.blocked::<HsaDeduction>(),
-        [
-            "facts.person.has_unusual_hsa of person/p1",
-            "facts.person.hsa_only_for_medical of person/p1"
-        ]
+        ["facts.person.hsa_only_for_medical of person/p1"]
     );
     // Someone who only put money in isn't asked what they spent it on.
     let saved = job(2025)
@@ -201,6 +208,14 @@ fn a_couple_shares_one_family_limit() {
             assert_eq!(over.blocked::<TotalAdjustments>(), stop("excess_hsa"));
         }
     }
+    // Exactly at the limit, to the cent.
+    let cents = |second| {
+        let first = put_in(married(job(2025)), ONE, Money::cents(427_550), Family);
+        put_in(first, TWO, Money::cents(second), Family)
+    };
+    assert!(cents(427_450).eval::<TotalAdjustments>().is_ok());
+    let over = cents(427_451);
+    assert_eq!(over.blocked::<TotalAdjustments>(), stop("excess_hsa"));
     // With a plan each, they have a limit each.
     let apart = couple(2025, (4_300, JustMe), (4_300, JustMe));
     assert_eq!(deduction(&apart), whole(8_600));
