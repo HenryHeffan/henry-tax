@@ -46,14 +46,15 @@ facts! {
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
-        // Only a disabled person can be someone's qualifying child from the age of 25, when this matters
-        // (Form 1040 instructions, line 27, Step 3 and Step 4, question 5).
-        #[ask("Are you permanently and totally disabled, and did you live with a close relative in the US for more than half of the year?", "It counts if you were disabled at any time in the year. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
+        // Without a child, only someone disabled can be, because the credit starts at 25. A parent can be
+        // younger (Form 1040 instructions, line 27, Step 3, question 6, and Step 4, question 5).
+        #[ask("Did you live with a close relative in the US for more than half of the year, while you were under 19, a full-time student under 24 (during any part of five months), or permanently and totally disabled?", "Your age is the one at the end of the year, and it counts if you were disabled at any time in it. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Unless you were disabled, they or the spouse they file jointly with must be older than you. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
         is_anothers_qualifying_child: bool,
         /// Whether a child is missing from the list because someone else claims them. Their parent can
-        /// still be a head of household. Only matters if nobody is listed.
-        // Head of Household, Test 2, items 2 to 4, in the instructions for Form 1040.
-        #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332 or someone else is claiming them. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
+        /// still be a head of household, or get the earned income credit. Only matters if nobody is listed
+        /// or income is low.
+        // Head of Household, Test 2, items 2 to 4, and line 27, Step 3, in the instructions for Form 1040.
+        #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332, someone else is claiming them, or they paid for more than half of their own living costs. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
         has_unlisted_child: bool,
         /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
         /// dependent.
@@ -72,7 +73,7 @@ facts! {
         #[ask("Has the IRS ever reduced or refused a credit you claimed for a child or other dependent?", "It counts if it happened to you or, if you file jointly, your spouse, for the child tax credit or the credit for other dependents. Say yes if the IRS barred you from claiming them for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_child_credits: bool,
         /// Whether the IRS refused the earned income credit before. Only matters if they could get it.
-        #[ask("Has the IRS ever reduced or refused your earned income credit?", "It counts if it happened to you or, if you file jointly, your spouse. Say yes if the IRS barred you from claiming it for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, if the only problem was that a child didn’t count, or if you have since filed Form 8862, got the credit and not been refused again.")]
+        #[ask("Has the IRS ever reduced or refused your earned income credit?", "It counts if it happened to you or, if you file jointly, your spouse. Say yes if the IRS barred you from claiming it for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, if you list no children here and the only problem was that a child didn’t count, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_earned_income_credit: bool,
         /// Whether some dividends don’t qualify for a lower tax, because the shares weren’t held for
         /// long enough. Only matters for amounts in box 1b or 5 of a 1099-DIV.

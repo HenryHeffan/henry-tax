@@ -5,52 +5,138 @@
 
 use std::num::NonZeroU32;
 
-use super::found::{EarnedIncomeCreditIncome, ListedDependents, LowEarnedIncome};
+use super::found::{
+    ChildrenWithLowIncome, EarnedIncomeCreditIncome, ListedDependents, LowEarnedIncome,
+};
 use super::numbers::{
-    BornBeforeFor25, BornBeforeFor65, EarnedIncomeCreditFullIncome,
-    EarnedIncomeCreditInvestmentLimit, EarnedIncomeCreditLimit, EarnedIncomeCreditMost,
-    EarnedIncomeCreditPhaseOutStart, EarnedIncomeCreditRate,
+    BornBeforeFor25, BornBeforeFor65, ChildCount, EarnedIncomeCreditFullIncome,
+    EarnedIncomeCreditInvestmentLimit, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
+    EarnedIncomeCreditMost, EarnedIncomeCreditPhaseOutRate, EarnedIncomeCreditPhaseOutStart,
+    EarnedIncomeCreditPhaseOutStartJoint, EarnedIncomeCreditRate,
 };
 use super::{
     Agi, BarredFromEarnedIncomeCredit, CapitalGainDistributions, EarnedIncomeCredit,
-    EarnedIncomeCreditForWages, ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit,
+    EarnedIncomeCreditChildren, EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages,
+    EarnedIncomeCreditIncomeLimit, ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit,
     OrdinaryDividends, PossibleEarnedIncomeCredit, TaxableInterest, Wages, born_before_january_2,
-    unhandled,
+    dependent, unhandled,
 };
 use crate::engine::{
-    Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule,
-    all_known, any_known, join, read_all, rule,
+    Dependent, Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding,
+    Rule, all_known, any_known, join, read_all, rule,
 };
 use crate::facts::person::{BirthDate, SsnValidForWork};
-use crate::facts::{FilingStatus, IsAnothersQualifyingChild, contact};
+use crate::facts::{FilingStatus, IsAnothersQualifyingChild, contact, dependent as child};
 
-// With a dependent, `ChildrenWithLowIncome` stops the return instead.
-//
+// The credit has no test of whether the child supports themselves, but `Supported` does. It doesn't
+// lose anyone the credit, because a child who fails it stops the return, listed or not.
+#[rule(
+    fact = dependent::CountsForEarnedIncomeCredit,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 3 and \
+            Social security number (SSN)",
+)]
+fn counts_for_earned_income_credit(
+    supported: In<dependent::Supported>,
+    number: In<child::SsnValidForWork>,
+) -> Eval<bool> {
+    all_known([supported.get(), number.get()])
+}
+
+#[rule(
+    fact = EarnedIncomeCreditChildren,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 1",
+)]
+fn earned_income_credit_children(
+    low: In<ChildrenWithLowIncome>,
+    unusual: In<unhandled::Dependents>,
+    all: List<Dependent, dependent::CountsForEarnedIncomeCredit>,
+) -> Eval<u32> {
+    if !low.get()? {
+        return Ok(0);
+    }
+    let count = all
+        .only(dependent::CountsForEarnedIncomeCredit, |yes| yes)
+        .count();
+    let (_, count) = join(unusual.get(), count)?;
+    Ok(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+#[rule(
+    fact = EarnedIncomeCreditIncomeLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 1, \
+            and Step 5, question 3",
+)]
+fn earned_income_credit_income_limit(
+    limit: Param<EarnedIncomeCreditLimit>,
+    joint_limit: Param<EarnedIncomeCreditLimitJoint>,
+    status: In<FilingStatus>,
+    children: In<EarnedIncomeCreditChildren>,
+) -> Eval<Money> {
+    let (limit, joint_limit) = read_all!(limit, joint_limit)?;
+    let (status, children) = read_all!(status, children)?;
+    let limit = if status == FilingStatus::MarriedJoint {
+        joint_limit
+    } else {
+        limit
+    };
+    Ok(limit(ChildCount::new(children)))
+}
+
+#[rule(
+    fact = EarnedIncomeCreditFallsFrom,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Worksheet A for the earned income credit, line 5",
+)]
+fn earned_income_credit_falls_from(
+    start: Param<EarnedIncomeCreditPhaseOutStart>,
+    joint_start: Param<EarnedIncomeCreditPhaseOutStartJoint>,
+    status: In<FilingStatus>,
+    children: In<EarnedIncomeCreditChildren>,
+) -> Eval<Money> {
+    let (start, joint_start) = read_all!(start, joint_start)?;
+    let (status, children) = read_all!(status, children)?;
+    let start = if status == FilingStatus::MarriedJoint {
+        joint_start
+    } else {
+        start
+    };
+    Ok(start(ChildCount::new(children)))
+}
+
 // One person of the right age is enough. Someone born on January 1 counts as 65 for the standard
-// deduction but not here.
+// deduction but not here. There is no age test for someone with a child, even if the child has no
+// valid number and only the credit without children is left: Step 3 skips Step 4 for them.
 #[rule(
     fact = LowEarnedIncome,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, line 27 (line 27a in 2025)",
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 1; Step 3, \
+            questions 1 and 2; and Step 4, question 2",
 )]
 fn low_earned_income(
-    limit: Param<EarnedIncomeCreditLimit>,
     year: Param<BornBeforeFor25>,
     older: Param<BornBeforeFor65>,
-    status: In<FilingStatus>,
+    limit: In<EarnedIncomeCreditIncomeLimit>,
     agi: In<Agi>,
-    dependents: In<ListedDependents>,
+    children: In<ListedDependents>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
-    let (limit, year, older) = read_all!(limit, year, older)?;
-    let limit = status.get().map(limit);
+    let (year, older) = read_all!(year, older)?;
     all_known([
-        join(agi.get(), limit).map(|(agi, limit)| agi < limit),
-        dependents.get().map(|any| !any),
-        births.any(BirthDate, |born| {
-            born_before_january_2(born, year) && u32::from(born.year()) >= older
-        }),
+        join(agi.get(), limit.get()).map(|(agi, limit)| agi < limit),
+        any_known([
+            children.get(),
+            births.any(BirthDate, |born| {
+                born_before_january_2(born, year) && u32::from(born.year()) >= older
+            }),
+        ]),
     ])
 }
 
@@ -78,19 +164,17 @@ fn investment_income_for_credit(
             and Step 5, question 3",
 )]
 fn earned_income_credit_income(
-    limit: Param<EarnedIncomeCreditLimit>,
     most_investments: Param<EarnedIncomeCreditInvestmentLimit>,
     low: In<LowEarnedIncome>,
-    status: In<FilingStatus>,
+    limit: In<EarnedIncomeCreditIncomeLimit>,
     investments: In<InvestmentIncomeForCredit>,
     wages: In<Wages>,
 ) -> Eval<bool> {
-    let (limit, most_investments) = read_all!(limit, most_investments)?;
-    let limit = status.get().map(limit);
+    let most_investments = most_investments.get()?;
     all_known([
         low.get(),
         investments.get().map(|income| income <= most_investments),
-        join(wages.get(), limit).map(|(wages, limit)| wages < limit),
+        join(wages.get(), limit.get()).map(|(wages, limit)| wages < limit),
     ])
 }
 
@@ -101,6 +185,7 @@ struct Table {
     full_income: Money,
     most: Money,
     phase_out_start: Money,
+    phase_out_rate: Rate,
     limit: Money,
 }
 
@@ -122,7 +207,7 @@ impl Table {
         } else if from < self.phase_out_start {
             ExactAmount::from(self.most)
         } else {
-            ExactAmount::from(self.most) - (middle - self.phase_out_start) * self.rate
+            ExactAmount::from(self.most) - (middle - self.phase_out_start) * self.phase_out_rate
         };
         exact
             .round(RoundTo::Dollar, Rounding::HalfUp)
@@ -139,32 +224,35 @@ impl Table {
 )]
 #[expect(
     clippy::too_many_arguments,
-    reason = "the table is made from five numbers"
+    reason = "the table is made from six numbers"
 )]
 fn earned_income_credit_for_wages(
     rate: Param<EarnedIncomeCreditRate>,
     full_income: Param<EarnedIncomeCreditFullIncome>,
     most: Param<EarnedIncomeCreditMost>,
-    start: Param<EarnedIncomeCreditPhaseOutStart>,
-    limit: Param<EarnedIncomeCreditLimit>,
+    fall_rate: Param<EarnedIncomeCreditPhaseOutRate>,
     allowed: In<EarnedIncomeCreditIncome>,
-    status: In<FilingStatus>,
+    children: In<EarnedIncomeCreditChildren>,
+    start: In<EarnedIncomeCreditFallsFrom>,
+    limit: In<EarnedIncomeCreditIncomeLimit>,
     wages: In<Wages>,
 ) -> Eval<Money> {
     if !allowed.get()? {
         return Ok(Money::ZERO);
     }
-    let (status, wages) = read_all!(status, wages)?;
+    let (children, wages) = read_all!(children, wages)?;
     // The printed table starts at $1.
     if wages <= Money::ZERO {
         return Ok(Money::ZERO);
     }
+    let children = ChildCount::new(children);
     let table = Table {
-        rate: rate.get()?,
-        full_income: full_income.get()?,
-        most: most.get()?,
-        phase_out_start: start.get()?(status),
-        limit: limit.get()?(status),
+        rate: rate.get()?(children),
+        full_income: full_income.get()?(children),
+        most: most.get()?(children),
+        phase_out_start: start.get()?,
+        phase_out_rate: fall_rate.get()?(children),
+        limit: limit.get()?,
     };
     Ok(table.credit(wages))
 }
@@ -179,29 +267,32 @@ fn earned_income_credit_for_wages(
 )]
 #[expect(
     clippy::too_many_arguments,
-    reason = "the table is made from five numbers"
+    reason = "the table is made from six numbers"
 )]
 fn possible_earned_income_credit(
     rate: Param<EarnedIncomeCreditRate>,
     full_income: Param<EarnedIncomeCreditFullIncome>,
     most: Param<EarnedIncomeCreditMost>,
-    start: Param<EarnedIncomeCreditPhaseOutStart>,
-    limit: Param<EarnedIncomeCreditLimit>,
+    fall_rate: Param<EarnedIncomeCreditPhaseOutRate>,
     for_wages: In<EarnedIncomeCreditForWages>,
-    status: In<FilingStatus>,
+    children: In<EarnedIncomeCreditChildren>,
+    start: In<EarnedIncomeCreditFallsFrom>,
+    limit: In<EarnedIncomeCreditIncomeLimit>,
     agi: In<Agi>,
 ) -> Eval<Money> {
     let for_wages = for_wages.get()?;
     if for_wages == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (status, agi) = read_all!(status, agi)?;
+    let (children, agi) = read_all!(children, agi)?;
+    let children = ChildCount::new(children);
     let table = Table {
-        rate: rate.get()?,
-        full_income: full_income.get()?,
-        most: most.get()?,
-        phase_out_start: start.get()?(status),
-        limit: limit.get()?(status),
+        rate: rate.get()?(children),
+        full_income: full_income.get()?(children),
+        most: most.get()?(children),
+        phase_out_start: start.get()?,
+        phase_out_rate: fall_rate.get()?(children),
+        limit: limit.get()?,
     };
     if agi < table.phase_out_start {
         return Ok(for_wages);
@@ -209,17 +300,20 @@ fn possible_earned_income_credit(
     Ok(for_wages.min(table.credit(agi)))
 }
 
-// Only a single filer can be someone else's qualifying child here.
+// The filer's own home only matters without a child: Step 3 skips Step 4, even if the child has no valid
+// number. For a child, what counts is where they lived with the filer. Nobody who files jointly can be
+// someone else's qualifying child here.
 #[rule(
     fact = BarredFromEarnedIncomeCredit,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 2, \
-            and Step 4, questions 3 to 5",
+            Step 3, questions 1, 2 and 6, and Step 4, questions 3 to 5",
 )]
 fn barred_from_earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     status: In<FilingStatus>,
+    children: In<ListedDependents>,
     numbers: List<Person, SsnValidForWork>,
     home: In<contact::MainHomeInUs>,
     child: In<IsAnothersQualifyingChild>,
@@ -234,7 +328,7 @@ fn barred_from_earned_income_credit(
     };
     any_known([
         numbers.any(SsnValidForWork, |valid| !valid),
-        home.get().map(|home| !home),
+        all_known([children.get().map(|any| !any), home.get().map(|home| !home)]),
         child,
     ])
 }
@@ -283,6 +377,10 @@ fn forgoes_earned_income_credit(
 }
 
 pub const RULES: &[Rule] = &[
+    COUNTS_FOR_EARNED_INCOME_CREDIT,
+    EARNED_INCOME_CREDIT_CHILDREN,
+    EARNED_INCOME_CREDIT_INCOME_LIMIT,
+    EARNED_INCOME_CREDIT_FALLS_FROM,
     LOW_EARNED_INCOME,
     INVESTMENT_INCOME_FOR_CREDIT,
     EARNED_INCOME_CREDIT_INCOME,

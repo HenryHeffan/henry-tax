@@ -52,8 +52,8 @@ facts! {
         /// Whether anything unusual could change who may claim them, or for what.
         #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse, or weren’t a US citizen, US national or US resident. Or their other parent isn’t on this return and lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
         special: bool,
-        /// Whether they have a Social Security number that the child tax credit needs. Only matters
-        /// under 17.
+        /// Whether they have a Social Security number that the child tax credit and the earned
+        /// income credit need. Only matters under 17, or when income is low.
         #[ask("Is this child’s Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
         /// Whether they were a full-time student. Only matters from 19 to 23.

@@ -1,23 +1,26 @@
 //! What only the forms need: which ones a return has, and amounts that they show in another way.
 
+use super::found::ListedDependents;
 use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit};
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, ChildCreditsAfterIncome, ForeignTaxCredit,
-    IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
-    MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends,
-    OtherPayments, PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest,
-    TotalAdjustments, TotalOtherTaxes, TotalWages, Unemployment, Wages, dividend_form,
-    interest_form, needs,
+    CapitalGainsWithoutScheduleD, ChildCreditsAfterIncome, EarnedIncomeCredit,
+    EarnedIncomeCreditChildren, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
+    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
+    MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends, OtherPayments,
+    PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest, TotalAdjustments,
+    TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form, interest_form,
+    needs,
 };
 use crate::engine::{
-    Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
+    Dependent, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, all_known, any_known,
+    join, read_all, rule,
 };
 use crate::facts::retirement_forms::{Code, Gross, Ira};
 use crate::facts::{
     DividendForms, FilingStatus, InterestForms, RetirementCode, RetirementForms, W2s,
-    dividend_forms, interest_forms, w2s,
+    dependent as child, dividend_forms, interest_forms, w2s,
 };
 
 // Every other kind of wages stops the return.
@@ -295,6 +298,58 @@ fn needs_form_8995a(
     Ok(deduction != Money::ZERO && income > limit(status))
 }
 
+#[rule(
+    fact = needs::ScheduleEic,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025), To Take the EIC",
+)]
+fn needs_schedule_eic(
+    credit: In<EarnedIncomeCredit>,
+    children: In<ListedDependents>,
+) -> Eval<bool> {
+    all_known([
+        credit.get().map(|credit| credit != Money::ZERO),
+        children.get(),
+    ])
+}
+
+// When no child has a valid number, the schedule still says that there is a child.
+#[rule(
+    fact = dependent::CanBeOnScheduleEic,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Schedule EIC (Form 1040), Qualifying child doesn't have an SSN",
+)]
+fn can_be_on_schedule_eic(
+    counts: In<dependent::CountsForEarnedIncomeCredit>,
+    others: In<EarnedIncomeCreditChildren>,
+) -> Eval<bool> {
+    any_known([counts.get(), others.get().map(|others| others == 0)])
+}
+
+#[rule(
+    fact = dependent::BirthYear,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Schedule EIC (Form 1040), line 3",
+)]
+fn birth_year(born: In<child::BirthDate>) -> Eval<u32> {
+    Ok(u32::from(born.get()?.year()))
+}
+
+// Nobody else gets this far. A child who was born during the year, and lived there from then on,
+// also has 12.
+#[rule(
+    fact = dependent::MonthsAtHome,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Schedule EIC (Form 1040), line 6",
+)]
+fn months_at_home(all_year: In<child::LivedWithYouAllYear>) -> Eval<u32> {
+    Ok(if all_year.get()? { 12 } else { 0 })
+}
+
 pub const RULES: &[Rule] = &[
     TOTAL_WAGES,
     IRA_PAYMENTS_SHOWN,
@@ -309,6 +364,10 @@ pub const RULES: &[Rule] = &[
     NEEDS_SCHEDULE_2,
     NEEDS_SCHEDULE_3,
     NEEDS_SCHEDULE_8812,
+    NEEDS_SCHEDULE_EIC,
+    CAN_BE_ON_SCHEDULE_EIC,
+    BIRTH_YEAR,
+    MONTHS_AT_HOME,
     NEEDS_SCHEDULE_B,
     NEEDS_FORM_8959,
     NEEDS_FORM_8960,

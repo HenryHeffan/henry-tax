@@ -7,7 +7,7 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Massachusetts tax withheld from interest and dividends.** The amount is already asked for (box 17 of Form 1099-INT, box 16 of Form 1099-DIV), but not which state it was for. Ask for that, and the payer's number for Schedule 62-WH, only when the box isn't blank. New York keeps stopping: its instructions for Form IT-201, lines 72 to 74, list Forms W-2, 1099-R, 1099-G and W-2G, and don't say what to do with these.
-2. **Children, the rest of the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal return: head of household, the child tax credit, the $500 credit and Schedule 8812. Next, in this order: the earned income credit with children (Schedule EIC), then New York's and Massachusetts's versions, which stop for now. Shared custody, children there for part of the year, other relatives and childcare costs come later.
+2. **Children, the rest of the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal return: head of household, the child tax credit, the $500 credit and the earned income credit (Schedules 8812 and EIC). Next: New York's and Massachusetts's versions, which stop for now. Shared custody, children there for part of the year, other relatives and childcare costs come later.
 3. **The 2025 deductions for tips, overtime and car loan interest.** Schedule 1-A is already filled in for the senior deduction.
 4. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
 
@@ -23,7 +23,8 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Small things
 
-- Form 1040 for 2025 has a box at the end of the dependents section for separated spouses. It only matters for the earned income credit, so decide about it with that credit for children.
+- On Form 1040 for 2023 and 2024, someone who can't get the earned income credit because of their number, or because they are someone else's qualifying child, should write "No" beside line 27. It changes no tax.
+- When no child has a valid number, Schedule EIC lists up to three of them. Its instructions only ask for the first.
 - A parent whose Social Security number or ITIN came after the return was due can't get the credits for children. The return stops, but it could leave them out instead.
 - Form 1040 has room for four dependents. The person has to write a page for the rest by hand.
 - The earned income credit after the IRS has refused it before, which may need Form 8862.

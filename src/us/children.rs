@@ -11,10 +11,10 @@ use super::found::{
     UnusualDependent,
 };
 use super::numbers::{
-    ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit, CreditForOtherDependents,
-    EarnedIncomeCreditLimitWithChildren, FirstBirthYearUnder17, FirstBirthYearUnder19,
-    FirstBirthYearUnder24, LastBirthYear, RefundableChildTaxCredit,
-    RefundableChildTaxCreditIncomeFloor, RefundableChildTaxCreditRate,
+    ChildCount, ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit,
+    CreditForOtherDependents, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
+    FirstBirthYearUnder17, FirstBirthYearUnder19, FirstBirthYearUnder24, LastBirthYear,
+    RefundableChildTaxCredit, RefundableChildTaxCreditIncomeFloor, RefundableChildTaxCreditRate,
 };
 use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, ChildCredits,
@@ -133,6 +133,7 @@ fn unusual_dependent(
     any: In<HasDependents>,
     all: List<Dependent, dependent::Supported>,
     listed: In<ListedDependents>,
+    low: In<ChildrenWithLowIncome>,
     unlisted: In<facts::HasUnlistedChild>,
 ) -> Eval<bool> {
     if !any.get()? {
@@ -141,7 +142,12 @@ fn unusual_dependent(
     if listed.get() == Ok(false) {
         return unlisted.get();
     }
-    all.any(dependent::Supported, |supported| !supported)
+    // Someone who isn't a dependent can still count for the earned income credit.
+    let left_out = all_known([low.get(), unlisted.get()]);
+    any_known([
+        all.any(dependent::Supported, |supported| !supported),
+        left_out,
+    ])
 }
 
 #[rule(
@@ -171,8 +177,8 @@ fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) ->
     Ok(all.count()? > 0)
 }
 
-// These people could get the earned income credit for a child, which we can't work out. The limit is
-// the one for three children, so it can stop some who would get nothing.
+// Only these people are asked what the earned income credit needs to know about a child. The limit is
+// the highest one, which is for three children.
 #[rule(
     fact = ChildrenWithLowIncome,
     scope = Return,
@@ -180,15 +186,24 @@ fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) ->
     cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 1",
 )]
 fn children_with_low_income(
-    limit: Param<EarnedIncomeCreditLimitWithChildren>,
+    limit: Param<EarnedIncomeCreditLimit>,
+    joint_limit: Param<EarnedIncomeCreditLimitJoint>,
     listed: In<ListedDependents>,
     status: In<FilingStatus>,
     agi: In<Agi>,
 ) -> Eval<bool> {
-    let limit = limit.get()?;
+    let (limit, joint_limit) = read_all!(limit, joint_limit)?;
+    let highest = |status| {
+        let limit = if status == FilingStatus::MarriedJoint {
+            joint_limit
+        } else {
+            limit
+        };
+        limit(ChildCount::ThreeChildren)
+    };
     all_known([
         listed.get(),
-        join(agi.get(), status.get()).map(|(agi, status)| agi < limit(status)),
+        join(agi.get(), status.get()).map(|(agi, status)| agi < highest(status)),
     ])
 }
 

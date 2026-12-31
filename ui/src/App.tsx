@@ -159,7 +159,7 @@ export function App() {
   ];
   const at = Math.max(0, screens.findIndex(({ id }) => id === screen));
   const now = screens[at] ?? REVIEW;
-  const asked = new Set<string>(now.details && screens.flatMap(({ onlyAbove, facts }) => (onlyAbove && facts) || []));
+  const asked = new Set<string>(now.details && screens.flatMap((screen) => ((screen.onlyAbove && screen.facts) || []).filter((fact) => belongs(description, saved, { fact, of: "return/r1" }, screen))));
   const go = (to: string, place?: string) => {
     moved.current = true;
     setGoal(place);

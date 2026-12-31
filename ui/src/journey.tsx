@@ -74,7 +74,13 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
     const owner = description.lists.some((list) => list.owner === fact.fact);
     if (fact.of !== list || owner || value === undefined || value === null) continue;
     // A question about a child can wait for an earlier answer.
-    if (list === "dependent") await waitFor(() => question(fact.fact, to));
+    if (list === "dependent") {
+      await settled();
+      // From 17, their number only matters once the income is known to be low. `goBackToChildren` answers it then.
+      const asked = document.querySelector(`[data-fact="${fact.fact}"][data-of="${to}"]`);
+      if (!asked && fact.fact === "facts.dependent.ssn_valid_for_work") continue;
+      await waitFor(() => question(fact.fact, to));
+    }
     await put(user, question(fact.fact, to), value);
   }
   for (const inner of description.lists.filter((inner) => inner.inside === list)) {
@@ -122,6 +128,35 @@ const STATE_RETURNS: Readonly<Record<State, { card: string; screen: string }>> =
 };
 
 /** Answers what is asked for the federal return and this state's, and returns the questions that never came up. */
+/** Some questions about children only come up once their parents' income is known. The review links to them. */
+async function goBackToChildren(user: UserEvent, description: Description, household: Case["household"]) {
+  const children = (household.dependents as { items: Item[] } | undefined)?.items ?? [];
+  const { title, facts = [] } = SCREENS.find(({ id }) => id === "children")!;
+  if (children.length === 0) return;
+  await go(user, title);
+  await settled();
+  const holders: [string, string, Item][] = [
+    ["return", "return/r1", (household.returns as Item[])[0]!],
+    ...(household.people as Item[]).map((person): [string, string, Item] => ["person", `person/${person.id}`, person]),
+    ...children.map((child, index): [string, string, Item] => ["dependent", `dependent/d${index + 1}`, child]),
+  ];
+  // An answer can bring up the next question, but not without end.
+  for (let more = true, times = 0; more && times < 4; times++) {
+    more = false;
+    for (const [kind, of, holder] of holders) {
+      for (const fact of description.facts.filter((fact) => fact.of === kind && (kind === "dependent" || facts.some((name) => name === fact.fact)))) {
+        const place = document.querySelector(`[data-fact="${fact.fact}"][data-of="${of}"]`);
+        const open = place?.querySelector('input[type="radio"]') && !place.querySelector("input:checked");
+        if (!open || holder[fact.name] === undefined) continue;
+        await put(user, question(fact.fact, of), holder[fact.name]);
+        await settled();
+        more = true;
+      }
+    }
+  }
+  await settled();
+}
+
 export async function fillIn(user: UserEvent, wanted: Case, resident: State | null = "NY"): Promise<string[]> {
   const description = await engine.describe(wanted.year);
   const { household } = wanted;
@@ -138,6 +173,7 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
     const answers = (household.returns as Item[])[0]!;
     if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
     await settled();
+    if (onlyAbove) await goBackToChildren(user, description, household);
     // This screen only appears once a result says so. Until then nothing on it is asked.
     const hidden = onlyAbove !== undefined && !within(screen.getByRole("navigation")).queryByRole("button", { name: title });
     if (!hidden) await go(user, title);

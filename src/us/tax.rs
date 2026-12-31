@@ -7,8 +7,8 @@ use super::numbers::{
     TaxTableLimit,
 };
 use super::unhandled::{
-    ChildWithInvestmentIncome, ChildrenWithLowIncome, ForeignTax, ItemizingMightHelp,
-    MarketplaceInsurance, OtherStatus, SingleWithChildren, VehicleCreditRepayment,
+    ChildWithInvestmentIncome, ForeignTax, ItemizingMightHelp, MarketplaceInsurance, OtherStatus,
+    SingleWithChildren, VehicleCreditRepayment,
 };
 use super::{
     AdditionalMedicareTax, AlternativeMinimumTax, ChildCredits, EarlyWithdrawalTax,
@@ -146,10 +146,8 @@ fn total_nonrefundable_credits(
     credits: In<NonrefundableCredits>,
     children: In<ChildCredits>,
     single: In<SingleWithChildren>,
-    low_income: In<ChildrenWithLowIncome>,
 ) -> Eval<Money> {
-    let (foreign, credits, children, _, _) =
-        read_all!(foreign, credits, children, single, low_income)?;
+    let (foreign, credits, children, _) = read_all!(foreign, credits, children, single)?;
     Ok(foreign + credits + children)
 }
 

@@ -416,7 +416,7 @@ impl Placed {
                     continue;
                 }
             }
-            if records.rest_by_hand && next >= records.per_copy {
+            if (records.rest_by_hand || records.rest_not_needed) && next >= records.per_copy {
                 next += 1;
                 continue;
             }
@@ -624,6 +624,10 @@ impl Line {
                 return Ok(matches.then_some(Put::Check(mark)));
             }
             _ => return Err("the fact is of another kind".into()),
+        };
+        let text = match self.character {
+            Some(at) => text.chars().skip(at.saturating_sub(1)).take(1).collect(),
+            None => text,
         };
         if let Some(longest) = self.longest
             && text.chars().count() > longest

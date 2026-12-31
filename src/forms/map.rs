@@ -50,6 +50,9 @@ pub struct Records {
     /// Only fill in one copy. The user adds the rest, as `by_hand` says.
     #[serde(default)]
     pub rest_by_hand: bool,
+    /// Only fill in one copy, because the form says that it needs no more than that.
+    #[serde(default)]
+    pub rest_not_needed: bool,
     /// Facts about an item, and about the rows in it.
     pub lines: Vec<Line>,
     /// Facts about an item that a record doesn't show.
@@ -57,7 +60,8 @@ pub struct Records {
     pub unplaced: Vec<Unplaced>,
 }
 
-/// What an item must have: something in this amount, on a row with the right code if it is on a row.
+/// What an item must have: something in this amount, on a row with the right code if it is on a row,
+/// or a yes to this about the item.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Having {
@@ -119,6 +123,8 @@ pub struct Line {
     pub says: Option<String>,
     /// For text: another fact about the same thing, which goes after it if there is one.
     pub and: Option<String>,
+    /// For text: only this character of it, counting from 1, because each has its own field.
+    pub character: Option<usize>,
     /// With `and`: it is the last name after a first name, so no comma, and nobody lacks one.
     #[serde(default)]
     pub full_name: bool,

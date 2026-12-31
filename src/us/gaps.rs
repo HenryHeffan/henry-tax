@@ -108,15 +108,6 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::ChildrenWithLowIncome,
-    years = 2023..,
-    applies_if = found::ChildrenWithLowIncome,
-    otherwise = false,
-    effect = Unclear,
-    reason = "You may get the earned income credit for your children, and we can't work that out yet.",
-}
-
-unsupported! {
     fact = unhandled::LateNumber,
     years = 2023..,
     applies_if = facts::HadLateNumber,
@@ -416,7 +407,6 @@ pub const RULES: &[Rule] = &[
     OTHER_STATUS,
     DEPENDENTS,
     SINGLE_WITH_CHILDREN,
-    CHILDREN_WITH_LOW_INCOME,
     LATE_NUMBER,
     CHILD_CREDITS,
     CLAIMED_BY_SOMEONE,

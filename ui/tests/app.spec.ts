@@ -51,9 +51,9 @@ test("answers reach the engine, stay on the device and survive a refresh", async
   await context.setOffline(true);
   const loaded = requests.length;
   await choose(page, "facts.filing_status", "married_separate");
-  await expect(page.getByText("We only handle single filers and couples who file jointly so far.").first()).toBeVisible();
+  await expect(page.getByText("So far we handle single filers, couples who file jointly, and heads of household").first()).toBeVisible();
   await choose(page, "facts.filing_status", "single");
-  await expect(page.getByText("We only handle single filers and couples who file jointly so far.")).toHaveCount(0);
+  await expect(page.getByText("So far we handle single filers, couples who file jointly, and heads of household")).toHaveCount(0);
   await addW2(page);
   await page.getByLabel(/^Box 1: /).fill("60,000");
   await go(page, "Review");
@@ -361,6 +361,14 @@ test("a question that decides a credit isn't asked again among the details", asy
   await expect(homeInUs(page)).toHaveCount(1);
   const { violations } = await audit(page);
   expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
+test("a parent is asked about the main home among the details, because it can't decide the credit", async ({ page }) => {
+  await openWithoutHome(page, "us-2025-parent-under-25-new-baby-earned-income-credit");
+  await creditScreen(page).click();
+  await expect(homeInUs(page)).toHaveCount(0);
+  await go(page, "Details for your forms");
+  await expect(homeInUs(page)).toHaveCount(1);
 });
 
 test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {
