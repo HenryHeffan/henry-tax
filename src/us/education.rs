@@ -4,9 +4,9 @@
 use std::num::NonZeroU32;
 
 use super::numbers::{
-    EducationCreditLimit, EducationCreditRange, FirstBirthYearUnder24, LifetimeCreditCostsMost,
-    LifetimeCreditRate, OpportunityCreditCostsMost, OpportunityCreditFullCosts,
-    OpportunityCreditRate, OpportunityCreditRefundableRate,
+    EducationCreditLimit, EducationCreditRange, FirstBirthYearUnder19, FirstBirthYearUnder24,
+    LifetimeCreditCostsMost, LifetimeCreditRate, OpportunityCreditCostsMost,
+    OpportunityCreditFullCosts, OpportunityCreditRate, OpportunityCreditRefundableRate,
 };
 use super::{
     Agi, CareCredit, EducationCreditIncomeLimit, EducationCreditIncomeRange, EducationCreditRate,
@@ -22,7 +22,8 @@ use crate::engine::{
 };
 use crate::facts::person::BirthDate;
 use crate::facts::{
-    FilingStatus, HasUnusualEducation, LittleOwnSupport, PaidForCollege, Students, students,
+    FilingStatus, HasUnusualEducation, ListsStudentTwice, LittleOwnSupport, PaidForCollege,
+    Students, students,
 };
 
 const DOLLAR: RoundTo = RoundTo::Dollars(NonZeroU32::MIN);
@@ -233,11 +234,17 @@ fn unusual_education(
     room: In<EducationCreditRoom>,
     unusual: In<HasUnusualEducation>,
     students: List<Students, students::Unusual>,
+    all: List<Students, students::Unusual>,
+    twice: In<ListsStudentTwice>,
 ) -> Eval<bool> {
     if !paid.get()? || room.get()? == Money::ZERO {
         return Ok(false);
     }
-    any_known([unusual.get(), students.any(students::Unusual, |yes| yes)])
+    any_known([
+        unusual.get(),
+        students.any(students::Unusual, |yes| yes),
+        all.count().and_then(|count| Ok(count > 1 && twice.get()?)),
+    ])
 }
 
 #[rule(
@@ -297,8 +304,8 @@ fn loses_refundable_education_credit(
     little.get()
 }
 
-// The law uses the age test of Form 8615, where someone born on January 1 is a year older. The
-// instructions for Form 8863 don't say so.
+// The law uses the age test of Form 8615, where someone born on January 1 is a year older (section
+// 25A(i)). The instructions for Form 8863 don't say so. It can matter at 18, 19 and 24.
 #[rule(
     fact = found::UnclearStudentAge,
     scope = Return,
@@ -307,15 +314,17 @@ fn loses_refundable_education_credit(
 )]
 fn unclear_student_age(
     under_24: Param<FirstBirthYearUnder24>,
+    under_19: Param<FirstBirthYearUnder19>,
     loses: In<LosesRefundableEducationCredit>,
     people: List<Person, BirthDate>,
 ) -> Eval<bool> {
     if !loses.get()? {
         return Ok(false);
     }
-    let under_24 = under_24.get()?;
+    let (under_24, under_19) = read_all!(under_24, under_19)?;
     people.any(BirthDate, |born| {
-        (u32::from(born.year()), born.month(), born.day()) == (under_24, 1, 1)
+        let year = u32::from(born.year());
+        (born.month(), born.day()) == (1, 1) && [under_24, under_19, under_19 + 1].contains(&year)
     })
 }
 

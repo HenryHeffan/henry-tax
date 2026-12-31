@@ -42,7 +42,8 @@
         "paid_for_care": false,
         "had_late_number": false,
         "lost_child_credits": false,
-        "has_unusual_education": false
+        "has_unusual_education": false,
+        "lists_student_twice": false
       }
     ],
     "people": [

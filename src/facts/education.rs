@@ -40,8 +40,10 @@ list! {
         #[ask("How much was paid for other books, supplies and equipment that the courses needed?", "Leave out anything you counted as tuition and fees. This only counts for a student in the first four years of college who is at least half-time, so enter 0 for anyone else.")]
         books: Money,
         /// Help that wasn't taxed, and refunds.
-        // Instructions for Form 8863, Adjusted Qualified Education Expenses Worksheet, line 2.
-        #[ask("How much of that was paid with tax-free help, or was refunded?", "Add up scholarships, Pell and other grants, veterans’ benefits and help from an employer that weren’t taxed, and refunds from the school, even if they came after the year ended. Box 5 of Form 1098-T has most scholarships and grants. Loans, gifts and the family’s own money aren’t help.")]
+        // Instructions for Form 8863, Adjusted Qualified Education Expenses Worksheet, line 2; Publication
+        // 970, chapter 1, Veterans' Benefits. A grant counts in full even if some of it bought books that
+        // don't (section 25A(g)(2)(A)).
+        #[ask("How much tax-free help did the student get for these studies, and how much was refunded?", "Add up the scholarships, Pell and other grants, and help from an employer that weren’t taxed, all of them even if part went to books, and refunds from the school. Count what came after the year ended too. Box 5 of Form 1098-T has most scholarships and grants. From veterans’ benefits, count only what had to be spent on tuition, fees or books, not money for housing. Leave out loans, gifts, the family’s own money, and help for a term whose costs weren’t paid this year.")]
         help: Money,
         /// Whether the American opportunity credit was claimed for them in four earlier years.
         // Form 8863, line 23.
@@ -57,7 +59,7 @@ list! {
         finished_four_years: bool,
         /// Whether they were convicted of a drug felony.
         // Form 8863, line 26.
-        #[ask("Was the student convicted of a felony for having or selling illegal drugs before the year ended?", "The form asks this about every student.")]
+        #[ask("Was the student convicted of a felony for having or selling illegal drugs before the year ended?", "Form 8863 asks this about anyone who could have the American opportunity credit.")]
         drug_felony: bool,
         /// Whether their costs need more than the main part of the form.
         // Instructions for Form 8863, Form 1098-T requirement, Student qualifications, Eligible Educational

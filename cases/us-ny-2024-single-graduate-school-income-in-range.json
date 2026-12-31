@@ -107,6 +107,12 @@
         {
           "id": "s1",
           "owner": "p1",
+          "name": "Robin Pretendson",
+          "number": "900-00-0001",
+          "school": "Made-Up University",
+          "street": "25 Sample Street",
+          "city": "Syracuse, NY 13202",
+          "school_number": "00-0000021",
           "paid_ahead_last_year": false,
           "tuition": "7312.40",
           "books": "0.00",

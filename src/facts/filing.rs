@@ -73,13 +73,17 @@ facts! {
         has_unusual_care_benefits: bool,
         /// Whether anyone's college or other study was paid for, for the credits for that.
         // Instructions for Form 8863, Who Can Claim an Education Credit.
-        #[ask("Did anyone pay for college or job training after high school this year, for you or someone on your return?", "It counts for you, your spouse if you file jointly, and your dependents, whoever paid and even if a loan did. The school must be one that can take part in US student aid programs, as nearly all colleges and trade schools can. Say no if scholarships or an employer paid for all of it.")]
+        #[ask("Did anyone pay for college or job training after high school this year, for you or someone on your return?", "It counts for you, your spouse if you file jointly, and your dependents, whoever paid and even if a loan did. The school must be one that can take part in US student aid programs, as nearly all colleges and trade schools can. Say no if scholarships or an employer paid for all of it, including books.")]
         paid_for_college: bool,
         /// Whether the credits for study need more than the main part of the form.
         // Instructions for Form 8863, Who Cannot Claim a Credit, Form 8862 may be required, and Ban on
         // claiming the American opportunity credit.
-        #[ask("Does any of these apply to the credits for college costs?", "The IRS reduced or refused your American opportunity credit before, and you haven’t filed Form 8862 and got it since (a math or clerical error doesn’t count). The IRS barred you from claiming it for 2 or 10 years, and that isn’t over. You or your spouse were a nonresident alien for part of the year. You got a refund or tax-free help this year for costs that gave you a credit in an earlier year. If you file jointly, it counts if it happened to either of you.")]
+        #[ask("Does any of these apply to the credits for college costs?", "The IRS reduced or refused your American opportunity credit before, and you haven’t filed Form 8862 and got it since (a math or clerical error doesn’t count). The IRS barred you from claiming it for 2 or 10 years, and that isn’t over. You or your spouse were a nonresident alien for part of the year. You or your spouse had no Social Security number or ITIN on the day this return was due, counting any extension, and hadn’t applied for an ITIN by then. You got a refund or tax-free help this year for costs that gave you a credit in an earlier year. If you file jointly, it counts if it happened to either of you.")]
         has_unusual_education: bool,
+        /// Whether a student is on the list twice. Only matters if there are several.
+        // Form 8863, Part III, is for each student, and one student's schools share it.
+        #[ask("Is any student on your list more than once?", "Each student can only be there once, even if they studied at two schools.")]
+        lists_student_twice: bool,
         /// Whether a young filer can't have part of the American opportunity credit refunded. Only
         /// matters for someone under 24 who files alone and gets that credit.
         // Instructions for Form 8863, line 7, conditions 1 and 2.

@@ -192,6 +192,7 @@
   },
   "education_credit_limit": {
     "source": "Form 8863 (2023), lines 2 and 13",
+    "note": "Nobody who files separately can have these credits, so that amount is never used.",
     "single": 90000,
     "married_joint": 180000,
     "married_separate": 90000,
@@ -200,6 +201,7 @@
   },
   "education_credit_range": {
     "source": "Form 8863 (2023), lines 5 and 16",
+    "note": "Nobody who files separately can have these credits, so that amount is never used.",
     "single": 10000,
     "married_joint": 20000,
     "married_separate": 10000,

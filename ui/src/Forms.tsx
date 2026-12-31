@@ -190,7 +190,7 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
-const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home"]);
+const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home", "facts.students.claimed_four_times", "facts.students.half_time_for_degree", "facts.students.finished_four_years", "facts.students.drug_felony", "facts.students.books"]);
 
 /** What is only asked about someone’s own child. */
 const ABOUT_A_CHILD: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.lived_with_you_all_year", "facts.dependent.special"]);
@@ -226,7 +226,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
     if (ABOUT_A_CHILD.has(fact) && item.relationship !== undefined && item.birth_date !== undefined) {
       return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     }
-    // Nobody is asked about a child’s school or disability unless their age makes it matter.
+    // Nobody is asked about a child’s school or disability unless their age makes it matter, or about four years of college for a single course.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined || answered.current.has(fact);
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;
     if (IF_WITHHELD.has(fact)) {

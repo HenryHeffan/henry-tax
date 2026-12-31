@@ -217,8 +217,8 @@ export const SCREENS: readonly Screen[] = [
     intro: "Part of what was paid can come off your tax, and some of it can be paid to you even if you owe no tax. Add each student, with their Form 1098-T and receipts for books.",
     onlyIf: "facts.paid_for_college",
     list: { name: "students", kind: "", one: "Student", add: "Add a student" },
-    // The last is only for someone under 24.
-    facts: ["facts.has_unusual_education", "facts.little_own_support"],
+    // The second is only for a list of several, and the last only for someone under 24.
+    facts: ["facts.has_unusual_education", "facts.lists_student_twice", "facts.little_own_support"],
   },
   {
     id: "savings-credit",
@@ -533,13 +533,13 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.students.street",
   "facts.students.city",
   "facts.students.paid_ahead_last_year",
+  "facts.students.claimed_four_times",
+  "facts.students.half_time_for_degree",
+  "facts.students.finished_four_years",
+  "facts.students.drug_felony",
   "facts.students.tuition",
   "facts.students.books",
   "facts.students.help",
-  "facts.students.half_time_for_degree",
-  "facts.students.claimed_four_times",
-  "facts.students.finished_four_years",
-  "facts.students.drug_felony",
   "facts.students.unusual",
   "facts.car_loans.qualifies",
   "facts.car_loans.vin",

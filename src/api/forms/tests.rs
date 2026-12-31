@@ -1659,7 +1659,15 @@ fn form_8863_has_a_page_for_each_student() {
     // Someone under 24 checks the box at line 7 instead of filling in line 8.
     let young =
         include_str!("../../../cases/us-2025-single-21-loses-refundable-college-credit.json");
-    let young = with_details(young);
+    let mut young = with_details(young);
+    let status_of = |saved: &Reply| status(&saved.to_string(), "f8863");
+    assert_eq!(status_of(&young)["ready"], false);
+    // Without the school's number, there is no such credit.
+    let student = &mut young["household"]["students"]["items"][0];
+    student["name"] = "Maria Q Example".into();
+    student["number"] = "900-00-0001".into();
+    student["school_number"] = "00-0000021".into();
+    assert_eq!(status_of(&young)["ready"], true);
     assert_eq!(
         page(&young, 2025, "topmostSubform[0].Page1[0].c1_"),
         "1=X 1"

@@ -120,7 +120,8 @@ fn everyone_shares_the_limit_of_the_lifetime_credit() {
             (5_000, 5_001, 2_000),
         ] {
             let two = student(working(year, 60_000), "s1", first * 100);
-            let two = graduate(graduate(student(two, "s2", second * 100), "s1"), "s2");
+            let two = graduate(graduate(student(two, "s2", second * 100), "s1"), "s2")
+                .set::<ListsStudentTwice>(false);
             assert_eq!(credit::<LifetimeCredit>(&two), whole(expected), "{second}");
         }
     }
@@ -223,6 +224,22 @@ fn young_people_with_little_support_of_their_own_get_no_refund() {
             unclear.set::<LittleOwnSupport>(true).blocked::<Refund>(),
             ["unsupported us.unhandled.unclear_student_age of return/r1"]
         );
+        // The same goes for 18 and 19, but not for the years between, or the day after.
+        for (back, month_day, stops) in [
+            (17, (1, 1), true),
+            (18, (1, 1), true),
+            (16, (1, 1), false),
+            (19, (1, 1), false),
+            (17, (1, 2), false),
+            (18, (1, 2), false),
+        ] {
+            let other = born(day(back, month_day.0, month_day.1)).set::<LittleOwnSupport>(true);
+            assert_eq!(
+                other.eval::<found::UnclearStudentAge>(),
+                Ok(stops),
+                "{back}"
+            );
+        }
     }
 }
 
@@ -279,4 +296,19 @@ fn one_dollar_below_the_limit_the_form_still_starts() {
     );
     assert_eq!(credit::<OpportunityCredit>(&scenario), Money::ZERO);
     assert_eq!(scenario.eval::<needs::Form8863>(), Ok(false));
+}
+
+#[test]
+fn a_list_of_several_must_not_have_anyone_twice() {
+    let two = student(student(working(2025, 60_000), "s1", 100_000), "s2", 100_000);
+    assert_eq!(
+        two.blocked::<Refund>(),
+        ["facts.lists_student_twice of return/r1"]
+    );
+    let fine = two.clone().set::<ListsStudentTwice>(false);
+    assert_eq!(credit::<OpportunityCredit>(&fine), whole(2_000));
+    assert_eq!(
+        two.set::<ListsStudentTwice>(true).blocked::<Refund>(),
+        ["unsupported us.unhandled.unusual_education of return/r1"]
+    );
 }
