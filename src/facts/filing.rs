@@ -65,7 +65,7 @@ facts! {
         /// What the care given in the year cost, with what an employer's plan paid. Only matters with
         /// benefits in box 10 of a W-2.
         // Form 2441, line 16.
-        #[ask("What did all the childcare this year cost, including what your employer’s plan paid?", "Box 10 of a W-2 has childcare benefits, such as money from a dependent care FSA, so we need the full cost. Count care for your children under 13 that was given this year so that you could work, whoever paid for it and whenever they did. Leave out what you left out for each child, such as kindergarten, overnight camp and meals that were charged separately.")]
+        #[ask("What did all the childcare this year cost, including what your employer’s plan paid?", "Box 10 of a W-2 has childcare benefits, such as money from a dependent care FSA, so we need the full cost. Count care for your children under 13 that was given this year so that you could work, whoever paid for it and whenever they did. Leave out kindergarten and later grades, overnight camp, summer school and tutoring; meals, clothes and outings that were charged separately; anything you list as a medical cost; what a government agency paid; and anything paid to your spouse, the child’s parent, your dependent, or a child of yours who was under 19 at the end of the year.")]
         care_costs_incurred: Money,
         /// Whether the benefits need more than the simplest part of the form.
         // Instructions for Form 2441, line 1, columns (a) and (b), and lines 12 to 14 and 21.

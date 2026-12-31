@@ -319,7 +319,7 @@ unsupported! {
     applies_if = found::UnmatchedCare,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "Your childcare costs add up to more than you paid the people or businesses that you listed. Add anyone who is missing, or correct the amounts, because Form 2441 must show who was paid.",
+    reason = "Your childcare costs, with anything that an employer's plan paid (box 10 of a W-2), add up to more than the people or businesses that you listed were paid. Add anyone who is missing, or correct the amounts, because Form 2441 must show who was paid, by you or by the plan.",
 }
 
 unsupported! {

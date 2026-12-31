@@ -63,7 +63,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "childcare",
     title: "Childcare",
-    intro: "Part of what you paid can come off your tax. Add each daycare, babysitter, camp or other person or business that you paid so that you could work. How much was for each child is asked with your dependents.",
+    intro: "Part of what you paid can come off your tax. Add each daycare, babysitter, camp or other person or business that was paid so that you could work, by you or by an employer’s plan. How much was for each child is asked with your dependents.",
     onlyIf: "facts.paid_for_care",
     list: { name: "care_providers", kind: "", one: "Care provider", add: "Add a care provider" },
     facts: ["facts.has_unusual_care"],

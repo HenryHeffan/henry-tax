@@ -320,3 +320,33 @@ fn only_someone_with_benefits_is_asked_about_them() {
         ]
     );
 }
+
+#[test]
+fn the_providers_got_what_the_benefits_paid_too() {
+    let gap = ["unsupported us.unhandled.unmatched_care of return/r1"];
+    let provider = "care_providers/c1";
+    // The plan paid 5,000 of the 8,640 that the care cost.
+    for (amount, stops) in [(364_000, true), (863_999, true), (864_000, false)] {
+        let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), 364_000);
+        let family = with_benefits(family, 500_000, 864_000)
+            .set_on::<care_providers::Amount>(provider, Money::cents(amount));
+        let blocked = family.blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] }, "{amount}");
+    }
+    // The plan paid for everything, and nobody says who got it.
+    let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), 0);
+    let family = with_benefits(family, 300_000, 300_000)
+        .set_on::<care_providers::Amount>(provider, Money::ZERO);
+    assert_eq!(family.blocked::<Refund>(), gap);
+}
+
+#[test]
+fn cents_dont_hide_costs_counted_twice() {
+    let gap = ["unsupported us.unhandled.unmatched_care_benefits of return/r1"];
+    // The benefits were 2,000.40, and the full cost was entered in whole dollars.
+    for (cost, stops) in [(100_000, true), (1, true), (0, false)] {
+        let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), cost);
+        let blocked = with_benefits(family, 200_040, 200_000).blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] }, "{cost}");
+    }
+}

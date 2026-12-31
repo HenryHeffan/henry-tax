@@ -54,6 +54,6 @@
     {"fact": "us.earned_income_for_care", "why": "Lines 4 and 5 have each spouse's."}
   ],
   "by_hand": [
-    {"label": "Lines 1 and 2", "what": "a mark in the box for more than three, if you paid more than three people or had more than three children in care, and a separate page that lists the rest with what the line asks. The lines on the form must have the three who were paid the most, or who cost the most. Line 3 already includes them all. Write your name and Social Security number on it", "if_records_over": 3}
+    {"label": "Lines 1 and 2", "what": "a mark in the box for more than three, if you paid more than three people or had more than three children in care, and a separate page that lists the rest with what the line asks. The lines on the form must have the three who were paid the most, or who cost the most. The totals already include them all. Write your name and Social Security number on it", "if_records_over": 3}
   ]
 }

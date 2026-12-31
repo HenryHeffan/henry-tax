@@ -103,7 +103,9 @@ fn unusual_care(
     ])
 }
 
-// Everyone who was paid must be on the form, so the children's costs can't be more than they got.
+// Everyone who was paid must be on the form, with what an employer's plan paid them. So the children's
+// costs and the benefits can't be more than they got. Benefits over the full cost, or costs that
+// include the benefits, stop the return for a better reason.
 #[rule(
     fact = found::UnmatchedCare,
     scope = Return,
@@ -115,13 +117,20 @@ fn unmatched_care(
     paid: In<PaidForCare>,
     children: List<Dependent, dependent::CareCosts>,
     providers: List<CareProviders, care_providers::Amount>,
+    forms: List<W2s, w2s::DependentCareBenefits>,
+    incurred: In<facts::CareCostsIncurred>,
 ) -> Eval<bool> {
     if !any.get()? || !paid.get()? {
         return Ok(false);
     }
     let costs = children.sum(dependent::CareCosts);
-    let (costs, amounts) = join(costs, providers.sum(care_providers::Amount))?;
-    Ok(costs > amounts)
+    let benefits = forms.sum(w2s::DependentCareBenefits);
+    let ((costs, amounts), benefits) =
+        join(join(costs, providers.sum(care_providers::Amount)), benefits)?;
+    if benefits == Money::ZERO {
+        return Ok(costs > amounts);
+    }
+    Ok((costs + benefits).min(incurred.get()?) > amounts)
 }
 
 // Two children raise the limit even if only one of them cost anything.
@@ -250,8 +259,10 @@ fn unmatched_care_benefits(
     }
     let exact = forms.sum(w2s::DependentCareBenefits)?;
     let (costs, incurred) = join(all.sum(dependent::CareCosts), incurred.get())?;
-    // More benefits than costs are taxable, which stops the return for a better reason.
-    Ok(exact <= incurred && costs + exact > incurred)
+    // More benefits than costs are taxable, which stops the return for a better reason. That compares
+    // whole dollars, so this must too.
+    let taxable = benefits > incurred.round(DOLLAR, Rounding::HalfUp);
+    Ok(!taxable && costs > Money::ZERO && costs + exact > incurred)
 }
 
 #[rule(
