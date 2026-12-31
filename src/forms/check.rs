@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::form::Form;
-use super::map::{Answer, Format, Having, Line, Place, Records};
+use super::map::{Answer, ByHand, Format, Having, Line, Place, Records, list_name};
 use super::pdf::{self, FieldKind};
 use super::place::{Placed, info};
 use crate::engine::{FactInfo, Kind, ListKey, Ruleset, Scope};
@@ -43,6 +43,10 @@ impl Form {
         let records = &self.map.records;
         for records in records {
             problems.extend(records.problems(ruleset));
+            let told = |by_hand: &ByHand| by_hand.if_records_over == Some(records.per_copy);
+            if records.rest_by_hand && !self.map.by_hand.iter().any(told) {
+                problems.push("`by_hand` must say what to do with the rest of the records".into());
+            }
         }
         if records
             .windows(2)
@@ -229,16 +233,23 @@ impl Records {
         }
         if let Some(Having { row, amount }) = &self.having {
             let right = info(ruleset, amount).is_some_and(|info| {
-                let own = matches!(info.scope, Scope::Item(key) if key.as_str() == self.list);
+                let own = list_name(info.scope) == Some(self.list.as_str());
                 info.kind == Kind::Money && (row.is_some() || own)
             });
             if !right {
                 problems.push(format!("there is no amount `{amount}`"));
             }
         }
+        if let Some(only_if) = &self.only_if {
+            let right = info(ruleset, only_if)
+                .is_some_and(|info| info.kind == Kind::Bool && info.scope == Scope::Return);
+            if !right {
+                problems.push(format!("there is no question `{only_if}` about the return"));
+            }
+        }
         for unplaced in &self.unplaced {
             let scope = info(ruleset, &unplaced.fact).map(|info| info.scope);
-            if !matches!(scope, Some(Scope::Item(key)) if key.as_str() == self.list) {
+            if scope.and_then(list_name) != Some(self.list.as_str()) {
                 problems.push(format!("there is no fact `{}` in this list", unplaced.fact));
             }
         }
@@ -301,7 +312,9 @@ impl Line {
         if let Some(list) = list {
             return match (info.scope, &self.field) {
                 (Scope::Person, Place::Rows(_)) => self.whose,
-                (Scope::Item(key), Place::Rows(_)) => key.as_str() == list,
+                (scope @ (Scope::Item(_) | Scope::Dependent), Place::Rows(_)) => {
+                    list_name(scope) == Some(list)
+                }
                 (Scope::Item(key), Place::RowsInRecords(_)) => is_in(key, list),
                 _ => false,
             };

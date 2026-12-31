@@ -1,5 +1,5 @@
 // A list of forms, such as W-2s, with the boxes and rows of each.
-import type { Description, FactDescription, ListDescription } from "./engine/generated/types";
+import type { AnswerFact, Description, FactDescription, ListDescription } from "./engine/generated/types";
 import { Question, placeOf } from "./Question";
 import {
   addItem,
@@ -23,13 +23,15 @@ type Shared = {
   description: Description;
   saved: Saved;
   onChange: (change: (saved: Saved) => Saved) => void;
+  /** The places of the questions that can still matter. Only what has no paper to copy depends on it. */
+  needed: ReadonlySet<string>;
 };
 
-export function Forms({ description, saved, onChange, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
+export function Forms({ description, saved, onChange, needed, list: wanted }: Shared & { list: NonNullable<Screen["list"]> }) {
   const list = description.lists.find((found) => found.list === wanted.name);
   if (!list) return null;
   const { items, complete } = listIn(description, saved, list, "household");
-  const shared = { description, saved, onChange };
+  const shared = { description, saved, onChange, needed };
   // Only something printed has boxes that can be blank.
   const boxes = description.facts.some((fact) => fact.of === list.list && fact.paper);
   return (
@@ -46,7 +48,7 @@ export function Forms({ description, saved, onChange, list: wanted }: Shared & {
                 type="button"
                 className="quiet"
                 onClick={() => {
-                  if (!hasAnswers(description, item, list.list) || window.confirm(`Remove ${title} and everything you copied from it?`))
+                  if (!hasAnswers(description, item, list.list) || window.confirm(`Remove ${title} and everything you ${boxes ? "copied from" : "entered for"} it?`))
                     onChange((saved) => removeItem(description, saved, list, "household", item.id));
                 }}
               >
@@ -92,7 +94,7 @@ export function Forms({ description, saved, onChange, list: wanted }: Shared & {
 }
 
 /** Asks which kinds of form there are, so that nobody sees the others. */
-export function Kinds({ description, saved, onChange, screens }: Shared & { screens: readonly Screen[] }) {
+export function Kinds({ description, saved, onChange, screens }: Omit<Shared, "needed"> & { screens: readonly Screen[] }) {
   const kinds = screens.flatMap(({ list: wanted }) => {
     const list = description.lists.find((found) => found.list === wanted?.name);
     return list && wanted ? [{ list, wanted, ...listIn(description, saved, list, "household") }] : [];
@@ -143,11 +145,15 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
+const CHILD_IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled"]);
+
 const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((known) => known === fact?.fact);
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
-  const { description, saved, onChange } = shared;
+  const { description, saved, onChange, needed } = shared;
   const wanted = (fact: string) => {
+    // Nobody is asked about a child’s school or disability unless their age makes it matter.
+    if (CHILD_IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     const inner = description.lists.find((inner) => inner.inside === list.list && inner.name === "states");
     // The state gets a copy of this form only if it shows that state's tax.
     return !ON_STATE_FORM.has(fact) || !inner || listIn(description, saved, inner, of).items.some((row) => STATE_FACTS[fact]?.some((state) => state === row.state));

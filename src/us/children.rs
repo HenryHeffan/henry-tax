@@ -16,12 +16,16 @@ use super::numbers::{
     RefundableChildTaxCreditIncomeFloor, RefundableChildTaxCreditRate,
 };
 use super::{
-    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, ChildCredits, ChildCreditsAfterIncome,
-    ChildCreditsNotUsed, ChildCreditsReduction, ChildrenForTaxCredit, EarnedIncomeCredit,
-    ExcessSocialSecurityCredit, ForeignTaxCredit, FullChildCredits, MissesNumberForChildTaxCredit,
-    MostRefundableChildTaxCredit, NonrefundableCredits, OtherDependents, PayrollTaxOverCredits,
-    RefundableChildTaxCreditForWages, RefundedChildTaxCredit, TaxBeforeCredits, Wages, dependent,
-    unhandled,
+    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, ChildCredits,
+    ChildCreditsAfterIncome, ChildCreditsAgiLimit, ChildCreditsNotUsed, ChildCreditsReduction,
+    ChildrenForTaxCredit, CreditsAgainstPayrollTax, EarnedIncomeCredit,
+    EnoughWagesForChildTaxCredit, ExcessSocialSecurityCredit, ForeignTaxCredit, FullChildCredits,
+    FullChildTaxCredit, FullCreditForOtherDependents, HasThreeChildrenForTaxCredit,
+    MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit, NonrefundableCredits,
+    OtherDependents, OverFourDependents, PayrollTax, PayrollTaxCounts, PayrollTaxOverCredits,
+    RefundableChildTaxCreditForIncome, RefundableChildTaxCreditForWages,
+    RefundableChildTaxCreditLeft, RefundedChildTaxCredit, TaxBeforeCredits, TaxForChildCredits,
+    Wages, WagesForChildTaxCredit, dependent, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
@@ -42,6 +46,39 @@ const THOUSAND: RoundTo = RoundTo::Dollars(NonZeroU32::MIN.saturating_add(999));
 
 // The questions about school and disability are only for children who need them.
 #[rule(
+    fact = dependent::StudentUnder24,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Step 1",
+)]
+fn student_under_24(
+    under_19: Param<FirstBirthYearUnder19>,
+    under_24: Param<FirstBirthYearUnder24>,
+    born: In<BirthDate>,
+    student: In<FullTimeStudent>,
+) -> Eval<bool> {
+    let (under_19, under_24) = read_all!(under_19, under_24)?;
+    let year = u32::from(born.get()?.year());
+    Ok(year < under_19 && year >= under_24 && student.get()?)
+}
+
+#[rule(
+    fact = dependent::CountsAsDisabled,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Step 1",
+)]
+fn counts_as_disabled(
+    under_19: Param<FirstBirthYearUnder19>,
+    born: In<BirthDate>,
+    student: In<dependent::StudentUnder24>,
+    disabled: In<Disabled>,
+) -> Eval<bool> {
+    let under_19 = under_19.get()?;
+    Ok(u32::from(born.get()?.year()) < under_19 && !student.get()? && disabled.get()?)
+}
+
+#[rule(
     fact = dependent::RightAge,
     scope = Dependent,
     years = 2023..,
@@ -49,24 +86,17 @@ const THOUSAND: RoundTo = RoundTo::Dollars(NonZeroU32::MIN.saturating_add(999));
 )]
 fn right_age(
     under_19: Param<FirstBirthYearUnder19>,
-    under_24: Param<FirstBirthYearUnder24>,
     last: Param<LastBirthYear>,
     born: In<BirthDate>,
-    student: In<FullTimeStudent>,
-    disabled: In<Disabled>,
+    student: In<dependent::StudentUnder24>,
+    disabled: In<dependent::CountsAsDisabled>,
 ) -> Eval<bool> {
-    let (under_19, under_24, last) = read_all!(under_19, under_24, last)?;
+    let (under_19, last) = read_all!(under_19, last)?;
     let year = u32::from(born.get()?.year());
     if year > last {
         return Ok(false);
     }
-    if year >= under_19 {
-        return Ok(true);
-    }
-    if year >= under_24 && student.get()? {
-        return Ok(true);
-    }
-    disabled.get()
+    Ok(year >= under_19 || student.get()? || disabled.get()?)
 }
 
 #[rule(
@@ -103,6 +133,19 @@ fn unusual_dependent(
         return Ok(false);
     }
     all.any(dependent::Supported, |supported| !supported)
+}
+
+#[rule(
+    fact = OverFourDependents,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Dependents, more than four dependents",
+)]
+fn over_four_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    Ok(all.count()? > 4)
 }
 
 // These people could get the earned income credit for a child, which we can't work out. The limit is
@@ -153,6 +196,7 @@ fn misses_number(numbers: List<Person, person::SsnValidForWork>) -> Eval<bool> {
         .map(|any| !any)
 }
 
+// Their number only matters once the rest fits.
 #[rule(
     fact = dependent::CountsForChildTaxCredit,
     scope = Dependent,
@@ -161,11 +205,12 @@ fn misses_number(numbers: List<Person, person::SsnValidForWork>) -> Eval<bool> {
 )]
 fn counts_before_2025(
     under_17: Param<FirstBirthYearUnder17>,
+    supported: In<dependent::Supported>,
     born: In<BirthDate>,
     number: In<SsnValidForWork>,
 ) -> Eval<bool> {
     let under_17 = under_17.get()?;
-    Ok(u32::from(born.get()?.year()) >= under_17 && number.get()?)
+    Ok(supported.get()? && u32::from(born.get()?.year()) >= under_17 && number.get()?)
 }
 
 // From 2025 a parent needs such a number too.
@@ -177,12 +222,13 @@ fn counts_before_2025(
 )]
 fn counts_for_child_tax_credit(
     under_17: Param<FirstBirthYearUnder17>,
+    supported: In<dependent::Supported>,
     born: In<BirthDate>,
     number: In<SsnValidForWork>,
     parents: In<MissesNumberForChildTaxCredit>,
 ) -> Eval<bool> {
     let under_17 = under_17.get()?;
-    if u32::from(born.get()?.year()) < under_17 {
+    if !supported.get()? || u32::from(born.get()?.year()) < under_17 {
         return Ok(false);
     }
     all_known([number.get(), parents.get().map(|missing| !missing)])
@@ -202,10 +248,10 @@ fn children_for_tax_credit(
     if !any.get()? {
         return Ok(0);
     }
-    unusual.get()?;
     let count = all
         .only(dependent::CountsForChildTaxCredit, |yes| yes)
-        .count()?;
+        .count();
+    let (_, count) = join(unusual.get(), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -223,51 +269,97 @@ fn other_dependents(
     if !any.get()? {
         return Ok(0);
     }
-    unusual.get()?;
     let count = all
         .only(dependent::CountsForChildTaxCredit, |yes| !yes)
-        .count()?;
+        .count();
+    let (_, count) = join(unusual.get(), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+#[rule(
+    fact = FullChildTaxCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 5",
+)]
+fn full_child_tax_credit(
+    each: Param<ChildTaxCredit>,
+    children: In<ChildrenForTaxCredit>,
+) -> Eval<Money> {
+    let each = each.get()?;
+    Ok(times(each, children.get()?))
+}
+
+#[rule(
+    fact = FullCreditForOtherDependents,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 7",
+)]
+fn full_credit_for_other_dependents(
+    each: Param<CreditForOtherDependents>,
+    others: In<OtherDependents>,
+) -> Eval<Money> {
+    let each = each.get()?;
+    Ok(times(each, others.get()?))
 }
 
 #[rule(
     fact = FullChildCredits,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 5, 7 and 8",
+    cite = "Schedule 8812 (Form 1040), line 8",
 )]
 fn full_child_credits(
-    each_child: Param<ChildTaxCredit>,
-    each_other: Param<CreditForOtherDependents>,
-    children: In<ChildrenForTaxCredit>,
-    others: In<OtherDependents>,
+    children: In<FullChildTaxCredit>,
+    others: In<FullCreditForOtherDependents>,
 ) -> Eval<Money> {
-    let (each_child, each_other) = read_all!(each_child, each_other)?;
     let (children, others) = read_all!(children, others)?;
-    Ok(times(each_child, children) + times(each_other, others))
+    Ok(children + others)
+}
+
+#[rule(
+    fact = ChildCreditsAgiLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 9",
+)]
+fn child_credits_agi_limit(
+    start: Param<ChildCreditsPhaseOutStart>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    let start = start.get()?;
+    Ok(start(status.get()?))
 }
 
 // The amount over the limit is rounded up to the next $1,000.
 #[rule(
+    fact = AgiOverChildCreditsLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), lines 1 to 3 and 10",
+)]
+fn agi_over_child_credits_limit(limit: In<ChildCreditsAgiLimit>, agi: In<Agi>) -> Eval<Money> {
+    let (limit, agi) = read_all!(limit, agi)?;
+    Ok((agi - limit).max(Money::ZERO).round(THOUSAND, Rounding::Up))
+}
+
+#[rule(
     fact = ChildCreditsReduction,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 1 to 3 and 9 to 11",
+    cite = "Schedule 8812 (Form 1040), line 11",
 )]
 fn child_credits_reduction(
-    start: Param<ChildCreditsPhaseOutStart>,
     rate: Param<ChildCreditsPhaseOutRate>,
     full: In<FullChildCredits>,
-    status: In<FilingStatus>,
-    agi: In<Agi>,
+    over: In<AgiOverChildCreditsLimit>,
 ) -> Eval<Money> {
-    let (start, rate) = read_all!(start, rate)?;
+    let rate = rate.get()?;
     if full.get()? == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (status, agi) = read_all!(status, agi)?;
-    let over = (agi - start(status)).max(Money::ZERO);
-    Ok((over.round(THOUSAND, Rounding::Up) * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+    Ok((over.get()? * rate).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
 #[rule(
@@ -286,24 +378,37 @@ fn child_credits_after_income(
 
 // Worksheet B is only for credits that stop the return.
 #[rule(
-    fact = ChildCredits,
+    fact = TaxForChildCredits,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 13 and 14, and Credit Limit Worksheet A",
+    cite = "Schedule 8812 (Form 1040), line 13, and Credit Limit Worksheet A",
 )]
-fn child_credits(
-    available: In<ChildCreditsAfterIncome>,
-    refused: In<unhandled::ChildCredits>,
+fn tax_for_child_credits(
     tax: In<TaxBeforeCredits>,
     foreign: In<ForeignTaxCredit>,
     others: In<NonrefundableCredits>,
 ) -> Eval<Money> {
-    let available = available.get()?;
+    let (tax, foreign, others) = read_all!(tax, foreign, others)?;
+    Ok((tax - foreign - others).max(Money::ZERO))
+}
+
+#[rule(
+    fact = ChildCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 14",
+)]
+fn child_credits(
+    available: In<ChildCreditsAfterIncome>,
+    refused: In<unhandled::ChildCredits>,
+    tax: In<TaxForChildCredits>,
+) -> Eval<Money> {
+    // Both at once, so that the question comes up with the children and not after their income.
+    let (available, _) = read_all!(available, refused)?;
     if available == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (_, tax, foreign, others) = read_all!(refused, tax, foreign, others)?;
-    Ok(available.min((tax - foreign - others).max(Money::ZERO)))
+    Ok(available.min(tax.get()?))
 }
 
 #[rule(
@@ -335,75 +440,169 @@ fn most_refundable(
 }
 
 #[rule(
-    fact = RefundableChildTaxCreditForWages,
+    fact = RefundableChildTaxCreditLeft,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 18a to 20",
+    cite = "Schedule 8812 (Form 1040), line 17",
 )]
-fn refundable_for_wages(
-    floor: Param<RefundableChildTaxCreditIncomeFloor>,
-    rate: Param<RefundableChildTaxCreditRate>,
-    wages: In<Wages>,
+fn refundable_child_tax_credit_left(
+    not_used: In<ChildCreditsNotUsed>,
+    most: In<MostRefundableChildTaxCredit>,
 ) -> Eval<Money> {
-    let (floor, rate) = read_all!(floor, rate)?;
-    let over = (wages.get()? - floor).max(Money::ZERO);
-    Ok((over * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+    let (not_used, most) = read_all!(not_used, most)?;
+    Ok(not_used.min(most))
 }
 
 #[rule(
-    fact = PayrollTaxOverCredits,
+    fact = WagesForChildTaxCredit,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 21 to 25, and the Additional Medicare Tax and RRTA Tax \
-            Worksheet, lines 1 to 6",
+    cite = "Schedule 8812 (Form 1040), lines 18a and 19",
 )]
-fn payroll_tax_over_credits(
+fn wages_for_child_tax_credit(
+    floor: Param<RefundableChildTaxCreditIncomeFloor>,
+    wages: In<Wages>,
+) -> Eval<Money> {
+    let floor = floor.get()?;
+    Ok((wages.get()? - floor).max(Money::ZERO))
+}
+
+#[rule(
+    fact = EnoughWagesForChildTaxCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 19",
+)]
+fn enough_wages_for_child_tax_credit(wages: In<WagesForChildTaxCredit>) -> Eval<bool> {
+    Ok(wages.get()? > Money::ZERO)
+}
+
+#[rule(
+    fact = HasThreeChildrenForTaxCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 20",
+)]
+fn has_three_children_for_tax_credit(children: In<ChildrenForTaxCredit>) -> Eval<bool> {
+    Ok(children.get()? >= 3)
+}
+
+#[rule(
+    fact = RefundableChildTaxCreditForWages,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 20",
+)]
+fn refundable_for_wages(
+    rate: Param<RefundableChildTaxCreditRate>,
+    wages: In<WagesForChildTaxCredit>,
+) -> Eval<Money> {
+    let rate = rate.get()?;
+    Ok((wages.get()? * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+// Tax withheld for Social Security only matters with three children or more, when wages alone don't
+// give the whole refund.
+#[rule(
+    fact = PayrollTaxCounts,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 20",
+)]
+fn payroll_tax_counts(
+    left: In<RefundableChildTaxCreditLeft>,
+    three: In<HasThreeChildrenForTaxCredit>,
+    for_wages: In<RefundableChildTaxCreditForWages>,
+) -> Eval<bool> {
+    let left = left.get()?;
+    if left == Money::ZERO || !three.get()? {
+        return Ok(false);
+    }
+    Ok(for_wages.get()? < left)
+}
+
+#[rule(
+    fact = PayrollTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), lines 21 to 23, and the Additional Medicare Tax and RRTA Tax Worksheet, lines 1 to 6",
+)]
+fn payroll_tax(
     social_security: List<W2s, w2s::SocialSecurityWithheld>,
     medicare: List<W2s, w2s::MedicareWithheld>,
     extra_tax: In<AdditionalMedicareTax>,
     extra_withheld: In<AdditionalMedicareWithheld>,
-    earned_income: In<EarnedIncomeCredit>,
-    excess: In<ExcessSocialSecurityCredit>,
 ) -> Eval<Money> {
     let (social_security, medicare) = join(
         social_security.sum(w2s::SocialSecurityWithheld),
         medicare.sum(w2s::MedicareWithheld),
     )?;
     let (extra_tax, extra_withheld) = read_all!(extra_tax, extra_withheld)?;
-    let (earned_income, excess) = read_all!(earned_income, excess)?;
     let paid = (social_security + medicare).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok((paid + extra_tax - extra_withheld - earned_income - excess).max(Money::ZERO))
+    Ok(paid + extra_tax - extra_withheld)
 }
 
-// Tax withheld for Social Security only matters with three children or more, when wages alone don't
-// give the whole refund. Nobody else is asked for more than they need.
+#[rule(
+    fact = CreditsAgainstPayrollTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 24",
+)]
+fn credits_against_payroll_tax(
+    earned_income: In<EarnedIncomeCredit>,
+    excess: In<ExcessSocialSecurityCredit>,
+) -> Eval<Money> {
+    let (earned_income, excess) = read_all!(earned_income, excess)?;
+    Ok(earned_income + excess)
+}
+
+#[rule(
+    fact = PayrollTaxOverCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 25",
+)]
+fn payroll_tax_over_credits(
+    paid: In<PayrollTax>,
+    credits: In<CreditsAgainstPayrollTax>,
+) -> Eval<Money> {
+    let (paid, credits) = read_all!(paid, credits)?;
+    Ok((paid - credits).max(Money::ZERO))
+}
+
+#[rule(
+    fact = RefundableChildTaxCreditForIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Schedule 8812 (Form 1040), line 26",
+)]
+fn refundable_child_tax_credit_for_income(
+    counts: In<PayrollTaxCounts>,
+    for_wages: In<RefundableChildTaxCreditForWages>,
+    payroll: In<PayrollTaxOverCredits>,
+) -> Eval<Money> {
+    let for_wages = for_wages.get()?;
+    if !counts.get()? {
+        return Ok(for_wages);
+    }
+    Ok(for_wages.max(payroll.get()?))
+}
+
 #[rule(
     fact = RefundedChildTaxCredit,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 17, 20, 26 and 27",
+    cite = "Schedule 8812 (Form 1040), line 27",
 )]
 fn refunded_child_tax_credit(
-    children: In<ChildrenForTaxCredit>,
-    not_used: In<ChildCreditsNotUsed>,
-    most: In<MostRefundableChildTaxCredit>,
-    for_wages: In<RefundableChildTaxCreditForWages>,
-    payroll: In<PayrollTaxOverCredits>,
+    left: In<RefundableChildTaxCreditLeft>,
+    for_income: In<RefundableChildTaxCreditForIncome>,
 ) -> Eval<Money> {
-    let children = children.get()?;
-    if children == 0 {
+    let left = left.get()?;
+    if left == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (not_used, most) = read_all!(not_used, most)?;
-    let available = not_used.min(most);
-    if available == Money::ZERO {
-        return Ok(Money::ZERO);
-    }
-    let for_wages = for_wages.get()?;
-    if children < 3 || for_wages >= available {
-        return Ok(available.min(for_wages));
-    }
-    Ok(available.min(for_wages.max(payroll.get()?)))
+    Ok(left.min(for_income.get()?))
 }
 
 #[rule(
@@ -413,9 +612,13 @@ fn refunded_child_tax_credit(
     cite = "Instructions for Schedule 8812 (Form 1040), Improper Claims",
 )]
 fn child_credits_refused(
+    any: In<HasDependents>,
     available: In<ChildCreditsAfterIncome>,
     refused: In<facts::LostChildCredits>,
 ) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
     any_known([
         available.get().map(|credit| credit == Money::ZERO),
         refused.get().map(|yes| !yes),
@@ -424,9 +627,25 @@ fn child_credits_refused(
 }
 
 pub const RULES: &[Rule] = &[
+    STUDENT_UNDER_24,
+    COUNTS_AS_DISABLED,
+    FULL_CHILD_TAX_CREDIT,
+    FULL_CREDIT_FOR_OTHER_DEPENDENTS,
+    CHILD_CREDITS_AGI_LIMIT,
+    AGI_OVER_CHILD_CREDITS_LIMIT,
+    TAX_FOR_CHILD_CREDITS,
+    REFUNDABLE_CHILD_TAX_CREDIT_LEFT,
+    WAGES_FOR_CHILD_TAX_CREDIT,
+    ENOUGH_WAGES_FOR_CHILD_TAX_CREDIT,
+    HAS_THREE_CHILDREN_FOR_TAX_CREDIT,
+    PAYROLL_TAX_COUNTS,
+    PAYROLL_TAX,
+    CREDITS_AGAINST_PAYROLL_TAX,
+    REFUNDABLE_CHILD_TAX_CREDIT_FOR_INCOME,
     RIGHT_AGE,
     SUPPORTED,
     UNUSUAL_DEPENDENT,
+    OVER_FOUR_DEPENDENTS,
     CHILDREN_WITH_LOW_INCOME,
     SINGLE_WITH_CHILDREN,
     MISSES_NUMBER,

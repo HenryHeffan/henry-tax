@@ -1,0 +1,601 @@
+{
+  "format": 1,
+  "id": "us-2023-couple-three-children",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 1040, its instructions (Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2023 Schedule 8812 and its instructions; 2023 Form 6251, Form 8959 and Form 8960 and their instructions",
+  "worked_by": "case-writer-children",
+  "note": "Federal only. One child turned 17 on the last day of the year, so only the credit for other dependents is allowed. Another turns 17 the day after the year ends and gets the child tax credit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [
+          "d1",
+          "d2",
+          "d3"
+        ],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "lost_child_credits": false,
+        "has_tips_overtime_or_car_loan": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1978-05-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1980-10-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "daughter",
+          "birth_date": "2007-01-01",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        },
+        {
+          "id": "d2",
+          "relationship": "son",
+          "birth_date": "2015-06-23",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        },
+        {
+          "id": "d3",
+          "relationship": "son",
+          "birth_date": "2006-12-31",
+          "lived_with_you_all_year": true,
+          "special": false
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "71350.60",
+          "federal_withheld": "3900.00",
+          "social_security_wages": "71350.60",
+          "social_security_withheld": "4423.74",
+          "medicare_wages": "71350.60",
+          "medicare_withheld": "1034.58",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "71350.60",
+                "withheld": "3650.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p2",
+          "employer_ein": "00-0000002",
+          "wages": "40211.75",
+          "federal_withheld": "1450.25",
+          "social_security_wages": "40211.75",
+          "social_security_withheld": "2493.13",
+          "medicare_wages": "40211.75",
+          "medicare_withheld": "583.07",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "NY",
+                "wages": "40211.75",
+                "withheld": "1800.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "84.10",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "111562",
+      "working": "Form 1040 line 1a, W-2 box 1: 71,350.60 + 40,211.75 = 111,562.35, rounded to 111,562"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "84",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 84.10, rounded to 84"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "111646",
+      "working": "Form 1040 line 9: 111,562 + 84"
+    },
+    {
+      "fact": "us.agi",
+      "value": "111646",
+      "working": "Form 1040 line 11: 111,646 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "27700",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: married filing jointly, 27,700"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "83946",
+      "working": "Form 1040 line 15: 111,646 - 27,700"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "9631",
+      "working": "Form 1040 line 16, 2023 Tax Table row 83,900 to 83,950, married filing jointly column: 9,631"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 83,946 + 27,700 = 111,646; line 5: 126,500; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "9631",
+      "working": "Form 1040 line 18: 9,631 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 2,
+      "working": "Schedule 8812 (2023) line 4: d1 and d2, 16 and 8 at the end of 2023, with Social Security numbers valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 1,
+      "working": "Schedule 8812 (2023) line 6: d3, 17 at the end of 2023"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "4000",
+      "working": "Schedule 8812 (2023) line 5: 2 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "500",
+      "working": "Schedule 8812 (2023) line 7: 1 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "4500",
+      "working": "Schedule 8812 (2023) line 5: 2 x 2,000 = 4,000; line 7: 1 x 500 = 500; line 8: 4,000 + 500"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "400000",
+      "working": "Schedule 8812 (2023) line 9: married filing jointly, 400,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 10: 111,646 - 400,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 3: 111,646; line 9: 400,000; line 10: less than zero, so 0; line 11: 0"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "4500",
+      "working": "Schedule 8812 (2023) line 12: 4,500 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "9631",
+      "working": "Schedule 8812 (2023) line 13, Credit Limit Worksheet A: 9,631 (Form 1040 line 18) - 0 (Schedule 3 line 1) = 9,631"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "4500",
+      "working": "Schedule 8812 (2023) line 13, Credit Limit Worksheet A: 9,631 (Form 1040 line 18) - 0 (Schedule 3 line 1, and every other line on it is blank) = 9,631; line 14, to Form 1040 line 19: the smaller of 4,500 and 9,631"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 16a: 4,500 - 4,500"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2023) line 16b: 2 x 1,600 = 3,200, not 4,800 or more"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 16a is zero, so there is no additional child tax credit"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "4500",
+      "working": "Form 1040 line 21: 4,500 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "5131",
+      "working": "Form 1040 line 22: 9,631 - 4,500"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 71,350.60 + 40,211.75 = 111,562.35, rounded to 111,562. Not over 250,000 for married filing jointly, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 250,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "84",
+      "working": "Form 8960 line 1, taxable interest: 84; line 2, ordinary dividends: 0; lines 8 and 12: 84, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 111,646 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "5131",
+      "working": "Form 1040 line 24: 5,131 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "5350",
+      "working": "Form 1040 line 25a, W-2 box 2: 3,900.00 + 1,450.25 = 5,350.25, rounded to 5,350"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "5350",
+      "working": "Form 1040 line 33: 5,350 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "219",
+      "working": "Form 1040 line 34: 5,350 - 5,131"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 5,131 is not more than payments of 5,350, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2023), line 19: Schedule 8812 is attached to claim these credits. 4,500 on line 19 and 0 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: the box is checked with more than four dependents. There are 3"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: born 2007-01-01, 16 at the end of 2023, under 19. The child turns 17 the day after the year ends"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 3: under 17 at the end of 2023, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 16 at the end of 2023, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 16 at the end of 2023, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: born 2015-06-23, 8 at the end of 2023, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 3: under 17 at the end of 2023, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 8 at the end of 2023, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 8 at the end of 2023, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: born 2006-12-31, 17 at the end of 2023, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 3: turned 17 on December 31, 2023, so was not under 17 at the end of the year. Question 3: the credit for other dependents"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 17 at the end of 2023, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d3",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: 17 at the end of 2023, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Who Qualifies as Your Dependent, Steps 1 and 2: every dependent is their own child, lived with them all year, is young enough or disabled, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2023), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2023), EIC Step 1 question 1: AGI of 111,646 is not less than 63,398, the limit with 3 or more children, married filing jointly"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Married filing jointly, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions, EIC Step 1: AGI of 111,646 is not less than 24,210 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it. p1: 4,423.74; p2: 2,493.13"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

@@ -4,11 +4,12 @@ use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
-    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
-    MinimumTaxBeforeRegularTax, OrdinaryDividends, OtherPayments, PensionPaymentsShown,
-    PensionRollover, Pensions, TaxableInterest, TotalAdjustments, TotalNonrefundableCredits,
-    TotalOtherTaxes, TotalWages, Unemployment, Wages, dividend_form, interest_form, needs,
+    CapitalGainsWithoutScheduleD, ChildCreditsAfterIncome, ForeignTaxCredit,
+    IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
+    MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends,
+    OtherPayments, PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest,
+    TotalAdjustments, TotalOtherTaxes, TotalWages, Unemployment, Wages, dividend_form,
+    interest_form, needs,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -181,11 +182,24 @@ fn needs_schedule_2(
     cite = "Instructions for Form 1040, Schedule 3",
 )]
 fn needs_schedule_3(
-    credits: In<TotalNonrefundableCredits>,
+    foreign: In<ForeignTaxCredit>,
+    credits: In<NonrefundableCredits>,
     payments: In<OtherPayments>,
 ) -> Eval<bool> {
-    let (credits, payments) = read_all!(credits, payments)?;
-    Ok(credits != Money::ZERO || payments != Money::ZERO)
+    let (foreign, credits, payments) = read_all!(foreign, credits, payments)?;
+    Ok([foreign, credits, payments]
+        .iter()
+        .any(|amount| *amount != Money::ZERO))
+}
+
+#[rule(
+    fact = needs::Schedule8812,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Schedule 8812 (Form 1040), Purpose of Form",
+)]
+fn needs_schedule_8812(credits: In<ChildCreditsAfterIncome>) -> Eval<bool> {
+    Ok(credits.get()? != Money::ZERO)
 }
 
 #[rule(
@@ -294,6 +308,7 @@ pub const RULES: &[Rule] = &[
     NEEDS_SCHEDULE_1A,
     NEEDS_SCHEDULE_2,
     NEEDS_SCHEDULE_3,
+    NEEDS_SCHEDULE_8812,
     NEEDS_SCHEDULE_B,
     NEEDS_FORM_8959,
     NEEDS_FORM_8960,

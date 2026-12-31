@@ -24,7 +24,7 @@ pub const DEPENDENTS: &[ListInfo] = &[ListInfo {
 
 choice! {
     /// How they are related to the people on the return. An adopted child is a son or daughter.
-    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child instead.")]
+    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child instead. A foster child counts as one only if an agency or a court placed them with you.")]
     facts.dependent.relationship, scope = Dependent {
         Son, Daughter, Stepson, Stepdaughter, FosterChild, Other,
     }
@@ -50,14 +50,14 @@ facts! {
         #[ask("Did this child live with you in the US all year?", "Count time away at school, on vacation, in the hospital or in military service as time at home. If they were born, adopted or placed with you this year, say yes if they lived with you from then on.")]
         lived_with_you_all_year: bool,
         /// Whether anything unusual could change who may claim them, or for what.
-        #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, have no Social Security number, or weren’t a US citizen, US national or US resident. Or their other parent isn’t on this return and lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
+        #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse, or weren’t a US citizen, US national or US resident. Or their other parent isn’t on this return and lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
         special: bool,
         /// Whether they have a Social Security number that the child tax credit needs. Only matters
         /// under 17.
         #[ask("Is this child’s Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
         /// Whether they were a full-time student. Only matters from 19 to 23.
-        #[ask("Was this child a full-time student during any part of five months of the year?", "A school counts if it has a regular teaching staff, courses and students. Online-only schools and on-the-job training don’t count.")]
+        #[ask("Was this child a full-time student during any part of five months of the year?", "A school counts if it has a regular teaching staff, courses and students. So does a full-time farm training course from a school or a government agency. Online-only schools, correspondence schools and on-the-job training don’t count.")]
         full_time_student: bool,
         /// Whether they were permanently and totally disabled. Only matters from 19, unless they
         /// were a student under 24.

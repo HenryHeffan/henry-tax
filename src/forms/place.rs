@@ -1,6 +1,6 @@
 //! Puts the facts about one return on a form, as its map says.
 
-use super::map::{Answer, ByHand, FormMap, Format, Line, Pick, Place, Records};
+use super::map::{Answer, ByHand, FormMap, Format, Line, Pick, Place, Records, list_name};
 use super::pdf::{Put, to_latin_1};
 use crate::engine::{
     Blocked, Evaluation, FactInfo, FactRef, Money, Ruleset, Scope, Source, Subject, TaxReturn,
@@ -310,10 +310,12 @@ impl Placed {
     /// Puts the line's other fact after its own.
     fn add_more(&mut self, filer: &Filer, line: &Line, subject: &Subject, value: &mut Value) {
         if let Some(and) = &line.and
-            && let Some(Value::Text(and)) = self.detail(filer, and, subject, line.optional)
+            && let Some(Value::Text(and)) =
+                self.detail(filer, and, subject, line.optional && !line.full_name)
             && let Value::Text(text) = value
         {
-            *text = format!("{}, {}", text.trim(), and.trim());
+            let between = if line.full_name { " " } else { ", " };
+            *text = format!("{}{between}{}", text.trim(), and.trim());
         }
     }
 
@@ -385,13 +387,17 @@ impl Placed {
     /// this number. Says how many are taken after that.
     fn records(&mut self, filer: &Filer, records: &Records, mut next: usize) -> usize {
         let mut lists = filer.ruleset.lists().iter().map(|list| list.scope);
-        let scope =
-            lists.find(|scope| matches!(scope, Scope::Item(key) if key.as_str() == records.list));
+        let scope = lists.find(|scope| list_name(*scope) == Some(records.list.as_str()));
         let Some(scope) = scope.filter(|_| records.per_copy > 0) else {
             self.problem("records", format!("there is no list `{}`", records.list));
             return next;
         };
         let holder = Subject::Return(filer.tax_return.id.clone());
+        if let Some(only_if) = &records.only_if
+            && self.about(filer, only_if, holder.clone()) != Some(Value::Bool(true))
+        {
+            return next;
+        }
         let found = filer.evaluation.below(&holder, scope);
         if let Some(blocked) = found.unfinished {
             self.block(blocked);
@@ -409,6 +415,10 @@ impl Placed {
                 if rows.is_empty() {
                     continue;
                 }
+            }
+            if records.rest_by_hand && next >= records.per_copy {
+                next += 1;
+                continue;
             }
             next += self.record(filer, records, &item, next);
         }

@@ -20,6 +20,7 @@ type Props = {
   returns: readonly Return[];
   tick?: true | undefined;
   onlyAbove?: Screen["onlyAbove"] | undefined;
+  onlyIf?: Screen["onlyIf"] | undefined;
   /** For what only goes on the forms: the places of the questions that someone's forms show. */
   details?: ReadonlySet<string> | undefined;
   /** The places of questions that no result needs, but that a form waits for. */
@@ -71,7 +72,7 @@ function Ticked({ words }: { words: string }) {
   );
 }
 
-export function Questions({ description, saved, evaluated, facts, returns, tick, onlyAbove, details, also, onChange }: Props) {
+export function Questions({ description, saved, evaluated, facts, returns, tick, onlyAbove, onlyIf, details, also, onChange }: Props) {
   // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
   const [editing, setEditing] = useState<string>();
   // A ZIP code isn't an answer while someone retypes it, so the state that the last one gave is kept here.
@@ -82,7 +83,7 @@ export function Questions({ description, saved, evaluated, facts, returns, tick,
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
       .filter((fact) => (details ? details.has(placeOf(fact.fact, of)) : fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)) || also?.has(placeOf(fact.fact, of))))
-      .filter(({ fact }) => belongs(description, saved, { fact, of }, { tick, onlyAbove }))
+      .filter(({ fact }) => belongs(description, saved, { fact, of }, { tick, onlyAbove, onlyIf }))
       .map((fact) => ({ fact, of }));
   const people = peopleOn(saved);
   // In the order of the screen, with each person's questions together.

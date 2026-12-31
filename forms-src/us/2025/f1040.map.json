@@ -59,6 +59,8 @@
     {"label": "16", "fact": "us.income_tax", "field": "topmostSubform[0].Page2[0].f2_08[0]", "format": "dollars"},
     {"label": "17", "fact": "us.alternative_minimum_tax", "field": "topmostSubform[0].Page2[0].f2_09[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "18", "fact": "us.tax_before_credits", "field": "topmostSubform[0].Page2[0].f2_10[0]", "format": "dollars"},
+    {"label": "More than four dependents", "fact": "us.over_four_dependents", "field": "topmostSubform[0].Page1[0].Dependents_ReadOrder[0].c1_11[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "19", "fact": "us.child_credits", "field": "topmostSubform[0].Page2[0].f2_11[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "20", "fact": "us.foreign_tax_credit", "field": "topmostSubform[0].Page2[0].f2_12[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "21", "fact": "us.total_nonrefundable_credits", "field": "topmostSubform[0].Page2[0].f2_13[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "22", "fact": "us.tax_after_credits", "field": "topmostSubform[0].Page2[0].f2_14[0]", "format": "dollars"},
@@ -71,6 +73,7 @@
     {"label": "26", "fact": "us.estimated_payments", "field": "topmostSubform[0].Page2[0].f2_21[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "27a", "fact": "us.earned_income_credit", "field": "topmostSubform[0].Page2[0].f2_23[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "27c", "fact": "us.forgoes_earned_income_credit", "field": "topmostSubform[0].Page2[0].c2_13[0]", "format": "check", "when": true, "box": "1"},
+    {"label": "28", "fact": "us.refunded_child_tax_credit", "field": "topmostSubform[0].Page2[0].f2_24[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "31", "fact": "us.other_payments", "field": "topmostSubform[0].Page2[0].f2_27[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "32", "fact": "us.other_payments_and_credits", "field": "topmostSubform[0].Page2[0].f2_28[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "33", "fact": "us.total_payments", "field": "topmostSubform[0].Page2[0].f2_29[0]", "format": "dollars"},
@@ -90,19 +93,40 @@
     {"label": "Your Identity Protection PIN", "fact": "facts.identity.protection_pin", "person": 1, "field": "topmostSubform[0].Page2[0].f2_41[0]", "format": "digits", "exactly": 6, "may_be_blank": true, "optional": true},
     {"label": "Spouse’s Identity Protection PIN", "fact": "facts.identity.protection_pin", "person": 2, "field": "topmostSubform[0].Page2[0].f2_43[0]", "format": "digits", "exactly": 6, "may_be_blank": true, "optional": true}
   ],
+  "records": [
+    {
+      "list": "dependents",
+      "only_if": "facts.has_dependents",
+      "per_copy": 4,
+      "rest_by_hand": true,
+      "lines": [
+        {"label": "(1) First name", "fact": "facts.dependent.first_name", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_31[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_32[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_33[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_34[0]"], "format": "text", "optional": true},
+        {"label": "(2) Last name", "fact": "facts.dependent.last_name", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_35[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_36[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_37[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_38[0]"], "format": "text", "optional": true},
+        {"label": "(3) SSN", "fact": "facts.dependent.social_security_number", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_39[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_40[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_41[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_42[0]"], "format": "digits", "exactly": 9, "optional": true},
+        {"label": "(4) Relationship", "fact": "facts.dependent.relationship", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_43[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_44[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_45[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_46[0]"], "format": "text", "words": {"son": "Son", "daughter": "Daughter", "stepson": "Stepson", "stepdaughter": "Stepdaughter", "foster_child": "Foster child"}},
+        {"label": "(5)(a) Lived with you, Yes", "fact": "facts.dependent.lived_with_you_all_year", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent1[0].c1_12[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent2[0].c1_14[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent3[0].c1_16[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent4[0].c1_18[0]"], "format": "check", "when": true, "box": "1"},
+        {"label": "(5)(b) And in the U.S.", "fact": "facts.dependent.lived_with_you_all_year", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent1[0].c1_13[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent2[0].c1_15[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent3[0].c1_17[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row5[0].Dependent4[0].c1_19[0]"], "format": "check", "when": true, "box": "1"},
+        {"label": "(6) Full-time student", "fact": "us.dependent.student_under_24", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent1[0].c1_20[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent2[0].c1_22[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent3[0].c1_24[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent4[0].c1_26[0]"], "format": "check", "when": true, "box": "1"},
+        {"label": "(6) Permanently and totally disabled", "fact": "us.dependent.counts_as_disabled", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent1[0].c1_21[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent2[0].c1_23[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent3[0].c1_25[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row6[0].Dependent4[0].c1_27[0]"], "format": "check", "when": true, "box": "1"},
+        {"label": "(7) Child tax credit", "fact": "us.dependent.counts_for_child_tax_credit", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent1[0].c1_28[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent2[0].c1_29[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent3[0].c1_30[0]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent4[0].c1_31[0]"], "format": "check", "when": true, "box": "1"},
+        {"label": "(7) Credit for other dependents", "fact": "us.dependent.counts_for_child_tax_credit", "field": ["topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent1[0].c1_28[1]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent2[0].c1_29[1]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent3[0].c1_30[1]", "topmostSubform[0].Page1[0].Table_Dependents[0].Row7[0].Dependent4[0].c1_31[1]"], "format": "check", "when": false, "box": "2"}
+      ]
+    }
+  ],
   "unplaced": [
     {"fact": "us.other_income", "why": "It mixes lines 1b to 1h and 8 with amounts that lines 3 to 7 leave out.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "Line 10 comes from Schedule 1, which can't show these yet.", "must_be_zero": true},
-    {"fact": "us.nonrefundable_credits", "why": "Lines 19 and 20 mix it with the foreign tax credit.", "must_be_zero": true},
+    {"fact": "us.nonrefundable_credits", "why": "Line 20 mixes it with the foreign tax credit.", "must_be_zero": true},
     {"fact": "us.investment_income_for_credit", "why": "It is only a step in the instructions for the earned income credit."},
     {"fact": "us.earned_income_credit_for_wages", "why": "It is on a worksheet that is kept, not filed."},
     {"fact": "us.possible_earned_income_credit", "why": "It is on the same worksheet. Some people with one can’t claim it."},
-    {"fact": "us.refundable_credits", "why": "Lines 28 to 30 come from forms that have no maps yet.", "must_be_zero": true},
+    {"fact": "us.refundable_credits", "why": "Lines 29 and 30 come from forms that have no maps yet.", "must_be_zero": true},
     {"fact": "us.income_without_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
     {"fact": "us.income_for_benefits", "why": "It is on the Social Security Benefits Worksheet, which isn't filed."},
     {"fact": "us.standard_deduction", "why": "It is for line 12e, which shows the larger deduction."}
   ],
   "by_hand": [
+    {"label": "Dependents", "what": "a separate page that lists every dependent after the fourth, with what this section asks: their name, Social Security number, relationship to you and credit. Write your name and Social Security number on it", "if_records_over": 4},
     {"label": "Sign Here", "what": "Signature and date, for each of you"}
   ]
 }

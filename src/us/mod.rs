@@ -227,24 +227,52 @@ facts! {
         children_for_tax_credit: u32,
         /// The other dependents, who count for a smaller credit.
         other_dependents: u32,
+        /// Whether there are more dependents than Form 1040 has room for.
+        over_four_dependents: bool,
         /// Whether nobody on the return has the Social Security number that the child tax credit needs.
         misses_number_for_child_tax_credit: bool,
+        /// The child tax credit before any limit.
+        full_child_tax_credit: Money,
+        /// The credit for other dependents before any limit.
+        full_credit_for_other_dependents: Money,
         /// Both credits before any limit.
         full_child_credits: Money,
+        /// They fall when AGI is over this.
+        child_credits_agi_limit: Money,
+        /// How far over it AGI is, rounded up to the next $1,000.
+        agi_over_child_credits_limit: Money,
         /// What a high income takes off them.
         child_credits_reduction: Money,
         /// What is left of them.
         child_credits_after_income: Money,
+        /// The tax that is left for them to lower.
+        tax_for_child_credits: Money,
         /// The part that lowers the tax.
         child_credits: Money,
         /// The part that is more than the tax.
         child_credits_not_used: Money,
         /// The most that could be refunded for these children.
         most_refundable_child_tax_credit: Money,
+        /// What is left to refund, before looking at income.
+        refundable_child_tax_credit_left: Money,
+        /// The wages that count toward the refund.
+        wages_for_child_tax_credit: Money,
+        /// Whether any do.
+        enough_wages_for_child_tax_credit: bool,
+        /// Whether three children or more count for the child tax credit.
+        has_three_children_for_tax_credit: bool,
         /// The refund that wages allow.
         refundable_child_tax_credit_for_wages: Money,
-        /// Social Security and Medicare tax, less other credits that are refunded.
+        /// Whether Social Security and Medicare tax could make the refund larger.
+        payroll_tax_counts: bool,
+        /// Social Security and Medicare tax that their employers withheld.
+        payroll_tax: Money,
+        /// The other refunded credits that come off it.
+        credits_against_payroll_tax: Money,
+        /// Social Security and Medicare tax, less those credits.
         payroll_tax_over_credits: Money,
+        /// The refund that their income allows.
+        refundable_child_tax_credit_for_income: Money,
         /// The part of the child tax credit that is refunded.
         refunded_child_tax_credit: Money,
         /// Those credits, with the payments other than tax withheld and estimated tax.
@@ -285,6 +313,10 @@ facts! {
 
 facts! {
     us.dependent, scope = Dependent {
+        /// Whether they are a full-time student from 19 to 23.
+        student_under_24: bool,
+        /// Whether their age only fits because they are disabled.
+        counts_as_disabled: bool,
         /// Whether their age allows them to be a qualifying child.
         right_age: bool,
         /// Whether they are a child of a kind that we can handle.
@@ -312,6 +344,8 @@ facts! {
         schedule_2: bool,
         /// Credits.
         schedule_3: bool,
+        /// Credits for children.
+        schedule_8812: bool,
         /// Interest and dividends.
         schedule_b: bool,
         /// The extra Medicare tax.

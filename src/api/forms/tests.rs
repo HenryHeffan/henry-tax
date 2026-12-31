@@ -17,12 +17,12 @@ macro_rules! blanks {
 /// Every form that we can fill in, with its PDF and its map.
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
-    "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f8959"
+    "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040s8" "us/2023/f8959"
     "us/2023/f8960" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
+    "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
-    "us/2025/f8995" "us/2025/f8995a" "us/2025/f8959" "us/2025/f8960"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
     "ny/2025/it201" "ny/2025/it196" "ny/2025/it215" "ny/2025/it2" "ny/2025/it1099r"
@@ -924,22 +924,100 @@ fn schedule_b_lists_each_payer() {
     check(case, "us/2025/f1040sb", &expected);
 }
 
+/// Checks what is in some of the fields of a finished form. An empty value is a blank field.
+fn shows(case: &str, path: &str, expected: &[(&str, &str)]) {
+    let form = path.rsplit('/').next().unwrap();
+    let made = pdf(&saved(case), form, "return/r1", false, blank(path)).unwrap();
+    let filled = fields(&made).unwrap();
+    for (name, value) in expected {
+        let put = match value.strip_prefix("X ") {
+            Some(mark) => Some(Put::Check(mark.into())),
+            None => (!value.is_empty()).then(|| Put::Text((*value).into())),
+        };
+        assert_eq!(filled[*name].value, put, "{path} {name}");
+    }
+}
+
+/// The amounts are the ones that were worked out by hand.
+#[test]
+fn children_go_on_form_1040_and_schedule_8812() {
+    macro_rules! at {
+        ($page:literal, $name:literal) => {
+            concat!("topmostSubform[0].Page", $page, "[0].", $name, "[0]")
+        };
+    }
+    let seven = include_str!("../../../cases/us-2025-couple-seven-children-refund.json");
+    let lines = [
+        (at!(1, "f1_9"), "7"),
+        (at!(1, "f1_10"), "15400"),
+        (at!(1, "f1_18"), "3984"),
+        (at!(1, "f1_19"), "3984"),
+        (at!(2, "f2_2"), "11416"),
+        (at!(2, "f2_4"), "11900"),
+        (at!(2, "f2_5"), "11416"),
+        (at!(2, "f2_6"), "68675"),
+        (at!(2, "f2_8"), "66175"),
+        (at!(2, "f2_9"), "9926"),
+        (at!(2, "f2_10"), "5254"),
+        (at!(2, "f2_12"), "5254"),
+        (at!(2, "f2_13"), "0"),
+        (at!(2, "f2_14"), "5254"),
+        (at!(2, "f2_15"), "9926"),
+        (at!(2, "f2_16"), "9926"),
+    ];
+    shows(seven, "us/2025/f1040s8", &lines);
+    let lines = [
+        (at!(1, "Dependents_ReadOrder[0].c1_11"), "X 1"),
+        (
+            at!(1, "Table_Dependents[0].Row7[0].Dependent4[0].c1_31"),
+            "X 1",
+        ),
+        (at!(2, "f2_11"), "3984"),
+        (at!(2, "f2_12"), ""),
+        (at!(2, "f2_13"), "3984"),
+        (at!(2, "f2_24"), "9926"),
+    ];
+    shows(seven, "us/2025/f1040", &lines);
+
+    let four = include_str!("../../../cases/us-2023-couple-refund-from-payroll-tax.json");
+    let lines = [
+        (at!(1, "f1_18"), "3803"),
+        (at!(2, "f2_1"), "2697"),
+        (at!(2, "f2_3"), "4800"),
+        (at!(2, "f2_7"), "1680"),
+        (at!(2, "f2_8"), "252"),
+        (at!(2, "f2_9"), "320"),
+        (at!(2, "f2_14"), "320"),
+        (at!(2, "f2_15"), "320"),
+    ];
+    shows(four, "us/2023/f1040s8", &lines);
+    // Line 8 is only what is on this schedule. The credits for children are on another one.
+    shows(four, "us/2023/f1040s3", &[(at!(1, "f1_26"), "38")]);
+    let lines = [
+        (at!(1, "Dependents_ReadOrder[0].c1_12"), ""),
+        (at!(2, "f2_05"), "3803"),
+        (at!(2, "f2_06"), "38"),
+        (at!(2, "f2_07"), "3841"),
+        (at!(2, "f2_17"), "320"),
+    ];
+    shows(four, "us/2023/f1040", &lines);
+
+    // Nothing is refunded, so page 2 stops after its first line.
+    let three = include_str!("../../../cases/us-2023-couple-three-children.json");
+    let lines = [
+        (at!(1, "f1_12"), "500"),
+        (at!(2, "f2_1"), "0"),
+        (at!(2, "f2_3"), ""),
+        (at!(2, "f2_8"), ""),
+        (at!(2, "f2_15"), "0"),
+    ];
+    shows(three, "us/2023/f1040s8", &lines);
+}
+
 /// The PDF's names for the boxes on lines 2 to 4 of Form IT-215 are one line off, so these are the
 /// boxes that the printed lines have. The state adds nothing here, and the city does.
 #[test]
 fn the_forms_that_claim_earned_income_credits() {
-    let shows = |case: &str, path: &str, expected: &[(&str, &str)]| {
-        let form = path.rsplit('/').next().unwrap();
-        let made = pdf(&saved(case), form, "return/r1", false, blank(path)).unwrap();
-        let filled = fields(&made).unwrap();
-        for (name, value) in expected {
-            let put = match value.strip_prefix("X ") {
-                Some(mark) => Put::Check(mark.into()),
-                None => Put::Text((*value).into()),
-            };
-            assert_eq!(filled[*name].value, Some(put), "{path} {name}");
-        }
-    };
     let city = include_str!("../../../cases/us-ny-2023-city-earned-income-credit.json");
     let expected = [
         ("Line 1", "X Yes"),
@@ -1465,4 +1543,22 @@ fn a_missing_detail_is_asked_for() {
         left.contains("`Maximiliana Josephine`, because it is too long"),
         "{left}"
     );
+}
+
+#[test]
+fn a_child_has_a_full_name() {
+    let case = include_str!("../../../cases/us-2023-couple-three-children.json");
+    let mut file: Reply = serde_json::from_str(&saved(case)).unwrap();
+    let child = &mut file["household"]["dependents"]["items"][0];
+    child["first_name"] = "Robin".into();
+    let name = "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_19[0]";
+    let path = "us/2023/f1040";
+    let has = |file: &Reply| {
+        let missing = format!("{}", status(&file.to_string(), "f1040")["details"]);
+        let made = pdf(&file.to_string(), "f1040", "return/r1", false, blank(path)).unwrap();
+        (missing, fields(&made).unwrap()[name].value.clone())
+    };
+    assert!(has(&file).0.contains("facts.dependent.last_name"));
+    file["household"]["dependents"]["items"][0]["last_name"] = "Sample".into();
+    assert_eq!(has(&file).1, Some(Put::Text("Robin Sample".into())));
 }

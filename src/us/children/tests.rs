@@ -133,6 +133,11 @@ fn what_stops_a_family() {
             "d1",
             born(year - 5, 3, 1),
         );
+        for (children, over) in [(4, false), (5, true)] {
+            let family = family(year, 150_000, children);
+            assert_eq!(family.eval::<OverFourDependents>(), Ok(over));
+            assert_eq!(family.blocked::<Refund>(), Vec::<String>::new());
+        }
         assert_eq!(
             unanswered.blocked::<Refund>(),
             ["facts.lost_child_credits of return/r1"]
@@ -229,8 +234,8 @@ fn the_part_that_is_refunded() {
 fn three_children_can_count_payroll_tax() {
     let with_tax = |children| {
         refunded(2025, 10_000, children, 0)
-            .set_on::<w2s::SocialSecurityWithheld>("w2s/w1", Money::cents(2_000_40))
-            .set_on::<w2s::MedicareWithheld>("w2s/w1", Money::cents(300_20))
+            .set_on::<w2s::SocialSecurityWithheld>("w2s/w1", Money::cents(200_040))
+            .set_on::<w2s::MedicareWithheld>("w2s/w1", Money::cents(30_020))
     };
     // 15% of $7,500 is $1,125, and $2,300.60 rounds to $2,301.
     assert_eq!(

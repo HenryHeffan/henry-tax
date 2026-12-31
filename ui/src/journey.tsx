@@ -10,7 +10,7 @@ import { App } from "./App";
 import { engine } from "./engine/direct";
 import type { Description } from "./engine/generated/types";
 import { type Item, type Items, listIn, nameOf, type Saved } from "./saved";
-import { SCREENS } from "./screens";
+import { IN_ORDER, isPaper, SCREENS } from "./screens";
 import { HOME, type State } from "./states";
 
 vi.mock("./engine/client", () => import("./engine/direct"));
@@ -68,10 +68,14 @@ export async function put(user: UserEvent, at: HTMLElement, value: unknown) {
 
 /** Copies one form of the case into the page. `from` and `to` are its names in each. */
 async function copyForm(user: UserEvent, description: Description, item: Item, list: string, to: string) {
-  for (const fact of description.facts) {
+  const place = (fact: string) => IN_ORDER.findIndex((known) => known === fact);
+  for (const fact of [...description.facts].sort((a, b) => place(a.fact) - place(b.fact))) {
     const value = item[fact.name];
     const owner = description.lists.some((list) => list.owner === fact.fact);
-    if (fact.of === list && !owner && value !== undefined && value !== null) await put(user, question(fact.fact, to), value);
+    if (fact.of !== list || owner || value === undefined || value === null) continue;
+    // A question about a child can wait for an earlier answer.
+    if (list === "dependent") await waitFor(() => question(fact.fact, to));
+    await put(user, question(fact.fact, to), value);
   }
   for (const inner of description.lists.filter((inner) => inner.inside === list)) {
     const rows = (item[inner.name] as Items | undefined)?.items ?? [];
@@ -124,7 +128,8 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
   const people = household.people as Item[];
   const notAsked: string[] = [];
   const answered = new Set<string>();
-  for (const [index, { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, details }] of SCREENS.entries()) {
+  for (const [index, now] of SCREENS.entries()) {
+    const { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, details } = now;
     // No case has these, because they only go on the forms and change no result.
     if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
@@ -136,27 +141,32 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
     // This screen only appears once a result says so. Until then nothing on it is asked.
     const hidden = onlyAbove !== undefined && !within(screen.getByRole("navigation")).queryByRole("button", { name: title });
     if (!hidden) await go(user, title);
-    for (const name of facts) {
-      const fact = description.facts.find((fact) => fact.fact === name)!;
-      const holders: [string, Item][] =
-        fact.of === "return"
-          ? [["return/r1", (household.returns as Item[])[0]!]]
-          : people.map((person) => [`person/${person.id}`, person]);
-      for (const [of, holder] of holders) {
-        const value = name === HOME && !resident ? "NJ" : holder[fact.name];
-        if (value === undefined || (tick && value === false)) continue;
-        await settled();
-        if (answered.has(`${name} of ${of}`)) continue;
-        if (!hidden && document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) {
-          await put(user, question(name, of), value);
-          answered.add(`${name} of ${of}`);
+    const answerFacts = async () => {
+      for (const name of facts) {
+        const fact = description.facts.find((fact) => fact.fact === name)!;
+        const holders: [string, Item][] =
+          fact.of === "return"
+            ? [["return/r1", (household.returns as Item[])[0]!]]
+            : people.map((person) => [`person/${person.id}`, person]);
+        for (const [of, holder] of holders) {
+          const value = name === HOME && !resident ? "NJ" : holder[fact.name];
+          if (value === undefined || (tick && value === false)) continue;
+          await settled();
+          if (answered.has(`${name} of ${of}`)) continue;
+          if (!hidden && document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) {
+            await put(user, question(name, of), value);
+            answered.add(`${name} of ${of}`);
+          }
+          // A later screen can ask it instead, depending on their age.
+          else if (!SCREENS.slice(index + 1).some((later) => later.facts?.some((fact) => fact === name))) notAsked.push(`${name} of ${of}`);
         }
-        // A later screen can ask it instead, depending on their age.
-        else if (!SCREENS.slice(index + 1).some((later) => later.facts?.some((fact) => fact === name))) notAsked.push(`${name} of ${of}`);
       }
-    }
+    };
+    // What someone lists can raise the questions under it.
+    if (!list) await answerFacts();
     if (forms) {
       for (const kind of description.lists.filter((kind) => kind.inside === "household")) {
+        if (!SCREENS.some((screen) => isPaper(screen) && screen.list?.name === kind.list)) continue;
         const some = listIn(description, wanted, kind, "household").items.length > 0;
         if (some) await user.click(document.querySelector(`label[data-list="${kind.list}"] input`)!);
       }
@@ -165,10 +175,10 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
     if (!list || !about) continue;
     for (const [index, item] of items.entries()) {
       // Saying that there is one already added the first.
-      if (index > 0) await user.click(screen.getByRole("button", { name: list.add }));
+      if (index > 0 || !isPaper(now)) await user.click(screen.getByRole("button", { name: list.add }));
       const to = `${list.name}/${about.name[0]}${index + 1}`;
-      const owner = description.facts.find((fact) => fact.fact === about.owner)!;
-      if (people.length > 1) await user.click(question(owner.fact, to).querySelector(`[value="${item[owner.name]}"]`)!);
+      const owner = description.facts.find((fact) => fact.fact === about.owner);
+      if (owner && people.length > 1) await user.click(question(owner.fact, to).querySelector(`[value="${item[owner.name]}"]`)!);
       await copyForm(user, description, item, list.name, to);
       const boxes = description.facts.some((fact) => fact.of === list.name && fact.paper);
       if (boxes) {
@@ -180,6 +190,7 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
       }
     }
     await put(user, question(about.complete, "household"), true);
+    await answerFacts();
   }
   await settled();
   return notAsked;
