@@ -463,7 +463,7 @@ unsupported! {
     applies_if = found::UnusualSales,
     otherwise = false,
     effect = Unclear,
-    reason = "Some of your sales need Form 8949 or more, such as wash sales or a cost that the broker didn't report, and we can't fill that in yet. We also can't handle state tax withheld by a broker, or opportunity funds.",
+    reason = "Some of your sales need Form 8949 or more, such as wash sales, employee stock or a cost that the broker didn't report, and we can't fill that in yet. We also can't handle state tax withheld by a broker, or opportunity funds. If you have losses from an earlier year, check that you entered them without a minus sign.",
 }
 
 unsupported! {

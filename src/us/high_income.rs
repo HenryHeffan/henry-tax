@@ -185,7 +185,8 @@ fn investment_tax_deduction(
     let (income, agi, itemizes, deducted, income_tax, property_tax) =
         read_all!(income, agi, itemizes, deducted, income_tax, property_tax)?;
     let share = |part: Money, whole| Rate::ratio(part, whole, 4, Rounding::HalfUp);
-    let investment = share(income.min(agi), agi);
+    // A loss leaves no income to share the tax with.
+    let investment = share(income.min(agi).max(Money::ZERO), agi);
     let income_tax_share = share(income_tax, income_tax + property_tax);
     Ok(match (itemizes, investment, income_tax_share) {
         (true, Some(investment), Some(income_tax_share)) => {

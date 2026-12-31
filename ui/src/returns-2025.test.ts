@@ -5,6 +5,7 @@ testReturns([
   "us-ny-2025-single-parent-city-childcare-and-tax-elimination",
   "us-ny-2025-couple-childcare-benefits-three-children",
   "us-ny-2025-city-two-jobs",
+  "us-ny-2025-couple-city-stock-loss-carryovers",
   "us-ny-2025-earned-income-credit-without-valid-ssn",
   "us-ny-2025-city-agi-157650",
   "us-ny-2025-couple-one-without-work-ssn",

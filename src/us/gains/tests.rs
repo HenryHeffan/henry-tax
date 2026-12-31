@@ -16,13 +16,22 @@ fn with_sales(scenario: Scenario, name: &str, amounts: [i64; 4]) -> Scenario {
         .add(about)
         .set_on::<broker_forms::Owner>(about, EntityId::new("p1").unwrap())
         .set_on::<broker_forms::NeedsForm8949>(about, false)
+        .set_on::<broker_forms::HasSpecialSales>(about, false)
         .set_on::<broker_forms::ShortProceeds>(about, short_proceeds)
         .set_on::<broker_forms::ShortCost>(about, short_cost)
         .set_on::<broker_forms::LongProceeds>(about, long_proceeds)
         .set_on::<broker_forms::LongCost>(about, long_cost)
         .set_on::<broker_forms::FederalWithheld>(about, Money::ZERO)
         .set_on::<broker_forms::StateWithheld>(about, Money::ZERO)
-        .set::<facts::SoldOpportunityFund>(false)
+        .set::<facts::HadOpportunityFund>(false)
+}
+
+fn with_old_loss(scenario: Scenario, loss: i64) -> Scenario {
+    scenario
+        .set::<facts::HasCapitalLossCarryover>(true)
+        .set::<facts::HadOpportunityFund>(false)
+        .set::<facts::ShortLossCarryover>(Money::dollars(loss))
+        .set::<facts::LongLossCarryover>(Money::ZERO)
 }
 
 fn worker(year: u16) -> Scenario {
@@ -101,7 +110,7 @@ fn schedule_d_is_only_for_sales_and_old_losses() {
     assert_eq!(funds.eval::<CapitalGain>(), Ok(Money::dollars(100)));
     let carried = funds
         .set::<facts::HasCapitalLossCarryover>(true)
-        .set::<facts::SoldOpportunityFund>(false)
+        .set::<facts::HadOpportunityFund>(false)
         .set::<facts::ShortLossCarryover>(Money::dollars(30))
         .set::<facts::LongLossCarryover>(Money::ZERO);
     assert_eq!(carried.eval::<us::needs::ScheduleD>(), Ok(true));
@@ -135,8 +144,11 @@ fn what_needs_more_than_totals_stops() {
         for stopped in [
             sold.clone().set_on::<broker_forms::NeedsForm8949>(b1, true),
             sold.clone()
+                .set_on::<broker_forms::HasSpecialSales>(b1, true),
+            with_old_loss(sold.clone(), -100),
+            sold.clone()
                 .set_on::<broker_forms::StateWithheld>(b1, Money::cents(1)),
-            sold.clone().set::<facts::SoldOpportunityFund>(true),
+            sold.clone().set::<facts::HadOpportunityFund>(true),
         ] {
             assert_eq!(stopped.blocked::<Refund>(), gap, "{year}");
         }
@@ -152,4 +164,19 @@ fn a_separate_return_has_half_the_limit() {
         sold.eval::<CapitalGain>(),
         Ok(Money::ZERO - Money::dollars(1_500))
     );
+}
+
+#[test]
+fn a_loss_can_leave_less_than_no_income() {
+    for year in YEARS {
+        let little = with_w2(filer(year), "w1", Money::dollars(400), Money::dollars(40));
+        let lost = with_old_loss(little, 5_000);
+        assert_eq!(
+            lost.eval::<us::Agi>(),
+            Ok(Money::ZERO - Money::dollars(2_600))
+        );
+        assert_eq!(lost.eval::<us::TaxableIncome>(), Ok(Money::ZERO));
+        assert_eq!(lost.eval::<us::MedicalFloor>(), Ok(Money::ZERO));
+        assert_eq!(lost.eval::<us::TotalTax>(), Ok(Money::ZERO), "{year}");
+    }
 }

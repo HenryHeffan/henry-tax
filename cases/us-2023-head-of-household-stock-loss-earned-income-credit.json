@@ -51,7 +51,7 @@
         "is_anothers_qualifying_child": false,
         "lost_earned_income_credit": false,
         "has_capital_loss_carryover": false,
-        "sold_opportunity_fund": false,
+        "had_opportunity_fund": false,
         "has_briefly_held_dividends": false,
         "new_york.has_bond_fund_dividends": false
       }
@@ -192,7 +192,8 @@
           "long_cost": "8655.65",
           "federal_withheld": null,
           "state_withheld": null,
-          "needs_form_8949": false
+          "needs_form_8949": false,
+          "has_special_sales": false
         }
       ]
     },

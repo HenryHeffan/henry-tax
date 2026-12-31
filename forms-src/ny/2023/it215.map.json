@@ -11,7 +11,7 @@
     {"label": "4, No", "fact": "us.needs.schedule_eic", "field": "Line 3", "format": "check", "when": false, "box": "No"},
     {"label": "5, No", "fact": "ny.needs.it215", "field": "Line 5", "format": "check", "when": true, "box": "No"},
     {"label": "6", "fact": "us.wages", "field": "6 dollars15", "format": "dollars"},
-    {"label": "9", "fact": "us.agi", "field": "9 dollars15", "format": "dollars"},
+    {"label": "9", "fact": "us.agi", "field": "9 dollars15", "format": "dollars", "loss": "minus"},
     {"label": "10", "fact": "us.earned_income_credit", "field": "10 dollars15", "format": "dollars"},
     {"label": "12", "fact": "ny.earned_income_credit_before_household_credit", "field": "12 dollars15", "format": "dollars"},
     {"label": "13", "fact": "ny.income_tax", "field": "13 dollars15", "format": "dollars"},

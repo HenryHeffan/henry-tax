@@ -9,7 +9,7 @@
     {"label": "C, No", "fact": "ny.needs.it270", "field": "LineC", "format": "check", "when": true, "box": "No"},
     {"label": "D, No", "fact": "ny.needs.it270", "field": "LineD", "format": "check", "when": true, "box": "No"},
     {"label": "E, No", "fact": "ny.needs.it270", "field": "LineE", "format": "check", "when": true, "box": "No"},
-    {"label": "1", "fact": "us.agi", "field": "Line1", "format": "dollars"},
+    {"label": "1", "fact": "us.agi", "field": "Line1", "format": "dollars", "loss": "minus"},
     {"label": "2", "fact": "ny.city_tax_elimination.income_limit", "field": "Line2", "format": "dollars"},
     {"label": "3", "fact": "ny.city_tax_elimination.income_over_limit", "field": "Line3", "format": "dollars"},
     {"label": "4", "fact": "ny.city_tax_elimination.income_left", "field": "Line4", "format": "dollars"},

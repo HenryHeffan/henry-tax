@@ -38,7 +38,7 @@ fn share(part: Money, whole: Money) -> Rate {
 )]
 fn medical_floor(rate: Param<ItemizedMedicalFloorRate>, federal_agi: In<us::Agi>) -> Eval<Money> {
     let (rate, federal_agi) = read_all!(rate, federal_agi)?;
-    Ok(dollars(federal_agi * rate))
+    Ok(dollars(federal_agi.max(Money::ZERO) * rate))
 }
 
 #[rule(
@@ -80,7 +80,7 @@ fn union_dues(
 )]
 fn union_dues_floor(rate: Param<UnionDuesFloorRate>, federal_agi: In<us::Agi>) -> Eval<Money> {
     let (rate, federal_agi) = read_all!(rate, federal_agi)?;
-    Ok(dollars(federal_agi * rate))
+    Ok(dollars(federal_agi.max(Money::ZERO) * rate))
 }
 
 #[rule(

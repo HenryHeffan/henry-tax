@@ -4,7 +4,7 @@
   "lines": [
     {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_1[0]", "format": "names", "optional": true},
     {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_2[0]", "format": "ssn", "optional": true},
-    {"label": "Opportunity fund, No", "fact": "facts.sold_opportunity_fund", "field": "topmostSubform[0].Page1[0].c1_1[1]", "format": "check", "when": false, "box": "2"},
+    {"label": "Opportunity fund, No", "fact": "facts.had_opportunity_fund", "field": "topmostSubform[0].Page1[0].c1_1[1]", "format": "check", "when": false, "box": "2"},
     {"label": "1a (d)", "fact": "us.short_term_proceeds", "field": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_3[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.short_term_cost"},
     {"label": "1a (e)", "fact": "us.short_term_cost", "field": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_4[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.short_term_proceeds"},
     {"label": "1a (h)", "fact": "us.short_term_sales_gain", "field": "topmostSubform[0].Page1[0].Table_PartI[0].Row1a[0].f1_6[0]", "format": "dollars", "blank_if_zero": true, "but_zero_beside": "us.short_term_proceeds", "loss": "parentheses"},

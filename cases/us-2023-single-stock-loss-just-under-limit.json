@@ -40,7 +40,7 @@
         "transferred_vehicle_credit": false,
         "someone_died": false,
         "has_capital_loss_carryover": false,
-        "sold_opportunity_fund": false
+        "had_opportunity_fund": false
       }
     ],
     "people": [
@@ -125,7 +125,8 @@
           "long_cost": "11020.80",
           "federal_withheld": null,
           "state_withheld": null,
-          "needs_form_8949": false
+          "needs_form_8949": false,
+          "has_special_sales": false
         },
         {
           "id": "b2",
@@ -136,7 +137,8 @@
           "long_cost": "8952.45",
           "federal_withheld": "150.20",
           "state_withheld": null,
-          "needs_form_8949": false
+          "needs_form_8949": false,
+          "has_special_sales": false
         }
       ]
     },

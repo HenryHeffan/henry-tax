@@ -1660,6 +1660,36 @@ fn a_loss_is_shown_on_every_form() {
         }
     }
     assert_eq!(texts(&lost, "ny/2025/it201", &["Line7"]), ["-3000"]);
+
+    // With hardly any pay, the loss leaves less than no income, and every form still gets filled in.
+    for pay in lost["household"]["w2s"]["items"].as_array_mut().unwrap() {
+        for amount in ["wages", "social_security_wages", "medicare_wages"] {
+            pay[amount] = "100.00".into();
+        }
+        for state in pay["states"]["items"].as_array_mut().unwrap() {
+            state["wages"] = "100.00".into();
+        }
+    }
+    for kind in ["interest_forms", "dividend_forms"] {
+        lost["household"][kind]["items"] = serde_json::json!([]);
+    }
+    lost["household"]["returns"][0]["contact.main_home_in_us"] = true.into();
+    lost["household"]["returns"][0]["lost_earned_income_credit"] = false.into();
+    let reply: Reply = serde_json::from_str(&forms(&lost.to_string()).unwrap()).unwrap();
+    // Massachusetts stops for any sale, so its forms never get this far.
+    let forms = reply["forms"].as_array().unwrap().iter();
+    for form in forms.filter(|form| form["agency"] != "ma") {
+        assert_eq!(form["problems"], serde_json::json!([]), "{form}");
+    }
+    let asked = status(&lost.to_string(), "f1040");
+    assert_eq!(
+        asked["blocked"]["missing"],
+        serde_json::json!([]),
+        "{asked}"
+    );
+    let line_11 = "topmostSubform[0].Page1[0].f1_75[0]";
+    let shown = texts(&lost, "us/2025/f1040", &[line_11]).remove(0);
+    assert!(shown.starts_with('('), "{shown}");
 }
 
 /// The boxes for an account abroad, on the federal form and the state's.

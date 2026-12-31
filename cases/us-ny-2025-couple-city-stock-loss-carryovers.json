@@ -43,7 +43,7 @@
         "has_capital_loss_carryover": true,
         "short_loss_carryover": "2450.00",
         "long_loss_carryover": "5120.00",
-        "sold_opportunity_fund": false
+        "had_opportunity_fund": false
       }
     ],
     "people": [
@@ -197,7 +197,8 @@
           "long_cost": "19402.15",
           "federal_withheld": null,
           "state_withheld": null,
-          "needs_form_8949": false
+          "needs_form_8949": false,
+          "has_special_sales": false
         }
       ]
     },

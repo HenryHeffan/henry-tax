@@ -17,7 +17,7 @@
     {"label": "6 (a)", "fact": "us.person.savings_that_count", "person": 1, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow6[0].f1_13[0]", "format": "dollars"},
     {"label": "6 (b)", "fact": "us.person.savings_that_count", "person": 2, "field": "topmostSubform[0].Page1[0].Table_Ln1-6[0].BodyRow6[0].f1_14[0]", "format": "dollars"},
     {"label": "7", "fact": "us.savings_that_count", "field": "topmostSubform[0].Page1[0].f1_15[0]", "format": "dollars"},
-    {"label": "8", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_16[0]", "format": "dollars"},
+    {"label": "8", "fact": "us.agi", "field": "topmostSubform[0].Page1[0].f1_16[0]", "format": "dollars", "loss": "parentheses"},
     {"label": "9", "fact": "us.savings_credit_rate", "field": "topmostSubform[0].Page1[0].f1_17[0]", "format": "text", "character": 3},
     {"label": "10", "fact": "us.savings_credit_before_limit", "field": "topmostSubform[0].Page1[0].f1_18[0]", "format": "dollars"},
     {"label": "11", "fact": "us.tax_for_savings_credit", "field": "topmostSubform[0].Page1[0].f1_19[0]", "format": "dollars"},

@@ -42,7 +42,7 @@
         "has_capital_loss_carryover": true,
         "short_loss_carryover": "1980.00",
         "long_loss_carryover": "2745.00",
-        "sold_opportunity_fund": false,
+        "had_opportunity_fund": false,
         "has_briefly_held_dividends": false,
         "new_york.has_bond_fund_dividends": false
       }

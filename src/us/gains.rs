@@ -54,26 +54,45 @@ fn needs_schedule_d(
     any_known([forms.count().map(|forms| forms > 0), carried.get()])
 }
 
-// A state's tax on sales isn't on any state form that we fill in.
+// A state's tax on sales isn't on any state form that we fill in. A loss from an earlier year that was
+// entered with a minus sign would count as a gain.
 #[rule(
     fact = found::UnusualSales,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Schedule D (Form 1040), Lines 1a and 8a, and Disposal of QOF Investment",
+    cite = "Instructions for Schedule D (Form 1040), Lines 1a and 8a, Wash Sales, \
+            and Disposal of QOF Investment",
+)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each thing that stops it"
 )]
 fn unusual_sales(
     needs: In<needs::ScheduleD>,
     more: List<BrokerForms, broker_forms::NeedsForm8949>,
+    special: List<BrokerForms, broker_forms::HasSpecialSales>,
     withheld: List<BrokerForms, broker_forms::StateWithheld>,
-    fund: In<facts::SoldOpportunityFund>,
+    fund: In<facts::HadOpportunityFund>,
+    carried: In<facts::HasCapitalLossCarryover>,
+    short: In<facts::ShortLossCarryover>,
+    long: In<facts::LongLossCarryover>,
 ) -> Eval<bool> {
     if !needs.get()? {
         return Ok(false);
     }
+    let negative = |amount: Eval<Money>| amount.map(|amount| amount < Money::ZERO);
     any_known([
         more.any(broker_forms::NeedsForm8949, |yes| yes),
+        special.any(broker_forms::HasSpecialSales, |yes| yes),
         withheld.any(broker_forms::StateWithheld, filled),
         fund.get(),
+        carried.get().and_then(|some| {
+            if some {
+                any_known([negative(short.get()), negative(long.get())])
+            } else {
+                Ok(false)
+            }
+        }),
     ])
 }
 

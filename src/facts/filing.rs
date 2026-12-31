@@ -30,24 +30,25 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income?", "Examples are selling a home or anything else that isn’t on a 1099-B, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or your share of a partnership’s or trust’s income.")]
+        #[ask("Did you have any other income?", "Examples are selling a home or anything else that isn’t on a 1099-B, shares that became worthless, a loan that was never paid back, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or your share of a partnership’s or trust’s income.")]
         has_other_income: bool,
         /// Whether losses on investments are left from earlier years.
         // Instructions for Schedule D, Capital Loss Carryover Worksheet.
-        #[ask("Do you have losses on investments left over from an earlier year?", "Last year’s return shows a loss of more than $3,000 ($1,500 if married and filing separately) on Schedule D, line 21 or 16, if you do. You can also have some left if your income was very low.")]
+        #[ask("Do you have losses on investments left over from last year?", "You do if line 16 of last year’s Schedule D shows a bigger loss than line 21. You can also have some left if line 21 shows a loss and your taxable income was zero.")]
         has_capital_loss_carryover: bool,
         /// Short-term losses from earlier years, as a positive amount. Only matters if there are any.
         // Capital Loss Carryover Worksheet, line 8.
-        #[ask("How much short-term loss is left over from last year?", "Line 8 of the Capital Loss Carryover Worksheet, in this year’s instructions for Schedule D. Enter it without a minus sign, or 0 if there is none.")]
+        #[ask("How much short-term loss is left over from last year?", "Line 8 of the Capital Loss Carryover Worksheet, in this year’s instructions for Schedule D. Enter it without a minus sign, or 0 if there is none. If last year’s return was a joint one and this year’s isn’t with the same person, count only what came from your own losses.")]
         short_loss_carryover: Money,
         /// Long-term losses from earlier years, as a positive amount. Only matters if there are any.
         // Capital Loss Carryover Worksheet, line 13.
-        #[ask("How much long-term loss is left over from last year?", "Line 13 of the same worksheet. Enter it without a minus sign, or 0 if there is none.")]
+        #[ask("How much long-term loss is left over from last year?", "Line 13 of the same worksheet. Enter it without a minus sign, or 0 if there is none. Again, count only your own losses if last year’s return was with someone else.")]
         long_loss_carryover: Money,
-        /// Whether anyone gave up an investment in a qualified opportunity fund. Only matters with Schedule D.
-        // Schedule D, the question above Part I.
-        #[ask("Did you sell, or otherwise give up, any investment in a qualified opportunity fund?", "These are funds that invest in certain low-income areas and let people put off tax on a gain. If you had one, you would have filed Form 8997.")]
-        sold_opportunity_fund: bool,
+        /// Whether anyone had anything to do with a qualified opportunity fund. Only matters with Schedule D.
+        // Schedule D, the question above Part I. Holding one needs Form 8997, and putting a gain into one
+        // needs Form 8949.
+        #[ask("Did you have an investment in a qualified opportunity fund at any time in the year, or put money from a sale into one?", "These are funds that invest in certain low-income areas and let people put off tax on a gain. It counts if you sold it or gave it up during the year.")]
+        had_opportunity_fund: bool,
         /// Whether there was anything to report about digital assets.
         #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
         had_digital_assets: bool,
