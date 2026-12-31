@@ -29,7 +29,7 @@ use crate::facts::person::{BirthDate, SsnValidForWork};
 use crate::facts::{FilingStatus, IsAnothersQualifyingChild, contact, dependent as child};
 
 // The credit has no test of whether the child supports themselves, but `Supported` does. It doesn't
-// lose anyone the credit, because a child who fails it stops the return.
+// lose anyone the credit, because a child who fails it stops the return, listed or not.
 #[rule(
     fact = dependent::CountsForEarnedIncomeCredit,
     scope = Dependent,
@@ -300,17 +300,20 @@ fn possible_earned_income_credit(
     Ok(for_wages.min(table.credit(agi)))
 }
 
-// Only a single filer can be someone else's qualifying child here.
+// The filer's own home only matters without a child: Step 3 skips Step 4, even if the child has no valid
+// number. For a child, what counts is where they lived with the filer. Nobody who files jointly can be
+// someone else's qualifying child here.
 #[rule(
     fact = BarredFromEarnedIncomeCredit,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 2, \
-            Step 3, question 6, and Step 4, questions 3 to 5",
+            Step 3, questions 1, 2 and 6, and Step 4, questions 3 to 5",
 )]
 fn barred_from_earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     status: In<FilingStatus>,
+    children: In<ListedDependents>,
     numbers: List<Person, SsnValidForWork>,
     home: In<contact::MainHomeInUs>,
     child: In<IsAnothersQualifyingChild>,
@@ -325,7 +328,7 @@ fn barred_from_earned_income_credit(
     };
     any_known([
         numbers.any(SsnValidForWork, |valid| !valid),
-        home.get().map(|home| !home),
+        all_known([children.get().map(|any| !any), home.get().map(|home| !home)]),
         child,
     ])
 }

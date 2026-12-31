@@ -126,6 +126,9 @@ impl Form {
                     problem(format!("`{}` doesn't have these codes", only.fact));
                 }
             }
+            if line.character == Some(0) {
+                problem("characters are counted from 1".into());
+            }
             for part in &line.parts {
                 let amount = info(ruleset, &part.fact);
                 if amount.is_none_or(|info| info.kind != Kind::Money || info.scope != Scope::Return)

@@ -363,6 +363,14 @@ test("a question that decides a credit isn't asked again among the details", asy
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
+test("a parent is asked about the main home among the details, because it can't decide the credit", async ({ page }) => {
+  await openWithoutHome(page, "us-2025-parent-under-25-new-baby-earned-income-credit");
+  await creditScreen(page).click();
+  await expect(homeInUs(page)).toHaveCount(0);
+  await go(page, "Details for your forms");
+  await expect(homeInUs(page)).toHaveCount(1);
+});
+
 test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {
   await page.goto("/");
   const coming = page.getByRole("radio", { name: "2026 (not ready yet)" });

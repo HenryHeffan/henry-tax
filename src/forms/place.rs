@@ -626,7 +626,7 @@ impl Line {
             _ => return Err("the fact is of another kind".into()),
         };
         let text = match self.character {
-            Some(at) => text.chars().skip(at - 1).take(1).collect(),
+            Some(at) => text.chars().skip(at.saturating_sub(1)).take(1).collect(),
             None => text,
         };
         if let Some(longest) = self.longest

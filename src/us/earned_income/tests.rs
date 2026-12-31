@@ -230,6 +230,7 @@ fn parent(year: u16, wages: i64, born: &[u16]) -> Scenario {
         .set::<facts::PaidOverHalfOfHome>(true)
         .set::<facts::MarriedOrRecentlyWidowed>(false)
         .set::<facts::HadLateNumber>(false)
+        .set::<facts::HasUnlistedChild>(false)
         .set::<facts::LostChildCredits>(false);
     born.iter()
         .enumerate()
@@ -338,5 +339,35 @@ fn a_grown_childs_number_is_only_asked_about_when_income_is_low() {
         let blocked = |wages| parent(year, wages, &[year - 18]).blocked::<EarnedIncomeCredit>();
         assert!(blocked(30_000).contains(&asked));
         assert_eq!(blocked(90_000), Vec::<String>::new());
+    }
+}
+
+// Step 3 skips the test of where the filer lived.
+#[test]
+fn a_parents_own_home_doesnt_matter() {
+    for year in 2023..=2025 {
+        for valid in [true, false] {
+            let abroad = with_numbers(parent(year, 8_000, &[year - 5]), &[valid])
+                .set::<contact::MainHomeInUs>(false);
+            assert_eq!(abroad.eval::<BarredFromEarnedIncomeCredit>(), Ok(false));
+            assert!(credit(&abroad) > Money::ZERO);
+        }
+        let alone = earning(year, 8_000).set::<contact::MainHomeInUs>(false);
+        assert_eq!(credit(&alone), Money::ZERO);
+    }
+}
+
+// They can count for this credit without being a dependent.
+#[test]
+fn a_low_income_asks_about_a_child_who_isnt_listed() {
+    for year in 2023..=2025 {
+        let left_out = |wages| {
+            with_numbers(parent(year, wages, &[year - 5]), &[true])
+                .set::<facts::HasUnlistedChild>(true)
+                .blocked::<EarnedIncomeCredit>()
+        };
+        let gap = "unsupported us.unhandled.dependents of return/r1".to_owned();
+        assert!(left_out(20_000).contains(&gap));
+        assert_eq!(left_out(90_000), Vec::<String>::new());
     }
 }

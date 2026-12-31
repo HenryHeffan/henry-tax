@@ -23,6 +23,8 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Small things
 
+- On Form 1040 for 2023 and 2024, someone who can't get the earned income credit because of their number, or because they are someone else's qualifying child, should write "No" beside line 27. It changes no tax.
+- When no child has a valid number, Schedule EIC lists up to three of them. Its instructions only ask for the first.
 - A parent whose Social Security number or ITIN came after the return was due can't get the credits for children. The return stops, but it could leave them out instead.
 - Form 1040 has room for four dependents. The person has to write a page for the rest by hand.
 - The earned income credit after the IRS has refused it before, which may need Form 8862.

@@ -21,6 +21,7 @@
         "had_marketplace_insurance": false,
         "has_adjustments": false,
         "has_dependents": true,
+        "has_unlisted_child": false,
         "has_foreign_accounts": false,
         "has_other_credits": false,
         "has_other_income": false,

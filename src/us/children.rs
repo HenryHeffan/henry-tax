@@ -133,6 +133,7 @@ fn unusual_dependent(
     any: In<HasDependents>,
     all: List<Dependent, dependent::Supported>,
     listed: In<ListedDependents>,
+    low: In<ChildrenWithLowIncome>,
     unlisted: In<facts::HasUnlistedChild>,
 ) -> Eval<bool> {
     if !any.get()? {
@@ -141,7 +142,12 @@ fn unusual_dependent(
     if listed.get() == Ok(false) {
         return unlisted.get();
     }
-    all.any(dependent::Supported, |supported| !supported)
+    // Someone who isn't a dependent can still count for the earned income credit.
+    let left_out = all_known([low.get(), unlisted.get()]);
+    any_known([
+        all.any(dependent::Supported, |supported| !supported),
+        left_out,
+    ])
 }
 
 #[rule(

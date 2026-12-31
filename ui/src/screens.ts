@@ -1,6 +1,6 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName, ResultFact } from "./engine/generated/types";
-import { answerTo, isSpouse, type Saved } from "./saved";
+import { answerTo, isSpouse, type Items, type Saved } from "./saved";
 import { SPOUSE_CODES, SPOUSE_QUESTIONS } from "./spouse";
 import { HOME_NAMES, type State, STATE_NAMES } from "./states";
 
@@ -51,7 +51,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "children",
     title: "Your children",
-    intro: "Add each child who might be your dependent, and anyone else you support. We can only handle your own children who lived with you all year so far, and will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add a child who lived with you even if someone else claims them.",
+    intro: "Add each child who might be your dependent, and anyone else you support. We can only handle your own children who lived with you all year so far, and will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any child of yours who lived with you, even if someone else claims them or they support themselves.",
     onlyIf: "facts.has_dependents",
     list: { name: "dependent", kind: "", one: "Child", add: "Add a child" },
     facts: ["facts.has_unlisted_child", "facts.paid_over_half_of_home", "facts.married_or_recently_widowed", "facts.person.ssn_valid_for_work", "facts.had_late_number", "facts.lost_child_credits"],
@@ -567,6 +567,15 @@ export function wording(fact: FactDescription, of: string): string {
 const CLAIMED = "facts.person.can_be_claimed";
 const NUMBER_IS_VALID = "facts.person.ssn_valid_for_work";
 
+const saysDependents = (description: Description, saved: Saved) => {
+  const asked = description.facts.find((found) => found.fact === "facts.has_dependents");
+  return asked !== undefined && answerTo(description, saved, asked, "return/r1") === true;
+};
+
+/** Someone can say yes at first, and then list nobody. */
+const hasChildren = (description: Description, saved: Saved) =>
+  saysDependents(description, saved) && ((saved.household.dependents as Items | undefined)?.items ?? []).length > 0;
+
 /**
  * Whether a question belongs on this screen for this person. Being claimed as a dependent is common only
  * before 24, the latest age for a student (section 152(c)(3) of the Internal Revenue Code). It can happen
@@ -577,15 +586,15 @@ const NUMBER_IS_VALID = "facts.person.ssn_valid_for_work";
  * children, and the others after their income is known, for the earned income credit.
  */
 export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove, onlyIf }: Pick<Screen, "tick" | "onlyAbove" | "onlyIf">): boolean {
+  // It can only decide the credit for someone without children. For a parent, it is just a detail.
+  if (fact === ALSO_A_DETAIL) return onlyAbove === undefined || !hasChildren(description, saved);
   if (fact !== CLAIMED && fact !== NUMBER_IS_VALID) return true;
   const birth = description.facts.find((found) => found.fact === "facts.person.birth_date");
   const born = birth && answerTo(description, saved, birth, of);
   if (fact === NUMBER_IS_VALID) {
     const is65 = typeof born === "string" && born < `${saved.year - 64}-01-02`;
     if (saved.year >= 2025 && is65) return onlyAbove === undefined && onlyIf === undefined;
-    const dependents = description.facts.find((found) => found.fact === "facts.has_dependents");
-    const has = dependents && answerTo(description, saved, dependents, "return/r1") === true;
-    return has ? onlyIf !== undefined : onlyAbove !== undefined;
+    return saysDependents(description, saved) ? onlyIf !== undefined : onlyAbove !== undefined;
   }
   const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
   return (tick === true) !== young;
