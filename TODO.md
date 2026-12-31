@@ -25,7 +25,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## New York
 
-- **Interest on Build America Bonds.** New York takes it off federal income for the state and city household credits (Form IT-201, lines 40 and 48), and until 2024 for the income test of the child credit (Form IT-213, line 3). It also needs code A6 at Item G. We only ask about it, and stop, when it matters to the city's childcare credit, so someone with some and an income under about $32,000 could get too small a household credit.
+- Interest on Build America Bonds comes off federal income for the household credits, until 2024 the child credit, and the city's childcare credit. We stop if someone has some and it matters. If it doesn't matter, nobody is asked, so Form IT-201 lacks code A6 at Item G. That changes no amount.
 - For the city's childcare credit, Worksheet 2 in the instructions for Form IT-216 doesn't say how to round line 5. We keep the cents. Rounding it can change the credit by $1.
 - Tax Law section 606(c)(1-a) puts incomes of exactly $50,000, $55,000, $60,000, $65,000 and $150,000 in the next bracket up for the childcare credit. The table in the instructions for Form IT-216 has them in the lower one. We follow the table, which the form says to use.
 - A care provider in another country can't be entered, because Form IT-216 has boxes for a state and a ZIP code.

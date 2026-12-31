@@ -11,7 +11,9 @@ use super::numbers::{
     CityTaxRates, TaxTableLimit,
 };
 use super::state::for_household;
-use super::unhandled::{MixedCityResidence, PartYearCityResident, PossibleCityResident};
+use super::unhandled::{
+    BondsInHouseholdCredit, MixedCityResidence, PartYearCityResident, PossibleCityResident,
+};
 use super::{FamilySize, TaxableIncome, city};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, Schedule, join,
@@ -121,13 +123,14 @@ fn household_credit(
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
     claimed: In<ClaimedBySomeone>,
+    bonds: In<BondsInHouseholdCredit>,
 ) -> Eval<Money> {
     if !resident.get()? {
         return Ok(Money::ZERO);
     }
     let (single, joint, each) = read_all!(single, joint, each)?;
     let (status, family, federal_agi, ..) =
-        read_all!(status, family, federal_agi, other_status, claimed)?;
+        read_all!(status, family, federal_agi, other_status, claimed, bonds)?;
     Ok(for_household(
         status,
         family,

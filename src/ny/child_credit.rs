@@ -14,7 +14,7 @@ use super::numbers::{
     ChildCreditOldIncomeFloor, ChildCreditOldReductionRate, ChildCreditOldRefundRate,
     ChildCreditReductionRate, ChildCreditUnder4,
 };
-use super::unhandled::{NoncitizenChild, UnclearFederalClaim};
+use super::unhandled::{BondsInChildCredit, NoncitizenChild, UnclearFederalClaim};
 use super::{ChildCredit, dependent, found};
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, join, read_all,
@@ -436,8 +436,9 @@ fn child_credit_v2023(
     share: In<ShareOfOldCredit>,
     least: In<Least>,
     unclear: In<UnclearFederalClaim>,
+    bonds: In<BondsInChildCredit>,
 ) -> Eval<Money> {
-    let (share, least, _) = read_all!(share, least, unclear)?;
+    let (share, least, ..) = read_all!(share, least, unclear, bonds)?;
     Ok(share.max(least))
 }
 

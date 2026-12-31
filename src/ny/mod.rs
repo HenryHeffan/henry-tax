@@ -4,6 +4,7 @@
 //! children, who lived in New York State all year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
 //! for it. A federal gap stops this one too when it changes something that New York uses.
 
+mod bonds;
 mod care;
 mod child_credit;
 mod copies;
@@ -342,6 +343,10 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
+        /// Whether interest from Build America Bonds could raise a household credit.
+        bonds_in_household_credit: bool,
+        /// Whether it could raise the child credit. Until 2024.
+        bonds_in_child_credit: bool,
         /// Whether interest from Build America Bonds could raise the city's childcare credit.
         build_america_interest: bool,
         /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
@@ -378,6 +383,10 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
+        /// Interest from Build America Bonds that could raise a household credit.
+        bonds_in_household_credit: bool,
+        /// Interest from them that could raise the child credit. Until 2024.
+        bonds_in_child_credit: bool,
         /// Interest from Build America Bonds that could raise the city's childcare credit.
         build_america_interest: bool,
         /// A child who may be of the wrong nationality for the child credit. From 2025.
@@ -439,6 +448,7 @@ pub const MODULE: Module = Module {
         detect::RULES,
         gaps::RULES,
         dependents::RULES,
+        bonds::RULES,
         care::RULES,
         child_credit::RULES,
     ],

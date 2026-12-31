@@ -36,6 +36,7 @@
         "paid_car_loan_interest": false,
         "made_other_payments": false,
         "owes_other_taxes": false,
+        "new_york.has_build_america_interest": false,
         "new_york.has_other_changes": false,
         "new_york.has_other_credits": false,
         "new_york.owes_use_tax": false,

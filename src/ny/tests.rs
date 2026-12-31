@@ -151,7 +151,9 @@ fn household_credits() {
             (28_000, 20, 0),
             (28_001, 0, 0),
         ] {
-            let scenario = city_worker(year).set::<us::Agi>(Money::dollars(agi));
+            let scenario = city_worker(year)
+                .set::<us::Agi>(Money::dollars(agi))
+                .set::<new_york::HasBuildAmericaInterest>(false);
             assert_eq!(
                 dollars::<HouseholdCredit>(&scenario),
                 Money::dollars(state),
@@ -530,7 +532,9 @@ fn couples_have_their_own_credits() {
             (32_000, 25, 0),
             (32_001, 0, 0),
         ] {
-            let scenario = city_couple(year).set::<us::Agi>(Money::dollars(agi));
+            let scenario = city_couple(year)
+                .set::<us::Agi>(Money::dollars(agi))
+                .set::<new_york::HasBuildAmericaInterest>(false);
             let found = (
                 dollars::<HouseholdCredit>(&scenario),
                 dollars::<city::HouseholdCredit>(&scenario),
