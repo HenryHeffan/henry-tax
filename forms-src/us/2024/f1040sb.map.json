@@ -15,7 +15,7 @@
     {"label": "7a, No", "fact": "facts.has_foreign_accounts", "field": "topmostSubform[0].Page1[0].c1_1[1]", "format": "check", "when": false, "box": "2"},
     {"label": "7a, second question, Yes", "fact": "facts.must_report_foreign_accounts", "field": "topmostSubform[0].Page1[0].c1_2[0]", "format": "check", "when": true, "box": "1", "blank_unless": "facts.has_foreign_accounts"},
     {"label": "7a, second question, No", "fact": "facts.must_report_foreign_accounts", "field": "topmostSubform[0].Page1[0].c1_2[1]", "format": "check", "when": false, "box": "2", "blank_unless": "facts.has_foreign_accounts"},
-    {"label": "7b", "fact": "facts.foreign_account_countries", "field": "topmostSubform[0].Page1[0].f1_65[0]", "format": "text", "blank_unless": "facts.has_foreign_accounts", "and_unless": "facts.must_report_foreign_accounts"},
+    {"label": "7b", "fact": "facts.foreign_account_countries", "field": "topmostSubform[0].Page1[0].f1_65[0]", "format": "text", "blank_unless": "facts.has_foreign_accounts", "and_unless": "facts.must_report_foreign_accounts", "optional": true},
     {"label": "8, No", "fact": "facts.has_foreign_trust", "field": "topmostSubform[0].Page1[0].c1_3[1]", "format": "check", "when": false, "box": "2"}
   ]
 }

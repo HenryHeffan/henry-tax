@@ -1644,7 +1644,14 @@ fn an_account_abroad_is_declared() {
         // The countries are only for accounts that must be reported.
         saved["household"]["returns"][0]["must_report_foreign_accounts"] = true.into();
         let asked = status(&saved.to_string(), "f1040sb");
-        assert_eq!(asked["ready"], false, "{asked}");
+        assert!(
+            asked["details"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|detail| detail["fact"] == "facts.foreign_account_countries"),
+            "{asked}"
+        );
         saved["household"]["returns"][0]["foreign_account_countries"] = "Canada, Norway".into();
         assert_eq!(
             part_3(&saved),

@@ -1,0 +1,227 @@
+{
+  "format": 1,
+  "id": "us-2024-found-large-foreign-assets",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Schedule B (Form 1040), Part III, and its instructions (lines 7a, 7b and 8); Instructions for Form 8938 (Rev. November 2021), Types of Reporting Thresholds; 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Form 6251, Form 8959 and Form 8960 and their instructions",
+  "worked_by": "case-writer-foreign-accounts",
+  "note": "One person with a job and two bank accounts in other countries, one in Ireland and one in Norway. Together they held 82,000 dollars on the last day of the year, never more than 91,500, and earned nothing. That is enough to need Form 8938, which is not handled, so the return stops.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": true,
+        "has_foreign_trust": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "must_report_foreign_accounts": true,
+        "foreign_account_countries": "Ireland, Norway",
+        "has_large_foreign_assets": true
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1979-07-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "71480.25",
+          "federal_withheld": "7350.00",
+          "social_security_wages": "71480.25",
+          "social_security_withheld": "4431.78",
+          "medicare_wages": "71480.25",
+          "medicare_withheld": "1036.46",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "71480.25",
+                "withheld": "3385.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "71480",
+      "working": "Form 1040 line 1a, W-2 box 1: 71,480.25, rounded to 71,480"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "71480",
+      "working": "Form 1040 line 9: 71,480 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "71480",
+      "working": "Form 1040 line 11: 71,480 - 0 adjustments"
+    },
+    {
+      "fact": "us.found.large_foreign_assets",
+      "value": true,
+      "working": "Instructions for Form 8938 (Rev. November 2021), Reporting Thresholds Applying to Specified Individuals: unmarried and living in the United States, more than 50,000 on the last day of the year or more than 75,000 at any time. The accounts held 82,000 on the last day and 91,500 at the most, so Form 8938 is needed. That is not handled, so the return stops"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 71,480 is not less than 18,591 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 4,431.78"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

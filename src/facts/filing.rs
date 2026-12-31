@@ -196,9 +196,9 @@ facts! {
         // Schedule B, line 7b.
         #[ask("Which countries are the accounts in?")]
         foreign_account_countries: String,
-        /// Whether there is enough abroad to need Form 8938. Only matters with an account abroad.
-        // Instructions for Form 8938, Reporting Thresholds, for people who live in the United States.
-        #[ask("Were your foreign accounts and other foreign investments worth more than $50,000 at the end of the year, or more than $75,000 at any time in it?", "If you file jointly, the limits are $100,000 and $150,000 for both of you together. Other foreign investments are foreign stock that isn’t in an account, a share of a foreign partnership, and the like. Accounts that you can only sign for don’t count.")]
+        /// Whether there is enough abroad to need Form 8938.
+        // Instructions for Form 8938 (Rev. November 2021), Reporting Thresholds.
+        #[ask("Were your foreign accounts and other foreign investments worth more than $50,000 at the end of the year, or more than $75,000 at any time in it?", "If you file jointly, the limits are $100,000 and $150,000 for both of you together. If you lived abroad they are higher: $200,000 and $300,000, or $400,000 and $600,000 if you file jointly. Other foreign investments are ones that aren’t in an account, such as shares you hold yourself in a foreign company, or part of a foreign partnership. Accounts that you can only sign for don’t count.")]
         has_large_foreign_assets: bool,
     }
 }

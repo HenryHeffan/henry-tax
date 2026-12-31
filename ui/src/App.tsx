@@ -263,6 +263,7 @@ export function App() {
               facts={now.facts.filter((fact) => !asked.has(fact))}
               returns={returns}
               tick={now.tick}
+              asksEveryone={now.asksEveryone}
               onlyAbove={now.onlyAbove}
               onlyIf={now.onlyIf}
               onEach={now.onEach}

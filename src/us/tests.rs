@@ -39,6 +39,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::TransferredVehicleCredit>(false)
         .set::<facts::HasForeignAccounts>(false)
         .set::<facts::HasForeignTrust>(false)
+        .set::<facts::HasLargeForeignAssets>(false)
         .set::<w2s::Complete>(true)
         .set::<interest_forms::Complete>(true)
         .set::<dividend_forms::Complete>(true)
@@ -392,16 +393,23 @@ fn an_account_abroad_only_needs_schedule_b() {
     for year in [2023, 2024, 2025] {
         let none = with_w2(filer(year), "w1", Money::dollars(40_000), Money::ZERO);
         assert_eq!(none.eval::<crate::us::needs::ScheduleB>(), Ok(false));
-        // Only someone with an account is asked how much there is.
         let some = none.clone().set::<facts::HasForeignAccounts>(true);
         assert_eq!(
             some.blocked::<Refund>(),
-            ["facts.has_large_foreign_assets of return/r1"]
+            ["facts.must_report_foreign_accounts of return/r1"]
         );
-        let small = some.clone().set::<facts::HasLargeForeignAssets>(false);
+        let small = some.set::<facts::MustReportForeignAccounts>(false);
         assert_eq!(small.eval::<Refund>(), none.eval::<Refund>());
         assert_eq!(small.eval::<crate::us::needs::ScheduleB>(), Ok(true));
-        let large = some.set::<facts::HasLargeForeignAssets>(true);
+        // It has to be answered, even though it changes no amount.
+        let missing = Scenario::new(year).blocked::<crate::us::TotalTax>();
+        assert!(missing.contains(&"facts.has_foreign_accounts of return/r1".to_owned()));
+        // Form 8938 can be needed without an account. It doesn't change the income.
+        let large = none.clone().set::<facts::HasLargeForeignAssets>(true);
+        assert_eq!(
+            large.eval::<crate::us::Agi>(),
+            none.eval::<crate::us::Agi>()
+        );
         assert_eq!(
             large.blocked::<Refund>(),
             ["unsupported us.unhandled.large_foreign_assets of return/r1"]
