@@ -47,6 +47,9 @@ impl Form {
             if records.rest_by_hand && !self.map.by_hand.iter().any(told) {
                 problems.push("`by_hand` must say what to do with the rest of the records".into());
             }
+            if records.rest_by_hand && records.rest_not_needed {
+                problems.push("the rest of the records is either needed or not".into());
+            }
         }
         if records
             .windows(2)
@@ -234,7 +237,11 @@ impl Records {
         if let Some(Having { row, amount }) = &self.having {
             let right = info(ruleset, amount).is_some_and(|info| {
                 let own = list_name(info.scope) == Some(self.list.as_str());
-                info.kind == Kind::Money && (row.is_some() || own)
+                match info.kind {
+                    Kind::Money => row.is_some() || own,
+                    Kind::Bool => row.is_none() && own,
+                    _ => false,
+                }
             });
             if !right {
                 problems.push(format!("there is no amount `{amount}`"));

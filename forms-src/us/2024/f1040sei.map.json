@@ -11,7 +11,7 @@
       "only_if": "facts.has_dependents",
       "having": {"amount": "us.dependent.on_schedule_eic"},
       "per_copy": 3,
-      "rest_by_hand": true,
+      "rest_not_needed": true,
       "lines": [
         {"label": "1", "fact": "facts.dependent.first_name", "field": ["topmostSubform[0].Page1[0].f1_3[0]", "topmostSubform[0].Page1[0].f1_4[0]", "topmostSubform[0].Page1[0].f1_5[0]"], "and": "facts.dependent.last_name", "full_name": true, "format": "text", "optional": true},
         {"label": "2", "fact": "facts.dependent.social_security_number", "field": ["topmostSubform[0].Page1[0].f1_6[0]", "topmostSubform[0].Page1[0].f1_7[0]", "topmostSubform[0].Page1[0].f1_8[0]"], "format": "ssn", "optional": true},

@@ -416,7 +416,7 @@ impl Placed {
                     continue;
                 }
             }
-            if records.rest_by_hand && next >= records.per_copy {
+            if (records.rest_by_hand || records.rest_not_needed) && next >= records.per_copy {
                 next += 1;
                 continue;
             }
