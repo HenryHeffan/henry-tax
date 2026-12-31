@@ -1,0 +1,456 @@
+//! The two credits for the costs of college and other study: the American opportunity credit and the
+//! lifetime learning credit.
+
+use std::num::NonZeroU32;
+
+use super::numbers::{
+    EducationCreditLimit, EducationCreditRange, FirstBirthYearUnder24, LifetimeCreditCostsMost,
+    LifetimeCreditRate, OpportunityCreditCostsMost, OpportunityCreditFullCosts,
+    OpportunityCreditRate, OpportunityCreditRefundableRate,
+};
+use super::{
+    Agi, CareCredit, EducationCreditIncomeLimit, EducationCreditIncomeRange, EducationCreditRate,
+    EducationCreditRoom, EducationCredits, ForeignTaxCredit, LifetimeCosts, LifetimeCostsThatCount,
+    LifetimeCredit, LifetimeCreditBeforeIncome, LosesRefundableEducationCredit,
+    NonrefundableOpportunityCredit, OpportunityCredit, OpportunityCreditBeforeIncome,
+    RefundableOpportunityCredit, TaxBeforeCredits, TaxForEducationCredits, found, needs, student,
+    unhandled,
+};
+use crate::engine::{
+    Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, any_known, join,
+    read_all, rule,
+};
+use crate::facts::person::BirthDate;
+use crate::facts::{
+    FilingStatus, HasUnusualEducation, LittleOwnSupport, PaidForCollege, Students, students,
+};
+
+const DOLLAR: RoundTo = RoundTo::Dollars(NonZeroU32::MIN);
+
+#[rule(
+    fact = student::CanHaveOpportunityCredit,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, lines 23 to 26",
+)]
+fn can_have_opportunity_credit(
+    claimed: In<students::ClaimedFourTimes>,
+    half_time: In<students::HalfTimeForDegree>,
+    finished: In<students::FinishedFourYears>,
+    felony: In<students::DrugFelony>,
+) -> Eval<bool> {
+    let (claimed, half_time, finished, felony) = read_all!(claimed, half_time, finished, felony)?;
+    Ok(!claimed && half_time && !finished && !felony)
+}
+
+// Cents are added first, and only the total is rounded.
+#[rule(
+    fact = student::OpportunityCosts,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 27; Instructions for Form 8863, Adjusted Qualified Education Expenses Worksheet",
+)]
+fn opportunity_costs(
+    most: Param<OpportunityCreditCostsMost>,
+    can: In<student::CanHaveOpportunityCredit>,
+    tuition: In<students::Tuition>,
+    books: In<students::Books>,
+    help: In<students::Help>,
+) -> Eval<Money> {
+    if !can.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (most, tuition, books, help) = read_all!(most, tuition, books, help)?;
+    let costs = (tuition + books - help).max(Money::ZERO);
+    Ok(costs.round(DOLLAR, Rounding::HalfUp).min(most))
+}
+
+#[rule(
+    fact = student::OpportunityCostsOverFull,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 28",
+)]
+fn opportunity_costs_over_full(
+    full: Param<OpportunityCreditFullCosts>,
+    costs: In<student::OpportunityCosts>,
+) -> Eval<Money> {
+    let (full, costs) = read_all!(full, costs)?;
+    Ok((costs - full).max(Money::ZERO))
+}
+
+#[rule(
+    fact = student::OpportunityCreditOverFull,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 29",
+)]
+fn opportunity_credit_over_full(
+    rate: Param<OpportunityCreditRate>,
+    over: In<student::OpportunityCostsOverFull>,
+) -> Eval<Money> {
+    let (rate, over) = read_all!(rate, over)?;
+    Ok((over * rate).round(DOLLAR, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = student::OpportunityCredit,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 30",
+)]
+fn students_opportunity_credit(
+    costs: In<student::OpportunityCosts>,
+    over: In<student::OpportunityCostsOverFull>,
+    credit: In<student::OpportunityCreditOverFull>,
+) -> Eval<Money> {
+    let (costs, over, credit) = read_all!(costs, over, credit)?;
+    Ok(costs - over + credit)
+}
+
+// Books only count if they had to be bought from the school, which makes them part of the fees.
+#[rule(
+    fact = student::LifetimeCosts,
+    scope = Students,
+    years = 2023..,
+    cite = "Form 8863, line 31; Instructions for Form 8863, Qualified Education Expenses and \
+            Adjusted Qualified Education Expenses Worksheet",
+)]
+fn students_lifetime_costs(
+    can: In<student::CanHaveOpportunityCredit>,
+    tuition: In<students::Tuition>,
+    help: In<students::Help>,
+) -> Eval<Money> {
+    if can.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (tuition, help) = read_all!(tuition, help)?;
+    let costs = (tuition - help).max(Money::ZERO);
+    Ok(costs.round(DOLLAR, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = EducationCreditIncomeLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, lines 2 and 13",
+)]
+fn education_credit_income_limit(
+    limit: Param<EducationCreditLimit>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    let (limit, status) = read_all!(limit, status)?;
+    Ok(limit(status))
+}
+
+#[rule(
+    fact = EducationCreditRoom,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, lines 4 and 15",
+)]
+fn education_credit_room(limit: In<EducationCreditIncomeLimit>, agi: In<Agi>) -> Eval<Money> {
+    let (limit, agi) = read_all!(limit, agi)?;
+    Ok((limit - agi).max(Money::ZERO))
+}
+
+#[rule(
+    fact = EducationCreditIncomeRange,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, lines 5 and 16",
+)]
+fn education_credit_income_range(
+    range: Param<EducationCreditRange>,
+    status: In<FilingStatus>,
+) -> Eval<Money> {
+    let (range, status) = read_all!(range, status)?;
+    Ok(range(status))
+}
+
+// It is zero for anyone who can't have a credit, so that they aren't asked for more.
+#[rule(
+    fact = EducationCreditRate,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, lines 6 and 17",
+)]
+fn education_credit_rate(
+    paid: In<PaidForCollege>,
+    room: In<EducationCreditRoom>,
+    range: In<EducationCreditIncomeRange>,
+) -> Eval<Rate> {
+    if !paid.get()? {
+        return Ok(Rate::ZERO);
+    }
+    let (room, range) = read_all!(room, range)?;
+    Ok(Rate::ratio(room.min(range), range, 3, Rounding::HalfUp).unwrap_or(Rate::ZERO))
+}
+
+#[rule(
+    fact = found::UnusualEducation,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8863, Who Cannot Claim a Credit, Form 1098-T requirement, Form 8862 may \
+            be required, Credit recapture, and lines 7 and 22",
+)]
+fn unusual_education(
+    rate: In<EducationCreditRate>,
+    unusual: In<HasUnusualEducation>,
+    students: List<Students, students::Unusual>,
+) -> Eval<bool> {
+    if rate.get()? == Rate::ZERO {
+        return Ok(false);
+    }
+    any_known([unusual.get(), students.any(students::Unusual, |yes| yes)])
+}
+
+#[rule(
+    fact = OpportunityCreditBeforeIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 1",
+)]
+fn opportunity_credit_before_income(
+    rate: In<EducationCreditRate>,
+    unusual: In<unhandled::UnusualEducation>,
+    students: List<Students, student::OpportunityCredit>,
+) -> Eval<Money> {
+    if rate.get()? == Rate::ZERO {
+        return Ok(Money::ZERO);
+    }
+    let (total, _) = join(students.sum(student::OpportunityCredit), unusual.get())?;
+    Ok(total)
+}
+
+#[rule(
+    fact = OpportunityCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 7",
+)]
+fn opportunity_credit(
+    credit: In<OpportunityCreditBeforeIncome>,
+    rate: In<EducationCreditRate>,
+) -> Eval<Money> {
+    let (credit, rate) = read_all!(credit, rate)?;
+    Ok((credit * rate).round(DOLLAR, Rounding::HalfUp))
+}
+
+// Someone who files alone. Their birthday only shows who is young enough to be asked.
+#[rule(
+    fact = LosesRefundableEducationCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 7; Instructions for Form 8863, line 7",
+)]
+fn loses_refundable_education_credit(
+    under_24: Param<FirstBirthYearUnder24>,
+    credit: In<OpportunityCredit>,
+    status: In<FilingStatus>,
+    people: List<Person, BirthDate>,
+    little: In<LittleOwnSupport>,
+) -> Eval<bool> {
+    if credit.get()? == Money::ZERO || status.get()? == FilingStatus::MarriedJoint {
+        return Ok(false);
+    }
+    let under_24 = under_24.get()?;
+    if !people.any(BirthDate, |born| u32::from(born.year()) >= under_24)? {
+        return Ok(false);
+    }
+    little.get()
+}
+
+// The law uses the age test of Form 8615, where someone born on January 1 is a year older. The
+// instructions for Form 8863 don't say so.
+#[rule(
+    fact = found::UnclearStudentAge,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8863, line 7",
+)]
+fn unclear_student_age(
+    under_24: Param<FirstBirthYearUnder24>,
+    loses: In<LosesRefundableEducationCredit>,
+    people: List<Person, BirthDate>,
+) -> Eval<bool> {
+    if !loses.get()? {
+        return Ok(false);
+    }
+    let under_24 = under_24.get()?;
+    people.any(BirthDate, |born| {
+        (u32::from(born.year()), born.month(), born.day()) == (under_24, 1, 1)
+    })
+}
+
+#[rule(
+    fact = RefundableOpportunityCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 8; Form 1040, line 29",
+)]
+fn refundable_opportunity_credit(
+    rate: Param<OpportunityCreditRefundableRate>,
+    credit: In<OpportunityCredit>,
+    loses: In<LosesRefundableEducationCredit>,
+    unclear: In<unhandled::UnclearStudentAge>,
+) -> Eval<Money> {
+    let (rate, credit, loses, _) = read_all!(rate, credit, loses, unclear)?;
+    if loses {
+        return Ok(Money::ZERO);
+    }
+    Ok((credit * rate).round(DOLLAR, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = NonrefundableOpportunityCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 9",
+)]
+fn nonrefundable_opportunity_credit(
+    credit: In<OpportunityCredit>,
+    refundable: In<RefundableOpportunityCredit>,
+) -> Eval<Money> {
+    let (credit, refundable) = read_all!(credit, refundable)?;
+    Ok(credit - refundable)
+}
+
+#[rule(
+    fact = LifetimeCosts,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 10",
+)]
+fn lifetime_costs(
+    rate: In<EducationCreditRate>,
+    unusual: In<unhandled::UnusualEducation>,
+    students: List<Students, student::LifetimeCosts>,
+) -> Eval<Money> {
+    if rate.get()? == Rate::ZERO {
+        return Ok(Money::ZERO);
+    }
+    let (total, _) = join(students.sum(student::LifetimeCosts), unusual.get())?;
+    Ok(total)
+}
+
+#[rule(
+    fact = LifetimeCostsThatCount,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 11",
+)]
+fn lifetime_costs_that_count(
+    most: Param<LifetimeCreditCostsMost>,
+    costs: In<LifetimeCosts>,
+) -> Eval<Money> {
+    let (most, costs) = read_all!(most, costs)?;
+    Ok(costs.min(most))
+}
+
+#[rule(
+    fact = LifetimeCreditBeforeIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 12",
+)]
+fn lifetime_credit_before_income(
+    rate: Param<LifetimeCreditRate>,
+    costs: In<LifetimeCostsThatCount>,
+) -> Eval<Money> {
+    let (rate, costs) = read_all!(rate, costs)?;
+    Ok((costs * rate).round(DOLLAR, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = LifetimeCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 18",
+)]
+fn lifetime_credit(
+    credit: In<LifetimeCreditBeforeIncome>,
+    rate: In<EducationCreditRate>,
+) -> Eval<Money> {
+    let (credit, rate) = read_all!(credit, rate)?;
+    Ok((credit * rate).round(DOLLAR, Rounding::HalfUp))
+}
+
+// The credits on lines 6d and 6l of Schedule 3 stop the return.
+#[rule(
+    fact = TaxForEducationCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8863, Credit Limit Worksheet, lines 4 to 6",
+)]
+fn tax_for_education_credits(
+    tax: In<TaxBeforeCredits>,
+    foreign: In<ForeignTaxCredit>,
+    care: In<CareCredit>,
+) -> Eval<Money> {
+    let (tax, foreign, care) = read_all!(tax, foreign, care)?;
+    Ok((tax - foreign - care).max(Money::ZERO))
+}
+
+#[rule(
+    fact = EducationCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8863, line 19; Instructions for Form 8863, Credit Limit Worksheet; Schedule 3 (Form 1040), line 3",
+)]
+fn education_credits(
+    opportunity: In<NonrefundableOpportunityCredit>,
+    lifetime: In<LifetimeCredit>,
+    tax: In<TaxForEducationCredits>,
+) -> Eval<Money> {
+    let (opportunity, lifetime) = read_all!(opportunity, lifetime)?;
+    let credits = opportunity + lifetime;
+    if credits == Money::ZERO {
+        return Ok(Money::ZERO);
+    }
+    Ok(credits.min(tax.get()?))
+}
+
+#[rule(
+    fact = needs::Form8863,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 8863, Purpose of Form",
+)]
+fn needs_form_8863(
+    refundable: In<RefundableOpportunityCredit>,
+    credits: In<EducationCredits>,
+) -> Eval<bool> {
+    let (refundable, credits) = read_all!(refundable, credits)?;
+    Ok(refundable != Money::ZERO || credits != Money::ZERO)
+}
+
+pub const RULES: &[Rule] = &[
+    CAN_HAVE_OPPORTUNITY_CREDIT,
+    OPPORTUNITY_COSTS,
+    OPPORTUNITY_COSTS_OVER_FULL,
+    OPPORTUNITY_CREDIT_OVER_FULL,
+    STUDENTS_OPPORTUNITY_CREDIT,
+    STUDENTS_LIFETIME_COSTS,
+    EDUCATION_CREDIT_INCOME_LIMIT,
+    EDUCATION_CREDIT_ROOM,
+    EDUCATION_CREDIT_INCOME_RANGE,
+    EDUCATION_CREDIT_RATE,
+    UNUSUAL_EDUCATION,
+    OPPORTUNITY_CREDIT_BEFORE_INCOME,
+    OPPORTUNITY_CREDIT,
+    LOSES_REFUNDABLE_EDUCATION_CREDIT,
+    UNCLEAR_STUDENT_AGE,
+    REFUNDABLE_OPPORTUNITY_CREDIT,
+    NONREFUNDABLE_OPPORTUNITY_CREDIT,
+    LIFETIME_COSTS,
+    LIFETIME_COSTS_THAT_COUNT,
+    LIFETIME_CREDIT_BEFORE_INCOME,
+    LIFETIME_CREDIT,
+    TAX_FOR_EDUCATION_CREDITS,
+    EDUCATION_CREDITS,
+    NEEDS_FORM_8863,
+];
+
+#[cfg(test)]
+mod tests;

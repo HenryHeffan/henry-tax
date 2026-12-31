@@ -71,6 +71,20 @@ facts! {
         // Instructions for Form 2441, line 1, columns (a) and (b), and lines 12 to 14 and 21.
         #[ask("Does any of these apply to the childcare benefits in box 10 of a W-2?", "You lost some of the money because you didn’t use it in time, or you can still use some of it next year. You used money this year that was left over from last year. Box 10 has more than your plan allows for a year, or some of it is in box 1 too. Or your employer gave the care itself, such as at work, or hired the person who gave it.")]
         has_unusual_care_benefits: bool,
+        /// Whether anyone's college or other study was paid for, for the credits for that.
+        // Instructions for Form 8863, Who Can Claim an Education Credit.
+        #[ask("Did anyone pay for college or job training after high school this year, for you or someone on your return?", "It counts for you, your spouse if you file jointly, and your dependents, whoever paid and even if a loan did. The school must be one that can take part in US student aid programs, as nearly all colleges and trade schools can. Say no if scholarships or an employer paid for all of it.")]
+        paid_for_college: bool,
+        /// Whether the credits for study need more than the main part of the form.
+        // Instructions for Form 8863, Who Cannot Claim a Credit, Form 8862 may be required, and Ban on
+        // claiming the American opportunity credit.
+        #[ask("Does any of these apply to the credits for college costs?", "The IRS reduced or refused your American opportunity credit before, and you haven’t filed Form 8862 and got it since (a math or clerical error doesn’t count). The IRS barred you from claiming it for 2 or 10 years, and that isn’t over. You or your spouse were a nonresident alien for part of the year. You got a refund or tax-free help this year for costs that gave you a credit in an earlier year. If you file jointly, it counts if it happened to either of you.")]
+        has_unusual_education: bool,
+        /// Whether a young filer can't have part of the American opportunity credit refunded. Only
+        /// matters for someone under 24 who files alone and gets that credit.
+        // Instructions for Form 8863, line 7, conditions 1 and 2.
+        #[ask("Was a parent of yours alive at the end of the year, while you were under 18 or paid for less than half of your own support by working?", "Say yes only if a parent was alive and one of these fits your age at the end of the year. Under 18: say yes. 18: say yes if what you earned from work was less than half of what your support cost. 19 to 23: the same, but only if you were also a full-time student during any part of five months. Support is what anyone spent on your housing, food, clothing, medical care and education. If you were a full-time student, leave out scholarships.")]
+        little_own_support: bool,
         /// What everyone on the return took out of retirement accounts lately. Only matters for the
         /// credit for saving.
         // Form 8880, line 4, and its instructions.
@@ -80,7 +94,7 @@ facts! {
         #[ask("Did you two file jointly for every year in which either of you took that money out?", "For money taken out after this tax year ended, say yes if you expect to file jointly for that year too.")]
         filed_jointly_when_withdrawn: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, the earned income credit, and the credit for saving for retirement in an IRA or a plan at work, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, money put into an ABLE account, after-tax money that you chose to put into a plan at work (not Roth), being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, the earned income credit, the credits for college costs, and the credit for saving for retirement in an IRA or a plan at work, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, adoption, money put into an ABLE account, after-tax money that you chose to put into a plan at work (not Roth), being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
