@@ -81,7 +81,7 @@ export function CareResult({ paid, evaluated }: { paid: boolean; evaluated: Eval
 /** Accounts abroad can need a report that isn’t part of any tax return. */
 export function ForeignReport({ saved }: { saved: Saved }) {
   const about = (saved.household.returns as Item[] | undefined)?.[0];
-  if (about?.has_foreign_accounts !== true || about.must_report_foreign_accounts !== true) return null;
+  if (about?.had_foreign_account !== true || about.must_report_foreign_accounts !== true) return null;
   return <p data-foreign="report">You also have to report your foreign accounts online at fincen.gov, on FinCEN Form 114 (the FBAR). It is separate from your tax returns, and we can’t fill it in for you. The penalties for leaving it out can be large.</p>;
 }
 

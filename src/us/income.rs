@@ -1,8 +1,9 @@
 //! Income, up to adjusted gross income.
 
 use super::unhandled::{
-    BrieflyHeldDividends, DigitalAssets, ExcessDeferrals, ForeignTrust, SelfEmploymentTax,
-    SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    BrieflyHeldDividends, DigitalAssets, ExcessDeferrals, ForeignFundOrCompany, ForeignTrust,
+    SelfEmploymentTax, SpecialDividends, SpecialInterest, SpecialW2Box, SpecialW2Code,
+    UnexplainedW2Amount,
 };
 use super::{
     Agi, CapitalGainDistributions, IncomeWithoutBenefits, IraDistributions, LowerRateIncome,
@@ -60,8 +61,9 @@ fn ordinary_dividends(
     forms: List<DividendForms, dividend_forms::Ordinary>,
     special: In<SpecialDividends>,
     trust: In<ForeignTrust>,
+    fund: In<ForeignFundOrCompany>,
 ) -> Eval<Money> {
-    read_all!(special, trust)?;
+    read_all!(special, trust, fund)?;
     let total = forms.sum(dividend_forms::Ordinary)?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }

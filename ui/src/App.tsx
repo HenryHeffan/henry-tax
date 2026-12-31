@@ -275,7 +275,7 @@ export function App() {
           {now.facts?.includes("facts.person.ira_contributions") && evaluated && <IraResult people={peopleOn(saved)} evaluated={evaluated.reply} />}
           {(now.facts?.includes("facts.has_unusual_care") || now.id === REVIEW.id) && evaluated && <CareResult paid={(saved.household.returns as Item[] | undefined)?.[0]?.paid_for_care === true} evaluated={evaluated.reply} />}
           {(now.facts?.includes("facts.has_unusual_education") || now.id === REVIEW.id) && evaluated && <CollegeResult paid={(saved.household.returns as Item[] | undefined)?.[0]?.paid_for_college === true} evaluated={evaluated.reply} />}
-          {(now.facts?.includes("facts.has_foreign_accounts") || now.id === REVIEW.id) && <ForeignReport saved={saved} />}
+          {(now.facts?.includes("facts.had_foreign_account") || now.id === REVIEW.id) && <ForeignReport saved={saved} />}
           {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all.filter(isPaper)} />}
           {now.id === REVIEW.id && evaluated && (

@@ -232,7 +232,7 @@ fn needs_schedule_b(
     limit: Param<ScheduleBLimit>,
     interest: In<TaxableInterest>,
     dividends: In<OrdinaryDividends>,
-    foreign: In<crate::facts::HasForeignAccounts>,
+    foreign: In<crate::facts::HadForeignAccount>,
 ) -> Eval<bool> {
     let limit = limit.get()?;
     any_known([

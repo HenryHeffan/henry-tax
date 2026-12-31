@@ -754,7 +754,7 @@ fn a_spouse_and_a_whole_form_can_be_left_out() {
     assert!(nobody.copies[0].is_empty() && nobody.is_ready());
 
     let needed = |fact: &str| place(&person(1), &format!(r#", "needed_if": "{fact}""#));
-    let left_out = needed("facts.has_foreign_accounts");
+    let left_out = needed("facts.had_foreign_account");
     assert_eq!(
         (left_out.needed, left_out.copies.concat().len()),
         (Some(false), 0)
@@ -1636,7 +1636,7 @@ fn an_account_abroad_is_declared() {
         };
         assert_eq!(state(&saved), "X no");
         let answers = &mut saved["household"]["returns"][0];
-        answers["has_foreign_accounts"] = true.into();
+        answers["had_foreign_account"] = true.into();
         answers["has_large_foreign_assets"] = false.into();
         answers["must_report_foreign_accounts"] = false.into();
         assert_eq!(part_3(&saved), ["X 1", "", "", "X 2", "", "", "X 2"]);

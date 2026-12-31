@@ -46,6 +46,8 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Small things
 
+- Schedule B is also needed for interest from a home that someone sold and financed, with the buyer's name, address and Social Security number, and for interest that belongs to someone else. We ask about neither.
+- Schedule B line 7b has a second line for more countries, which we don't use.
 - The credit for saving for retirement (Form 8880) stops when a couple took money out in a year when they didn't file jointly, and leaves out ABLE accounts and after-tax contributions.
 - On Form 1040 for 2023 and 2024, someone who can't get the earned income credit because of their number, or because they are someone else's qualifying child, should write "No" beside line 27. It changes no tax.
 - When no child has a valid number, Schedule EIC lists up to three of them. Its instructions only ask for the first.

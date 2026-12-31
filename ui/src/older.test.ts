@@ -54,3 +54,11 @@ test("one question about tips, overtime and car loans became three", () => {
   expect(answers({ has_tips_overtime_or_car_loan: true })).toEqual({ id: "r1" });
   expect(answers({ has_tips_overtime_or_car_loan: null, had_tips: true })).toEqual({ id: "r1", had_tips: true });
 });
+
+test("one question about foreign accounts and trusts is now two, and both are asked", () => {
+  for (const has_foreign_accounts of [false, true]) {
+    const saved = empty(2025, 1);
+    saved.household.returns = [{ id: "r1", has_foreign_accounts, had_tips: true }];
+    expect(upToDate(saved, undefined).household.returns).toEqual([{ id: "r1", had_tips: true }]);
+  }
+});

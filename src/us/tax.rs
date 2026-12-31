@@ -21,7 +21,7 @@ use crate::engine::{
     read_all, rule,
 };
 use crate::facts::{
-    DividendForms, FilingStatus, HasForeignAccounts, MustReportForeignAccounts, dividend_forms,
+    DividendForms, FilingStatus, HadForeignAccount, MustReportForeignAccounts, dividend_forms,
 };
 
 #[rule(
@@ -211,7 +211,7 @@ fn total_tax(
     others: In<TotalOtherTaxes>,
     itemizing: In<ItemizingMightHelp>,
     abroad: In<LargeForeignAssets>,
-    accounts: In<HasForeignAccounts>,
+    accounts: In<HadForeignAccount>,
     reported: In<MustReportForeignAccounts>,
 ) -> Eval<Money> {
     // An account abroad changes no amount, but Schedule B (Part III) has to say if there is one and

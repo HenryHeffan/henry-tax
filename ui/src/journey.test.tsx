@@ -211,13 +211,13 @@ test("foreign accounts and digital assets each need their own answer", async () 
   const asked = (fact: string) => document.querySelector(`[data-fact="facts.${fact}"]`) !== null;
   const report = () => document.querySelector('[data-foreign="report"]');
   await go(user, "Questions everyone must answer");
-  for (const fact of ["had_digital_assets", "has_foreign_accounts", "has_foreign_trust", "has_large_foreign_assets"]) {
+  for (const fact of ["had_digital_assets", "had_foreign_account", "has_foreign_trust", "has_large_foreign_assets", "has_foreign_fund_or_company"]) {
     expect(within(question(`facts.${fact}`, "return/r1")).getAllByRole("radio")).toHaveLength(2);
   }
   // Nothing on this screen answers them all at once.
   expect(screen.queryByRole("button", { name: /^None of the/ })).toBeNull();
   expect(asked("must_report_foreign_accounts")).toBe(false);
-  await put(user, question("facts.has_foreign_accounts", "return/r1"), true);
+  await put(user, question("facts.had_foreign_account", "return/r1"), true);
   await waitFor(() => expect(asked("must_report_foreign_accounts")).toBe(true));
   expect(report()).toBeNull();
   await put(user, question("facts.must_report_foreign_accounts", "return/r1"), true);

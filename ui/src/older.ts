@@ -1,6 +1,7 @@
 // Brings answers from an earlier version of the app up to date. It used to keep the states that
 // someone was a resident of beside the return, and New York asked about each of them again. It also had
-// one question about tips, overtime and car loans, which are now three.
+// one question about tips, overtime and car loans, which are now three, and one about foreign accounts and
+// trusts, which are now two.
 import type { Holder, Saved } from "./saved";
 
 const PAST = "new_york_person.";
@@ -31,12 +32,23 @@ function inThree(saved: Saved): Saved {
   return copy;
 }
 
+const ACCOUNT_OR_TRUST = "has_foreign_accounts";
+
+/** A yes doesn't say which it was for, and the question about accounts now names more kinds. So both are asked. */
+function inTwo(saved: Saved): Saved {
+  const old = (saved.household.returns as Holder[] | undefined) ?? [];
+  if (!old.some((about) => ACCOUNT_OR_TRUST in about)) return saved;
+  const copy = structuredClone(saved);
+  for (const about of copy.household.returns as Holder[]) delete about[ACCOUNT_OR_TRUST];
+  return copy;
+}
+
 /**
  * `states` is the old list, if there is one. Only an answer that certainly still means the same is
  * carried over, and anything else is asked again.
  */
 export function upToDate(before: Saved, states: unknown): Saved {
-  const saved = inThree(before);
+  const saved = inTwo(inThree(before));
   const old = (saved.household.people as Holder[] | undefined) ?? [];
   if (states === undefined && !old.some((person) => OLD.some((name) => name in person))) return saved;
   // The list was for any part of the year, and for a spouse too, so it can only raise a doubt.

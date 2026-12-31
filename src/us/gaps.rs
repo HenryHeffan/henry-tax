@@ -467,6 +467,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::ForeignFundOrCompany,
+    years = 2023..,
+    applies_if = facts::HasForeignFundOrCompany,
+    otherwise = false,
+    effect = Unclear,
+    reason = "A foreign fund or company can need Form 8621, 5471 or 8865, which we can't fill in yet, and what a foreign fund pays can be taxed differently.",
+}
+
+unsupported! {
     fact = unhandled::LargeForeignAssets,
     years = 2023..,
     applies_if = found::LargeForeignAssets,
@@ -563,6 +572,7 @@ pub const RULES: &[Rule] = &[
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
     FOREIGN_TRUST,
+    FOREIGN_FUND_OR_COMPANY,
     LARGE_FOREIGN_ASSETS,
     CHILD_WITH_INVESTMENT_INCOME,
     MARKETPLACE_INSURANCE,

@@ -132,15 +132,16 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "declarations",
     title: "Questions everyone must answer",
-    intro: "Your forms ask these directly, and you sign that the answers are true. So there is no button that answers them all at once.",
+    intro: "Your forms depend on these answers, and you sign that they are true. So there is no button that answers them all at once.",
     asksEveryone: true,
     facts: [
       "facts.person.can_be_claimed",
       "facts.had_digital_assets",
-      "facts.has_foreign_accounts",
+      "facts.had_foreign_account",
       "facts.must_report_foreign_accounts",
       "facts.has_foreign_trust",
       "facts.has_large_foreign_assets",
+      "facts.has_foreign_fund_or_company",
     ],
   },
   {
