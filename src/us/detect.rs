@@ -4,7 +4,7 @@ use super::found::{
     BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone,
     EmployerOverSocialSecurityLimit, ExcessDeferrals, ExcessSocialSecurity, ForeignTaxNeedsForm,
     ListedDependents, Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends,
-    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount, UnmentionedHsa,
 };
 use super::numbers::{
     BornAfterForUnder24, ChildInvestmentIncomeLimit, ElectiveDeferralLimit, ForeignTaxCreditLimit,
@@ -23,7 +23,7 @@ use crate::facts::person::{
 use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
 use crate::facts::{
-    self, Box14Kind, DividendForms, FilingStatus, InterestForms, MarriedOrRecentlyWidowed,
+    self, Box14Kind, DividendForms, FilingStatus, HadHsa, InterestForms, MarriedOrRecentlyWidowed,
     PaidOverHalfOfHome, W2Code, W2s, dividend_forms, interest_forms, w2s,
 };
 
@@ -126,10 +126,23 @@ fn filled(amount: Money) -> bool {
 )]
 // Code FF is only tax-free for months with minimum essential coverage, which we don't ask about.
 fn special_w2_code(coded: List<w2s::Coded, Code>) -> Eval<bool> {
-    use W2Code::{A, B, FF, H, II, K, M, N, Q, R, T, W, Z};
+    use W2Code::{A, B, FF, H, II, K, M, N, Q, R, T, Z};
     coded.any(Code, |code| {
-        matches!(code, A | B | FF | H | II | K | M | N | Q | R | T | W | Z)
+        matches!(code, A | B | FF | H | II | K | M | N | Q | R | T | Z)
     })
+}
+
+#[rule(
+    fact = UnmentionedHsa,
+    scope = Return,
+    years = 2023..,
+    cite = "Form W-2, Instructions for Employee, box 12, code W",
+)]
+fn unmentioned_hsa(any: In<HadHsa>, coded: List<w2s::Coded, Code>) -> Eval<bool> {
+    if any.get()? {
+        return Ok(false);
+    }
+    coded.any(Code, |code| code == W2Code::W)
 }
 
 #[rule(
@@ -202,7 +215,7 @@ outcomes! {
         S => OVER_DEFERRAL_LIMIT,
         T => SPECIAL_W2_CODE,
         V => "It is already in box 1.",
-        W => SPECIAL_W2_CODE,
+        W => UNMENTIONED_HSA,
         Y => "It isn't income until it is paid.",
         Z => SPECIAL_W2_CODE,
         AA => OVER_DEFERRAL_LIMIT,
@@ -458,6 +471,7 @@ pub const RULES: &[Rule] = &[
     SELF_EMPLOYMENT_TAX,
     SPECIAL_W2_BOX,
     SPECIAL_W2_CODE,
+    UNMENTIONED_HSA,
     UNEXPLAINED_W2_AMOUNT,
     OVER_DEFERRAL_LIMIT,
     EXCESS_DEFERRALS,

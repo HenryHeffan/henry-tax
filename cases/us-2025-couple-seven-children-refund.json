@@ -32,6 +32,7 @@
         "has_other_income": false,
         "had_digital_assets": false,
         "put_money_in_ira": false,
+        "had_hsa": false,
         "had_tips": false,
         "had_overtime": false,
         "paid_car_loan_interest": false,

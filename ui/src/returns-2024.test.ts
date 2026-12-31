@@ -10,4 +10,4 @@ testReturns([
   "us-ny-2024-head-of-household-city-all-credits",
   "us-ny-2024-couple-payroll-tax-sets-child-credit",
 ]);
-testReturns(["us-ma-2024-couple-public-pension-two-insurers", "us-ma-2024-single-tax-table-deductions", "us-ma-2024-couple-limited-income-credit-three-children"], "MA");
+testReturns(["us-ma-2024-couple-public-pension-two-insurers", "us-ma-2024-single-tax-table-deductions", "us-ma-2024-hsa-55-at-the-limit", "us-ma-2024-couple-limited-income-credit-three-children"], "MA");

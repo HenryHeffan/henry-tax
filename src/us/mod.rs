@@ -12,6 +12,7 @@ mod detect;
 mod earned_income;
 mod gaps;
 mod high_income;
+mod hsa;
 mod income;
 mod ira;
 mod itemized;
@@ -75,6 +76,14 @@ facts! {
         ira_deduction_income: Money,
         /// How many people on the return have a retirement plan at work.
         people_with_work_plan: u32,
+        /// How many people on the return used a health savings account.
+        people_with_hsa: u32,
+        /// Whether anyone who had money put into an HSA had a plan for a family.
+        family_hsa: bool,
+        /// How much of a shared HSA limit everyone on the return needs together.
+        hsa_needed: Money,
+        /// The deduction for putting money into health savings accounts.
+        hsa_deduction: Money,
         /// The deduction for putting money into traditional IRAs.
         ira_deduction: Money,
         /// Student loan interest, up to the most that counts.
@@ -352,6 +361,42 @@ facts! {
     us.person, scope = Person {
         /// Whether they count as 65 or older at the end of the year.
         is_65: bool,
+        /// What they put into health savings accounts outside their pay.
+        hsa_contributions: Money,
+        /// What went into them through their jobs.
+        employer_hsa: Money,
+        /// What they took out of them.
+        hsa_withdrawals: Money,
+        /// Everything that went in, to the cent.
+        hsa_put_in: Money,
+        /// Whether money went in or out.
+        has_hsa: bool,
+        /// Whether money went in while they had a plan for a family themselves.
+        own_family_plan: bool,
+        /// Whether money went in and they count as having a plan for a family.
+        family_hsa: bool,
+        /// Whether money went in and their plan covers only them.
+        self_only_hsa: bool,
+        /// What their age adds to the limit.
+        hsa_more_for_age: Money,
+        /// The same, when the form has a line of its own for it.
+        hsa_more_on_line_7: Money,
+        /// The limit for their kind of plan, before sharing it with a spouse.
+        hsa_limit_for_coverage: Money,
+        /// How much of a shared limit they need.
+        hsa_needed: Money,
+        /// Their share of that limit.
+        hsa_share: Money,
+        /// The most that can go into their accounts.
+        hsa_limit: Money,
+        /// What is left of it after what went in through their jobs.
+        hsa_limit_left: Money,
+        /// What they can deduct.
+        hsa_deduction: Money,
+        /// Whether they need parts of the form that we can't fill in.
+        unusual_hsa: bool,
+        /// Whether more went in than the limit.
+        excess_hsa: bool,
         /// Whether they have a retirement plan at work.
         has_work_plan: bool,
         /// What they put into traditional IRAs.
@@ -448,6 +493,8 @@ facts! {
         form_6251: bool,
         /// IRA contributions that can't be deducted.
         form_8606: bool,
+        /// Health savings accounts.
+        form_8889: bool,
         /// The deduction for REIT dividends.
         form_8995: bool,
         /// The same, for higher incomes.
@@ -482,6 +529,12 @@ facts! {
     us.found, scope = Return {
         /// Whether some unemployment compensation may not be taxable.
         unusual_unemployment: bool,
+        /// Whether a health savings account needs more than we can do.
+        unusual_hsa: bool,
+        /// Whether more went into someone's health savings accounts than the limit.
+        excess_hsa: bool,
+        /// Whether a W-2 shows a health savings account that nobody told us about.
+        unmentioned_hsa: bool,
         /// Whether we can't work out the deduction for IRA contributions.
         unusual_ira: bool,
         /// Whether anyone put more into IRAs than they can.
@@ -562,6 +615,12 @@ facts! {
         payments_under_another_name: bool,
         /// Unemployment compensation of which some may not be taxable.
         unusual_unemployment: bool,
+        /// A health savings account that needs more than we can do.
+        unusual_hsa: bool,
+        /// More money put into health savings accounts than the limit.
+        excess_hsa: bool,
+        /// A health savings account on a W-2 that nobody told us about.
+        unmentioned_hsa: bool,
         /// IRA contributions whose deduction we can't work out.
         unusual_ira: bool,
         /// More money put into IRAs than the limit.
@@ -654,6 +713,7 @@ pub const MODULE: Module = Module {
     ],
     rules: &[
         income::RULES,
+        hsa::RULES,
         ira::RULES,
         adjustments::RULES,
         benefits::RULES,
@@ -676,6 +736,7 @@ pub const MODULE: Module = Module {
         detect::BOX14_KIND_OUTCOMES,
         retirement::RETIREMENT_CODE_OUTCOMES,
         itemized::DEDUCTION_KIND_OUTCOMES,
+        hsa::HSA_COVERAGE_OUTCOMES,
     ],
     ..Module::EMPTY
 };

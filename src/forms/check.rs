@@ -83,8 +83,12 @@ impl Form {
                     problem(format!("`{and}` can't go after `{}`", line.fact));
                 }
             }
-            if line.blank_unless.is_some() && matches!(line.field, Place::Rows(_)) {
-                problem("rows can't use `blank_unless`".into());
+            if let Some(other) = &line.blank_unless
+                && matches!(line.field, Place::Rows(_))
+                && !info(ruleset, other)
+                    .is_some_and(|info| list.is_some() && list_name(info.scope) == list)
+            {
+                problem(format!("`{other}` isn't about the same record"));
             }
             match info(ruleset, &line.fact) {
                 None => problem(format!("there is no fact `{}`", line.fact)),
@@ -321,7 +325,9 @@ impl Line {
     fn reaches(&self, info: &FactInfo, list: Option<&str>) -> bool {
         if let Some(list) = list {
             return match (info.scope, &self.field) {
-                (Scope::Person, Place::Rows(_)) => self.whose,
+                (Scope::Person, Place::Rows(_)) => {
+                    self.whose != (list_name(Scope::Person) == Some(list))
+                }
                 (scope @ (Scope::Item(_) | Scope::Dependent), Place::Rows(_)) => {
                     list_name(scope) == Some(list)
                 }

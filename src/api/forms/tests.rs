@@ -18,11 +18,11 @@ macro_rules! blanks {
 const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2023/f1040" "us/2023/f1040s1" "us/2023/f1040s2" "us/2023/f1040s3" "us/2023/f1040sa"
     "us/2023/f1040sb" "us/2023/f8995" "us/2023/f8995a" "us/2023/f1040sei" "us/2023/f1040s8" "us/2023/f8959"
-    "us/2023/f8960" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
+    "us/2023/f8960" "us/2023/f8889" "us/2024/f1040" "us/2024/f1040s1" "us/2024/f1040s2" "us/2024/f1040s3"
     "us/2024/f1040sa" "us/2024/f1040sb" "us/2024/f8995" "us/2024/f8995a"
-    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
+    "us/2024/f1040sei" "us/2024/f1040s8" "us/2024/f8959" "us/2024/f8960" "us/2024/f8889" "us/2025/f1040" "us/2025/f1040s1" "us/2025/f1040s1a"
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
-    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960"
+    "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
     "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
     "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
@@ -863,6 +863,7 @@ fn a_return_has_the_forms_it_needs_in_2023() {
     check_cases! {
         "2023-city-two-jobs": "f1040 it201 it2"
         "2023-city-earned-income-credit": "f1040 it201 it215 it2"
+        "2023-hsa-only-paid-medical-bills": "f1040 f8889 it201 it1099r"
         "2023-city-household-credit": "f1040 it201 it2"
         "2023-city-rollover-and-early-pension": "f1040 it201 it2"
         "2023-city-savings-penalties": "f1040 f1040s1 f1040sb it201 it2"
@@ -922,6 +923,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-city-tax-partly-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
         "2025-couple-city-children-around-4-and-17": "f1040 f1040s8 it201 it213 it2"
         "2025-head-of-household-city-seven-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2025-couple-hsa-family-plan-shared-limit": "f1040 f1040s1 f8889 it201 it2"
         "2025-ira-and-student-loan-both-reduced": "f1040 f1040s1 f8606 it201 it2"
         "2025-single-65-tips-and-car-loan": "f1040 f1040s1a f1040sb it201 it2"
         "2025-couple-overtime-without-work-ssn": "f1040 f1040s1a f1040sb it201 it2"
@@ -1254,6 +1256,66 @@ fn with_details(case: &str) -> Reply {
         household["returns"][0][name] = detail.into();
     }
     saved
+}
+
+/// The amounts are invented. New York's box has room for 30 characters, and its instructions ask for a
+/// list on a separate sheet when that isn't enough.
+#[test]
+fn a_long_list_of_adjustments_goes_on_its_own_sheet() {
+    let case = include_str!("../../../cases/us-ny-2025-ira-and-student-loan-both-reduced.json");
+    let mut saved = with_details(case);
+    let household = &mut saved["household"];
+    household["returns"][0]["had_hsa"] = true.into();
+    let person = &mut household["people"][0];
+    person["hsa_contributions"] = "1000".into();
+    person["hsa_coverage"] = "JustMe".into();
+    person["hsa_withdrawals"] = "0".into();
+    person["has_unusual_hsa"] = false.into();
+    let status = status(&saved.to_string(), "it201");
+    assert_eq!(status["ready"], true, "{status}");
+    let notes = notes(&saved, "it201");
+    let sheet = notes.iter().find(|note| note.contains("separate sheet"));
+    assert!(
+        sheet.is_some_and(|note| note.contains("HSA 1000")),
+        "{notes:?}"
+    );
+}
+
+/// The case has the amounts, and says where each comes from.
+#[test]
+fn each_spouse_has_their_own_form_8889() {
+    let case = include_str!("../../../cases/us-ny-2025-couple-hsa-family-plan-shared-limit.json");
+    let saved = with_details(case).to_string();
+    let path = "us/2025/f8889";
+    let filled = pdf(&saved, "f8889", "return/r1", false, blank(path)).unwrap();
+    for (copy, number, rows) in [
+        (
+            "",
+            "900-00-0001",
+            [
+                "4000", "8550", "8550", "5500", "1000", "6500", "2500", "4000", "4000", "", "",
+            ],
+        ),
+        (
+            "Copy 2.",
+            "900-00-0002",
+            [
+                "3050", "8550", "8550", "3050", "", "3050", "", "3050", "3050", "1385", "0",
+            ],
+        ),
+    ] {
+        let shown = shown(&filled, &format!("{copy}topmostSubform[0].Page1[0]."));
+        let at = |field: &str| {
+            let found = shown.iter().find(|(name, _)| name == field);
+            found.map_or("", |(_, value)| value.as_str())
+        };
+        assert_eq!(at("f1_1[0]"), "Maria Q Example & Sam Example-Sample");
+        assert_eq!(at("f1_2[0]"), number);
+        assert_eq!([at("c1_1[0]"), at("c1_1[1]")], ["", "X 2"]);
+        // Lines 2, 3, 5 to 9, 12, 13, 14a and 16.
+        let fields = [3, 4, 6, 7, 8, 9, 10, 13, 14, 15, 19];
+        assert_eq!(fields.map(|field| at(&format!("f1_{field}[0]"))), rows);
+    }
 }
 
 /// What one form shows in these fields.

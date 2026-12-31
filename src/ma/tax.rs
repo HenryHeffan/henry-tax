@@ -106,7 +106,7 @@ fn gains_tax(rate: Param<TaxRate>, gains: In<TaxedGains>) -> Eval<Money> {
     Ok((gains * rate).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// Two of the deductions lower it. Line 4 of the worksheet, in 2023, adds back the interest that
+// Three of the deductions lower it. Line 4 of the worksheet, in 2023, adds back the interest that
 // isn't taxed.
 #[rule(
     fact = Agi,
@@ -114,18 +114,25 @@ fn gains_tax(rate: Param<TaxRate>, gains: In<TaxedGains>) -> Eval<Money> {
     years = 2023..,
     cite = "Form 1 Instructions, line 27, Massachusetts AGI Worksheet",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each number on the worksheet"
+)]
 fn agi(
     income: In<Income>,
     penalty: In<us::EarlyWithdrawalPenalty>,
+    hsa: In<us::HsaDeduction>,
+    excess_hsa: In<us::unhandled::ExcessHsa>,
     student_loans: In<us::StudentLoanDeduction>,
     banks: In<BankInterest>,
     taxed_banks: In<TaxedBankInterest>,
     interest: In<InterestAndDividends>,
     gains: In<us::CapitalGainDistributions>,
 ) -> Eval<Money> {
-    let (income, penalty, student_loans) = read_all!(income, penalty, student_loans)?;
+    let (income, penalty, hsa, _, student_loans) =
+        read_all!(income, penalty, hsa, excess_hsa, student_loans)?;
     let (banks, taxed_banks, interest, gains) = read_all!(banks, taxed_banks, interest, gains)?;
-    let income = (income - penalty - student_loans).max(Money::ZERO);
+    let income = (income - penalty - hsa - student_loans).max(Money::ZERO);
     Ok(income + (banks - taxed_banks) + interest + gains)
 }
 

@@ -225,6 +225,23 @@ test("the IRA screen says what can't be deducted", async () => {
   await waitFor(() => expect(document.querySelector('[data-ira="p1"]')?.textContent).toMatch(/we deduct \$750\b.*other \$3,551\b/));
 });
 
+test("only what applies to an HSA is asked", async () => {
+  const user = await open(2025);
+  await fillIn(user, read("us-ny-2025-ira-and-student-loan-both-reduced"));
+  await go(user, "What else applies");
+  await put(user, question("facts.had_hsa", "return/r1"), true);
+  await go(user, "Your health savings account");
+  const asked = (fact: string) => document.querySelector(`[data-fact="facts.person.${fact}"]`) !== null;
+  await waitFor(() => question("facts.person.hsa_contributions", "person/p1"));
+  expect(asked("hsa_coverage") || asked("hsa_only_for_medical")).toBe(false);
+  await put(user, question("facts.person.hsa_contributions", "person/p1"), "0");
+  await put(user, question("facts.person.hsa_withdrawals", "person/p1"), "500");
+  await waitFor(() => expect(asked("hsa_only_for_medical")).toBe(true));
+  expect(asked("hsa_coverage")).toBe(false);
+  await put(user, question("facts.person.hsa_contributions", "person/p1"), "1000");
+  await waitFor(() => expect(asked("hsa_coverage")).toBe(true));
+});
+
 test("tips and overtime are asked about on each W-2, and only what someone had", async () => {
   const user = await open(2025);
   await go(user, "Your forms");

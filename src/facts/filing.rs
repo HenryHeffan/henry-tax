@@ -30,17 +30,20 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
+        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
         has_other_income: bool,
         /// Whether there was anything to report about digital assets.
         #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
         had_digital_assets: bool,
         /// Whether there are adjustments to income.
-        #[ask("Do you want to deduct anything else that adjusts income?", "Examples are HSA contributions, teacher expenses, or unemployment from an earlier year that you paid back. IRA contributions, student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
+        #[ask("Do you want to deduct anything else that adjusts income?", "Examples are teacher expenses, moving costs in the armed forces, or unemployment from an earlier year that you paid back. IRA and HSA contributions, student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
         has_adjustments: bool,
         /// Whether anyone put money into a traditional IRA for the year.
         #[ask("Did you put money into a traditional IRA for this year?", "Money you put in during the year counts, unless you said that it was for the year before. So does money you put in after the year ended, by the April due date, if you told the IRA that it was for this year. A Roth IRA, a plan at work and money moved from another plan don’t count.")]
         put_money_in_ira: bool,
+        /// Whether money went into or out of a health savings account.
+        #[ask("Did you use a health savings account (HSA)?", "It counts if you, your employer or anyone else put money in for this year, or if you took any out. It also counts if you put in too much in an earlier year and left it there, or once put in the full amount for a year without having the plan all year and stopped having it this year. Code W in box 12 of a W-2 means that money went in through your job. An FSA or HRA is something else.")]
+        had_hsa: bool,
         /// Whether anyone got tips at work, for the deduction that started in 2025.
         #[ask("Did you get tips at work?")]
         had_tips: bool,
@@ -163,6 +166,21 @@ facts! {
         /// What they put into Roth IRAs for the year. Only matters beside a traditional one.
         #[ask("How much did you put into Roth IRAs for this year?", "One yearly limit covers both kinds. Leave out money that you converted, moved from another account, or took back in time. Enter 0 if you put in nothing.")]
         roth_ira_contributions: Money,
+        /// What they, or anyone but an employer, put into their health savings accounts for the year.
+        #[ask("How much did you put into your HSA yourself for this year, without counting code W on your W-2?", "Include what anyone but your employer put in for you, money taken from your pay after tax, and money that went in after the year ended, by the April due date, if it was for this year. Leave out money for the year before, money that you took back in time, money moved from another account, and anything that box 12 of your W-2 shows with code W. Enter 0 if there was none.")]
+        hsa_contributions: Money,
+        /// What kind of high-deductible plan they had. Only matters if money went into an HSA.
+        #[ask("Which high-deductible health plan did you have?", "If you or your spouse had one for a family, choose that one. To count for all 12 months, you must have had the plan on the first day of each month, with no Medicare and nothing else that paid for ordinary medical care. An FSA or HRA counts as that, even through your spouse’s job, unless it was only for dental, vision or preventive care, or only paid after the plan’s deductible. Insurance for accidents, disability, dental, vision or long-term care, and telehealth, are fine.")]
+        hsa_coverage: HsaCoverage,
+        /// What they took out of their health savings accounts.
+        #[ask("How much did you take out of your HSA this year?", "Copy box 1 of Form 1099-SA, and add them up if you got several. Enter 0 if you took nothing out.")]
+        hsa_withdrawals: Money,
+        /// Whether all of it paid for medical care. Only matters if they took some out.
+        #[ask("Did you spend all of that on medical expenses that count?", "They count if they were for you, your spouse or your dependents, came after you opened the HSA, and weren’t paid by insurance or anyone else. Doctors, dentists, glasses and medicine count, even without a prescription. Insurance premiums only count for COBRA, long-term care, cover while on unemployment pay, or Medicare from age 65 (but not Medigap).")]
+        hsa_only_for_medical: bool,
+        /// Whether something about their account needs parts of Form 8889 that we can't fill in.
+        #[ask("Does any of these apply to your HSA?", "Money moved into it from an IRA, or you moved money from one HSA to another yourself. You took back money that was put in, or put in too much in an earlier year and left it there. You also had an Archer MSA. You inherited the HSA, or used it as security for a loan. Your employer put money in for a different year than your W-2. You once put in the full amount for a year without having the plan all year, and stopped having it this year.")]
+        has_unusual_hsa: bool,
         /// Whether part of their IRA money was already taxed. Only matters if they took some out.
         #[ask("Have you ever put after-tax money into a traditional IRA?", "It counts if you put money into one without deducting it, moved after-tax money into one from a plan at work, or took back a contribution to an IRA this year. Form 8606 keeps track of after-tax money.")]
         has_taxed_ira_money: bool,
@@ -186,4 +204,9 @@ codes! {
         AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY,
         MoreThanOne, NoState,
     }
+}
+
+codes! {
+    /// The high-deductible health plan that someone had.
+    HsaCoverage { JustMe, Family, Other }
 }

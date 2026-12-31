@@ -105,7 +105,7 @@
     {"label": "E(2)", "fact": "ny.days_in_city", "field": "E2", "format": "text", "blank_unless": "ny.has_city_living_quarters"},
     {"label": "F(1)", "fact": "facts.new_york_person.city_residence", "person": 1, "field": "F1_NYC", "format": "text", "words": {"AllYear": "12", "No": ""}},
     {"label": "F(2)", "fact": "facts.new_york_person.city_residence", "person": 2, "field": "F2_NYC", "format": "text", "words": {"AllYear": "12", "No": ""}},
-    {"label": "18, Identify", "fact": "us.total_adjustments", "field": "18_identify", "format": "amounts", "blank_unless": "us.total_adjustments", "parts": [{"fact": "us.student_loan_deduction", "name": "Loan"}, {"fact": "us.early_withdrawal_penalty", "name": "Pen."}, {"fact": "us.ira_deduction", "name": "IRA"}]},
+    {"label": "18, Identify", "fact": "us.total_adjustments", "field": "18_identify", "format": "amounts", "blank_unless": "us.total_adjustments", "parts": [{"fact": "us.student_loan_deduction", "name": "Loan"}, {"fact": "us.early_withdrawal_penalty", "name": "Pen."}, {"fact": "us.ira_deduction", "name": "IRA"}, {"fact": "us.hsa_deduction", "name": "HSA"}], "longest": 30},
     {"label": "78, paper check", "fact": "facts.refund.account_kind", "field": "Line78_refund", "format": "check", "when": "paper_check", "box": "check", "blank_unless": "ny.refund", "optional": true},
     {"label": "Third-party designee, Yes", "fact": "facts.designee.allowed", "field": "3rd_party_box", "format": "check", "when": true, "box": "yes", "optional": true},
     {"label": "Third-party designee, No", "fact": "facts.designee.allowed", "field": "3rd_party_box", "format": "check", "when": false, "box": "no", "optional": true},

@@ -298,7 +298,7 @@ impl Placed {
                 None => return,
             }
         }
-        self.put(
+        self.put_detail(
             copy,
             &line.label,
             line,
@@ -352,7 +352,11 @@ impl Placed {
             // Such as a long name. It can't be made shorter, but there may be room beside the box.
             self.by_hand.push(ByHand {
                 label: label.to_owned(),
-                what: format!("`{text}`, because it is too long for us to fit"),
+                what: if line.format == Format::Amounts {
+                    format!("`{text}` is too long for the box. List them on a separate sheet with your name and Social Security number, and send it with this form")
+                } else {
+                    format!("`{text}`, because it is too long for us to fit")
+                },
                 if_records_over: None,
             });
             return;
@@ -386,7 +390,8 @@ impl Placed {
     /// One record for each item, and more for an item whose rows go on. The first is the one with
     /// this number. Says how many are taken after that.
     fn records(&mut self, filer: &Filer, records: &Records, mut next: usize) -> usize {
-        let mut lists = filer.ruleset.lists().iter().map(|list| list.scope);
+        let lists = filer.ruleset.lists().iter().map(|list| list.scope);
+        let mut lists = lists.chain([Scope::Person]);
         let scope = lists.find(|scope| list_name(*scope) == Some(records.list.as_str()));
         let Some(scope) = scope.filter(|_| records.per_copy > 0) else {
             self.problem("records", format!("there is no list `{}`", records.list));
@@ -461,6 +466,11 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
+            if let Some(other) = &line.blank_unless
+                && (self.about(filer, other, item.clone())).is_none_or(|other| is_zero(&other))
+            {
+                continue;
+            }
             let owner = if line.whose {
                 filer.evaluation.above(item, Scope::Person).ok().flatten()
             } else {

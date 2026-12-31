@@ -85,6 +85,27 @@
     "source": "Instructions for Form 1040 (2023), IRA Deduction Worksheet, line 7",
     "value": 200
   },
+  "hsa_limit_for_one_person": {
+    "source": "Instructions for Form 8889 (2023), line 3",
+    "value": 3850
+  },
+  "hsa_limit_for_family": {
+    "source": "Instructions for Form 8889 (2023), line 3",
+    "value": 7750
+  },
+  "hsa_more_at_55": {
+    "source": "Instructions for Form 8889 (2023), Figuring Your HSA Deduction, Note",
+    "value": 1000
+  },
+  "born_before_year_for_55": {
+    "source": "Instructions for Form 8889 (2023), Figuring Your HSA Deduction, Note",
+    "note": "Age 55 or older at the end of 2023. The instructions do not say what a birthday on January 1 of this year means.",
+    "value": 1969
+  },
+  "hsa_even_share": {
+    "source": "Instructions for Form 8889 (2023), line 6",
+    "value": "0.5"
+  },
   "born_before_for_65": {
     "source": "Instructions for Form 1040 (2023), line 12, Standard Deduction Chart",
     "note": "A birthday on January 1 of this year still counts.",

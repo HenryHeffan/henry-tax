@@ -1,0 +1,346 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-found-hsa-only-on-w2",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form 8889 and its instructions (Who Must File; line 9); 2023 Form 1040 and its instructions (Schedule 1, line 13); 2023 Form W-2, box 12, code W; 2023 Form IT-201 instructions",
+  "worked_by": "case-writer-hsa",
+  "note": "One person who says that no money went into or out of a health savings account, although their W-2 has 1,200 with code W in box 12, which means that their employer put money into one. Form 8889 is needed, so the return stops.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1991-08-22",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "56300.00",
+          "federal_withheld": "5100.00",
+          "social_security_wages": "56300.00",
+          "social_security_withheld": "3490.60",
+          "medicare_wages": "56300.00",
+          "medicare_withheld": "816.35",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "W",
+                "amount": "1200.00"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "56300.00",
+                "withheld": "2500.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "56300",
+      "working": "Form 1040 line 1a, W-2 box 1: 56,300.00"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.unemployment",
+      "value": "0",
+      "working": "Schedule 1 line 7, Form 1099-G box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.income_without_benefits",
+      "value": "56300",
+      "working": "Form 1040 line 9 without line 6b: 56,300 (line 1z) + 0 (line 2b) + 0 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.early_withdrawal_penalty",
+      "value": "0",
+      "working": "Schedule 1 line 18, Form 1099-INT box 2: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "56300",
+      "working": "Form 1040 line 9: 56,300 + 0 (line 6b)"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2023), standard deduction: born 1991-08-22, which is not before January 2, 1959"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "5100",
+      "working": "Form 1040 line 25a, W-2 box 2: 5,100.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, box 4 of Forms 1099-G and 1099-INT: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "2500",
+      "working": "IT-201 line 72, W-2 box 17 and Form 1099-G box 11: 2,500.00"
+    },
+    {
+      "fact": "us.found.unusual_unemployment",
+      "value": false,
+      "working": "No unemployment compensation"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "W-2 box 12 has only code W, employer money for an HSA. Form 8889 has a line for it, so the code itself can be handled"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Nothing in W-2 box 14"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): the most for each person is 9,932.40, and no one is over it"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "No New York City home (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "us.found.limited_student_loan",
+      "value": false,
+      "working": "No student loan interest"
+    },
+    {
+      "fact": "us.person.employer_hsa",
+      "of": "person/p1",
+      "value": "1200",
+      "working": "Form 8889 (2023) line 9, W-2 box 12, code W: 1,200.00"
+    },
+    {
+      "fact": "us.found.unmentioned_hsa",
+      "value": true,
+      "working": "Form 8889 instructions (2023), Who Must File and line 9: code W in W-2 box 12 means that the employer put 1,200.00 into an HSA, but they said that no money went into or out of one"
+    },
+    {
+      "fact": "us.unhandled.unmentioned_hsa",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.unmentioned_hsa"
+        }
+      ],
+      "working": "Form 8889 instructions (2023), Who Must File and line 9: code W in W-2 box 12 means that the employer put 1,200.00 into an HSA, but they said that no money went into or out of one. Form 8889 is needed and can't be filled in without the other answers. The return stops"
+    },
+    {
+      "fact": "us.total_tax",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.unmentioned_hsa"
+        }
+      ],
+      "working": "Form 8889 instructions (2023), Who Must File and line 9: code W in W-2 box 12 means that the employer put 1,200.00 into an HSA, but they said that no money went into or out of one. Form 8889 is needed and can't be filled in without the other answers. The return stops"
+    },
+    {
+      "fact": "us.refund",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.unmentioned_hsa"
+        }
+      ],
+      "working": "Form 8889 instructions (2023), Who Must File and line 9: code W in W-2 box 12 means that the employer put 1,200.00 into an HSA, but they said that no money went into or out of one. Form 8889 is needed and can't be filled in without the other answers. The return stops"
+    },
+    {
+      "fact": "us.amount_owed",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.unmentioned_hsa"
+        }
+      ],
+      "working": "Form 8889 instructions (2023), Who Must File and line 9: code W in W-2 box 12 means that the employer put 1,200.00 into an HSA, but they said that no money went into or out of one. Form 8889 is needed and can't be filled in without the other answers. The return stops"
+    }
+  ]
+}

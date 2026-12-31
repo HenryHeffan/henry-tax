@@ -39,7 +39,7 @@ unsupported! {
     applies_if = facts::HasAdjustments,
     otherwise = Money::ZERO,
     effect = MayOverpay,
-    reason = "The only adjustments to income we can work out so far are IRA contributions, student loan interest and the penalty for taking savings out early.",
+    reason = "The only adjustments to income we can work out so far are IRA and HSA contributions, student loan interest and the penalty for taking savings out early.",
 }
 
 unsupported! {
@@ -305,6 +305,33 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualHsa,
+    years = 2023..,
+    applies_if = found::UnusualHsa,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can only handle a health savings account (HSA) if you had the same high-deductible plan all year and spent everything you took out on medical care. We also can't handle money moved from an IRA, an Archer MSA, anything put back or left over from another year, an inherited HSA, or someone born on January 1 who might just have turned 55.",
+}
+
+unsupported! {
+    fact = unhandled::ExcessHsa,
+    years = 2023..,
+    applies_if = found::ExcessHsa,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "More went into a health savings account than the yearly limit, counting what went in through your job. The extra can be taxed, unless you take it out in time. We can't handle that yet.",
+}
+
+unsupported! {
+    fact = unhandled::UnmentionedHsa,
+    years = 2023..,
+    applies_if = found::UnmentionedHsa,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Code W in box 12 of a W-2 means that money went into a health savings account (HSA) through your job. Tick the question about HSAs, so that we can fill in Form 8889.",
+}
+
+unsupported! {
     fact = unhandled::UnusualIra,
     years = 2023..,
     applies_if = found::UnusualIra,
@@ -446,6 +473,9 @@ pub const RULES: &[Rule] = &[
     SPECIAL_DIVIDENDS,
     BRIEFLY_HELD_DIVIDENDS,
     SPECIAL_RETIREMENT,
+    UNUSUAL_HSA,
+    EXCESS_HSA,
+    UNMENTIONED_HSA,
     UNUSUAL_IRA,
     EXCESS_IRA,
     NONDEDUCTIBLE_IRA_AND_PAYMENT,

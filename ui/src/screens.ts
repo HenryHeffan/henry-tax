@@ -129,6 +129,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.has_unusual_benefits",
       "facts.has_adjustments",
       "facts.put_money_in_ira",
+      "facts.had_hsa",
       "facts.had_tips",
       "facts.had_overtime",
       "facts.paid_car_loan_interest",
@@ -155,6 +156,19 @@ export const SCREENS: readonly Screen[] = [
     intro: "This can come off your income. We work out how much from your income and from box 13 of your W-2, which shows whether you have a retirement plan at work. Your IRA’s own statement (Form 5498) shows what you put in.",
     onlyIf: "facts.put_money_in_ira",
     facts: ["facts.person.ira_contributions", "facts.person.roth_ira_contributions"],
+  },
+  {
+    id: "hsa",
+    title: "Your health savings account",
+    intro: "Money that you put in yourself can come off your income. What went in through your job already has. Your HSA’s own statements (Forms 5498-SA and 1099-SA) show what went in and out.",
+    onlyIf: "facts.had_hsa",
+    facts: [
+      "facts.person.hsa_contributions",
+      "facts.person.hsa_coverage",
+      "facts.person.hsa_withdrawals",
+      "facts.person.hsa_only_for_medical",
+      "facts.person.has_unusual_hsa",
+    ],
   },
   {
     id: "tips",
@@ -516,7 +530,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.dependent.relationship" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
+  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.person.hsa_coverage" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.dependent.relationship" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -575,11 +589,16 @@ const CODES: Pick<
     Several: "More than one of these kinds, or more than two companies",
     NotAllYear: "I didn’t have insurance that meets the standard for the whole year",
   },
+  "facts.person.hsa_coverage": {
+    JustMe: "A plan for only me, and my spouse had no family plan, for all 12 months",
+    Family: "A family plan, mine or my spouse’s, for all 12 months",
+    Other: "None, not for all 12 months, or it changed from one kind to the other",
+  },
   "facts.deductions.kind": {
     PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",
     GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
-    Medical: "Medical or dental costs that you paid yourself for you, your spouse if you file jointly, or your dependents, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
+    Medical: "Medical or dental costs that you paid yourself for you, your spouse if you file jointly, or your dependents, including Medicare premiums taken from Social Security. Leave out anything paid from an HSA or FSA, insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
     StateTaxPaidDirectly: "State or city income tax that you paid yourself during the year, whichever year it was for: with a return, when you asked for more time to file, as estimated tax, or with a refund that you applied. Don’t take off any state refund. Leave out penalties and interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:

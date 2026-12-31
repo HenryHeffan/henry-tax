@@ -38,7 +38,7 @@ pub struct FormMap {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Records {
-    /// The list, such as `w2s`.
+    /// The list, such as `w2s`, or `people` for everyone on the return.
     pub list: String,
     /// Only when the answer to this question about the return is yes. Otherwise nobody has been asked
     /// about the list.
@@ -241,6 +241,7 @@ pub fn list_name(scope: Scope) -> Option<&'static str> {
     match scope {
         Scope::Item(key) => Some(key.as_str()),
         Scope::Dependent => Some("dependents"),
+        Scope::Person => Some("people"),
         _ => None,
     }
 }

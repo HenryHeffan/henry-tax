@@ -388,5 +388,20 @@
     "path": "ma/2025/sch62wh",
     "source": "https://www.mass.gov/doc/2025-schedule-62-wh-massachusetts-personal-income-tax-withholding/download",
     "sha256": "b360c79c4d56d047166d7c3d9ee864837787b1fea579bd1c86e291d1e99b1cff"
+  },
+  {
+    "path": "us/2023/f8889",
+    "source": "https://www.irs.gov/pub/irs-prior/f8889--2023.pdf",
+    "sha256": "1185040e24ac4044baa1638f0978e8402ae56f77ec33301300a8722796ab6808"
+  },
+  {
+    "path": "us/2024/f8889",
+    "source": "https://www.irs.gov/pub/irs-prior/f8889--2024.pdf",
+    "sha256": "a93c1f651b267df7d2935adab13341b1d7e1eade9bcb14acee0b32dd93464e14"
+  },
+  {
+    "path": "us/2025/f8889",
+    "source": "https://www.irs.gov/pub/irs-prior/f8889--2025.pdf",
+    "sha256": "15ed4587f75bec57b0b343dfd001b4016f09698af970afee633ca1a364d5f49f"
   }
 ]

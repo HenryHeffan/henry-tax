@@ -36,6 +36,7 @@
         "had_late_number": false,
         "lost_child_credits": false,
         "put_money_in_ira": false,
+        "had_hsa": false,
         "had_tips": false,
         "had_overtime": false,
         "paid_car_loan_interest": false

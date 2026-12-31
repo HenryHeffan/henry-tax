@@ -9,7 +9,7 @@ use super::numbers::{
 };
 use super::unhandled::{ExcessIra, UnusualIra};
 use super::{
-    Adjustments, Benefits, EarlyWithdrawalPenalty, IraDeduction, IraDeductionIncome,
+    Adjustments, Benefits, EarlyWithdrawalPenalty, HsaDeduction, IraDeduction, IraDeductionIncome,
     PeopleWithWorkPlan, TotalIncome, TotalWages, found, person,
 };
 use crate::engine::{
@@ -186,9 +186,10 @@ fn ira_deduction_income(
     income: In<TotalIncome>,
     adjustments: In<Adjustments>,
     penalty: In<EarlyWithdrawalPenalty>,
+    hsa: In<HsaDeduction>,
 ) -> Eval<Money> {
-    let (income, adjustments, penalty) = read_all!(income, adjustments, penalty)?;
-    Ok(income - adjustments - penalty)
+    let (income, adjustments, penalty, hsa) = read_all!(income, adjustments, penalty, hsa)?;
+    Ok(income - adjustments - penalty - hsa)
 }
 
 // Without a plan for either of them, income doesn't matter.

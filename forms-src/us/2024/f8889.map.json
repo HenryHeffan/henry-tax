@@ -1,0 +1,31 @@
+{
+  "title": "Form 8889",
+  "needed_if": "us.needs.form_8889",
+  "lines": [
+    {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_1[0]", "format": "names", "optional": true, "each_copy": true}
+  ],
+  "records": [{
+    "list": "people",
+    "having": {"amount": "us.person.has_hsa"},
+    "per_copy": 1,
+    "lines": [
+      {"label": "Social security number of HSA beneficiary", "fact": "facts.identity.social_security_number", "field": ["topmostSubform[0].Page1[0].f1_2[0]"], "format": "ssn", "optional": true},
+      {"label": "1, Self-only", "fact": "us.person.self_only_hsa", "field": ["topmostSubform[0].Page1[0].c1_1[0]"], "format": "check", "when": true, "box": "1"},
+      {"label": "1, Family", "fact": "us.person.family_hsa", "field": ["topmostSubform[0].Page1[0].c1_1[1]"], "format": "check", "when": true, "box": "2"},
+      {"label": "2", "fact": "us.person.hsa_contributions", "field": ["topmostSubform[0].Page1[0].f1_3[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "3", "fact": "us.person.hsa_limit_for_coverage", "field": ["topmostSubform[0].Page1[0].f1_4[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "5", "fact": "us.person.hsa_limit_for_coverage", "field": ["topmostSubform[0].Page1[0].f1_6[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "6", "fact": "us.person.hsa_share", "field": ["topmostSubform[0].Page1[0].f1_7[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "7", "fact": "us.person.hsa_more_on_line_7", "field": ["topmostSubform[0].Page1[0].f1_8[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "8", "fact": "us.person.hsa_limit", "field": ["topmostSubform[0].Page1[0].f1_9[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "9", "fact": "us.person.employer_hsa", "field": ["topmostSubform[0].Page1[0].f1_10[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "11", "fact": "us.person.employer_hsa", "field": ["topmostSubform[0].Page1[0].f1_12[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "12", "fact": "us.person.hsa_limit_left", "field": ["topmostSubform[0].Page1[0].f1_13[0]"], "format": "dollars", "blank_unless": "us.person.hsa_put_in"},
+      {"label": "13", "fact": "us.person.hsa_deduction", "field": ["topmostSubform[0].Page1[0].f1_14[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "14a", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_15[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "14c", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_17[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "15", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_18[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "16", "fact": "us.person.hsa_withdrawals", "field": ["topmostSubform[0].Page1[0].f1_19[0]"], "format": "text", "says": "0", "blank_unless": "us.person.hsa_withdrawals"}
+    ]
+  }]
+}

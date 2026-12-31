@@ -26,6 +26,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::HadDigitalAssets>(false)
         .set::<facts::HasAdjustments>(false)
         .set::<facts::PutMoneyInIra>(false)
+        .set::<facts::HadHsa>(false)
         .set::<facts::HadTips>(false)
         .set::<facts::HadOvertime>(false)
         .set::<facts::PaidCarLoanInterest>(false)
@@ -868,9 +869,14 @@ fn w2_boxes_that_stop_the_return() {
 
     let name = "unhandled.special_w2_code";
     use W2Code::{A, B, C, D, DD, FF, GG, H, HH, II, J, K, L, M, N, P, Q, R, T, V, W, Y, Z};
-    for code in [A, B, FF, H, K, M, N, Q, R, T, W, Z] {
+    for code in [A, B, FF, H, K, M, N, Q, R, T, Z] {
         stops(|s| with_code(s, "c1", code, dollar), name);
     }
+    // It is fine once they say that they have a health savings account.
+    stops(
+        |s| with_code(s, "c1", W, dollar),
+        "unhandled.unmentioned_hsa",
+    );
     let waiver = with_code(worker(2025), "c1", II, dollar);
     assert_eq!(waiver.blocked::<Refund>(), [gap(name)]);
     for code in [C, D, DD, GG, HH, J, L, P, V, Y] {
