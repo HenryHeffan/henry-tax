@@ -587,18 +587,30 @@ fn write_text(
     value: &str,
     apart: Option<i64>,
 ) -> Result<(), String> {
+    const MULTILINE: i64 = 1 << 12;
     const COMB: i64 = 1 << 24;
 
     if name_of(&field.entries, b"FT").as_deref() != Some("Tx") {
         return Err("isn't a text field".into());
     }
-    let bytes = to_latin_1(value)?;
+    let flags = field.whole(b"Ff").unwrap_or(0);
+    // A second line only goes in a field that is made for several.
+    let (upper, lower) = match value.split_once('\n') {
+        Some((upper, lower)) if flags & MULTILINE != 0 => {
+            (to_latin_1(upper)?, Some(to_latin_1(lower)?))
+        }
+        _ => (to_latin_1(value)?, None),
+    };
+    let bytes = match &lower {
+        Some(lower) => [upper.as_slice(), lower].join(&b'\n'),
+        None => upper.clone(),
+    };
     let max_length = field.whole(b"MaxLen");
     let length = i64::try_from(bytes.len()).map_err(text)?;
     if max_length.is_some_and(|max| length > max) {
         return Err(format!("`{value}` is too long"));
     }
-    let comb = field.whole(b"Ff").unwrap_or(0) & COMB != 0;
+    let comb = flags & COMB != 0;
     let cells = match apart {
         Some(apart) => Some((Some(apart), 1)),
         None => max_length
@@ -608,7 +620,18 @@ fn write_text(
     let style = Style::of(document, field)?;
     for widget in &field.widgets {
         let (width, height) = size(document, *widget)?;
-        let content = style.draw(&bytes, width, height, cells)?;
+        let content = match &lower {
+            None => style.draw(&bytes, width, height, cells)?,
+            // Each has half of the field.
+            Some(lower) => {
+                let half = height / 2;
+                let mut content = format!("q 1 0 0 1 0 {half} cm\n").into_bytes();
+                content.extend(style.draw(&upper, width, half, None)?);
+                content.extend(b" Q\n");
+                content.extend(style.draw(lower, width, half, None)?);
+                content
+            }
+        };
         let font = Dictionary::from_iter([("F", style.font.clone())]);
         let look = Dictionary::from_iter([
             ("Type", Object::from("XObject")),

@@ -51,6 +51,14 @@ test("a file without encryption leaves out who it is about", async () => {
   expect(text).toContain('"blind": false');
 });
 
+test("no name, address or number of a person is left in a file without encryption", async () => {
+  const description = await engine.describe(2025);
+  const identifies = /\.(first_name|last_name|middle_initial|social_security_number|street|account_number|vin)$/;
+  // An employer's name and address identify a business.
+  const open = description.facts.map(({ fact }) => fact).filter((fact) => identifies.test(fact) && !PRIVATE.has(fact));
+  expect(open).toEqual([]);
+});
+
 // Every version must open the files of earlier ones, so this file must never be made again.
 test("the first kind of encrypted file still opens", async () => {
   const text = readFileSync("src/copies-version-1.example.json", "utf8");

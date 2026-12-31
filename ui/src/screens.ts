@@ -314,6 +314,13 @@ export const PRIVATE: ReadonlySet<string> = new Set([
   ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []).filter((fact) => fact !== ALSO_A_DETAIL),
   "facts.retirement_forms.account_number",
   "facts.car_loans.vin",
+  // Dependents' details and who looked after them are asked on their own screens, not with the other details.
+  "facts.dependent.first_name",
+  "facts.dependent.last_name",
+  "facts.dependent.social_security_number",
+  "facts.care_providers.name",
+  "facts.care_providers.street",
+  "facts.care_providers.city",
   "facts.care_providers.number",
   "facts.massachusetts_person.subscriber_number",
   "facts.massachusetts_person.second_subscriber_number",
