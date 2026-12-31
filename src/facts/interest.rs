@@ -49,11 +49,11 @@ list! {
         /// Bond premium on tax-exempt bonds.
         #[paper("13")]
         tax_exempt_bond_premium: Money,
-        /// State tax withheld.
+        /// State tax withheld, for every state on the form.
         #[paper("17")]
         state_withheld: Money,
         /// The state that it was withheld for. Only matters if there is some.
-        #[ask("Which state was this tax withheld for, in box 15?", "If the form shows two states, enter this one’s amount here. Then add another form from the same payer with only the other state’s tax.")]
+        #[ask("Which state was this tax withheld for, in box 15?", "If the form shows two states, choose the one that isn’t Massachusetts. We can’t finish a Massachusetts return with another state’s tax yet.")]
         withheld_state: State,
         /// The payer’s federal identification number. Only Massachusetts needs it, if tax was withheld.
         #[ask("What is the payer’s TIN, on the left of the form?")]
