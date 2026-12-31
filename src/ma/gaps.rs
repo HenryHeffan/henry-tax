@@ -5,6 +5,15 @@ use crate::engine::{Rule, unsupported};
 use crate::facts;
 
 unsupported! {
+    fact = unhandled::Dependents,
+    years = 2023..,
+    applies_if = facts::HasDependents,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't handle dependents on a Massachusetts return yet.",
+}
+
+unsupported! {
     fact = unhandled::NotResidentAllYear,
     years = 2023..,
     applies_if = found::NotResidentAllYear,
@@ -168,6 +177,7 @@ unsupported! {
 }
 
 pub const RULES: &[Rule] = &[
+    DEPENDENTS,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
     UNCLEAR_WAGES,

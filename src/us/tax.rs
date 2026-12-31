@@ -7,13 +7,14 @@ use super::numbers::{
     TaxTableLimit,
 };
 use super::unhandled::{
-    ChildWithInvestmentIncome, Dependents, ForeignTax, ItemizingMightHelp, MarketplaceInsurance,
-    OtherStatus, VehicleCreditRepayment,
+    ChildWithInvestmentIncome, ChildrenWithLowIncome, ForeignTax, ItemizingMightHelp,
+    MarketplaceInsurance, OtherStatus, SingleWithChildren, VehicleCreditRepayment,
 };
 use super::{
-    AdditionalMedicareTax, AlternativeMinimumTax, EarlyWithdrawalTax, ForeignTaxCredit, IncomeTax,
-    LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits, OtherTaxes, TaxAfterCredits,
-    TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
+    AdditionalMedicareTax, AlternativeMinimumTax, ChildCredits, EarlyWithdrawalTax,
+    ForeignTaxCredit, IncomeTax, LowerRateIncome, NetInvestmentIncomeTax, NonrefundableCredits,
+    OtherTaxes, TaxAfterCredits, TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits,
+    TotalOtherTaxes, TotalTax,
 };
 use crate::engine::{
     Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, read_all,
@@ -143,10 +144,13 @@ fn tax_before_credits(
 fn total_nonrefundable_credits(
     foreign: In<ForeignTaxCredit>,
     credits: In<NonrefundableCredits>,
-    dependents: In<Dependents>,
+    children: In<ChildCredits>,
+    single: In<SingleWithChildren>,
+    low_income: In<ChildrenWithLowIncome>,
 ) -> Eval<Money> {
-    let (foreign, credits, _) = read_all!(foreign, credits, dependents)?;
-    Ok(foreign + credits)
+    let (foreign, credits, children, _, _) =
+        read_all!(foreign, credits, children, single, low_income)?;
+    Ok(foreign + credits + children)
 }
 
 #[rule(

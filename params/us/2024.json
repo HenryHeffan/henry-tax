@@ -92,6 +92,63 @@
     "head_of_household": 10330,
     "surviving_spouse": 10330
   },
+  "earned_income_credit_limit_with_children": {
+    "source": "Instructions for Form 1040 (2024), line 27, Step 1, question 1",
+    "note": "The limit for three children or more, which is the highest.",
+    "single": 59899,
+    "married_joint": 66819,
+    "married_separate": 59899,
+    "head_of_household": 59899,
+    "surviving_spouse": 59899
+  },
+  "first_birth_year_under_17": {
+    "source": "Instructions for Form 1040 (2024), Who Qualifies as Your Dependent, Step 3, question 3",
+    "value": 2008
+  },
+  "first_birth_year_under_19": {
+    "source": "Instructions for Form 1040 (2024), Who Qualifies as Your Dependent, Step 1",
+    "value": 2006
+  },
+  "first_birth_year_under_24": {
+    "source": "Instructions for Form 1040 (2024), Who Qualifies as Your Dependent, Step 1",
+    "value": 2001
+  },
+  "last_birth_year": {
+    "source": "Instructions for Form 1040 (2024), Who Qualifies as Your Dependent, Step 1",
+    "value": 2024
+  },
+  "child_tax_credit": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 5",
+    "value": 2000
+  },
+  "credit_for_other_dependents": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 7",
+    "value": 500
+  },
+  "child_credits_phase_out_start": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 9",
+    "single": 200000,
+    "married_joint": 400000,
+    "married_separate": 200000,
+    "head_of_household": 200000,
+    "surviving_spouse": 200000
+  },
+  "child_credits_phase_out_rate": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 11",
+    "value": "0.05"
+  },
+  "refundable_child_tax_credit": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 16b",
+    "value": 1700
+  },
+  "refundable_child_tax_credit_income_floor": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 19",
+    "value": 2500
+  },
+  "refundable_child_tax_credit_rate": {
+    "source": "Schedule 8812 (Form 1040) (2024), line 20",
+    "value": "0.15"
+  },
   "earned_income_credit_investment_limit": {
     "source": "Instructions for Form 1040 (2024), line 27, Step 2, question 2",
     "value": 11600

@@ -92,10 +92,37 @@ unsupported! {
 unsupported! {
     fact = unhandled::Dependents,
     years = 2023..,
-    applies_if = facts::HasDependents,
+    applies_if = found::UnusualDependent,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't handle dependents yet.",
+    effect = Unclear,
+    reason = "We only handle your own children who lived with you all year, and who are under 19, students under 24, or disabled.",
+}
+
+unsupported! {
+    fact = unhandled::SingleWithChildren,
+    years = 2023..,
+    applies_if = found::SingleWithChildren,
+    otherwise = false,
+    effect = Unclear,
+    reason = "You may be a head of household, which lowers your tax. We can't handle that yet.",
+}
+
+unsupported! {
+    fact = unhandled::ChildrenWithLowIncome,
+    years = 2023..,
+    applies_if = found::ChildrenWithLowIncome,
+    otherwise = false,
+    effect = Unclear,
+    reason = "You may get the earned income credit for your children, and we can't work that out yet.",
+}
+
+unsupported! {
+    fact = unhandled::ChildCredits,
+    years = 2023..,
+    applies_if = found::ChildCreditsRefused,
+    otherwise = false,
+    effect = Unclear,
+    reason = "The IRS refused a credit for a child before, so you may need Form 8862 or have to wait before you claim one again.",
 }
 
 unsupported! {
@@ -379,6 +406,9 @@ pub const RULES: &[Rule] = &[
     REFUNDABLE_CREDITS,
     OTHER_STATUS,
     DEPENDENTS,
+    SINGLE_WITH_CHILDREN,
+    CHILDREN_WITH_LOW_INCOME,
+    CHILD_CREDITS,
     CLAIMED_BY_SOMEONE,
     SOMEONE_DIED,
     NONRESIDENT,

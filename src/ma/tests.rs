@@ -740,16 +740,15 @@ fn federal_gaps_that_matter_here() {
             .blocked::<Refund>();
         assert!(blocked.contains(&"unsupported us.unhandled.other_status of return/r1".into()));
     }
-    for (scenario, name) in [
-        (
-            commuter(2025).set::<facts::HasDependents>(true),
-            "dependents",
-        ),
-        (
-            commuter(2025).set::<facts::SomeoneDied>(true),
-            "someone_died",
-        ),
-    ] {
+    let blocked = commuter(2025)
+        .set::<facts::HasDependents>(true)
+        .blocked::<Refund>();
+    let gap = "unsupported ma.unhandled.dependents of return/r1".to_owned();
+    assert!(blocked.contains(&gap), "{blocked:?}");
+    for (scenario, name) in [(
+        commuter(2025).set::<facts::SomeoneDied>(true),
+        "someone_died",
+    )] {
         let blocked = scenario.blocked::<Refund>();
         let gap = format!("unsupported us.unhandled.{name} of return/r1");
         assert!(blocked.contains(&gap), "{blocked:?}");

@@ -5,6 +5,7 @@ use super::numbers::{
     PersonalExemptionSingle, RentDeductionLimit, RentShare, RetirementContributionLimit,
     SeniorExemption as SeniorAmount,
 };
+use super::unhandled::Dependents;
 use super::unhandled::{GaveOtherThings, OtherDeductions as Unhandled, UnclearAge};
 use super::{
     BlindExemption, BlindPeople, CharitableGifts, ExemptionsOnGains, ExemptionsOnInterest, Income,
@@ -19,7 +20,7 @@ use crate::facts::person::{BirthDate, Blind};
 use crate::facts::w2s::{self, other};
 use crate::facts::{Box14Kind, FilingStatus, W2s, massachusetts};
 use crate::us;
-use crate::us::unhandled::{Dependents, LargeGifts, OtherStatus, SomeoneDied};
+use crate::us::unhandled::{LargeGifts, OtherStatus, SomeoneDied};
 
 fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)

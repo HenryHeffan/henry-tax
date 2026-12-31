@@ -383,10 +383,6 @@ fn stops(change: impl Fn(Scenario) -> Scenario, name: &str) {
 
 #[test]
 fn answers_that_stop_the_return() {
-    stops(
-        |s| s.set::<facts::HasDependents>(true),
-        "unhandled.dependents",
-    );
     stops(|s| s.set::<facts::HasOtherIncome>(true), "other_income");
     stops(
         |s| s.set::<facts::HadDigitalAssets>(true),

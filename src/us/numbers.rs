@@ -39,6 +39,30 @@ params! {
         earned_income_credit_phase_out_start: Money by FilingStatus,
         /// With more investment income than this, there is no such credit.
         earned_income_credit_investment_limit: Money,
+        /// AGI must be under this to get the earned income credit with three children.
+        earned_income_credit_limit_with_children: Money by FilingStatus,
+        /// Children born in this year or later are under 17.
+        first_birth_year_under_17: u32,
+        /// Children born in this year or later are under 19.
+        first_birth_year_under_19: u32,
+        /// Children born in this year or later are under 24.
+        first_birth_year_under_24: u32,
+        /// Nobody born later can be on the return.
+        last_birth_year: u32,
+        /// The child tax credit for each child.
+        child_tax_credit: Money,
+        /// The credit for each other dependent.
+        credit_for_other_dependents: Money,
+        /// Both credits start falling when AGI is over this.
+        child_credits_phase_out_start: Money by FilingStatus,
+        /// How fast they fall, for each $1,000 or part of it.
+        child_credits_phase_out_rate: Rate,
+        /// The most of the child tax credit that can be refunded for each child.
+        refundable_child_tax_credit: Money,
+        /// Only wages over this count toward the refund.
+        refundable_child_tax_credit_income_floor: Money,
+        /// The share of those wages that can be refunded.
+        refundable_child_tax_credit_rate: Rate,
         /// The most Social Security tax that anyone owes on wages.
         social_security_tax_limit: Money,
         /// The most that someone under 50 can put into most retirement plans at work.

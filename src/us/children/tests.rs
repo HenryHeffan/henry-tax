@@ -1,0 +1,263 @@
+use super::*;
+use crate::engine::Date;
+use crate::facts::{dependent as child, dependents};
+use crate::scenario::Scenario;
+use crate::us::tests::{filer, married, with_w2};
+use crate::us::{Refund, TaxAfterCredits};
+
+const YEARS: [u16; 3] = [2023, 2024, 2025];
+
+fn born(year: u16, month: u8, day: u8) -> Date {
+    Date::new(year, month, day).unwrap()
+}
+
+/// Adds the filer's own child, who lived with them all year.
+fn with_child(scenario: Scenario, name: &str, birth: Date) -> Scenario {
+    let about = &format!("dependent/{name}");
+    scenario
+        .add(about)
+        .set_on::<Relationship>(about, Relationship::Daughter)
+        .set_on::<child::BirthDate>(about, birth)
+        .set_on::<child::LivedWithYouAllYear>(about, true)
+        .set_on::<child::Special>(about, false)
+        .set_on::<child::SsnValidForWork>(about, true)
+}
+
+/// A couple with this much in wages, who said that they have dependents and listed them all.
+fn parents(year: u16, wages: i64) -> Scenario {
+    let couple = married(filer(year))
+        .set::<HasDependents>(true)
+        .set::<dependents::Complete>(true)
+        .set::<facts::LostChildCredits>(false);
+    with_w2(couple, "w1", Money::dollars(wages), Money::ZERO)
+}
+
+fn family(year: u16, wages: i64, children: u16) -> Scenario {
+    (0..children).fold(parents(year, wages), |scenario, n| {
+        with_child(scenario, &format!("d{n}"), born(year - 5, 3, 1))
+    })
+}
+
+fn stops(scenario: &Scenario, name: &str) {
+    let gap = format!("unsupported us.unhandled.{name} of return/r1");
+    assert_eq!(scenario.blocked::<Refund>(), [gap]);
+}
+
+#[test]
+fn each_child_lowers_the_tax() {
+    for (year, each) in [(2023, 2_000), (2024, 2_000), (2025, 2_200)] {
+        let two = family(year, 150_000, 2);
+        assert_eq!(two.eval::<ChildCredits>(), Ok(Money::dollars(2 * each)));
+        assert_eq!(two.eval::<RefundedChildTaxCredit>(), Ok(Money::ZERO));
+        let before = two.eval::<TaxBeforeCredits>().unwrap();
+        let after = before - Money::dollars(2 * each);
+        assert_eq!(two.eval::<TaxAfterCredits>(), Ok(after));
+        assert_eq!(two.blocked::<Refund>(), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn birthdays_decide_which_credit() {
+    for year in YEARS {
+        let credits = |birth| {
+            let one = with_child(parents(year, 150_000), "d1", birth)
+                .set_on::<child::FullTimeStudent>("dependent/d1", true);
+            assert_eq!(one.blocked::<Refund>(), Vec::<String>::new());
+            (
+                one.eval::<ChildrenForTaxCredit>(),
+                one.eval::<OtherDependents>(),
+            )
+        };
+        assert_eq!(credits(born(year, 12, 31)), (Ok(1), Ok(0)));
+        assert_eq!(credits(born(year - 16, 1, 1)), (Ok(1), Ok(0)));
+        assert_eq!(credits(born(year - 17, 12, 31)), (Ok(0), Ok(1)));
+        assert_eq!(credits(born(year - 23, 1, 1)), (Ok(0), Ok(1)));
+    }
+}
+
+#[test]
+fn older_children_must_be_students_or_disabled() {
+    for year in YEARS {
+        let aged = |birth| with_child(parents(year, 150_000), "d1", birth);
+        let answered = |scenario: Scenario, student, disabled| {
+            scenario
+                .set_on::<child::FullTimeStudent>("dependent/d1", student)
+                .set_on::<child::Disabled>("dependent/d1", disabled)
+                .eval::<UnusualDependent>()
+        };
+        // Nobody asks about school or disability under 19.
+        let eighteen = aged(born(year - 18, 1, 1));
+        assert_eq!(eighteen.eval::<UnusualDependent>(), Ok(false));
+        let nineteen = || aged(born(year - 19, 12, 31));
+        assert_eq!(
+            nineteen().blocked::<UnusualDependent>(),
+            ["facts.dependent.full_time_student of dependent/d1"]
+        );
+        assert_eq!(answered(nineteen(), true, false), Ok(false));
+        assert_eq!(answered(nineteen(), false, false), Ok(true));
+        assert_eq!(answered(nineteen(), false, true), Ok(false));
+        let twenty_four = || aged(born(year - 24, 12, 31));
+        assert_eq!(answered(twenty_four(), true, false), Ok(true));
+        assert_eq!(answered(twenty_four(), true, true), Ok(false));
+        // A child born after the year ended isn't on this return.
+        let unborn = aged(born(year + 1, 1, 1));
+        assert_eq!(unborn.eval::<UnusualDependent>(), Ok(true));
+    }
+}
+
+#[test]
+fn what_stops_a_family() {
+    for year in YEARS {
+        let usual = || family(year, 150_000, 1);
+        let on = "dependent/d0";
+        for change in [
+            usual().set_on::<Relationship>(on, Relationship::Other),
+            usual().set_on::<child::LivedWithYouAllYear>(on, false),
+            usual().set_on::<child::Special>(on, true),
+        ] {
+            stops(&change, "dependents");
+        }
+        stops(
+            &usual().set::<facts::LostChildCredits>(true),
+            "child_credits",
+        );
+        let unanswered = with_child(
+            with_w2(
+                married(filer(year))
+                    .set::<HasDependents>(true)
+                    .set::<dependents::Complete>(true),
+                "w1",
+                Money::dollars(150_000),
+                Money::ZERO,
+            ),
+            "d1",
+            born(year - 5, 3, 1),
+        );
+        assert_eq!(
+            unanswered.blocked::<Refund>(),
+            ["facts.lost_child_credits of return/r1"]
+        );
+    }
+}
+
+#[test]
+fn a_single_parent_stops() {
+    let single = with_w2(filer(2025), "w1", Money::dollars(90_000), Money::ZERO)
+        .set::<HasDependents>(true)
+        .set::<dependents::Complete>(true)
+        .set::<facts::LostChildCredits>(false);
+    stops(
+        &with_child(single, "d1", born(2020, 1, 1)),
+        "single_with_children",
+    );
+}
+
+#[test]
+fn a_low_income_could_mean_another_credit() {
+    for (year, limit) in [(2023, 63_398), (2024, 66_819), (2025, 68_675)] {
+        let found = |wages| family(year, wages, 1).eval::<ChildrenWithLowIncome>();
+        assert_eq!(found(limit - 1), Ok(true));
+        assert_eq!(found(limit), Ok(false));
+        assert_eq!(found(limit + 1), Ok(false));
+    }
+}
+
+#[test]
+fn a_high_income_lowers_both_credits() {
+    for year in YEARS {
+        let lost = |agi| {
+            family(year, 100_000, 1)
+                .set::<Agi>(Money::dollars(agi))
+                .eval::<ChildCreditsReduction>()
+        };
+        assert_eq!(lost(399_999), Ok(Money::ZERO));
+        assert_eq!(lost(400_000), Ok(Money::ZERO));
+        // The form's own examples: $425 counts as $1,000, and $1,025 as $2,000.
+        assert_eq!(lost(400_001), Ok(Money::dollars(50)));
+        assert_eq!(lost(400_425), Ok(Money::dollars(50)));
+        assert_eq!(lost(401_000), Ok(Money::dollars(50)));
+        assert_eq!(lost(401_025), Ok(Money::dollars(100)));
+    }
+}
+
+#[test]
+fn numbers_that_are_not_valid_for_work() {
+    for year in YEARS {
+        let child_without =
+            family(year, 150_000, 1).set_on::<child::SsnValidForWork>("dependent/d0", false);
+        assert_eq!(
+            child_without.eval::<ChildCredits>(),
+            Ok(Money::dollars(500))
+        );
+
+        let one_parent =
+            family(year, 150_000, 1).set_on::<person::SsnValidForWork>("person/p1", false);
+        assert_eq!(one_parent.eval::<ChildrenForTaxCredit>(), Ok(1));
+        let neither = one_parent.set_on::<person::SsnValidForWork>("person/p2", false);
+        let expected = u32::from(year < 2025);
+        assert_eq!(neither.eval::<ChildrenForTaxCredit>(), Ok(expected));
+        assert_eq!(neither.eval::<OtherDependents>(), Ok(1 - expected));
+    }
+}
+
+/// What is refunded to a family that owes `tax` before credits.
+fn refunded(year: u16, wages: i64, children: u16, tax: i64) -> Scenario {
+    family(year, wages, children)
+        .set::<Agi>(Money::dollars(100_000))
+        .set::<TaxBeforeCredits>(Money::dollars(tax))
+}
+
+#[test]
+fn the_part_that_is_refunded() {
+    for (year, most) in [(2023, 1_600), (2024, 1_700), (2025, 1_700)] {
+        let back = |wages, children, tax| {
+            refunded(year, wages, children, tax).eval::<RefundedChildTaxCredit>()
+        };
+        assert_eq!(back(80_000, 1, 0), Ok(Money::dollars(most)));
+        // With only $100 left over, that is all there is.
+        let full = if year == 2025 { 2_200 } else { 2_000 };
+        assert_eq!(back(80_000, 1, full - 100), Ok(Money::dollars(100)));
+        assert_eq!(back(80_000, 1, full), Ok(Money::ZERO));
+        // 15% of the wages over $2,500.
+        assert_eq!(back(2_500, 1, 0), Ok(Money::ZERO));
+        assert_eq!(back(2_510, 1, 0), Ok(Money::dollars(2)));
+        assert_eq!(back(5_000, 2, 0), Ok(Money::dollars(375)));
+    }
+}
+
+#[test]
+fn three_children_can_count_payroll_tax() {
+    let with_tax = |children| {
+        refunded(2025, 10_000, children, 0)
+            .set_on::<w2s::SocialSecurityWithheld>("w2s/w1", Money::cents(2_000_40))
+            .set_on::<w2s::MedicareWithheld>("w2s/w1", Money::cents(300_20))
+    };
+    // 15% of $7,500 is $1,125, and $2,300.60 rounds to $2,301.
+    assert_eq!(
+        with_tax(2).eval::<RefundedChildTaxCredit>(),
+        Ok(Money::dollars(1_125))
+    );
+    assert_eq!(
+        with_tax(3).eval::<RefundedChildTaxCredit>(),
+        Ok(Money::dollars(2_301))
+    );
+    let less = with_tax(3).set::<EarnedIncomeCredit>(Money::dollars(301));
+    assert_eq!(
+        less.eval::<RefundedChildTaxCredit>(),
+        Ok(Money::dollars(2_000))
+    );
+}
+
+#[test]
+fn nobody_without_children_is_asked_about_them() {
+    for year in YEARS {
+        let couple = with_w2(
+            married(filer(year)),
+            "w1",
+            Money::dollars(90_000),
+            Money::ZERO,
+        );
+        assert_eq!(couple.eval::<ChildCredits>(), Ok(Money::ZERO));
+        assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
+    }
+}

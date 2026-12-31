@@ -1,5 +1,6 @@
 //! Which other forms go with a Massachusetts return, and what only a form asks.
 
+use super::unhandled::Dependents;
 use super::{
     AllInterestAndDividends, BankInterest, CampaignFundGifts, FamilySize, IraDistributions,
     OtherDeductions, OtherWithheld, needs,
@@ -8,7 +9,6 @@ use crate::engine::{Eval, In, List, Money, Person, Return, Rule, read_all, rule}
 use crate::facts::massachusetts_person::GivesToCampaignFund;
 use crate::facts::person::BirthDate;
 use crate::us;
-use crate::us::unhandled::Dependents;
 
 // US bond interest and dividends count, even when Massachusetts taxes none of them.
 #[rule(
