@@ -1,17 +1,19 @@
 //! What was already paid, and the refund or amount owed.
 
 use super::numbers::EarnedIncomeCreditRate;
-use super::unhandled::{ManyDependents, OverpaidFamilyLeave, SeniorCredit, WithheldOnInvestments};
+use super::unhandled::{ManyDependents, OverpaidFamilyLeave, SeniorCredit};
 use super::{
     AmountOwed, EarnedIncomeCredit, EstimatedPayments, ExtensionPayment, FamilyCredit,
     OtherWithheld, Refund, RefundApplied, TotalPayments, TotalRefundableCredits, TotalTax,
-    TotalWithheld, WagesWithheld, retirement_form_state, unemployment_form,
+    TotalWithheld, WagesWithheld, dividend_form, interest_form, retirement_form_state,
+    unemployment_form,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
 use crate::facts::{
-    self, State, UnemploymentForms, massachusetts, retirement_forms, unemployment_forms, w2s,
+    self, DividendForms, InterestForms, State, UnemploymentForms, dividend_forms, interest_forms,
+    massachusetts, retirement_forms, unemployment_forms, w2s,
 };
 use crate::us;
 
@@ -37,10 +39,10 @@ pub fn wages_withheld(
 #[rule(
     fact = OtherWithheld,
     scope = Return,
-    years = 2023..,
+    years = 2023..=2024,
     cite = "Form 1 Instructions, line 38b, and Whole Dollar Method Required",
 )]
-fn other_withheld(
+fn other_withheld_v2023(
     retirement: List<
         retirement_forms::States,
         (
@@ -52,6 +54,8 @@ fn other_withheld(
         UnemploymentForms,
         (unemployment_forms::State, unemployment_forms::StateWithheld),
     >,
+    interest: List<InterestForms, (interest_forms::StateWithheld, interest_forms::WithheldState)>,
+    dividends: List<DividendForms, (dividend_forms::StateWithheld, dividend_forms::WithheldState)>,
 ) -> Eval<Money> {
     let retirement = retirement
         .only(retirement_forms::states::State, |state| state == State::MA)
@@ -59,8 +63,52 @@ fn other_withheld(
     let unemployment = unemployment
         .only(unemployment_forms::State, |state| state == State::MA)
         .sum(unemployment_forms::StateWithheld);
-    let (retirement, unemployment) = join(retirement, unemployment)?;
-    Ok(dollars(retirement + unemployment))
+    let interest = interest
+        .only(interest_forms::StateWithheld, |amount| {
+            amount != Money::ZERO
+        })
+        .only(interest_forms::WithheldState, |state| state == State::MA)
+        .sum(interest_forms::StateWithheld);
+    let dividends = dividends
+        .only(dividend_forms::StateWithheld, |amount| {
+            amount != Money::ZERO
+        })
+        .only(dividend_forms::WithheldState, |state| state == State::MA)
+        .sum(dividend_forms::StateWithheld);
+    let (older, investments) = join(join(retirement, unemployment), join(interest, dividends))?;
+    Ok(dollars(older.0 + older.1 + investments.0 + investments.1))
+}
+
+// The schedule adds up its rows, which are in whole dollars.
+#[rule(
+    fact = OtherWithheld,
+    scope = Return,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, line 5; Form 1 Instructions, line 38b, \
+            and Whole Dollar Method Required",
+)]
+fn other_withheld(
+    retirement: List<
+        retirement_forms::States,
+        (
+            retirement_forms::states::State,
+            retirement_form_state::Withheld,
+        ),
+    >,
+    unemployment: List<UnemploymentForms, unemployment_form::Withheld>,
+    interest: List<InterestForms, interest_form::Withheld>,
+    dividends: List<DividendForms, dividend_form::Withheld>,
+) -> Eval<Money> {
+    let retirement = retirement
+        .only(retirement_forms::states::State, |state| state == State::MA)
+        .sum(retirement_form_state::Withheld);
+    let older = join(retirement, unemployment.sum(unemployment_form::Withheld));
+    let investments = join(
+        interest.sum(interest_form::Withheld),
+        dividends.sum(dividend_form::Withheld),
+    );
+    let (older, investments) = join(older, investments)?;
+    Ok(older.0 + older.1 + investments.0 + investments.1)
 }
 
 // The form has a row for each payer.
@@ -126,17 +174,117 @@ fn unemployment_payer_id(
 }
 
 #[rule(
+    fact = interest_form::Withheld,
+    scope = InterestForms,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, column c",
+)]
+fn interest_withheld(
+    state: In<interest_forms::WithheldState>,
+    amount: In<interest_forms::StateWithheld>,
+) -> Eval<Money> {
+    let amount = amount.get()?;
+    if amount != Money::ZERO && state.get()? == State::MA {
+        Ok(dollars(amount))
+    } else {
+        Ok(Money::ZERO)
+    }
+}
+
+#[rule(
+    fact = interest_form::Payer,
+    scope = InterestForms,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, column a",
+)]
+fn interest_payer(
+    withheld: In<interest_form::Withheld>,
+    answer: In<interest_forms::Payer>,
+) -> Eval<String> {
+    if withheld.get()? == Money::ZERO {
+        Ok(String::new())
+    } else {
+        answer.get()
+    }
+}
+
+#[rule(
+    fact = interest_form::PayerId,
+    scope = InterestForms,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, column b",
+)]
+fn interest_payer_id(
+    withheld: In<interest_form::Withheld>,
+    answer: In<interest_forms::PayerId>,
+) -> Eval<String> {
+    if withheld.get()? == Money::ZERO {
+        Ok(String::new())
+    } else {
+        answer.get()
+    }
+}
+
+#[rule(
+    fact = dividend_form::Withheld,
+    scope = DividendForms,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, column c",
+)]
+fn dividend_withheld(
+    state: In<dividend_forms::WithheldState>,
+    amount: In<dividend_forms::StateWithheld>,
+) -> Eval<Money> {
+    let amount = amount.get()?;
+    if amount != Money::ZERO && state.get()? == State::MA {
+        Ok(dollars(amount))
+    } else {
+        Ok(Money::ZERO)
+    }
+}
+
+#[rule(
+    fact = dividend_form::Payer,
+    scope = DividendForms,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, column a",
+)]
+fn dividend_payer(
+    withheld: In<dividend_form::Withheld>,
+    answer: In<dividend_forms::Payer>,
+) -> Eval<String> {
+    if withheld.get()? == Money::ZERO {
+        Ok(String::new())
+    } else {
+        answer.get()
+    }
+}
+
+#[rule(
+    fact = dividend_form::PayerId,
+    scope = DividendForms,
+    years = 2025..,
+    cite = "Schedule 62-WH (2025), Part 1, column b",
+)]
+fn dividend_payer_id(
+    withheld: In<dividend_form::Withheld>,
+    answer: In<dividend_forms::PayerId>,
+) -> Eval<String> {
+    if withheld.get()? == Money::ZERO {
+        Ok(String::new())
+    } else {
+        answer.get()
+    }
+}
+
+#[rule(
     fact = TotalWithheld,
     scope = Return,
     years = 2023..,
     cite = "Form 1, line 38",
 )]
-fn total_withheld(
-    wages: In<WagesWithheld>,
-    other: In<OtherWithheld>,
-    investments: In<WithheldOnInvestments>,
-) -> Eval<Money> {
-    let (wages, other, _) = read_all!(wages, other, investments)?;
+fn total_withheld(wages: In<WagesWithheld>, other: In<OtherWithheld>) -> Eval<Money> {
+    let (wages, other) = read_all!(wages, other)?;
     Ok(wages + other)
 }
 
@@ -274,11 +422,18 @@ fn amount_owed(payments: In<TotalPayments>, tax: In<TotalTax>) -> Eval<Money> {
 
 pub const RULES: &[Rule] = &[
     WAGES_WITHHELD,
+    OTHER_WITHHELD_V2023,
     OTHER_WITHHELD,
     RETIREMENT_FORM_WITHHELD,
     UNEMPLOYMENT_WITHHELD,
     UNEMPLOYMENT_PAYER,
     UNEMPLOYMENT_PAYER_ID,
+    INTEREST_WITHHELD,
+    INTEREST_PAYER,
+    INTEREST_PAYER_ID,
+    DIVIDEND_WITHHELD,
+    DIVIDEND_PAYER,
+    DIVIDEND_PAYER_ID,
     TOTAL_WITHHELD,
     REFUND_APPLIED,
     ESTIMATED_PAYMENTS,

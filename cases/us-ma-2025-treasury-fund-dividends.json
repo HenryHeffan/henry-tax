@@ -797,11 +797,6 @@
       "working": "2025 Schedule B instructions, line 6a: only amounts already included in lines 1, 2 or 3 can be taken off, and 380.45 is not more than 1,420.80 in box 1a"
     },
     {
-      "fact": "ma.found.withheld_on_investments",
-      "value": false,
-      "working": "2025 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
-    },
-    {
       "fact": "ma.found.unclear_age",
       "value": false,
       "working": "2025 Form 1 instructions, line 2c: nobody was born on January 1, 1961. p1 born 1985-12-12"
@@ -870,11 +865,6 @@
       "fact": "ma.unhandled.bond_fund_dividends",
       "value": false,
       "working": "2025 Schedule B instructions, line 6a: the exempt amount is known, and 380.45 is not more than 1,420.80 in box 1a, so the return can go on"
-    },
-    {
-      "fact": "ma.unhandled.withheld_on_investments",
-      "value": false,
-      "working": "2025 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
     },
     {
       "fact": "ma.unhandled.unclear_age",

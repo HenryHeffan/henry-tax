@@ -1,5 +1,6 @@
 //! Dividends from stock and funds, as on Form 1099-DIV.
 
+use super::State;
 use crate::engine::{EntityId, Money, list};
 
 list! {
@@ -60,5 +61,11 @@ list! {
         /// State tax withheld, for every state on the form.
         #[paper("16")]
         state_withheld: Money,
+        /// The state that it was withheld for. Only matters if there is some.
+        #[ask("Which state was this tax withheld for, in box 14?", "If the form shows two states, choose the one that isn’t Massachusetts. We can’t finish a Massachusetts return with another state’s tax yet.")]
+        withheld_state: State,
+        /// The payer’s federal identification number. Only Massachusetts needs it, if tax was withheld.
+        #[ask("What is the payer’s TIN, on the left of the form?")]
+        payer_id: String,
     }
 }

@@ -33,6 +33,18 @@
       "with": "unemployment_forms"
     },
     {
+      "title": "Add some 1099-INTs",
+      "what": "Put in the state copy of each 1099-INT that shows Massachusetts tax withheld.",
+      "cite": "2024 Form 1 instructions, the list of what to enclose",
+      "with": "facts.interest_forms.state_withheld"
+    },
+    {
+      "title": "Add some 1099-DIVs",
+      "what": "Put in the state copy of each 1099-DIV that shows Massachusetts tax withheld.",
+      "cite": "2024 Form 1 instructions, the list of what to enclose",
+      "with": "facts.dividend_forms.state_withheld"
+    },
+    {
       "title": "Add proof of insurance",
       "what": "If you got a Form MA 1099-HC from an insurer, put it in with Schedule HC.",
       "cite": "2024 Schedule HC, line 4"

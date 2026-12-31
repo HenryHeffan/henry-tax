@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2023 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2023 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2023 Form 1040",
   "worked_by": "case-writer-ma-1",
-  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, an exempt amount for a bond fund that is one cent more than all its dividends, Massachusetts tax withheld from an investment, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits.",
+  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, an exempt amount for a bond fund that is one cent more than all its dividends, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits. Massachusetts tax was also withheld from an investment. That counts as a payment and is no reason to stop.",
   "household": {
     "returns": [
       {
@@ -80,6 +80,7 @@
           "treasury_bond_premium": null,
           "tax_exempt_bond_premium": null,
           "state_withheld": "12.00",
+          "withheld_state": "MA",
           "massachusetts_bank": false
         }
       ]
@@ -176,6 +177,11 @@
       "working": "2023 Form 1 instructions, \"Line 2c\": born 1953-05-05, before January 1, 1959"
     },
     {
+      "fact": "ma.other_withheld",
+      "value": "12",
+      "working": "2023 Form 1 line 38b, Massachusetts tax withheld on Forms 1099: 12.00 (Form 1099-INT box 17, for MA)"
+    },
+    {
       "fact": "ma.found.unclear_retirement",
       "value": true,
       "working": "2023 Form 1 instructions, \"Line 4\": contributions that Massachusetts taxed before must be taken off, and the amount is not known"
@@ -194,11 +200,6 @@
       "fact": "ma.found.bond_dividends_over_total",
       "value": true,
       "working": "2023 Schedule B instructions, line 6a: only the exempt portion of dividends already included in lines 1, 2 or 3 can be taken off. Box 1a is 700.00 in all, and the answer is 700.01, so it can't be right"
-    },
-    {
-      "fact": "ma.found.withheld_on_investments",
-      "value": true,
-      "working": "2023 Form 1 instructions, \"Line 38b\": Form 1099-INT box 17 has 12.00"
     },
     {
       "fact": "ma.found.gave_other_things",
@@ -276,15 +277,6 @@
         }
       ],
       "working": "2023 Schedule B instructions, line 6a: only the exempt portion of dividends already included in lines 1, 2 or 3 can be taken off. Box 1a is 700.00 in all, and the answer is 700.01, so it can't be right. The return stops"
-    },
-    {
-      "fact": "ma.unhandled.withheld_on_investments",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.withheld_on_investments"
-        }
-      ],
-      "working": "2023 Form 1 instructions, \"Line 38b\": Form 1099-INT box 17 has 12.00. The return stops"
     },
     {
       "fact": "ma.unhandled.gave_other_things",

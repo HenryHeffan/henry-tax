@@ -106,6 +106,8 @@ const ON_FORMS: readonly (keyof Codes)[] = [
   "facts.w2s.states.state",
   "facts.retirement_forms.states.state",
   "facts.unemployment_forms.state",
+  "facts.interest_forms.withheld_state",
+  "facts.dividend_forms.withheld_state",
 ];
 
 /** Every state on a form, once. */

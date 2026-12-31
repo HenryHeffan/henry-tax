@@ -34,6 +34,8 @@ fn other_state(
     wages: List<w2s::States, states::State>,
     retirement: List<retirement_forms::States, retirement_forms::states::State>,
     unemployment: List<UnemploymentForms, unemployment_forms::State>,
+    interest: List<InterestForms, (interest_forms::StateWithheld, interest_forms::WithheldState)>,
+    dividends: List<DividendForms, (dividend_forms::StateWithheld, dividend_forms::WithheldState)>,
     local: List<RetirementForms, retirement_forms::LocalWithheld>,
 ) -> Eval<bool> {
     let elsewhere = |state| state != State::MA;
@@ -41,6 +43,13 @@ fn other_state(
         wages.any(states::State, elsewhere),
         retirement.any(retirement_forms::states::State, elsewhere),
         unemployment.any(unemployment_forms::State, elsewhere),
+        // Nobody is asked about the state of a form without any tax withheld.
+        interest
+            .only(interest_forms::StateWithheld, filled)
+            .any(interest_forms::WithheldState, elsewhere),
+        dividends
+            .only(dividend_forms::StateWithheld, filled)
+            .any(dividend_forms::WithheldState, elsewhere),
         local.any(retirement_forms::LocalWithheld, filled),
     ])
 }
@@ -157,23 +166,6 @@ fn bond_dividends_over_total(
     }
     let (dividends, from_bonds) = join(dividends.sum(dividend_forms::Ordinary), from_bonds.get())?;
     Ok(from_bonds > dividends)
-}
-
-// These forms don't say which state it was for.
-#[rule(
-    fact = found::WithheldOnInvestments,
-    scope = Return,
-    years = 2023..,
-    cite = "Form 1 Instructions, line 38b",
-)]
-fn withheld_on_investments(
-    interest: List<InterestForms, interest_forms::StateWithheld>,
-    dividends: List<DividendForms, dividend_forms::StateWithheld>,
-) -> Eval<bool> {
-    any_known([
-        interest.any(interest_forms::StateWithheld, filled),
-        dividends.any(dividend_forms::StateWithheld, filled),
-    ])
 }
 
 // "Age 65 or over before January 1" doesn't say whether that includes someone whose 65th birthday
@@ -394,7 +386,6 @@ pub const RULES: &[Rule] = &[
     TAX_EXEMPT_INTEREST,
     BOND_FUND_DIVIDENDS,
     BOND_DIVIDENDS_OVER_TOTAL,
-    WITHHELD_ON_INVESTMENTS,
     UNCLEAR_AGE,
     YOUNG_FILER,
     NOT_INSURED_ALL_YEAR,
