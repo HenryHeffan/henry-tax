@@ -211,13 +211,15 @@ facts! {
         other_payments: Money,
         /// The investment income that counts for the earned income credit.
         investment_income_for_credit: Money,
-        /// The children who count for the earned income credit. Zero if their income is too high for any.
+        /// The children who count for the earned income credit. Zero if AGI is over the highest limit,
+        /// because then nobody is asked about them.
         earned_income_credit_children: u32,
         /// AGI and wages must be under this to get the credit with that many children.
         earned_income_credit_income_limit: Money,
         /// The credit starts falling when AGI is over this.
         earned_income_credit_falls_from: Money,
-        /// The earned income credit that their wages alone would give.
+        /// The earned income credit that their wages alone would give. Zero if their income, age or
+        /// investments rule it out.
         earned_income_credit_for_wages: Money,
         /// The earned income credit, before the tests that aren't about amounts or age.
         possible_earned_income_credit: Money,
@@ -331,8 +333,8 @@ facts! {
         counts_for_child_tax_credit: bool,
         /// Whether they count for the earned income credit.
         counts_for_earned_income_credit: bool,
-        /// Whether Schedule EIC lists them.
-        on_schedule_eic: bool,
+        /// Whether Schedule EIC can list them. It has room for the first three who can be.
+        can_be_on_schedule_eic: bool,
         /// The year they were born.
         birth_year: u32,
         /// The months they lived with the filer in the US.

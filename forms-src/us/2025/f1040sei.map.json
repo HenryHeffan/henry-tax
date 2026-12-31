@@ -9,7 +9,7 @@
     {
       "list": "dependents",
       "only_if": "facts.has_dependents",
-      "having": {"amount": "us.dependent.on_schedule_eic"},
+      "having": {"amount": "us.dependent.can_be_on_schedule_eic"},
       "per_copy": 3,
       "rest_not_needed": true,
       "lines": [

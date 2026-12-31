@@ -316,12 +316,12 @@ fn needs_schedule_eic(
 
 // When no child has a valid number, the schedule still says that there is a child.
 #[rule(
-    fact = dependent::OnScheduleEic,
+    fact = dependent::CanBeOnScheduleEic,
     scope = Dependent,
     years = 2023..,
     cite = "Schedule EIC (Form 1040), Qualifying child doesn't have an SSN",
 )]
-fn on_schedule_eic(
+fn can_be_on_schedule_eic(
     counts: In<dependent::CountsForEarnedIncomeCredit>,
     others: In<EarnedIncomeCreditChildren>,
 ) -> Eval<bool> {
@@ -365,7 +365,7 @@ pub const RULES: &[Rule] = &[
     NEEDS_SCHEDULE_3,
     NEEDS_SCHEDULE_8812,
     NEEDS_SCHEDULE_EIC,
-    ON_SCHEDULE_EIC,
+    CAN_BE_ON_SCHEDULE_EIC,
     BIRTH_YEAR,
     MONTHS_AT_HOME,
     NEEDS_SCHEDULE_B,
