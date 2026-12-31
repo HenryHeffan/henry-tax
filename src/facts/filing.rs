@@ -57,7 +57,7 @@ facts! {
         paid_over_half_of_home: bool,
         /// Whether a head of household was still married, or could be a surviving spouse, which gives a
         /// lower tax. Only matters for a head of household.
-        #[ask("Were you still married on December 31, or did your spouse die in either of the two years before this tax year?", "You were still married if you lived apart, unless a court had granted a divorce or legal separation by then. Say no if you have remarried and divorced since your spouse died.")]
+        #[ask("Were you still married on December 31, or did your spouse die during this tax year or the two years before it?", "You were still married if you lived apart, unless a court had granted a divorce or legal separation by then. Say no if you have remarried and divorced since your spouse died.")]
         married_or_recently_widowed: bool,
         /// Whether anyone on the return got their own number too late for the credits for children. Only
         /// matters if they have dependents.

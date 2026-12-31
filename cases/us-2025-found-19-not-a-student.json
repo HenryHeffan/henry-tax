@@ -191,6 +191,11 @@
       "working": "Form 1040 instructions (2025), Dependents, Step 1: 19 at the end of 2025, but not permanently and totally disabled"
     },
     {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "d1 is listed, whether or not she turns out to be a dependent"
+    },
+    {
       "fact": "us.found.unusual_dependent",
       "value": true,
       "working": "Form 1040 instructions (2025), Dependents, Step 1: 19 at the end of 2025, not a full-time student and not disabled, so not a qualifying child. Step 4 (qualifying relative) is not handled. The return stops"

@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2024 Form 1040 instructions (Filing Status, Head of household; Who Qualifies as Your Dependent; EIC Step 1)",
   "worked_by": "case-writer-children",
-  "note": "An unmarried parent whose child lived with them may be able to file as head of household, so the return stops. AGI is over the earned income credit limit.",
+  "note": "An unmarried parent who paid over half the cost of the home where their child lived may be able to file as head of household instead of single, which gives a lower tax, so the return stops. AGI is over the earned income credit limit.",
   "household": {
     "returns": [
       {
@@ -156,6 +156,11 @@
       "fact": "us.agi",
       "value": "90000",
       "working": "Form 1040 line 11: 90,000 - 0 adjustments"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "d1 is listed as a dependent"
     },
     {
       "fact": "us.found.unusual_dependent",

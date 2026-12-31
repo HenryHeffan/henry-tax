@@ -11,6 +11,8 @@ const FAMILIES = [
   "us-2024-couple-child-credits-phase-out",
   "us-2025-couple-child-without-work-ssn-and-student",
   "us-2025-couple-seven-children-refund",
+  "us-2023-head-of-household-new-baby",
+  "us-2024-single-parent-paid-half-or-less",
 ];
 
 for (const id of FAMILIES) {
