@@ -4,7 +4,7 @@ use crate::engine::{Date, Money, Person, Return, choice, codes, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried. Head of household is for someone in that position who also paid for more than half of the home that they shared with their child.")]
+    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced (the divorce had to be final by then), legally separated by a court, or widowed before this tax year and not remarried. Head of household is for someone in that position who also paid for more than half of the home that they shared with their child.")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -50,6 +50,11 @@ facts! {
         // (Form 1040 instructions, line 27, Step 3 and Step 4, question 5).
         #[ask("Are you permanently and totally disabled, and did you live with a close relative in the US for more than half of the year?", "It counts if you were disabled at any time in the year. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
         is_anothers_qualifying_child: bool,
+        /// Whether a child is missing from the list because someone else claims them. Their parent can
+        /// still be a head of household. Only matters if nobody is listed.
+        // Head of Household, Test 2, items 2 to 4, in the instructions for Form 1040.
+        #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332 or someone else is claiming them. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
+        has_unlisted_child: bool,
         /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
         /// dependent.
         // Publication 501, Keeping Up a Home and Worksheet 1.
@@ -57,7 +62,7 @@ facts! {
         paid_over_half_of_home: bool,
         /// Whether a head of household was still married, or could be a surviving spouse, which gives a
         /// lower tax. Only matters for a head of household.
-        #[ask("Were you still married on December 31, or did your spouse die during this tax year or the two years before it?", "You were still married if you lived apart, unless a court had granted a divorce or legal separation by then. Say no if you have remarried and divorced since your spouse died.")]
+        #[ask("Were you still married on December 31, or did your spouse die during this tax year or the two years before it?", "You were still married if you lived apart, unless you had a final divorce or a court’s decree of legal separation by then. A divorce that wasn’t final yet doesn’t count. Say no if you have remarried and divorced since your spouse died.")]
         married_or_recently_widowed: bool,
         /// Whether anyone on the return got their own number too late for the credits for children. Only
         /// matters if they have dependents.

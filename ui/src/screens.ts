@@ -51,10 +51,10 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "children",
     title: "Your children",
-    intro: "Add each child who might be your dependent, and anyone else you support. We can only handle your own children who lived with you all year so far, and will say so if someone else changes that. Leave out a grown child who can’t be your dependent.",
+    intro: "Add each child who might be your dependent, and anyone else you support. We can only handle your own children who lived with you all year so far, and will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add a child who lived with you even if someone else claims them.",
     onlyIf: "facts.has_dependents",
     list: { name: "dependent", kind: "", one: "Child", add: "Add a child" },
-    facts: ["facts.paid_over_half_of_home", "facts.married_or_recently_widowed", "facts.person.ssn_valid_for_work", "facts.had_late_number", "facts.lost_child_credits"],
+    facts: ["facts.has_unlisted_child", "facts.paid_over_half_of_home", "facts.married_or_recently_widowed", "facts.person.ssn_valid_for_work", "facts.had_late_number", "facts.lost_child_credits"],
   },
   { id: "forms", title: "Your forms", forms: true },
   {

@@ -86,7 +86,7 @@ unsupported! {
     applies_if = found::OtherStatus,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle single filers, couples who file jointly, and heads of household. A head of household has to be unmarried, list a child, and have paid more than half the cost of the home, and we can't handle someone whose spouse died in the last two years yet.",
+    reason = "So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child of their own and paid more than half the cost of their home. If you were unmarried and paid half or less, choose Single instead. Others can be heads of household too, such as some married people who lived apart, and someone whose spouse died in the last two years may have a better status, but we can't handle those yet.",
 }
 
 unsupported! {
@@ -95,7 +95,7 @@ unsupported! {
     applies_if = found::UnusualDependent,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle your own children who lived with you all year, and who are under 19, students under 24, or disabled.",
+    reason = "So far we only handle your own children who lived with you all year, who are under 19, students under 24, or disabled, and whom nobody else can claim. Something about a child or another person you told us about doesn't fit that, so the return could be wrong.",
 }
 
 unsupported! {
@@ -104,7 +104,7 @@ unsupported! {
     applies_if = found::SingleWithChildren,
     otherwise = false,
     effect = Unclear,
-    reason = "You can probably file as a head of household, which lowers your tax. Choose it as your filing status to go on.",
+    reason = "You can probably file as a head of household, which lowers your tax. Choose it as your filing status to go on. If your spouse died in the last two years you may have a better status, which we can't handle yet.",
 }
 
 unsupported! {

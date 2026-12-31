@@ -335,6 +335,13 @@ fn nobody_without_children_is_asked_about_them() {
 fn nobody_listed_is_like_having_no_dependents() {
     for year in YEARS {
         let nobody = parents(year, 30_000);
+        assert_eq!(
+            nobody.blocked::<UnusualDependent>(),
+            ["facts.has_unlisted_child of return/r1"]
+        );
+        let unlisted = |yes| nobody.clone().set::<facts::HasUnlistedChild>(yes);
+        stops(&unlisted(true), "dependents");
+        let nobody = unlisted(false);
         assert_eq!(nobody.eval::<ChildrenWithLowIncome>(), Ok(false));
         assert_eq!(nobody.eval::<ChildCredits>(), Ok(Money::ZERO));
         let single = filer(year)

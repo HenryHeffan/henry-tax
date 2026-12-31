@@ -132,9 +132,14 @@ fn supported(
 fn unusual_dependent(
     any: In<HasDependents>,
     all: List<Dependent, dependent::Supported>,
+    listed: In<ListedDependents>,
+    unlisted: In<facts::HasUnlistedChild>,
 ) -> Eval<bool> {
     if !any.get()? {
         return Ok(false);
+    }
+    if listed.get() == Ok(false) {
+        return unlisted.get();
     }
     all.any(dependent::Supported, |supported| !supported)
 }
