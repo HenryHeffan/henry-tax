@@ -3,7 +3,7 @@
   "id": "us-ny-2025-head-of-household-city-childcare-credit",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2025 Schedule EIC; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-215 and its instructions; 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts); 2025 Form IT-270 and its instructions",
+  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2025 Schedule EIC; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H, Entering whole dollar amounts, and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-215 and its instructions; 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts); 2025 Form IT-270 and its instructions",
   "worked_by": "case-writer-childcare",
   "note": "New York City, income between 25,000 and 30,000. The younger child was born on January 1 four years before, so is still 3 on December 31 and counts for the city credit; the older doesn't, so line 4 of Worksheet 2 is a fraction. The federal credit is limited by the tax, New York's are not. The New York City income tax elimination credit comes to 0, because the city childcare and earned income credits are more than the city tax.",
   "household": {
@@ -1008,7 +1008,7 @@
     {
       "fact": "ny.city.care_credit",
       "value": "263",
-      "working": "Form IT-216-I (2025), Worksheet 2 line 1: 1,148; line 2: 2,311; line 3: 3,786 (line 3a); line 4: 2,311 / 3,786 = 0.6104; line 5: 1,148 x 0.6104 = 700.7392, rounded to 701; line 6, city limitation table, federal AGI of 27,401, over 27,400 but not over 27,600: 0.375; line 7, to Form IT-216 line 24: 701 x 0.375 = 262.875, rounded to 263. Rounding only at the end gives the same"
+      "working": "Form IT-216-I (2025), Worksheet 2 line 1: 1,148; line 2: 2,311; line 3: 3,786 (line 3a); line 4: 2,311 / 3,786 = 0.6104; line 5: 1,148 x 0.6104 = 700.7392; line 6, city limitation table, federal AGI of 27,401, over 27,400 but not over 27,600: 0.375; line 7: 700.7392 x 0.375 = 262.7772; to Form IT-216 line 24: 263. Rounding line 5 to whole dollars gives the same"
     },
     {
       "fact": "ny.care_credits",
@@ -1154,6 +1154,11 @@
       "fact": "ny.found.possible_city_resident",
       "value": false,
       "working": "Already full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.build_america_interest",
+      "value": false,
+      "working": "No taxable interest on any form, so none of it is Build America Bond interest"
     }
   ]
 }

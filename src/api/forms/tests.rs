@@ -1457,6 +1457,30 @@ fn form_it_216_lists_the_youngest_first() {
 }
 
 #[test]
+fn form_it_216_says_what_does_not_fit() {
+    let case = include_str!("../../../cases/us-ny-2024-couple-childcare-income-at-60000.json");
+    let mut saved = with_details(case);
+    assert_eq!(notes(&saved, "it216"), Vec::<String>::new());
+    let street = "1234 An Invented Boulevard, Suite 5";
+    let list = &mut saved["household"]["care_providers"]["items"];
+    list[0]["street"] = street.into();
+    assert_eq!(texts(&saved, "ny/2024/it216", &["2_1_b_street"]), [""]);
+    assert!(notes(&saved, "it216").join(" ").contains(street));
+    // The form has room for two, and one child is far from the most.
+    let list = saved["household"]["care_providers"]["items"].as_array_mut();
+    let list = list.unwrap();
+    for id in ["c8", "c9"] {
+        let mut more = list[0].clone();
+        more["id"] = id.into();
+        more["street"] = "1 Example Street".into();
+        list.push(more);
+    }
+    let notes = notes(&saved, "it216").join(" ");
+    assert!(notes.contains("everyone else you paid"));
+    assert!(!notes.contains("every child after the fifth"));
+}
+
+#[test]
 fn form_it_216_can_name_an_organization_that_pays_no_tax() {
     let case = include_str!("../../../cases/us-ny-2024-couple-childcare-income-at-60000.json");
     for (typed, printed) in [("Tax-Exempt", "TAXEXEMPT"), ("00-0000011", "000000011")] {

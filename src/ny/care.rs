@@ -10,13 +10,14 @@ use super::numbers::{
 };
 use super::{
     Agi, CareCosts, CareCostsThatCount, CareCredit, CareCreditBeforeLimit, CareCreditRate,
-    CareCredits, LimitedCareCosts, city, needs,
+    CareCredits, LimitedCareCosts, city, found, needs, unhandled,
 };
 use crate::engine::{
-    Dependent, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
-    read_all, rule,
+    Dependent, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule,
+    Schedule, join, read_all, rule,
 };
 use crate::facts::dependent::BirthDate;
+use crate::facts::new_york::HasBuildAmericaInterest;
 use crate::us;
 
 const HUNDRED: Money = Money::dollars(100);
@@ -92,6 +93,13 @@ fn care_credit_before_limit(
 }
 
 // The printed tables have three decimals, which is a tenth of a dollar for each $100.
+fn share_at(table: Schedule, income: Money) -> Rate {
+    let cents = table
+        .at(income.max(Money::ZERO))
+        .round(RoundTo::Cent, Rounding::HalfUp);
+    Rate::ratio(cents, HUNDRED, 3, Rounding::HalfUp).unwrap_or(Rate::ZERO)
+}
+
 #[rule(
     fact = CareCreditRate,
     scope = Return,
@@ -100,10 +108,7 @@ fn care_credit_before_limit(
 )]
 fn care_credit_rate(for_each_hundred: Param<CareCreditRates>, agi: In<Agi>) -> Eval<Rate> {
     let (table, agi) = read_all!(for_each_hundred, agi)?;
-    let cents = table
-        .at(agi.max(Money::ZERO))
-        .round(RoundTo::Cent, Rounding::HalfUp);
-    Ok(Rate::ratio(cents, HUNDRED, 3, Rounding::HalfUp).unwrap_or(Rate::ZERO))
+    Ok(share_at(table, agi))
 }
 
 #[rule(fact = CareCredit, scope = Return, years = 2023.., cite = "Form IT-216, line 14")]
@@ -137,6 +142,40 @@ fn care_costs_under_4(
         .sum(us::dependent::CareCostsShown)
 }
 
+// Only asked if the credit would be different without any of the interest.
+#[rule(
+    fact = found::BuildAmericaInterest,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-216, New York City credit, Note, and New York City child and dependent care credit limitation table",
+)]
+fn build_america_interest(
+    for_each_hundred: Param<CityCareCreditRates>,
+    first: Param<CityCareCreditFirstBirthYear>,
+    credit: In<CareCredit>,
+    resident: In<Resident>,
+    agi: In<us::Agi>,
+    interest: In<us::TaxableInterest>,
+    from_bonds: In<HasBuildAmericaInterest>,
+    all: List<Dependent, (BirthDate, us::dependent::CareCostsShown)>,
+) -> Eval<bool> {
+    let (table, first) = read_all!(for_each_hundred, first)?;
+    if credit.get()? == Money::ZERO || !resident.get()? {
+        return Ok(false);
+    }
+    let (agi, interest) = read_all!(agi, interest)?;
+    if share_at(table, agi) == share_at(table, agi - interest) {
+        return Ok(false);
+    }
+    let costs = all
+        .only(BirthDate, |born| u32::from(born.year()) >= first)
+        .sum(us::dependent::CareCostsShown)?;
+    if costs == Money::ZERO {
+        return Ok(false);
+    }
+    from_bonds.get()
+}
+
 #[rule(
     fact = city::CareCredit,
     scope = Return,
@@ -149,19 +188,18 @@ fn city_care_credit(
     costs: In<CareCosts>,
     credit: In<CareCredit>,
     agi: In<us::Agi>,
+    bonds: In<unhandled::BuildAmericaInterest>,
 ) -> Eval<Money> {
-    let (table, under_4) = read_all!(for_each_hundred, under_4)?;
+    let (table, under_4, _) = read_all!(for_each_hundred, under_4, bonds)?;
     if under_4 == Money::ZERO {
         return Ok(Money::ZERO);
     }
     let (costs, credit, agi) = read_all!(costs, credit, agi)?;
     let share = Rate::ratio(under_4, costs, 4, Rounding::HalfUp).unwrap_or(Rate::ZERO);
-    let cents = table
-        .at(agi.max(Money::ZERO))
-        .round(RoundTo::Cent, Rounding::HalfUp);
-    let rate = Rate::ratio(cents, HUNDRED, 3, Rounding::HalfUp).unwrap_or(Rate::ZERO);
+    // The worksheet doesn't say how to round line 5. Whole dollars are for the forms that are sent
+    // (Instructions for Form IT-201, Entering whole dollar amounts), and this worksheet isn't.
     let for_them = (credit * share).round(RoundTo::Cent, Rounding::HalfUp);
-    Ok((for_them * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+    Ok((for_them * share_at(table, agi)).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
 #[rule(
@@ -193,6 +231,7 @@ pub const RULES: &[Rule] = &[
     CARE_CREDIT_RATE,
     CARE_CREDIT,
     CARE_COSTS_UNDER_4,
+    BUILD_AMERICA_INTEREST,
     CITY_CARE_CREDIT,
     CARE_CREDITS,
     NEEDS_IT216,

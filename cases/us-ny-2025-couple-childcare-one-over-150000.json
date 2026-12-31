@@ -3,7 +3,7 @@
   "id": "us-ny-2025-couple-childcare-one-over-150000",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules and tax computation worksheet 1); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts)",
+  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H, Entering whole dollar amounts, and lines 28 to 80, household credit tables, rate schedules and tax computation worksheet 1); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts)",
   "worked_by": "case-writer-childcare",
   "note": "Outside New York City. New York income of 150,001 is one dollar over the row that ends at 150,000, so the decimal falls from 0.600 to 0.200, the lowest. Tax computation worksheet 1 applies, and the child credit is reduced.",
   "household": {
@@ -980,6 +980,11 @@
       "fact": "ny.found.mixed_city_residence",
       "value": false,
       "working": "Neither was a New York City resident all year"
+    },
+    {
+      "fact": "ny.found.build_america_interest",
+      "value": false,
+      "working": "No taxable interest on any form, so none of it is Build America Bond interest"
     }
   ]
 }

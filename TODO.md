@@ -25,7 +25,10 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## New York
 
-- For the city's childcare credit, interest on Build America Bonds comes off federal income. We don't ask about it, so a family just over $30,000 with some could get too little.
+- **Interest on Build America Bonds.** New York takes it off federal income for the state and city household credits (Form IT-201, lines 40 and 48), and until 2024 for the income test of the child credit (Form IT-213, line 3). It also needs code A6 at Item G. We only ask about it, and stop, when it matters to the city's childcare credit, so someone with some and an income under about $32,000 could get too small a household credit.
+- For the city's childcare credit, Worksheet 2 in the instructions for Form IT-216 doesn't say how to round line 5. We keep the cents. Rounding it can change the credit by $1.
+- Tax Law section 606(c)(1-a) puts incomes of exactly $50,000, $55,000, $60,000, $65,000 and $150,000 in the next bracket up for the childcare credit. The table in the instructions for Form IT-216 has them in the lower one. We follow the table, which the form says to use.
+- A care provider in another country can't be entered, because Form IT-216 has boxes for a state and a ZIP code.
 - State tax withheld from interest or dividends still stops the return. The instructions for Form IT-201, lines 72 to 74, list Forms W-2, 1099-R, 1099-G and W-2G, and don't say what to do with these.
 - From 2025, the instructions for Form IT-213 and the law only name children who are citizens or nationals, or who have an ITIN. The state's website only asks for a number. We stop for a child with a Social Security number who is neither.
 - Until 2024, line 2 of Form IT-213 asks whether a federal credit for the children was claimed. We stop when that credit came to $0 and the answer changes New York's credit.

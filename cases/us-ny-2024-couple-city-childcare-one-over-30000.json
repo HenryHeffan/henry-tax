@@ -3,7 +3,7 @@
   "id": "us-ny-2024-couple-city-childcare-one-over-30000",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2024 Publication 503; 2024 Schedule 3; 2024 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2024 Schedule EIC; 2024 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2024 Form IT-213 and its instructions; 2024 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2024 Form IT-215 and its instructions; 2024 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts)",
+  "source": "2024 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2024 Publication 503; 2024 Schedule 3; 2024 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2024 Schedule EIC; 2024 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form IT-201 and its instructions (item H, Entering whole dollar amounts, and lines 28 to 80, household credit tables, rate schedules); 2024 Form IT-213 and its instructions; 2024 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2024 Form IT-215 and its instructions; 2024 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts)",
   "worked_by": "case-writer-childcare",
   "note": "New York City, with a child under 4. Income of 30,001 is one dollar over the limit of 30,000 for the city credit, so there is only the state credit.",
   "household": {
@@ -1057,6 +1057,11 @@
       "fact": "ny.found.mixed_city_residence",
       "value": false,
       "working": "Both were New York City residents all year"
+    },
+    {
+      "fact": "ny.found.build_america_interest",
+      "value": false,
+      "working": "No taxable interest on any form, so none of it is Build America Bond interest"
     }
   ]
 }

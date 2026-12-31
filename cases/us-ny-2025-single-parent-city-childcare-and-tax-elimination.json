@@ -3,7 +3,7 @@
   "id": "us-ny-2025-single-parent-city-childcare-and-tax-elimination",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2025 Schedule EIC; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-215 and its instructions; 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts); 2025 Form IT-270 and its instructions",
+  "source": "2025 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2025 Publication 503; 2025 Schedule 3; 2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2025 Schedule EIC; 2025 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form IT-201 and its instructions (item H, Entering whole dollar amounts, and lines 28 to 80, household credit tables, rate schedules); 2025 Form IT-213 and its instructions; 2025 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2025 Form IT-215 and its instructions; 2025 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts); 2025 Form IT-270 and its instructions",
   "worked_by": "case-writer-childcare",
   "note": "New York City. An unmarried parent who paid half or less of the cost of the home, so files as single, with a child of 2. The city tax of 682 is more than the city childcare credit of 91 and the city earned income credit of 506 together, so the New York City income tax elimination credit is the 85 left. Without line 7 of Form IT-270 it would be 176.",
   "household": {
@@ -896,7 +896,7 @@
     {
       "fact": "ny.city.care_credit",
       "value": "91",
-      "working": "Form IT-216-I (2025), Worksheet 2 line 1: 868; line 2: 3,120; line 3: 3,120 (line 3a); line 4: 3,120 / 3,120 = 1.0000; line 5: 868 x 1.0000 = 868; line 6, city limitation table, federal AGI of 29,301, over 29,200 but not over 29,400: 0.105; line 7, to Form IT-216 line 24: 868 x 0.105 = 91.14, rounded to 91. Rounding only at the end gives the same"
+      "working": "Form IT-216-I (2025), Worksheet 2 line 1: 868; line 2: 3,120; line 3: 3,120 (line 3a); line 4: 3,120 / 3,120 = 1.0000; line 5: 868 x 1.0000 = 868; line 6, city limitation table, federal AGI of 29,301, over 29,200 but not over 29,400: 0.105; line 7: 868 x 0.105 = 91.14; to Form IT-216 line 24: 91. Rounding line 5 to whole dollars gives the same"
     },
     {
       "fact": "ny.care_credits",
@@ -1042,6 +1042,11 @@
       "fact": "ny.found.possible_city_resident",
       "value": false,
       "working": "Already full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "ny.found.build_america_interest",
+      "value": false,
+      "working": "No taxable interest on any form, so none of it is Build America Bond interest"
     }
   ]
 }

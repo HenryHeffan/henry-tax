@@ -342,6 +342,8 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
+        /// Whether interest from Build America Bonds could raise the city's childcare credit.
+        build_america_interest: bool,
         /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
         /// From 2025.
         noncitizen_child: bool,
@@ -376,6 +378,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
+        /// Interest from Build America Bonds that could raise the city's childcare credit.
+        build_america_interest: bool,
         /// A child who may be of the wrong nationality for the child credit. From 2025.
         noncitizen_child: bool,
         /// A federal credit for children that came to nothing. Until 2024.

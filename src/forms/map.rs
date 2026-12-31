@@ -115,6 +115,10 @@ pub struct Line {
     pub words: Option<BTreeMap<String, String>>,
     /// The most characters the field takes, if a value could have more.
     pub longest: Option<usize>,
+    /// With `longest`: say what to write by hand if a value has more, such as a long address. What is
+    /// optional always does.
+    #[serde(default)]
+    pub by_hand_if_long: bool,
     /// For digits: how many there must be.
     pub exactly: Option<usize>,
     /// For digits in a box that the paper divides, such as 3, 2 and 4 for a Social Security number:

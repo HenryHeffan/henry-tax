@@ -356,12 +356,9 @@ impl Placed {
         filer.detail(fact, subject)
     }
 
-    fn put_detail(&mut self, copy: usize, label: &str, line: &Line, field: &str, value: &Value) {
-        if let (Value::Text(text), Some(longest)) = (value, line.longest)
-            && text.chars().count() > longest
-        {
-            // Such as a long name. It can't be made shorter, but there may be room beside the box.
-            self.by_hand.push(ByHand {
+    // Such as a long name. It can't be made shorter, but there may be room beside the box.
+    fn too_long(&mut self, label: &str, line: &Line, text: &str) {
+        self.by_hand.push(ByHand {
                 label: label.to_owned(),
                 what: if line.format == Format::Amounts {
                     format!("`{text}` is too long for the box. List them on a separate sheet with your name and Social Security number, and send it with this form")
@@ -371,6 +368,13 @@ impl Placed {
                 if_records_over: None,
                 list: None,
             });
+    }
+
+    fn put_detail(&mut self, copy: usize, label: &str, line: &Line, field: &str, value: &Value) {
+        if let (Value::Text(text), Some(longest)) = (value, line.longest)
+            && text.chars().count() > longest
+        {
+            self.too_long(label, line, text);
             return;
         }
         self.put(copy, label, line, field, value);
@@ -562,6 +566,15 @@ impl Placed {
 
     fn put(&mut self, copy: usize, label: &str, line: &Line, field: &str, value: &Value) {
         let put = line.write(value).map(|put| match (&line.field, put) {
+            (_, Some(Put::Text(text)))
+                if line.by_hand_if_long
+                    && line
+                        .longest
+                        .is_some_and(|longest| text.chars().count() > longest) =>
+            {
+                self.too_long(label, line, &text);
+                None
+            }
             (Place::Spot { page, x, y }, Some(Put::Text(text))) => Some(Put::Drawn {
                 page: *page,
                 x: *x,
@@ -675,6 +688,7 @@ impl Line {
             None => text,
         };
         if let Some(longest) = self.longest
+            && !self.by_hand_if_long
             && text.chars().count() > longest
         {
             return Err(format!(

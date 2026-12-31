@@ -3,6 +3,7 @@ import { testReturns } from "./journey";
 
 testReturns([
   "us-ny-2023-couple-childcare-five-children",
+  "us-ny-2023-head-of-household-city-childcare-with-interest",
   "us-ny-2023-city-two-jobs",
   "us-ny-2023-upstate-us-bonds-owes",
   "us-ny-2023-couple-city-both-65-one-blind",

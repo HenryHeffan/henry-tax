@@ -25,9 +25,9 @@
   ],
   "records": [
     {"list": "care_providers", "only_if": "facts.paid_for_care", "per_copy": 2, "rest_by_hand": true, "lines": [
-      {"label": "2 A", "fact": "facts.care_providers.name", "field": ["2_1_a", "2_2_a"], "format": "text", "longest": 60},
-      {"label": "2 B, number and street", "fact": "facts.care_providers.street", "field": ["2_1_b_street", "2_2_b_street"], "format": "text", "longest": 30},
-      {"label": "2 B, city", "fact": "facts.care_providers.city", "field": ["2_1_b_city", "2_2_b_city"], "format": "city", "longest": 30},
+      {"label": "2 A", "fact": "facts.care_providers.name", "field": ["2_1_a", "2_2_a"], "format": "text", "longest": 60, "by_hand_if_long": true},
+      {"label": "2 B, number and street", "fact": "facts.care_providers.street", "field": ["2_1_b_street", "2_2_b_street"], "format": "text", "longest": 30, "by_hand_if_long": true},
+      {"label": "2 B, city", "fact": "facts.care_providers.city", "field": ["2_1_b_city", "2_2_b_city"], "format": "city", "longest": 30, "by_hand_if_long": true},
       {"label": "2 B, state", "fact": "facts.care_providers.city", "field": ["2_1_state", "2_2_state"], "format": "state_in_address"},
       {"label": "2 B, ZIP code", "fact": "facts.care_providers.city", "field": ["2_1_ZIP", "2_2_ZIP"], "format": "zip_in_address"},
       {"label": "2 C", "fact": "facts.care_providers.number", "field": ["2_1_c", "2_2_c"], "format": "digits", "exactly": 9, "words": {"tax-exempt": "TAXEXEMPT"}},

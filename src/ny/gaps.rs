@@ -32,6 +32,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::BuildAmericaInterest,
+    years = 2023..,
+    applies_if = found::BuildAmericaInterest,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York City leaves out interest from Build America Bonds when it works out its credit for childcare. We can't do that yet.",
+}
+
+unsupported! {
     fact = unhandled::NotResidentAllYear,
     years = 2023..,
     applies_if = found::NotResidentAllYear,
@@ -144,6 +153,7 @@ unsupported! {
 }
 
 pub const RULES: &[Rule] = &[
+    BUILD_AMERICA_INTEREST,
     NONCITIZEN_CHILD,
     UNCLEAR_FEDERAL_CLAIM,
     OTHER_CHANGES,

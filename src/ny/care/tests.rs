@@ -96,6 +96,7 @@ fn in_the_city(year: u16, agi: i64, born: Date) -> Scenario {
     let mut scenario = Scenario::new(year)
         .set::<Resident>(true)
         .set::<us::Agi>(Money::dollars(agi))
+        .set::<us::TaxableInterest>(Money::ZERO)
         .set::<CareCosts>(Money::dollars(4_000))
         .set::<CareCredit>(Money::dollars(1_000));
     for (about, born) in [
@@ -175,4 +176,39 @@ fn neither_spouse_can_have_earned_less() {
             Ok(Money::dollars(counted))
         );
     }
+}
+
+#[test]
+fn build_america_bonds_are_only_asked_about_if_they_matter() {
+    let young = Date::new(2023, 5, 5).unwrap();
+    let family = |agi, interest| {
+        in_the_city(2025, agi, young).set::<us::TaxableInterest>(Money::dollars(interest))
+    };
+    let question = ["facts.new_york.has_build_america_interest of return/r1"];
+    for (agi, interest, asked) in [
+        // The first row of the table has everyone up to 25,000.
+        (25_000, 1_000, false),
+        (25_001, 1, true),
+        (27_500, 50, false),
+        (27_500, 101, true),
+        (31_000, 999, false),
+        (31_000, 1_000, false),
+        (31_000, 1_001, true),
+    ] {
+        let blocked = family(agi, interest).blocked::<city::CareCredit>();
+        let expected = if asked { &question[..] } else { &[] };
+        assert_eq!(blocked, expected, "{agi} with {interest}");
+    }
+    let some = family(27_500, 2_500);
+    let none = some.clone().set::<HasBuildAmericaInterest>(false);
+    // 500 at 0.375.
+    assert_eq!(none.eval::<city::CareCredit>(), Ok(Money::dollars(188)));
+    let some = some.set::<HasBuildAmericaInterest>(true);
+    assert_eq!(
+        some.blocked::<city::CareCredit>(),
+        ["unsupported ny.unhandled.build_america_interest of return/r1"]
+    );
+    let older = in_the_city(2025, 27_500, Date::new(2020, 5, 5).unwrap());
+    let older = older.set::<us::TaxableInterest>(Money::dollars(2_500));
+    assert_eq!(older.eval::<city::CareCredit>(), Ok(Money::ZERO));
 }
