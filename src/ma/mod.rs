@@ -246,6 +246,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ma.unhandled, scope = Return {
+        /// Dependents.
+        dependents: bool,
         /// Someone who wasn't a resident all year.
         not_resident_all_year: bool,
         /// Income from another state.

@@ -264,6 +264,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
+        /// Dependents.
+        dependents: bool,
         /// Someone who wasn't a state resident all year.
         not_resident_all_year: bool,
         /// Someone who was a city resident for part of the year.

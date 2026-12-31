@@ -86,16 +86,52 @@ unsupported! {
     applies_if = found::OtherStatus,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle single filers and couples who file jointly so far.",
+    reason = "So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child of their own and paid more than half the cost of their home. If you were unmarried and paid half or less, choose Single instead. Others can be heads of household too, such as some married people who lived apart, and someone whose spouse died in the last two years may have a better status, but we can't handle those yet.",
 }
 
 unsupported! {
     fact = unhandled::Dependents,
     years = 2023..,
-    applies_if = facts::HasDependents,
+    applies_if = found::UnusualDependent,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't handle dependents yet.",
+    effect = Unclear,
+    reason = "So far we only handle your own children who lived with you all year, who are under 19, students under 24, or disabled, and whom nobody else can claim. Something about a child or another person you told us about doesn't fit that, so the return could be wrong.",
+}
+
+unsupported! {
+    fact = unhandled::SingleWithChildren,
+    years = 2023..,
+    applies_if = found::SingleWithChildren,
+    otherwise = false,
+    effect = Unclear,
+    reason = "You can probably file as a head of household, which lowers your tax. Choose it as your filing status to go on. If your spouse died in the last two years you may have a better status, which we can't handle yet.",
+}
+
+unsupported! {
+    fact = unhandled::ChildrenWithLowIncome,
+    years = 2023..,
+    applies_if = found::ChildrenWithLowIncome,
+    otherwise = false,
+    effect = Unclear,
+    reason = "You may get the earned income credit for your children, and we can't work that out yet.",
+}
+
+unsupported! {
+    fact = unhandled::LateNumber,
+    years = 2023..,
+    applies_if = facts::HadLateNumber,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Nobody can claim a credit for a child if a parent on the return got their number after it was due. We can't leave the credits out yet.",
+}
+
+unsupported! {
+    fact = unhandled::ChildCredits,
+    years = 2023..,
+    applies_if = found::ChildCreditsRefused,
+    otherwise = false,
+    effect = Unclear,
+    reason = "The IRS refused a credit for a child before, so you may need Form 8862 or have to wait before you claim one again.",
 }
 
 unsupported! {
@@ -379,6 +415,10 @@ pub const RULES: &[Rule] = &[
     REFUNDABLE_CREDITS,
     OTHER_STATUS,
     DEPENDENTS,
+    SINGLE_WITH_CHILDREN,
+    CHILDREN_WITH_LOW_INCOME,
+    LATE_NUMBER,
+    CHILD_CREDITS,
     CLAIMED_BY_SOMEONE,
     SOMEONE_DIED,
     NONRESIDENT,

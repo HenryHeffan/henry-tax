@@ -12,6 +12,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::engine::Scope;
 use serde::Deserialize;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -39,10 +40,16 @@ pub struct FormMap {
 pub struct Records {
     /// The list, such as `w2s`.
     pub list: String,
+    /// Only when the answer to this question about the return is yes. Otherwise nobody has been asked
+    /// about the list.
+    pub only_if: Option<String>,
     /// Only an item with this gets a record.
     pub having: Option<Having>,
     /// How many records one copy of the form has.
     pub per_copy: usize,
+    /// Only fill in one copy. The user adds the rest, as `by_hand` says.
+    #[serde(default)]
+    pub rest_by_hand: bool,
     /// Facts about an item, and about the rows in it.
     pub lines: Vec<Line>,
     /// Facts about an item that a record doesn't show.
@@ -112,6 +119,9 @@ pub struct Line {
     pub says: Option<String>,
     /// For text: another fact about the same thing, which goes after it if there is one.
     pub and: Option<String>,
+    /// With `and`: it is the last name after a first name, so no comma, and nobody lacks one.
+    #[serde(default)]
+    pub full_name: bool,
     /// For `amounts`: what each one is called on the form. The line's own fact isn't among them.
     #[serde(default)]
     pub parts: Vec<Part>,
@@ -218,6 +228,15 @@ pub struct ByHand {
     pub what: String,
     /// Only if there are more records than this.
     pub if_records_over: Option<usize>,
+}
+
+/// The name of the list that this scope is for. Dependents are a list too.
+pub fn list_name(scope: Scope) -> Option<&'static str> {
+    match scope {
+        Scope::Item(key) => Some(key.as_str()),
+        Scope::Dependent => Some("dependents"),
+        _ => None,
+    }
 }
 
 impl FormMap {

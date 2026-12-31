@@ -1,0 +1,64 @@
+// @vitest-environment jsdom
+// Families, entered through the real screens and compared with the cases that someone worked out by hand.
+import { screen, waitFor, within } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { showAmount } from "./amounts";
+import { card, fillIn, go, kept, open, put, question, read } from "./journey";
+import type { Item, Items, Saved } from "./saved";
+
+const FAMILIES = [
+  "us-2023-couple-refund-from-payroll-tax",
+  "us-2024-couple-child-credits-phase-out",
+  "us-2025-couple-child-without-work-ssn-and-student",
+  "us-2025-couple-seven-children-refund",
+  "us-2023-head-of-household-new-baby",
+  "us-2024-single-parent-paid-half-or-less",
+];
+
+for (const id of FAMILIES) {
+  test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
+    const wanted = read(id);
+    const user = await open(wanted.year);
+    // There is no state return for them, so that only the federal one is compared.
+    await fillIn(user, wanted, null);
+    const value = (fact: string) => String(wanted.expect.find((expected) => expected.fact === fact)?.value);
+    const [refund, owed] = [value("us.refund"), value("us.amount_owed")];
+    const line = refund === "0" ? `You owe ${showAmount(owed)}` : `Refund ${showAmount(refund)}`;
+    await waitFor(() => expect(card("Federal")).toBe(`Federal${line}`));
+  });
+}
+
+const asks = (name: string) => document.querySelector(`[data-fact="facts.dependent.${name}"]`) !== null;
+const child = (saved: Saved) => (saved.household.dependents as Items).items;
+const claimed = (saved: Saved) => (saved.household.returns as Item[])[0]?.dependents;
+const saved = () => kept.get(2025) as Saved;
+
+test("only people with dependents see the screen, and only what matters is asked about a child", { timeout: 30_000 }, async () => {
+  const user = await open(2025);
+  const nav = () => within(screen.getByRole("navigation"));
+  expect(nav().queryByRole("button", { name: "Your children" })).toBeNull();
+  await put(user, question("facts.has_dependents", "return/r1"), true);
+  await put(user, question("facts.filing_status", "return/r1"), "married_joint");
+  await go(user, "Your children");
+  await user.click(screen.getByRole("button", { name: "Add a child" }));
+  await waitFor(() => expect(claimed(saved())).toEqual(["d1"]));
+  await waitFor(() => expect(asks("birth_date")).toBe(true));
+  expect(asks("full_time_student")).toBe(false);
+  expect(asks("disabled")).toBe(false);
+
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2005-05-05");
+  await waitFor(() => expect(asks("full_time_student")).toBe(true));
+  await put(user, question("facts.dependent.full_time_student", "dependent/d1"), false);
+  await waitFor(() => expect(asks("disabled")).toBe(true));
+
+  // The return and the list never disagree about who the children are.
+  await user.click(screen.getByRole("button", { name: "Add a child" }));
+  await waitFor(() => expect(claimed(saved())).toEqual(["d1", "d2"]));
+  await user.click(screen.getByRole("button", { name: "Remove Child 2" }));
+  await waitFor(() => expect(claimed(saved())).toEqual(["d1"]));
+  expect(child(saved()).map(({ id }) => id)).toEqual(["d1"]);
+
+  // It isn't one of the paper forms.
+  await go(user, "Your forms");
+  expect(document.querySelector('label[data-list="dependent"]')).toBeNull();
+});

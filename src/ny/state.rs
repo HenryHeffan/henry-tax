@@ -7,6 +7,7 @@ use super::numbers::{
     RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn, RecaptureStart,
     RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate, TopRateThreshold,
 };
+use super::unhandled::Dependents;
 use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
 use super::{
     Agi, BondFundDividends, Deduction, GovernmentPensions, HouseholdCredit, IncomeAfterDeduction,
@@ -20,7 +21,7 @@ use crate::engine::{
 };
 use crate::facts::{self, FilingStatus, InterestForms, interest_forms};
 use crate::us;
-use crate::us::unhandled::{ClaimedBySomeone, Dependents, Nonresident, OtherStatus};
+use crate::us::unhandled::{ClaimedBySomeone, Nonresident, OtherStatus};
 
 #[rule(
     fact = UsBondInterest,

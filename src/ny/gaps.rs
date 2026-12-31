@@ -5,6 +5,15 @@ use crate::engine::{Money, Rule, unsupported};
 use crate::facts;
 
 unsupported! {
+    fact = unhandled::Dependents,
+    years = 2023..,
+    applies_if = facts::HasDependents,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't handle dependents on a New York return yet.",
+}
+
+unsupported! {
     fact = OtherChanges,
     years = 2023..,
     applies_if = facts::new_york::HasOtherChanges,
@@ -122,6 +131,7 @@ unsupported! {
 }
 
 pub const RULES: &[Rule] = &[
+    DEPENDENTS,
     OTHER_CHANGES,
     USE_TAX,
     REFUNDABLE_CREDITS,

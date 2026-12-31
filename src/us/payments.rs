@@ -7,8 +7,8 @@ use super::unhandled::{
 use super::{
     AdditionalMedicareWithheld, AmountOwed, EarnedIncomeCredit, EstimatedPayments,
     ExcessSocialSecurityCredit, ExtensionPayment, OtherPayments, OtherPaymentsAndCredits, Refund,
-    RefundableCredits, TotalPayments, TotalTax, TotalWithheld, WithheldFromWages, WithheldOn1099s,
-    found, person,
+    RefundableCredits, RefundedChildTaxCredit, TotalPayments, TotalTax, TotalWithheld,
+    WithheldFromWages, WithheldOn1099s, found, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -164,11 +164,13 @@ fn other_payments(
 )]
 fn other_payments_and_credits(
     earned_income: In<EarnedIncomeCredit>,
+    children: In<RefundedChildTaxCredit>,
     credits: In<RefundableCredits>,
     others: In<OtherPayments>,
 ) -> Eval<Money> {
-    let (earned_income, credits, others) = read_all!(earned_income, credits, others)?;
-    Ok(earned_income + credits + others)
+    let (earned_income, children, credits, others) =
+        read_all!(earned_income, children, credits, others)?;
+    Ok(earned_income + children + credits + others)
 }
 
 #[rule(

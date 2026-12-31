@@ -4,7 +4,7 @@ use crate::engine::{Date, Money, Person, Return, choice, codes, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried.")]
+    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced (the divorce had to be final by then), legally separated by a court, or widowed before this tax year and not remarried. Head of household is for someone in that position who also paid for more than half of the home that they shared with their child.")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -42,7 +42,7 @@ facts! {
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
         has_tips_overtime_or_car_loan: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Examples are credits for education, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, and the earned income credit, because we work those out. Examples are credits for education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
@@ -50,6 +50,27 @@ facts! {
         // (Form 1040 instructions, line 27, Step 3 and Step 4, question 5).
         #[ask("Are you permanently and totally disabled, and did you live with a close relative in the US for more than half of the year?", "It counts if you were disabled at any time in the year. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
         is_anothers_qualifying_child: bool,
+        /// Whether a child is missing from the list because someone else claims them. Their parent can
+        /// still be a head of household. Only matters if nobody is listed.
+        // Head of Household, Test 2, items 2 to 4, in the instructions for Form 1040.
+        #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332 or someone else is claiming them. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
+        has_unlisted_child: bool,
+        /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
+        /// dependent.
+        // Publication 501, Keeping Up a Home and Worksheet 1.
+        #[ask("Did you pay more than half of what it cost to keep up your home during the year?", "Count rent, mortgage interest, property tax, insurance on the home, repairs, utilities and food eaten at home, whoever paid them. Leave out clothes, school, medical costs, vacations, life insurance and transportation. Money from TANF or similar help counts as paid by you, but money in your child’s name, such as their Social Security, doesn’t.")]
+        paid_over_half_of_home: bool,
+        /// Whether a head of household was still married, or could be a surviving spouse, which gives a
+        /// lower tax. Only matters for a head of household.
+        #[ask("Were you still married on December 31, or did your spouse die during this tax year or the two years before it?", "You were still married if you lived apart, unless you had a final divorce or a court’s decree of legal separation by then. A divorce that wasn’t final yet doesn’t count. Say no if you have remarried and divorced since your spouse died.")]
+        married_or_recently_widowed: bool,
+        /// Whether anyone on the return got their own number too late for the credits for children. Only
+        /// matters if they have dependents.
+        #[ask("On the day this return was due, were you still without a Social Security number or an ITIN?", "Say yes if either of you was, if you file jointly. Count any extension you got, and say no if you had applied for an ITIN by then or if the day hasn’t come yet.")]
+        had_late_number: bool,
+        /// Whether the IRS refused a credit for a child before. Only matters if they could get one.
+        #[ask("Has the IRS ever reduced or refused a credit you claimed for a child or other dependent?", "It counts if it happened to you or, if you file jointly, your spouse, for the child tax credit or the credit for other dependents. Say yes if the IRS barred you from claiming them for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, or if you have since filed Form 8862, got the credit and not been refused again.")]
+        lost_child_credits: bool,
         /// Whether the IRS refused the earned income credit before. Only matters if they could get it.
         #[ask("Has the IRS ever reduced or refused your earned income credit?", "It counts if it happened to you or, if you file jointly, your spouse. Say yes if the IRS barred you from claiming it for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, if the only problem was that a child didn’t count, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_earned_income_credit: bool,

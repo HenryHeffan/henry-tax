@@ -118,6 +118,10 @@ export function nameOf(list: ListDescription, of: string, id: string): string {
   return [list.list, ...ids, id].join("/");
 }
 
+const DEPENDENT = "dependent";
+/** A return names its dependents, besides the list of them in the household. */
+const dependentsOn = (saved: Saved) => (saved.household.returns as { dependents: string[] }[])[0]?.dependents;
+
 export function addItem(description: Description, saved: Saved, list: ListDescription, of: string): Saved {
   return changed(saved, (copy) => {
     const holder = held(description, copy, of);
@@ -129,6 +133,8 @@ export function addItem(description: Description, saved: Saved, list: ListDescri
     const people = peopleOn(copy);
     if (owner && people.length === 1) item[owner.name] = people[0];
     items.items.push(item);
+    const returned = list.list === DEPENDENT && dependentsOn(copy);
+    if (returned) returned.push(item.id);
   });
 }
 
@@ -136,6 +142,8 @@ export function removeItem(description: Description, saved: Saved, list: ListDes
   return changed(saved, (copy) => {
     const items = held(description, copy, of)[list.name] as Items;
     items.items = items.items.filter((item) => item.id !== id);
+    const returned = list.list === DEPENDENT && dependentsOn(copy);
+    if (returned) returned.splice(0, returned.length, ...returned.filter((known) => known !== id));
   });
 }
 

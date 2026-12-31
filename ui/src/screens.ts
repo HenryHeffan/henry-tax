@@ -28,7 +28,7 @@ export type Screen = {
   onlyIf?: AnswerFact;
   /** Only when this result is above zero. Its questions then aren’t repeated among the details. */
   onlyAbove?: ResultFact;
-  /** A list of forms in the household. It only has a screen when there is one of them. */
+  /** A list in the household. A list of forms only has a screen when there is one of them. The other lists have `onlyIf`. */
   list?: { name: ListName; kind: string; one: string; add: string };
 };
 
@@ -47,6 +47,14 @@ export const SCREENS: readonly Screen[] = [
       "facts.person.ssn_valid_for_work",
       "facts.has_dependents",
     ],
+  },
+  {
+    id: "children",
+    title: "Your children",
+    intro: "Add each child who might be your dependent, and anyone else you support. We can only handle your own children who lived with you all year so far, and will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add a child who lived with you even if someone else claims them.",
+    onlyIf: "facts.has_dependents",
+    list: { name: "dependent", kind: "", one: "Child", add: "Add a child" },
+    facts: ["facts.has_unlisted_child", "facts.paid_over_half_of_home", "facts.married_or_recently_widowed", "facts.person.ssn_valid_for_work", "facts.had_late_number", "facts.lost_child_credits"],
   },
   { id: "forms", title: "Your forms", forms: true },
   {
@@ -374,6 +382,16 @@ export const LABELS: Partial<Record<AnswerFact, string>> = {
 
 /** The order of boxes that share a number or have none, as on the paper. The engine’s is alphabetical. */
 export const IN_ORDER: readonly AnswerFact[] = [
+  "facts.dependent.first_name",
+  "facts.dependent.last_name",
+  "facts.dependent.social_security_number",
+  "facts.dependent.birth_date",
+  "facts.dependent.relationship",
+  "facts.dependent.lived_with_you_all_year",
+  "facts.dependent.special",
+  "facts.dependent.ssn_valid_for_work",
+  "facts.dependent.full_time_student",
+  "facts.dependent.disabled",
   "facts.w2s.employer_name",
   "facts.w2s.employer_street",
   "facts.w2s.employer_city",
@@ -419,6 +437,9 @@ export const ON_STATE_FORM: ReadonlySet<string> = new Set(
   Object.keys(STATE_FACTS).filter((fact) => fact.startsWith("facts.retirement_forms.") && !/source$/.test(fact)),
 );
 
+/** Whether a screen is for a kind of paper form. The children aren’t one. */
+export const isPaper = ({ list, onlyIf }: Screen) => list !== undefined && onlyIf === undefined;
+
 /** Questions that no screen above has, so that a new one in the engine is asked straight away. */
 export function unplaced(description: Description): FactDescription[] {
   const placed = new Set<string>(SCREENS.flatMap((screen) => screen.facts ?? []));
@@ -435,7 +456,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
+  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.dependent.relationship" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -497,13 +518,21 @@ const CODES: Pick<
     PropertyTax: "Property tax on a home in the United States, or your share of a co-op’s, which the co-op tells you. If your lender pays it, use what the lender paid in the year (often in box 10 of a 1098). Take off any refund or rebate of this year’s tax, any STAR credit, and charges for services such as trash or water",
     GiftOfMoney: "Money given to a charity in the United States, not to a person or a political group. Take off the value of anything you got for it",
     GiftOfThings: "Things given to a charity, such as used clothes. Enter what they were worth, if that isn’t more than you paid for them",
-    Medical: "Medical or dental costs that you paid yourself, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
+    Medical: "Medical or dental costs that you paid yourself for you, your spouse if you file jointly, or your dependents, including Medicare premiums taken from Social Security. Leave out insurance taken from your pay before tax, long-term care insurance, medicine without a prescription, cosmetic surgery and funerals",
     StateTaxPaidDirectly: "State or city income tax that you paid yourself during the year, whichever year it was for: with a return, when you asked for more time to file, as estimated tax, or with a refund that you applied. Don’t take off any state refund. Leave out penalties and interest",
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:
       "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",
   },
   "facts.contact.state": STATE_NAMES,
+  "facts.dependent.relationship": {
+    son: "Son",
+    daughter: "Daughter",
+    stepson: "Stepson",
+    stepdaughter: "Stepdaughter",
+    foster_child: "Foster child",
+    other: "Someone else, such as a grandchild, brother, sister or parent",
+  },
   "facts.refund.account_kind": { personal_checking: "My personal checking account", personal_savings: "My personal savings account", paper_check: "A check by mail" },
   "facts.w2s.localities.place": {
     NewYorkCity: "New York City",
@@ -544,15 +573,16 @@ const NUMBER_IS_VALID = "facts.person.ssn_valid_for_work";
  * at any age, so everyone else is still asked, among the things that few people tick.
  *
  * From 2025, everyone who is 65 needs to say whether their number is valid, and is asked with their
- * birth date. For anyone else, only the earned income credit depends on it, after their income is known.
+ * birth date. For anyone else, only credits depend on it: the child tax credit from 2025, which is asked
+ * with the children, and the earned income credit without children, after their income is known.
  */
-export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove }: Pick<Screen, "tick" | "onlyAbove">): boolean {
+export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove, onlyIf }: Pick<Screen, "tick" | "onlyAbove" | "onlyIf">): boolean {
   if (fact !== CLAIMED && fact !== NUMBER_IS_VALID) return true;
   const birth = description.facts.find((found) => found.fact === "facts.person.birth_date");
   const born = birth && answerTo(description, saved, birth, of);
   if (fact === NUMBER_IS_VALID) {
     const is65 = typeof born === "string" && born < `${saved.year - 64}-01-02`;
-    return (saved.year >= 2025 && is65) === (onlyAbove === undefined);
+    return (saved.year >= 2025 && is65) === (onlyAbove === undefined && onlyIf === undefined);
   }
   const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
   return (tick === true) !== young;

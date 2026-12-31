@@ -1,11 +1,11 @@
-//! The earned income credit for people without a qualifying child. Dependents stop the return, so
-//! nobody here has one.
+//! The earned income credit for people without a qualifying child. Someone with a dependent and an
+//! income low enough for the credit stops, so nobody here has one.
 //!
 //! The amounts come first. The other questions are only for people whose amounts allow a credit.
 
 use std::num::NonZeroU32;
 
-use super::found::{EarnedIncomeCreditIncome, LowEarnedIncome};
+use super::found::{EarnedIncomeCreditIncome, ListedDependents, LowEarnedIncome};
 use super::numbers::{
     BornBeforeFor25, BornBeforeFor65, EarnedIncomeCreditFullIncome,
     EarnedIncomeCreditInvestmentLimit, EarnedIncomeCreditLimit, EarnedIncomeCreditMost,
@@ -24,6 +24,8 @@ use crate::engine::{
 use crate::facts::person::{BirthDate, SsnValidForWork};
 use crate::facts::{FilingStatus, IsAnothersQualifyingChild, contact};
 
+// With a dependent, `ChildrenWithLowIncome` stops the return instead.
+//
 // One person of the right age is enough. Someone born on January 1 counts as 65 for the standard
 // deduction but not here.
 #[rule(
@@ -38,12 +40,14 @@ fn low_earned_income(
     older: Param<BornBeforeFor65>,
     status: In<FilingStatus>,
     agi: In<Agi>,
+    dependents: In<ListedDependents>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (limit, year, older) = read_all!(limit, year, older)?;
     let limit = status.get().map(limit);
     all_known([
         join(agi.get(), limit).map(|(agi, limit)| agi < limit),
+        dependents.get().map(|any| !any),
         births.any(BirthDate, |born| {
             born_before_january_2(born, year) && u32::from(born.year()) >= older
         }),

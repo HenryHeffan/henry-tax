@@ -62,7 +62,7 @@ test("a spouse can come and go", async () => {
 test("what we can't handle says why", async () => {
   const user = await open(2025);
   await put(user, question("facts.filing_status", "return/r1"), "married_separate");
-  await waitFor(() => expect(card("Federal")).toContain("We only handle single filers and couples who file jointly so far."));
+  await waitFor(() => expect(card("Federal")).toContain("So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child of their own and paid more than half the cost of their home."));
 });
 
 test("an amount that can't be read is an unanswered question, not the last good amount", async () => {

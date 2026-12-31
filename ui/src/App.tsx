@@ -10,7 +10,7 @@ import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Items, type Saved } from "./saved";
-import { belongs, inParts, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
+import { belongs, inParts, isPaper, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
 import { comingYears, EngineDownload, Welcome } from "./Welcome";
@@ -152,7 +152,7 @@ export function App() {
   const screens = [
     ...all.filter(
       ({ list, state, onlyIf, onlyAbove, onlyRefund }) =>
-        (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund),
+        (!list || onlyIf || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund),
     ),
     REVIEW,
     PDFS,
@@ -185,6 +185,7 @@ export function App() {
     await store.save(copy);
     await openYear(copy.year);
   };
+  const needed = new Set(evaluated?.reply.needed.map(({ fact, of }) => placeOf(fact, of)));
   const busy = problems.length === 0 && evaluated?.of !== saved;
   const next = screens[at + 1];
   // Each kind of paper form sits under the screen where it was chosen.
@@ -193,7 +194,7 @@ export function App() {
       {wordsFor(description, saved, about)}
     </button>
   );
-  const papers = screens.filter(({ list }) => list);
+  const papers = screens.filter(isPaper);
   const link = ({ id, title }: Screen) => (
     <button type="button" aria-current={id === now.id ? "step" : undefined} onClick={() => go(id)}>
       {title}
@@ -228,7 +229,7 @@ export function App() {
         <nav aria-label="Sections">
           <ol>
             {screens
-              .filter(({ list }) => !list)
+              .filter((screen) => !isPaper(screen))
               .map((top) => (
                 <li key={top.id}>
                   {link(top)}
@@ -251,7 +252,7 @@ export function App() {
           {STATES.filter(residentOf).map((state) => now.also?.[state] && <p className="intro" key={state}>{now.also[state]}</p>)}
           {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
           {/* What someone lists here can raise a question about it. */}
-          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} />}
+          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} needed={needed} />}
           {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions
               description={description}
@@ -261,13 +262,14 @@ export function App() {
               returns={returns}
               tick={now.tick}
               onlyAbove={now.onlyAbove}
+              onlyIf={now.onlyIf}
               also={now.formsNeed && forms.found && missingOn(forms.found, agencies)}
               details={now.details && forms.found && detailsOn(forms.found, agencies)}
               onChange={change}
             />
           )}
           {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
-          {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all} />}
+          {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all.filter(isPaper)} />}
           {now.id === REVIEW.id && evaluated && (
             <Review description={description} residency={residencyOf(evaluated.of)} returns={returns} saved={evaluated.of} evaluated={evaluated.reply} link={linkTo} />
           )}

@@ -65,6 +65,21 @@
     "sha256": "008cfd3fe3ebd0860452069b90fd0a3d53dda6dd8a5d870278370aa899a63f82"
   },
   {
+    "path": "us/2023/f1040s8",
+    "source": "https://www.irs.gov/pub/irs-prior/f1040s8--2023.pdf",
+    "sha256": "d469afddb11b4b5c7ae52400d21379ad6cc08c5679e0728cf0d13753d208e106"
+  },
+  {
+    "path": "us/2024/f1040s8",
+    "source": "https://www.irs.gov/pub/irs-prior/f1040s8--2024.pdf",
+    "sha256": "8b5143ca127b754b2e65904f6be14712b5be612056989bdf06e096ecc500f977"
+  },
+  {
+    "path": "us/2025/f1040s8",
+    "source": "https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf",
+    "sha256": "6936462d67e2309d14a795aa0b88ef613cc6d79617431cfda3a2edf44aea52db"
+  },
+  {
     "path": "us/2023/f1040sa",
     "source": "https://www.irs.gov/pub/irs-prior/f1040sa--2023.pdf",
     "sha256": "276895a388eb90804e8c17da331983cf84a919e193ced451ae27966b7b7de46d"

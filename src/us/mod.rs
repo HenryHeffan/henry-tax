@@ -6,6 +6,7 @@
 
 mod adjustments;
 mod benefits;
+mod children;
 mod deductions;
 mod detect;
 mod earned_income;
@@ -19,7 +20,7 @@ mod payments;
 pub mod retirement;
 mod tax;
 
-use crate::engine::{Date, Module, Money, Person, Return, facts};
+use crate::engine::{Date, Dependent, Module, Money, Person, Return, facts};
 use crate::facts::{DividendForms, InterestForms, W2s};
 
 facts! {
@@ -222,6 +223,58 @@ facts! {
         forgoes_earned_income_credit: bool,
         /// Any other credits that are paid out even when there is no tax.
         refundable_credits: Money,
+        /// The children who count for the child tax credit.
+        children_for_tax_credit: u32,
+        /// The other dependents, who count for a smaller credit.
+        other_dependents: u32,
+        /// Whether there are more dependents than Form 1040 has room for.
+        over_four_dependents: bool,
+        /// Whether nobody on the return has the Social Security number that the child tax credit needs.
+        misses_number_for_child_tax_credit: bool,
+        /// The child tax credit before any limit.
+        full_child_tax_credit: Money,
+        /// The credit for other dependents before any limit.
+        full_credit_for_other_dependents: Money,
+        /// Both credits before any limit.
+        full_child_credits: Money,
+        /// They fall when AGI is over this.
+        child_credits_agi_limit: Money,
+        /// How far over it AGI is, rounded up to the next $1,000.
+        agi_over_child_credits_limit: Money,
+        /// What a high income takes off them.
+        child_credits_reduction: Money,
+        /// What is left of them.
+        child_credits_after_income: Money,
+        /// The tax that is left for them to lower.
+        tax_for_child_credits: Money,
+        /// The part that lowers the tax.
+        child_credits: Money,
+        /// The part that is more than the tax.
+        child_credits_not_used: Money,
+        /// The most that could be refunded for these children.
+        most_refundable_child_tax_credit: Money,
+        /// What is left to refund, before looking at income.
+        refundable_child_tax_credit_left: Money,
+        /// The wages that count toward the refund.
+        wages_for_child_tax_credit: Money,
+        /// Whether any do.
+        enough_wages_for_child_tax_credit: bool,
+        /// Whether three children or more count for the child tax credit.
+        has_three_children_for_tax_credit: bool,
+        /// The refund that wages allow.
+        refundable_child_tax_credit_for_wages: Money,
+        /// Whether Social Security and Medicare tax could make the refund larger.
+        payroll_tax_counts: bool,
+        /// Social Security and Medicare tax that their employers withheld.
+        payroll_tax: Money,
+        /// The other refunded credits that come off it.
+        credits_against_payroll_tax: Money,
+        /// Social Security and Medicare tax, less those credits.
+        payroll_tax_over_credits: Money,
+        /// The refund that their income allows.
+        refundable_child_tax_credit_for_income: Money,
+        /// The part of the child tax credit that is refunded.
+        refunded_child_tax_credit: Money,
         /// Those credits, with the payments other than tax withheld and estimated tax.
         other_payments_and_credits: Money,
         /// All the tax withheld.
@@ -259,6 +312,21 @@ facts! {
 }
 
 facts! {
+    us.dependent, scope = Dependent {
+        /// Whether they are a full-time student from 19 to 23.
+        student_under_24: bool,
+        /// Whether their age only fits because they are disabled.
+        counts_as_disabled: bool,
+        /// Whether their age allows them to be a qualifying child.
+        right_age: bool,
+        /// Whether they are a child of a kind that we can handle.
+        supported: bool,
+        /// Whether they count for the child tax credit, not for the smaller credit.
+        counts_for_child_tax_credit: bool,
+    }
+}
+
+facts! {
     us.w2, scope = W2s {
         /// The digits of the employer's number, however it was typed.
         employer: String,
@@ -276,6 +344,8 @@ facts! {
         schedule_2: bool,
         /// Credits.
         schedule_3: bool,
+        /// Credits for children.
+        schedule_8812: bool,
         /// Interest and dividends.
         schedule_b: bool,
         /// The extra Medicare tax.
@@ -353,6 +423,16 @@ facts! {
         foreign_tax_needs_form: bool,
         /// Whether the tax on a child's investment income might apply.
         child_with_investment_income: bool,
+        /// Whether a dependent is someone we can't handle.
+        unusual_dependent: bool,
+        /// Whether anyone is listed as a dependent.
+        listed_dependents: bool,
+        /// Whether someone with children might get the earned income credit for them.
+        children_with_low_income: bool,
+        /// Whether a single person could file as a head of household instead.
+        single_with_children: bool,
+        /// Whether the IRS refused the credits for children before.
+        child_credits_refused: bool,
         /// Whether income and age allow the earned income credit.
         low_earned_income: bool,
         /// Whether every test about amounts allows it too.
@@ -379,8 +459,16 @@ facts! {
         unusual_benefits: bool,
         /// A filing status that we can't handle.
         other_status: bool,
-        /// Dependents.
+        /// A dependent we can't handle.
         dependents: bool,
+        /// Children whose parents might get the earned income credit for them.
+        children_with_low_income: bool,
+        /// A single person who could be a head of household.
+        single_with_children: bool,
+        /// Someone whose own number came too late for the credits for children.
+        late_number: bool,
+        /// Credits for children that the IRS refused before.
+        child_credits: bool,
         /// Someone whom another person can claim.
         claimed_by_someone: bool,
         /// Someone who died during the year.
@@ -445,6 +533,7 @@ pub const MODULE: Module = Module {
         interest_form::FACTS,
         dividend_form::FACTS,
         person::FACTS,
+        dependent::FACTS,
         w2::FACTS,
         found::FACTS,
         unhandled::FACTS,
@@ -458,6 +547,7 @@ pub const MODULE: Module = Module {
         tax::RULES,
         high_income::RULES,
         earned_income::RULES,
+        children::RULES,
         payments::RULES,
         paperwork::RULES,
         retirement::RULES,
