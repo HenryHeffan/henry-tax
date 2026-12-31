@@ -6,7 +6,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Next
 
-1. **State tax withheld from interest and dividends.** The amount is already asked for (box 17 of Form 1099-INT, box 16 of Form 1099-DIV), but not which state it was for. Ask for that, and the payer's number for Schedule 62-WH, only when the box isn't blank.
+1. **Massachusetts tax withheld from interest and dividends.** The amount is already asked for (box 17 of Form 1099-INT, box 16 of Form 1099-DIV), but not which state it was for. Ask for that, and the payer's number for Schedule 62-WH, only when the box isn't blank. New York keeps stopping: its instructions for Form IT-201, lines 72 to 74, list Forms W-2, 1099-R, 1099-G and W-2G, and don't say what to do with these.
 2. **Dependents.** The largest gap, because anyone with children is stopped. It covers the child tax credit, head of household, the earned income credit with children, and the states' versions. Agree on how much to support before starting.
 3. **The 2025 deductions for tips, overtime and car loan interest.** Schedule 1-A is already filled in for the senior deduction.
 4. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
