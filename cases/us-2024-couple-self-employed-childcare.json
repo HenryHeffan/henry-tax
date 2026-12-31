@@ -568,6 +568,104 @@
       "working": "Form 1040 instructions (2024), Dependents, Step 1: the box is checked with more than four dependents. There is 1"
     },
     {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "215",
+      "working": "Schedule C (2024) line 8: 214.80, rounded to 215"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 10: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 11: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 17: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 18: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "510",
+      "working": "Schedule C (2024) line 22: 510.45, rounded to 510"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 25: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 48, to line 27a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p2",
+      "value": false,
+      "working": "Schedule C instructions (2024), line A: a separate Schedule C for each business. p2 has 1"
+    },
+    {
+      "fact": "us.person.taxed_self_employment",
+      "of": "person/p2",
+      "value": "2956",
+      "working": "Schedule SE (2024) line 6, p2: 2,956 (line 4c) + 0 (line 5b)"
+    },
+    {
+      "fact": "us.qualified_business_deduction",
+      "value": "595",
+      "working": "Form 8995 (2024) line 5: 2,974 (line 4) x 0.20 = 594.80, rounded to 595"
+    },
+    {
+      "fact": "us.medicare_self_employment",
+      "value": "2956",
+      "working": "Form 8959 (2024) line 8, Schedule SE line 6: 2,956"
+    },
+    {
+      "fact": "us.medicare_limit_left",
+      "value": "171600",
+      "working": "Form 8959 (2024) line 11: 250,000 (line 9, married filing jointly) - 78,400 (line 10, W-2 box 5)"
+    },
+    {
+      "fact": "us.medicare_self_employment_over_limit",
+      "value": "0",
+      "working": "Form 8959 (2024) line 12: 2,956 - 171,600 is less than zero, so 0"
+    },
+    {
       "fact": "us.found.listed_dependents",
       "value": true,
       "working": "Someone is listed as a dependent"
@@ -744,6 +842,26 @@
       "fact": "us.found.self_employment_tax",
       "value": false,
       "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": false,
+      "working": "Schedule C (2024) line 31: 3,201, a profit"
+    },
+    {
+      "fact": "us.found.unclear_self_employment",
+      "value": false,
+      "working": "Schedule SE (2024) line 4a: 3,201 x 0.9235 = 2,956.12, not less than 400 both before and after rounding"
+    },
+    {
+      "fact": "us.found.business_over_limit",
+      "value": false,
+      "working": "Form 8995 instructions (2024), Who Can Take the Deduction: taxable income before the deduction is 52,174, not over 383,900 for married filing jointly, so Form 8995 can be used"
     }
   ]
 }

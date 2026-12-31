@@ -53,6 +53,7 @@
         "can_be_claimed": false,
         "nonresident_alien": false,
         "home_state": "NY",
+        "new_york_person.self_employed_near_city": false,
         "new_york_person.city_residence": "No",
         "new_york_person.had_yonkers_ties": false,
         "had_church_pay": false,
@@ -393,6 +394,104 @@
       "working": "Form 1040 line 37: 13,572 - 0"
     },
     {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 8: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "1820",
+      "working": "Schedule C (2024) line 10: 1,820.45, rounded to 1,820"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "3500",
+      "working": "Schedule C (2024) line 11: 3,500.00"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "641",
+      "working": "Schedule C (2024) line 17: 640.75, rounded to 641"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "388",
+      "working": "Schedule C (2024) line 18: 388.20, rounded to 388"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 22: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "1466",
+      "working": "Schedule C (2024) line 24a: 1,465.90, rounded to 1,466"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 25: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "729",
+      "working": "Schedule C (2024) line 48, to line 27a: 729.35, rounded to 729"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule C instructions (2024), line A: a separate Schedule C for each business. p1 has 1"
+    },
+    {
+      "fact": "us.person.taxed_self_employment",
+      "of": "person/p1",
+      "value": "60909",
+      "working": "Schedule SE (2024) line 6, p1: 60,909 (line 4c) + 0 (line 5b)"
+    },
+    {
+      "fact": "us.qualified_business_deduction",
+      "value": "12259",
+      "working": "Form 8995 (2024) line 5: 61,295 (line 4) x 0.20 = 12,259"
+    },
+    {
+      "fact": "us.medicare_self_employment",
+      "value": "60909",
+      "working": "Form 8959 (2024) line 8, Schedule SE line 6: 60,909"
+    },
+    {
+      "fact": "us.medicare_limit_left",
+      "value": "200000",
+      "working": "Form 8959 (2024) line 11: 200,000 (line 9, single) - 0 (line 10, W-2 box 5)"
+    },
+    {
+      "fact": "us.medicare_self_employment_over_limit",
+      "value": "0",
+      "working": "Form 8959 (2024) line 12: 60,909 - 200,000 is less than zero, so 0"
+    },
+    {
       "fact": "us.found.other_status",
       "value": false,
       "working": "One unmarried person, filing as single"
@@ -451,6 +550,26 @@
       "fact": "us.found.self_employment_tax",
       "value": false,
       "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": false,
+      "working": "Schedule C (2024) line 31: 65,955, a profit"
+    },
+    {
+      "fact": "us.found.unclear_self_employment",
+      "value": false,
+      "working": "Schedule SE (2024) line 4a: 65,955 x 0.9235 = 60,909.44, not less than 400 both before and after rounding"
+    },
+    {
+      "fact": "us.found.business_over_limit",
+      "value": false,
+      "working": "Form 8995 instructions (2024), Who Can Take the Deduction: taxable income before the deduction is 46,695, not over 191,950 for single, so Form 8995 can be used"
     }
   ]
 }
