@@ -899,6 +899,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-head-of-household-city-all-credits": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
         "2024-couple-payroll-tax-sets-child-credit": "f1040 f1040sb f1040s8 it201 it213 it2"
         "2024-couple-iras-one-work-plan": "f1040 f1040s1 it201 it2"
+        "2024-head-of-household-grown-child-24": "f1040 f1040s8 it201 it2"
         "2024-single-city-two-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
     }
 }

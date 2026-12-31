@@ -195,6 +195,14 @@ fn a_child_left_off_the_list_stops_a_single_person() {
         .set::<facts::PaidOverHalfOfHome>(false);
         nothing_left(&single);
         stops(&single.set::<facts::HasUnlistedChild>(true), "dependents");
+        // With a low income, such a child could give even a couple the earned income credit.
+        let poor = with_relative(
+            parents(year, 30_000),
+            "r1",
+            Relationship::Grandparent,
+            born(1950, 3, 1),
+        );
+        stops(&poor.set::<facts::HasUnlistedChild>(true), "dependents");
         // A couple with a high income gets nothing from such a child.
         let couple = couple(year, Relationship::Grandparent, born(1950, 3, 1));
         nothing_left(&couple);

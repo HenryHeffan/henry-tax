@@ -1,0 +1,664 @@
+{
+  "format": 1,
+  "id": "us-ma-2025-head-of-household-parent-turns-65",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 5) and Tax Table; 2025 Publication 501 (Head of Household; Qualifying Relative); 2025 Schedule 8812 and its instructions; 2025 Form 6251, Form 8959 and Form 8960 and their instructions; 2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: line 1 (Head of Household), lines 2a to 2c, 3, 10 to 22, line 27 (Massachusetts AGI worksheet, No Tax Status), line 29 (Limited Income Credit), line 46 (Child and Family Tax Credit) and Schedule DI; 2025 Schedule HC instructions, line 1c; mass.gov, Massachusetts Child and Family Tax Credit (updated March 11, 2026), Qualifying Individuals and To Claim the Credit on Your Tax Return",
+  "worked_by": "case-writer-relatives",
+  "note": "An unmarried person whose parent, a dependent, lives with them and turned 65 on the last day of the year. In Massachusetts the parent gives an exemption of 1,000 and the Child and Family Tax Credit, but not the exemption for being 65.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "has_unlisted_child": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1986-05-13",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Private",
+        "massachusetts_person.insurer": "Invented Health Plan",
+        "massachusetts_person.subscriber_number": "INV0001",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "parent",
+          "birth_date": "1960-12-31",
+          "cannot_care_for_self": false,
+          "gross_income": "2480.00",
+          "over_half_of_support": true,
+          "special_relative": false,
+          "lived_with_you_most_of_year": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "64220.40",
+          "federal_withheld": "4300.00",
+          "social_security_wages": "64220.40",
+          "social_security_withheld": "3981.66",
+          "medicare_wages": "64220.40",
+          "medicare_withheld": "931.20",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "64220.40",
+                "withheld": "2400.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "64220",
+      "working": "Form 1040 line 1a, W-2 box 1: 64,220.40, rounded to 64,220"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "64220",
+      "working": "Form 1040 line 9: 64,220 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "64220",
+      "working": "Form 1040 line 11a: 64,220 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "23625",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: head of household, 23,625"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "40595",
+      "working": "Form 1040 line 15: 64,220 - 23,625"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "4529",
+      "working": "Form 1040 line 16, 2025 Tax Table row 40,550 to 40,600, head of household column: 4,529"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 40,595 + 23,625 = 64,220; line 5: 88,100; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "4529",
+      "working": "Form 1040 line 18: 4,529 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 0,
+      "working": "Schedule 8812 (2025) line 4: none. No qualifying child is listed"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 1,
+      "working": "Schedule 8812 (2025) line 6: d1, a parent who is a qualifying relative"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 5: 0 x 2,200"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 7: 1 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 5: 0 x 2,200 = 0; line 7: 1 x 500 = 500; line 8: 0 + 500"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "200000",
+      "working": "Schedule 8812 (2025) line 9: any status except married filing jointly, 200,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 10: 64,220 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 3: 64,220; line 9: 200,000; line 10: less than zero, so 0; line 11: 0"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 12: 500 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "4529",
+      "working": "Schedule 8812 (2025) line 13, Credit Limit Worksheet A: 4,529 (Form 1040 line 18) - 0 (Schedule 3 line 1) = 4,529"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "500",
+      "working": "Schedule 8812 (2025) line 13: 4,529; line 14, to Form 1040 line 19: the smaller of 500 and 4,529"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 16a: 500 - 500"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2025) line 16b: 0 x 1,700 = 0, not 5,100 or more"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2025) line 16a is zero, so there is no additional child tax credit"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "500",
+      "working": "Form 1040 line 21: 500 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "4029",
+      "working": "Form 1040 line 22: 4,529 - 500"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 64,220.40, rounded to 64,220. Not over 200,000 for head of household, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 64,220 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "4029",
+      "working": "Form 1040 line 24: 4,029 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "4300",
+      "working": "Form 1040 line 25a, W-2 box 2: 4,300.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27a) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "4300",
+      "working": "Form 1040 line 33: 4,300 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "271",
+      "working": "Form 1040 line 34: 4,300 - 4,029"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 4,029 is not more than payments of 4,300, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2025), line 19: Schedule 8812 is attached to claim these credits. 500 on line 19 and 0 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: the box is checked with more than four dependents. There is 1"
+    },
+    {
+      "fact": "us.dependent.is_relative",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 4: a parent, so the tests in Step 4 apply"
+    },
+    {
+      "fact": "us.dependent.supported_relative",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 4: a parent; gross income of 2,480.00 is less than 5,200; they gave over half of the support; not married, a citizen, and nobody else can claim them"
+    },
+    {
+      "fact": "us.dependent.counts",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Dependents, Step 4 question 5: a qualifying relative who can be claimed as a dependent"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 5: a qualifying relative can only give the credit for other dependents"
+    },
+    {
+      "fact": "us.dependent.at_home",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Filing Status, Head of household, Test 2: lived with them for more than half of the year"
+    },
+    {
+      "fact": "us.dependent.parent_with_own_home",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "The parent lived with them, not in a home of their own"
+    },
+    {
+      "fact": "us.found.listed_children",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Steps 1 and 4: the tests for a qualifying child don't apply to anyone listed"
+    },
+    {
+      "fact": "us.found.kept_up_a_home",
+      "value": true,
+      "working": "Form 1040 instructions (2025), Filing Status, Head of household, Test 2: they paid over half the cost of the home where d1, a dependent, lived with them for more than half of the year"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Who Qualifies as Your Dependent, Step 4: everyone listed passes every test for a qualifying relative, and nothing unusual applies"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "6800",
+      "working": "2025 Form 1 line 2a: head of household, 6,800"
+    },
+    {
+      "fact": "ma.dependents",
+      "value": 1,
+      "working": "2025 Form 1 line 2b, the number of dependents listed on U.S. Form 1040: 1"
+    },
+    {
+      "fact": "ma.dependent_exemption",
+      "value": "1000",
+      "working": "2025 Form 1 line 2b: 1 x 1,000"
+    },
+    {
+      "fact": "ma.people_over_65",
+      "value": 0,
+      "working": "2025 Form 1 line 2c, number of ovals: only the person filing and a spouse count, and they are 39. The parent doesn't"
+    },
+    {
+      "fact": "ma.senior_exemption",
+      "value": "0",
+      "working": "2025 Form 1 line 2c: 0 x 700"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "7800",
+      "working": "2025 Form 1 lines 2g and 18: 6,800 + 1,000, nobody filing is 65 or older or blind"
+    },
+    {
+      "fact": "ma.wages",
+      "value": "64220",
+      "working": "2025 Form 1 line 3, W-2 box 16: 64,220.40, rounded to 64,220"
+    },
+    {
+      "fact": "ma.income",
+      "value": "64220",
+      "working": "2025 Form 1 line 10: 64,220 (line 3) + 0 (line 5)"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2025 Form 1 line 11a: 3,981.66 + 931.20 = 4,912.86, rounded to 4,913; not more than 2,000 each"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "2000",
+      "working": "2025 Form 1 line 16: 2,000 (line 11) + 0 (line 14)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "62220",
+      "working": "2025 Form 1 line 17: 64,220 - 2,000"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "54420",
+      "working": "2025 Form 1 line 19: 62,220 - 7,800"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "54420",
+      "working": "2025 Form 1 line 21: 54,420 + 0"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "2721",
+      "working": "2025 Form 1 line 22: over 24,000, so 54,420 x 0.05 = 2,721.00"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "64220",
+      "working": "2025 Form 1 line 27, Massachusetts AGI worksheet: line 1: 64,220; line 2: 0; line 5: 0; line 7: 64,220. Line 11, rent and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2025 Form 1 line 27, No Tax Status: 64,220 is more than 14,400 + 1 x 1,000 = 15,400"
+    },
+    {
+      "fact": "ma.tax_before_credits",
+      "value": "2721",
+      "working": "2025 Form 1 line 28: 2,721 (line 22)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
+      "value": "0",
+      "working": "2025 Form 1 line 29: 64,220 is more than 25,200 + 1 x 1,750 = 26,950, so there is no credit"
+    },
+    {
+      "fact": "ma.tax_after_credits",
+      "value": "2721",
+      "working": "2025 Form 1 line 32: 2,721 - 0"
+    },
+    {
+      "fact": "ma.total_tax",
+      "value": "2721",
+      "working": "2025 Form 1 line 37: 2,721, with no use tax, penalty or gifts"
+    },
+    {
+      "fact": "ma.total_withheld",
+      "value": "2400",
+      "working": "2025 Form 1 line 38, W-2 box 17: 2,400.00"
+    },
+    {
+      "fact": "ma.earned_income_credit",
+      "value": "0",
+      "working": "2025 Form 1 line 43: there is no federal earned income credit, so 0"
+    },
+    {
+      "fact": "ma.family_credit_people",
+      "value": 1,
+      "working": "2025 Form 1 line 46a: d1: a dependent who is 65 on December 31, 2025, counts"
+    },
+    {
+      "fact": "ma.family_credit",
+      "value": "440",
+      "working": "2025 Form 1 line 46: 1 x 440"
+    },
+    {
+      "fact": "ma.total_refundable_credits",
+      "value": "440",
+      "working": "2025 Form 1 line 48: 0 (line 43) + 440 (line 46)"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "2840",
+      "working": "2025 Form 1 line 51: 2,400 (line 38) + 440 (line 48)"
+    },
+    {
+      "fact": "ma.refund",
+      "value": "119",
+      "working": "2025 Form 1 lines 52 and 54: 2,840 - 2,721"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2025 Form 1 line 55: tax of 2,721 is not more than payments of 2,840, so 0"
+    },
+    {
+      "fact": "ma.family_size",
+      "value": 2,
+      "working": "2025 Schedule HC line 1c: 1 filing + 1 dependent"
+    },
+    {
+      "fact": "ma.needs.schedule_di",
+      "value": true,
+      "working": "2025 Form 1 instructions, Schedule DI: needed for dependent exemptions on line 2b and credits on lines 43 and 46"
+    },
+    {
+      "fact": "ma.found.many_dependents",
+      "value": false,
+      "working": "2025 Schedule DI has room for 10 dependents, and there is 1"
+    },
+    {
+      "fact": "ma.found.senior_credit",
+      "value": false,
+      "working": "2025 Schedule CB instructions: nobody filing is 65 or older. A parent of 65 who is a dependent doesn't count"
+    },
+    {
+      "fact": "ma.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are not"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "2025 Form 1 line 46; mass.gov, Child and Family Tax Credit, To Claim the Credit: born 1960-12-31, so 65 as of December 31, 2025, and lives in the household"
+    },
+    {
+      "fact": "ma.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "2025 Schedule DI, qualifying child for the earned income credit: a parent is never one"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2025), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1 question 1: AGI of 64,220 is not less than 61,555, the limit with 3 or more children for anyone not married filing jointly"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 64,220 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Filing Status, Head of household, Test 2: unmarried, and paid over half the cost of the home where a dependent lived with them for more than half of the year"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 3,981.66"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

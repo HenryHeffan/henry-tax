@@ -124,9 +124,10 @@ fn unclear_disability(
         return Ok(false);
     }
     any_known([
+        // Nobody who gets the credit anyway is asked whether they are disabled.
         disabled
-            .only(us::dependent::CountsAsDisabled, |yes| yes)
-            .any(dependent::CountsForFamilyCredit, |counts| !counts),
+            .only(dependent::CountsForFamilyCredit, |counts| !counts)
+            .any(us::dependent::CountsAsDisabled, |yes| yes),
         away.only(us::dependent::AtHome, |yes| !yes)
             .any(BirthDate, |born| u32::from(born.year()) < before_for_65),
     ])

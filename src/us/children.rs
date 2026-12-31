@@ -271,15 +271,22 @@ fn listed_children(
     years = 2023..,
     cite = "Instructions for Form 1040, Who Qualifies as Your Dependent",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a child who was left off the list matters for two reasons"
+)]
 fn unusual_dependent(
+    limit: Param<EarnedIncomeCreditLimit>,
+    joint_limit: Param<EarnedIncomeCreditLimitJoint>,
     any: In<HasDependents>,
     all: List<Dependent, dependent::Counts>,
     listed: In<ListedDependents>,
     children: In<ListedChildren>,
     status: In<FilingStatus>,
-    low: In<ChildrenWithLowIncome>,
+    agi: In<Agi>,
     unlisted: In<facts::HasUnlistedChild>,
 ) -> Eval<bool> {
+    let (limit, joint_limit) = read_all!(limit, joint_limit)?;
     if !any.get()? {
         return Ok(false);
     }
@@ -288,9 +295,12 @@ fn unusual_dependent(
     }
     // A child who isn't a dependent can still count for the earned income credit, or make someone who
     // only lists relatives a head of household.
-    let single = status.get().map(|status| status == FilingStatus::Single);
+    let status = status.get();
+    let single = status.clone().map(|status| status == FilingStatus::Single);
     let only_relatives = all_known([single, children.get().map(|any| !any)]);
-    let left_out = all_known([any_known([low.get(), only_relatives]), unlisted.get()]);
+    let low = join(agi.get(), status)
+        .map(|(agi, status)| agi < highest_limit(limit, joint_limit, status));
+    let left_out = all_known([any_known([low, only_relatives]), unlisted.get()]);
     any_known([all.any(dependent::Counts, |counts| !counts), left_out])
 }
 
@@ -321,6 +331,19 @@ fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) ->
     Ok(all.count()? > 0)
 }
 
+/// The highest income anyone with this status can have and still get the earned income credit.
+fn highest_limit(
+    limit: impl Fn(ChildCount) -> Money,
+    joint_limit: impl Fn(ChildCount) -> Money,
+    status: FilingStatus,
+) -> Money {
+    if status == FilingStatus::MarriedJoint {
+        joint_limit(ChildCount::ThreeChildren)
+    } else {
+        limit(ChildCount::ThreeChildren)
+    }
+}
+
 // Only these people are asked what the earned income credit needs to know about a child. The limit is
 // the highest one, which is for three children.
 #[rule(
@@ -332,22 +355,15 @@ fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) ->
 fn children_with_low_income(
     limit: Param<EarnedIncomeCreditLimit>,
     joint_limit: Param<EarnedIncomeCreditLimitJoint>,
-    listed: In<ListedDependents>,
+    listed: In<ListedChildren>,
     status: In<FilingStatus>,
     agi: In<Agi>,
 ) -> Eval<bool> {
     let (limit, joint_limit) = read_all!(limit, joint_limit)?;
-    let highest = |status| {
-        let limit = if status == FilingStatus::MarriedJoint {
-            joint_limit
-        } else {
-            limit
-        };
-        limit(ChildCount::ThreeChildren)
-    };
     all_known([
         listed.get(),
-        join(agi.get(), status.get()).map(|(agi, status)| agi < highest(status)),
+        join(agi.get(), status.get())
+            .map(|(agi, status)| agi < highest_limit(limit, joint_limit, status)),
     ])
 }
 

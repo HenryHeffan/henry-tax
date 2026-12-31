@@ -16,6 +16,11 @@ const FAMILIES = [
   "us-2024-single-parent-paid-half-or-less",
   "us-2024-head-of-household-grown-student-and-disabled-child",
   "us-2025-couple-under-25-only-child-without-work-ssn",
+  "us-2025-couple-parent-and-child",
+  "us-2023-head-of-household-parent-in-own-home",
+  "us-2024-head-of-household-grandparent",
+  "us-2025-single-brother-and-parent-in-law-elsewhere",
+  "us-2023-single-parent-elsewhere-earned-income-credit",
 ];
 
 for (const id of FAMILIES) {
