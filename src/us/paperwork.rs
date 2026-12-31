@@ -2,16 +2,17 @@
 
 use super::found::ListedChildren;
 use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit};
+use super::unhandled::UnusualCareBenefits;
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
     AlternativeMinimumTax, BusinessDeduction, CapitalGainDistributions,
-    CapitalGainsWithoutScheduleD, CareCredit, ChildCreditsAfterIncome, EarnedIncomeCredit,
-    EarnedIncomeCreditChildren, ForeignTaxCredit, IncomeBeforeBusinessDeduction, IncomeTax,
-    IraDistributions, IraPaymentsShown, IraRollover, MedicareWagesOverLimit,
-    MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends, OtherPayments,
-    PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest, TotalAdjustments,
-    TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form, interest_form,
-    needs, person,
+    CapitalGainsWithoutScheduleD, CareBenefits, CareCredit, ChildCreditsAfterIncome,
+    EarnedIncomeCredit, EarnedIncomeCreditChildren, ForeignTaxCredit,
+    IncomeBeforeBusinessDeduction, IncomeTax, IraDistributions, IraPaymentsShown, IraRollover,
+    MedicareWagesOverLimit, MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends,
+    OtherPayments, PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest,
+    TotalAdjustments, TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form,
+    interest_form, needs, person,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
@@ -23,15 +24,16 @@ use crate::facts::{
     dependent as child, dividend_forms, interest_forms, w2s,
 };
 
-// Every other kind of wages stops the return.
+// Every other kind of wages stops the return, such as taxable childcare benefits (line 1e).
 #[rule(
     fact = TotalWages,
     scope = Return,
     years = 2023..,
     cite = "Form 1040, line 1z",
 )]
-fn total_wages(wages: In<Wages>) -> Eval<Money> {
-    wages.get()
+fn total_wages(wages: In<Wages>, care: In<UnusualCareBenefits>) -> Eval<Money> {
+    let (wages, _) = read_all!(wages, care)?;
+    Ok(wages)
 }
 
 // Only shown when some of it isn't taxed. Code Q is always a Roth IRA, but the IRA box isn't marked
@@ -202,8 +204,9 @@ fn needs_schedule_3(
     years = 2023..,
     cite = "Instructions for Form 2441, Purpose of Form",
 )]
-fn needs_form_2441(credit: In<CareCredit>) -> Eval<bool> {
-    Ok(credit.get()? != Money::ZERO)
+fn needs_form_2441(credit: In<CareCredit>, benefits: In<CareBenefits>) -> Eval<bool> {
+    let (credit, benefits) = read_all!(credit, benefits)?;
+    Ok(credit != Money::ZERO || benefits != Money::ZERO)
 }
 
 #[rule(

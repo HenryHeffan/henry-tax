@@ -73,6 +73,8 @@ params! {
         care_costs_most_for_one: Money,
         /// The most that count for two or more.
         care_costs_most: Money,
+        /// The most childcare benefits from employers that can be tax-free.
+        care_benefits_limit: Money,
         /// The share of childcare costs that is a credit, at the lowest incomes.
         care_credit_highest_percent: u32,
         /// The same, at the highest incomes.

@@ -3,13 +3,15 @@
 use std::num::NonZeroU32;
 
 use super::numbers::{
-    CareCostsMost, CareCostsMostForOne, CareCreditHighestPercent, CareCreditIncomeStep,
-    CareCreditLowestPercent, CareCreditPercentFallsFrom, FirstBirthYearTurning13,
+    CareBenefitsLimit, CareCostsMost, CareCostsMostForOne, CareCreditHighestPercent,
+    CareCreditIncomeStep, CareCreditLowestPercent, CareCreditPercentFallsFrom,
+    FirstBirthYearTurning13,
 };
 use super::{
-    Agi, CareCosts, CareCostsThatCount, CareCredit, CareCreditBeforeLimit, CareCreditPercent,
-    ChildrenInCare, ForeignTaxCredit, LimitedCareCosts, TaxBeforeCredits, TaxForCareCredit,
-    care_provider, dependent, found, person, unhandled,
+    Agi, CareBenefits, CareCosts, CareCostsIncurred, CareCostsLimit, CareCostsThatCount,
+    CareCredit, CareCreditBeforeLimit, CareCreditPercent, CareLimitAfterBenefits, ChildrenInCare,
+    ForeignTaxCredit, LimitedCareCosts, TaxBeforeCredits, TaxForCareCredit, care_provider,
+    dependent, found, person, unhandled,
 };
 use crate::engine::{
     Date, Dependent, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule,
@@ -17,8 +19,8 @@ use crate::engine::{
 };
 use crate::facts::dependent as child;
 use crate::facts::{
-    CareProviders, FilingStatus, HasDependents, HasUnusualCare, PaidForCare, W2s, care_providers,
-    w2s,
+    self, CareProviders, FilingStatus, HasDependents, HasUnusualCare, HasUnusualCareBenefits,
+    PaidForCare, W2s, care_providers, w2s,
 };
 
 const DOLLAR: RoundTo = RoundTo::Dollars(NonZeroU32::MIN);
@@ -101,7 +103,9 @@ fn unusual_care(
     ])
 }
 
-// Everyone who was paid must be on the form, so the children's costs can't be more than they got.
+// Everyone who was paid must be on the form, with what an employer's plan paid them. So the children's
+// costs and the benefits can't be more than they got. Benefits over the full cost, or costs that
+// include the benefits, stop the return for a better reason.
 #[rule(
     fact = found::UnmatchedCare,
     scope = Return,
@@ -113,13 +117,20 @@ fn unmatched_care(
     paid: In<PaidForCare>,
     children: List<Dependent, dependent::CareCosts>,
     providers: List<CareProviders, care_providers::Amount>,
+    forms: List<W2s, w2s::DependentCareBenefits>,
+    incurred: In<facts::CareCostsIncurred>,
 ) -> Eval<bool> {
     if !any.get()? || !paid.get()? {
         return Ok(false);
     }
     let costs = children.sum(dependent::CareCosts);
-    let (costs, amounts) = join(costs, providers.sum(care_providers::Amount))?;
-    Ok(costs > amounts)
+    let benefits = forms.sum(w2s::DependentCareBenefits);
+    let ((costs, amounts), benefits) =
+        join(join(costs, providers.sum(care_providers::Amount)), benefits)?;
+    if benefits == Money::ZERO {
+        return Ok(costs > amounts);
+    }
+    Ok((costs + benefits).min(incurred.get()?) > amounts)
 }
 
 // Two children raise the limit even if only one of them cost anything.
@@ -152,6 +163,7 @@ fn care_costs(
     paid: In<PaidForCare>,
     unusual: In<unhandled::UnusualCare>,
     unmatched: In<unhandled::UnmatchedCare>,
+    twice: In<unhandled::UnmatchedCareBenefits>,
     dependents: In<unhandled::Dependents>,
     all: List<Dependent, dependent::CareCosts>,
 ) -> Eval<Money> {
@@ -161,28 +173,137 @@ fn care_costs(
     let costs = all.sum(dependent::CareCosts);
     let (costs, ..) = join(
         costs,
-        join(join(unusual.get(), unmatched.get()), dependents.get()),
+        join(
+            join(unusual.get(), unmatched.get()),
+            join(twice.get(), dependents.get()),
+        ),
     )?;
     Ok(costs)
 }
 
-// Benefits from an employer would lower the limit, but they stop the return.
+// Cents are added first, and only the total is rounded.
+#[rule(
+    fact = CareBenefits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 2441, line 12; Instructions for Form 1040, Rounding Off to Whole Dollars",
+)]
+fn care_benefits(forms: List<W2s, w2s::DependentCareBenefits>) -> Eval<Money> {
+    let total = forms.sum(w2s::DependentCareBenefits)?;
+    Ok(total.round(DOLLAR, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = CareCostsIncurred,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 2441, line 16",
+)]
+fn care_costs_incurred(
+    benefits: In<CareBenefits>,
+    costs: In<facts::CareCostsIncurred>,
+) -> Eval<Money> {
+    if benefits.get()? == Money::ZERO {
+        return Ok(Money::ZERO);
+    }
+    Ok(costs.get()?.round(DOLLAR, Rounding::HalfUp))
+}
+
+// Benefits over any of these amounts are taxable. Without a child in care, they all are.
+#[rule(
+    fact = found::UnusualCareBenefits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 2441, lines 12 to 26; Instructions for Form 2441, line 1, columns (a) and (b)",
+)]
+fn unusual_care_benefits(
+    most: Param<CareBenefitsLimit>,
+    benefits: In<CareBenefits>,
+    children: In<ChildrenInCare>,
+    unusual: In<HasUnusualCareBenefits>,
+    costs: In<CareCostsIncurred>,
+    people: List<Person, person::EarnedIncomeForCare>,
+) -> Eval<bool> {
+    let (most, benefits) = read_all!(most, benefits)?;
+    if benefits == Money::ZERO {
+        return Ok(false);
+    }
+    if benefits > most || children.get()? == 0 {
+        return Ok(true);
+    }
+    let lowest = people.smallest(person::EarnedIncomeForCare);
+    any_known([
+        lowest.map(|lowest| benefits > lowest.unwrap_or(Money::ZERO)),
+        costs.get().map(|costs| benefits > costs),
+        unusual.get(),
+    ])
+}
+
+// What each child cost leaves out what the benefits paid. If it didn't, the credit would be too high.
+#[rule(
+    fact = found::UnmatchedCareBenefits,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 2441, line 2, column (d); Form 2441, lines 12, 16 and 30",
+)]
+fn unmatched_care_benefits(
+    benefits: In<CareBenefits>,
+    children: In<ChildrenInCare>,
+    forms: List<W2s, w2s::DependentCareBenefits>,
+    all: List<Dependent, dependent::CareCosts>,
+    incurred: In<facts::CareCostsIncurred>,
+) -> Eval<bool> {
+    let (benefits, children) = read_all!(benefits, children)?;
+    if benefits == Money::ZERO || children == 0 {
+        return Ok(false);
+    }
+    let exact = forms.sum(w2s::DependentCareBenefits)?;
+    let (costs, incurred) = join(all.sum(dependent::CareCosts), incurred.get())?;
+    // More benefits than costs are taxable, which stops the return for a better reason. That compares
+    // whole dollars, so this must too.
+    let taxable = benefits > incurred.round(DOLLAR, Rounding::HalfUp);
+    Ok(!taxable && costs > Money::ZERO && costs + exact > incurred)
+}
+
+#[rule(
+    fact = CareCostsLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 2441, lines 3 and 27",
+)]
+fn care_costs_limit(
+    most_for_one: Param<CareCostsMostForOne>,
+    most: Param<CareCostsMost>,
+    children: In<ChildrenInCare>,
+) -> Eval<Money> {
+    let (most_for_one, most, children) = read_all!(most_for_one, most, children)?;
+    Ok(match children {
+        0 => Money::ZERO,
+        1 => most_for_one,
+        _ => most,
+    })
+}
+
+#[rule(
+    fact = CareLimitAfterBenefits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 2441, lines 27 to 29",
+)]
+fn care_limit_after_benefits(limit: In<CareCostsLimit>, benefits: In<CareBenefits>) -> Eval<Money> {
+    let (limit, benefits) = read_all!(limit, benefits)?;
+    Ok((limit - benefits).max(Money::ZERO))
+}
+
 #[rule(
     fact = LimitedCareCosts,
     scope = Return,
     years = 2023..,
-    cite = "Form 2441, line 3",
+    cite = "Form 2441, lines 3 and 31",
 )]
-fn limited_care_costs(
-    most_for_one: Param<CareCostsMostForOne>,
-    most: Param<CareCostsMost>,
-    children: In<ChildrenInCare>,
-    costs: In<CareCosts>,
-) -> Eval<Money> {
-    let (most_for_one, most) = read_all!(most_for_one, most)?;
-    let (children, costs) = read_all!(children, costs)?;
-    let most = if children > 1 { most } else { most_for_one };
-    Ok(costs.min(most).round(DOLLAR, Rounding::HalfUp))
+fn limited_care_costs(limit: In<CareLimitAfterBenefits>, costs: In<CareCosts>) -> Eval<Money> {
+    let (limit, costs) = read_all!(limit, costs)?;
+    Ok(costs.min(limit).round(DOLLAR, Rounding::HalfUp))
 }
 
 // Nobody here has any other kind of earned income, because that stops the return.
@@ -319,6 +440,12 @@ pub const RULES: &[Rule] = &[
     UNMATCHED_CARE,
     CHILDREN_IN_CARE,
     CARE_COSTS,
+    CARE_BENEFITS,
+    CARE_COSTS_INCURRED,
+    UNUSUAL_CARE_BENEFITS,
+    UNMATCHED_CARE_BENEFITS,
+    CARE_COSTS_LIMIT,
+    CARE_LIMIT_AFTER_BENEFITS,
     LIMITED_CARE_COSTS,
     EARNED_INCOME,
     OTHER_EARNED_INCOME,

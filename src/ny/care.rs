@@ -10,7 +10,7 @@ use super::numbers::{
 };
 use super::{
     Agi, CareCosts, CareCostsThatCount, CareCredit, CareCreditBeforeLimit, CareCreditRate,
-    CareCredits, LimitedCareCosts, city, found, needs, unhandled,
+    CareCredits, CareLimitAfterBenefits, LimitedCareCosts, city, found, needs, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule,
@@ -41,19 +41,36 @@ fn care_costs(
     Ok(costs)
 }
 
-// Benefits from an employer (line 3b) stop the federal return.
-#[rule(fact = LimitedCareCosts, scope = Return, years = 2023.., cite = "Form IT-216, line 5")]
-fn limited_care_costs(
+// The benefits are all tax-free, or the federal return stops.
+#[rule(
+    fact = CareLimitAfterBenefits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-216, line 5; Instructions for Form IT-216, Worksheet 1, lines 12 to 14",
+)]
+fn care_limit_after_benefits(
     most: Param<CareCostsMost>,
-    costs: In<CareCosts>,
     children: In<us::ChildrenInCare>,
+    benefits: In<us::CareBenefits>,
 ) -> Eval<Money> {
-    let (most, costs) = read_all!(most, costs)?;
-    if costs == Money::ZERO {
+    let (most, children, benefits) = read_all!(most, children, benefits)?;
+    if children == 0 {
         return Ok(Money::ZERO);
     }
-    let most = most.at(Money::dollars(children.get()?.into()));
-    Ok(costs.min(most.round(RoundTo::Dollar, Rounding::HalfUp)))
+    let most = most.at(Money::dollars(children.into()));
+    let most = most.round(RoundTo::Dollar, Rounding::HalfUp);
+    Ok((most - benefits).max(Money::ZERO))
+}
+
+#[rule(
+    fact = LimitedCareCosts,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-216, lines 3b and 5; Instructions for Form IT-216, Worksheet 1, lines 15 and 16",
+)]
+fn limited_care_costs(costs: In<CareCosts>, limit: In<CareLimitAfterBenefits>) -> Eval<Money> {
+    let (costs, limit) = read_all!(costs, limit)?;
+    Ok(costs.min(limit))
 }
 
 #[rule(
@@ -229,6 +246,7 @@ fn needs_it216(credits: In<CareCredits>) -> Eval<bool> {
 
 pub const RULES: &[Rule] = &[
     CARE_COSTS,
+    CARE_LIMIT_AFTER_BENEFITS,
     LIMITED_CARE_COSTS,
     CARE_COSTS_THAT_COUNT,
     CARE_CREDIT_BEFORE_LIMIT,

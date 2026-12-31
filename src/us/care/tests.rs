@@ -212,3 +212,141 @@ fn nobody_without_dependents_is_asked() {
     let unanswered = with_child(unanswered, "d1", young(2025), 0);
     assert_eq!(unanswered.eval::<CareCredit>(), Ok(Money::ZERO));
 }
+
+/// Benefits on the first W-2, and what the care cost in all.
+fn with_benefits(scenario: Scenario, benefits: i64, incurred: i64) -> Scenario {
+    scenario
+        .set_on::<w2s::DependentCareBenefits>("w2s/w1", Money::cents(benefits))
+        .set::<facts::CareCostsIncurred>(Money::cents(incurred))
+        .set::<HasUnusualCareBenefits>(false)
+}
+
+#[test]
+fn benefits_lower_the_limit() {
+    for year in YEARS {
+        // Benefits, what is left for one child and for two.
+        for (benefits, one, two) in [
+            (0, 3_000, 6_000),
+            (1, 2_999, 5_999),
+            (2_999, 1, 3_001),
+            (3_000, 0, 3_000),
+            (3_001, 0, 2_999),
+            (5_000, 0, 1_000),
+        ] {
+            let family = with_child(couple(year, 60_000, 60_000), "d1", young(year), 400_000);
+            let family = with_benefits(family, benefits * 100, 900_000);
+            let limit = |family: &Scenario| family.eval::<LimitedCareCosts>();
+            assert_eq!(limit(&family), Ok(Money::dollars(one)), "{benefits}");
+            assert_eq!(
+                family.eval::<crate::us::needs::Form2441>(),
+                Ok(one > 0 || benefits > 0)
+            );
+            let family = with_child(family, "d2", young(year), 0);
+            assert_eq!(
+                limit(&family),
+                Ok(Money::dollars(two.min(4_000))),
+                "{benefits}"
+            );
+        }
+    }
+}
+
+#[test]
+fn taxable_benefits_stop_the_return() {
+    let gap = ["unsupported us.unhandled.unusual_care_benefits of return/r1"];
+    for year in YEARS {
+        // The lower earner's pay, the benefits and what the care cost.
+        for (pay, benefits, incurred, stops) in [
+            (60_000, 499_999, 900_000, false),
+            (60_000, 500_000, 900_000, false),
+            (60_000, 500_100, 900_000, true),
+            (60_000, 300_000, 299_900, true),
+            (60_000, 300_000, 300_000, false),
+            (3_000, 300_000, 900_000, false),
+            (2_999, 300_000, 900_000, true),
+        ] {
+            let family = with_child(couple(year, 60_000, pay), "d1", young(year), 0);
+            let family = with_benefits(family, benefits, incurred);
+            let blocked = family.blocked::<Refund>();
+            assert_eq!(blocked, if stops { &gap[..] } else { &[] }, "{benefits}");
+        }
+        let family = with_child(couple(year, 60_000, 60_000), "d1", young(year), 0);
+        let family = with_benefits(family, 100_000, 100_000);
+        let unusual = family.clone().set::<HasUnusualCareBenefits>(true);
+        assert_eq!(unusual.blocked::<Refund>(), gap);
+        assert_eq!(
+            family.set::<PaidForCare>(false).blocked::<Refund>(),
+            gap,
+            "they weren't for any care"
+        );
+        let born = Date::new(year - 13, 1, 1).unwrap();
+        let grown = with_child(couple(year, 60_000, 60_000), "d1", born, 0);
+        let grown = with_benefits(grown, 100_000, 100_000);
+        assert_eq!(grown.blocked::<Refund>(), gap);
+    }
+}
+
+#[test]
+fn both_spouses_benefits_are_added_before_rounding() {
+    let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), 0);
+    let family = with_benefits(family, 250_050, 900_000)
+        .set_on::<w2s::DependentCareBenefits>("w2s/w2", Money::cents(249_950));
+    assert_eq!(family.eval::<CareBenefits>(), Ok(Money::dollars(5_000)));
+    assert!(family.blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn a_childs_costs_leave_out_the_benefits() {
+    let gap = ["unsupported us.unhandled.unmatched_care_benefits of return/r1"];
+    // The care cost 3,890.35, and the benefits paid 1,240.60 of it.
+    for (cost, stops) in [(264_975, false), (264_976, true), (389_035, true)] {
+        let family = with_child(couple(2024, 60_000, 60_000), "d1", young(2024), cost);
+        let family = with_benefits(family, 124_060, 389_035);
+        let blocked = family.blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] }, "{cost}");
+    }
+}
+
+#[test]
+fn only_someone_with_benefits_is_asked_about_them() {
+    let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), 100_000);
+    assert!(family.blocked::<Refund>().is_empty());
+    let some = family.set_on::<w2s::DependentCareBenefits>("w2s/w1", Money::dollars(1));
+    assert_eq!(
+        some.blocked::<Refund>(),
+        [
+            "facts.care_costs_incurred of return/r1",
+            "facts.has_unusual_care_benefits of return/r1"
+        ]
+    );
+}
+
+#[test]
+fn the_providers_got_what_the_benefits_paid_too() {
+    let gap = ["unsupported us.unhandled.unmatched_care of return/r1"];
+    let provider = "care_providers/c1";
+    // The plan paid 5,000 of the 8,640 that the care cost.
+    for (amount, stops) in [(364_000, true), (863_999, true), (864_000, false)] {
+        let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), 364_000);
+        let family = with_benefits(family, 500_000, 864_000)
+            .set_on::<care_providers::Amount>(provider, Money::cents(amount));
+        let blocked = family.blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] }, "{amount}");
+    }
+    // The plan paid for everything, and nobody says who got it.
+    let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), 0);
+    let family = with_benefits(family, 300_000, 300_000)
+        .set_on::<care_providers::Amount>(provider, Money::ZERO);
+    assert_eq!(family.blocked::<Refund>(), gap);
+}
+
+#[test]
+fn cents_dont_hide_costs_counted_twice() {
+    let gap = ["unsupported us.unhandled.unmatched_care_benefits of return/r1"];
+    // The benefits were 2,000.40, and the full cost was entered in whole dollars.
+    for (cost, stops) in [(100_000, true), (1, true), (0, false)] {
+        let family = with_child(couple(2025, 60_000, 60_000), "d1", young(2025), cost);
+        let blocked = with_benefits(family, 200_040, 200_000).blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] }, "{cost}");
+    }
+}

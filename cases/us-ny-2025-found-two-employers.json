@@ -3,7 +3,7 @@
   "id": "us-ny-2025-found-two-employers",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040 instructions (Schedules 2 and 3), 2025 Form W-2 box 12 instructions, 2025 Form IT-201 instructions",
+  "source": "2025 Form 1040 instructions (Schedules 2 and 3), 2025 Form W-2 box 12 instructions, 2025 Schedule 1 instructions (line 8t), 2025 Form 2441 and its instructions (Part III; line 1), 2025 Form IT-201 instructions",
   "worked_by": "case-writer-1",
   "note": "Two W-2s with many things the rules do not cover. Deferrals and Social Security tax are each one cent over their limits.",
   "household": {
@@ -68,7 +68,7 @@
           "social_security_tips": null,
           "allocated_tips": null,
           "dependent_care_benefits": "500.00",
-          "nonqualified_plans": null,
+          "nonqualified_plans": "850.00",
           "retirement_plan": true,
           "statutory_employee": null,
           "third_party_sick_pay": null,
@@ -255,7 +255,12 @@
     {
       "fact": "us.found.special_w2_box",
       "value": true,
-      "working": "First W-2 has 500.00 in box 10"
+      "working": "First W-2 has 850.00 in box 11. Schedule 1 instructions (2025), line 8t: a pension or annuity from a nonqualified deferred compensation plan is reported there"
+    },
+    {
+      "fact": "us.found.unusual_care_benefits",
+      "value": true,
+      "working": "First W-2 has 500.00 in box 10, and there is no child and no care. Form 2441 (2025) line 12: 500; line 16: 0; lines 17, 20 and 25: 0; line 26: 500 - 0 = 500 would be taxable, on Form 1040 line 1e"
     },
     {
       "fact": "us.found.special_w2_code",

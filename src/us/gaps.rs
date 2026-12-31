@@ -238,7 +238,7 @@ unsupported! {
     applies_if = found::SpecialW2Box,
     otherwise = false,
     effect = Unclear,
-    reason = "A W-2 has something in box 8, 10 or 11, or the statutory employee box is checked.",
+    reason = "A W-2 has something in box 8 or 11, or the statutory employee box is checked.",
 }
 
 unsupported! {
@@ -319,7 +319,25 @@ unsupported! {
     applies_if = found::UnmatchedCare,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "Your childcare costs add up to more than you paid the people or businesses that you listed. Add anyone who is missing, or correct the amounts, because Form 2441 must show who was paid.",
+    reason = "Your childcare costs, with anything that an employer's plan paid (box 10 of a W-2), add up to more than the people or businesses that you listed were paid. Add anyone who is missing, or correct the amounts, because Form 2441 must show who was paid, by you or by the plan.",
+}
+
+unsupported! {
+    fact = unhandled::UnusualCareBenefits,
+    years = 2023..,
+    applies_if = found::UnusualCareBenefits,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "We can only handle childcare benefits from an employer (box 10 of a W-2) when they are all tax-free. They must have paid for the care of a child under 13 on your return, and can't be more than $5,000 in all, what the care cost, or what either spouse earned. We also can't yet handle money that you lost or moved to another year, or care that an employer gave itself. If the benefits did pay for care, check that you said you paid for care, and that every child is on your list.",
+}
+
+unsupported! {
+    fact = unhandled::UnmatchedCareBenefits,
+    years = 2023..,
+    applies_if = found::UnmatchedCareBenefits,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "What you paid for each child and what your employer's plan paid (box 10 of your W-2) add up to more than the full cost of the care. Take what the plan paid out of each child's costs, or correct the full cost.",
 }
 
 unsupported! {
@@ -493,6 +511,8 @@ pub const RULES: &[Rule] = &[
     SPECIAL_RETIREMENT,
     UNUSUAL_CARE,
     UNMATCHED_CARE,
+    UNUSUAL_CARE_BENEFITS,
+    UNMATCHED_CARE_BENEFITS,
     UNUSUAL_HSA,
     EXCESS_HSA,
     UNMENTIONED_HSA,

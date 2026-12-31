@@ -4,13 +4,13 @@ use crate::engine::{EntityId, Money, list};
 
 list! {
     /// Someone who was paid for childcare.
-    #[ask("Have you listed everyone you paid for care?")]
+    #[ask("Have you listed everyone who was paid for care, by you or by an employer’s plan?")]
     facts.care_providers, belongs_to = owner {
         /// Who paid them. Either spouse, if both did.
         #[ask("Who paid them (either of you, if both did)?")]
         owner: EntityId,
         /// The name.
-        #[ask("What is the name of the person or business you paid?")]
+        #[ask("What is the name of the person or business that was paid?")]
         name: String,
         /// The street address.
         #[ask("What is their street address?")]
@@ -24,7 +24,7 @@ list! {
         /// What they were paid.
         // Instructions for Form 2441, line 1, column (e). It has what was paid in the year, whenever
         // the care was given.
-        #[ask("How much did you pay them during the year?", "Count everything you paid them, for all of your children, even if someone paid some of it back to you. Leave out what you paid in another year.")]
+        #[ask("How much were they paid during the year?", "Count everything for all of your children: what you paid, even if someone paid some of it back to you, and what an employer’s plan paid them for you. Leave out what was paid in another year.")]
         amount: Money,
         /// Whether they were a household employee, which can mean other taxes.
         // Instructions for Form 2441, line 1, column (d); Publication 926.

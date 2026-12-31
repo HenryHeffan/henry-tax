@@ -213,7 +213,15 @@ facts! {
         children_in_care: u32,
         /// What was paid for their care.
         care_costs: Money,
-        /// The same, up to the most that counts.
+        /// What employers' plans paid for childcare. All of it is tax-free, or the return stops.
+        care_benefits: Money,
+        /// What the care that was given cost, with what those plans paid.
+        care_costs_incurred: Money,
+        /// The most costs that count for this many children.
+        care_costs_limit: Money,
+        /// What is left of that after the benefits.
+        care_limit_after_benefits: Money,
+        /// The costs, up to that.
         limited_care_costs: Money,
         /// What everyone on the return earned.
         earned_income_for_care: Money,
@@ -581,6 +589,10 @@ facts! {
         unusual_care: bool,
         /// Whether childcare cost more than the people who gave it were paid.
         unmatched_care: bool,
+        /// Whether childcare benefits need more than we can do, such as when some are taxable.
+        unusual_care_benefits: bool,
+        /// Whether what someone paid for childcare seems to include what an employer's plan paid.
+        unmatched_care_benefits: bool,
         /// Whether some unemployment compensation may not be taxable.
         unusual_unemployment: bool,
         /// Whether a health savings account needs more than we can do.
@@ -671,6 +683,10 @@ facts! {
         unusual_care: bool,
         /// Childcare that cost more than the people who gave it were paid.
         unmatched_care: bool,
+        /// Childcare benefits that need more than we can do.
+        unusual_care_benefits: bool,
+        /// Childcare costs that seem to include what an employer's plan paid.
+        unmatched_care_benefits: bool,
         /// Digital assets that someone got or disposed of.
         digital_assets: bool,
         /// Estimated payments that need a former spouse's number, or a statement about a former name.

@@ -12,7 +12,8 @@ impl Form {
     /// Every mistake in the map. `blank` is the PDF, if there is one.
     pub fn problems(&self, blank: Option<&[u8]>, ruleset: &Ruleset) -> Vec<String> {
         let mut problems = Vec::new();
-        let others = (self.map.lines.iter()).filter_map(|line| line.blank_unless.as_ref());
+        let others = (self.map.lines.iter())
+            .flat_map(|line| line.blank_unless.iter().chain(&line.and_unless));
         for fact in self.unplaced().chain(&self.map.needed_if).chain(others) {
             if info(ruleset, fact).is_none_or(|info| info.scope != Scope::Return) {
                 problems.push(format!("there is no fact `{fact}` about a return"));
@@ -88,6 +89,11 @@ impl Form {
                 if same.is_none_or(|(and, own)| (and.kind, and.scope) != (Kind::Text, own.scope)) {
                     problem(format!("`{and}` can't go after `{}`", line.fact));
                 }
+            }
+            if line.and_unless.is_some()
+                && (line.blank_unless.is_none() || matches!(line.field, Place::Rows(_)))
+            {
+                problem("`and_unless` only goes with `blank_unless`, outside records".into());
             }
             if let Some(other) = &line.blank_unless
                 && matches!(line.field, Place::Rows(_))

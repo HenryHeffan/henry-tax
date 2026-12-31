@@ -102,6 +102,8 @@ pub struct Line {
     /// Leave the line blank if this other fact about the return is zero, no or not known. If it isn't
     /// optional, the form waits until that is known.
     pub blank_unless: Option<String>,
+    /// With `blank_unless`: leave it blank unless this other fact isn't zero either.
+    pub and_unless: Option<String>,
     /// For a box to mark: the answer it is for. Any other answer leaves it alone. An optional box
     /// without this is marked for every answer.
     pub when: Option<Answer>,

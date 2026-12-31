@@ -253,7 +253,7 @@ impl Placed {
 
     /// Whether other answers say that the line has something on it.
     fn applies(&mut self, filer: &Filer, line: &Line) -> bool {
-        if let Some(other) = &line.blank_unless {
+        for other in line.blank_unless.iter().chain(&line.and_unless) {
             let other = if line.optional {
                 self.condition(filer, other)
             } else {

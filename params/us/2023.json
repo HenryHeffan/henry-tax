@@ -122,6 +122,11 @@
     "source": "Form 2441 (2023), line 3",
     "value": 6000
   },
+  "care_benefits_limit": {
+    "source": "Form 2441 (2023), line 21",
+    "note": "For anyone but a married person who files separately.",
+    "value": 5000
+  },
   "care_credit_highest_percent": {
     "source": "Form 2441 (2023), line 8",
     "value": 35

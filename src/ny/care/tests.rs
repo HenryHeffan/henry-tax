@@ -22,9 +22,30 @@ fn the_limit_grows_until_the_fifth_child() {
                 let limited = Scenario::new(year)
                     .set::<CareCosts>(Money::dollars(most + over))
                     .set::<us::ChildrenInCare>(children)
+                    .set::<us::CareBenefits>(Money::ZERO)
                     .eval::<LimitedCareCosts>();
                 assert_eq!(limited, Ok(Money::dollars(most + over.min(0))));
             }
+        }
+    }
+}
+
+#[test]
+fn an_employers_benefits_lower_the_limit() {
+    for year in YEARS {
+        for (children, benefits, counted) in [
+            (1, 2_999, 1),
+            (1, 3_000, 0),
+            (1, 3_001, 0),
+            (3, 5_000, 2_500),
+            (5, 5_000, 4_000),
+        ] {
+            let limited = Scenario::new(year)
+                .set::<CareCosts>(Money::dollars(9_500))
+                .set::<us::ChildrenInCare>(children)
+                .set::<us::CareBenefits>(Money::dollars(benefits))
+                .eval::<LimitedCareCosts>();
+            assert_eq!(limited, Ok(Money::dollars(counted)));
         }
     }
 }

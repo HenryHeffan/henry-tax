@@ -39,7 +39,7 @@ fn dollars(amount: Money) -> Money {
 fn wages(
     forms: List<W2s, w2s::Wages>,
     pensions: List<w2s::Other, (other::Kind, other::Amount)>,
-    federal: In<us::Wages>,
+    federal: In<us::TotalWages>,
     unclear: In<UnclearWages>,
 ) -> Eval<Money> {
     read_all!(federal, unclear)?;
