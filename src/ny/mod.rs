@@ -4,6 +4,7 @@
 //! children, who lived in New York State all year, and either all year or not at all in New York City. `detect` notices everything else, and `gaps` stops the return
 //! for it. A federal gap stops this one too when it changes something that New York uses.
 
+mod care;
 mod child_credit;
 mod copies;
 mod dependents;
@@ -120,6 +121,20 @@ facts! {
         earned_income_credit: Money,
         /// The Empire State child credit.
         child_credit: Money,
+        /// What was paid for childcare, in whole dollars.
+        care_costs: Money,
+        /// The part of it that is within the state's limit.
+        limited_care_costs: Money,
+        /// The part of that which isn't more than either spouse's pay.
+        care_costs_that_count: Money,
+        /// What the federal credit would be for that.
+        care_credit_before_limit: Money,
+        /// The share of that which the state gives. It can be more than all of it.
+        care_credit_rate: Rate,
+        /// The state credit for childcare.
+        care_credit: Money,
+        /// The state and city credits for childcare.
+        care_credits: Money,
         /// Any other credits that are paid out even when there is no tax, other than the city's.
         refundable_credits: Money,
         /// Total payments.
@@ -214,6 +229,10 @@ facts! {
         school_credit: Money,
         /// The rate reduction amount of the school tax credit.
         school_credit_rate_reduction: Money,
+        /// What was paid for the care of children under 4, if the city has a credit for it.
+        care_costs_under_4: Money,
+        /// The city credit for childcare.
+        care_credit: Money,
         /// The city earned income credit.
         earned_income_credit: Money,
         /// The credit that takes away the city income tax of families with a low income. From 2025.
@@ -236,6 +255,8 @@ facts! {
         income_left: Money,
         /// The share of the tax that the credit is for.
         share: Rate,
+        /// The other city credits that are paid out even when there is no tax.
+        other_credits: Money,
         /// The city tax that is left after other credits.
         tax_left: Money,
     }
@@ -246,6 +267,8 @@ facts! {
     ny.needs, scope = Return {
         /// The claim for the child credit.
         it213: bool,
+        /// The claim for the credits for childcare.
+        it216: bool,
         /// The claim for the credit that takes away the city income tax.
         it270: bool,
         /// A copy of every W-2.
@@ -319,8 +342,6 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
-        /// Whether something was paid for childcare, for which the state has its own credit.
-        care_credit: bool,
         /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
         /// From 2025.
         noncitizen_child: bool,
@@ -355,8 +376,6 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
-        /// The state's own credit for childcare.
-        care_credit: bool,
         /// A child who may be of the wrong nationality for the child credit. From 2025.
         noncitizen_child: bool,
         /// A federal credit for children that came to nothing. Until 2024.
@@ -416,6 +435,7 @@ pub const MODULE: Module = Module {
         detect::RULES,
         gaps::RULES,
         dependents::RULES,
+        care::RULES,
         child_credit::RULES,
     ],
     params: &[numbers::PARAMS],

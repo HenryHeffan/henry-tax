@@ -24,8 +24,8 @@ const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f1040sei" "us/2025/f1040s8" "us/2025/f8959" "us/2025/f8960" "us/2025/f8889" "us/2025/f2441"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schdi" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schdi" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schdi" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
-    "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
-    "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
+    "ny/2023/it201" "ny/2023/it196" "ny/2023/it213" "ny/2023/it215" "ny/2023/it216" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it213" "ny/2024/it215" "ny/2024/it216" "ny/2024/it2" "ny/2024/it1099r"
+    "ny/2025/it201" "ny/2025/it196" "ny/2025/it213" "ny/2025/it215" "ny/2025/it216" "ny/2025/it270" "ny/2025/it2" "ny/2025/it1099r"
 };
 
 /// Forms that we can only name, for each year.
@@ -878,6 +878,7 @@ fn a_return_has_the_forms_it_needs_in_2023() {
         "2023-retired-medical-costs": "f1040 f1040sa f1040sb it201 it196 it1099r"
         "2023-couple-over-child-credit-limit": "f1040 f1040s8 it201 it213 it2"
         "2023-couple-city-seven-children-low-income": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2023-couple-childcare-five-children": "f1040 f1040s3 f2441 f1040s8 it201 it213 it216 it2"
     }
 }
 
@@ -901,6 +902,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-couple-iras-one-work-plan": "f1040 f1040s1 it201 it2"
         "2024-head-of-household-grown-child-24": "f1040 f1040s8 it201 it2"
         "2024-single-city-two-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2024-head-of-household-city-childcare-refunded": "f1040 f1040s3 f2441 f1040sei f1040s8 it201 it213 it215 it216 it2"
     }
 }
 
@@ -930,6 +932,8 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-overtime-without-work-ssn": "f1040 f1040s1a f1040sb it201 it2"
         "2025-couple-car-loan-at-maximum-over-limit": "f1040 f1040s1a f1040sb it201 it2 it1099r"
         "2025-couple-tips-at-maximum-overtime-over-limits": "f1040 f1040s1a f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
+        "2025-couple-childcare-one-over-150000": "f1040 f1040s3 f2441 f1040s8 it201 it213 it216 it2"
+        "2025-single-parent-city-childcare-and-tax-elimination": "f1040 f1040s3 f2441 f1040sei f1040s8 it201 it213 it215 it216 it270 it2"
     }
 }
 
@@ -1406,6 +1410,59 @@ fn form_2441_shows_who_was_paid_and_for_whom() {
             texts(&saved, &path, &boxes.each_ref().map(String::as_str)),
             ["", "X 2"]
         );
+    }
+}
+
+#[test]
+fn form_it_216_lists_the_youngest_first() {
+    let case = include_str!("../../../cases/us-ny-2023-couple-childcare-five-children.json");
+    let mut saved = with_details(case);
+    // They are entered from oldest to youngest.
+    for list in [
+        "/household/dependents/items",
+        "/household/returns/0/dependents",
+    ] {
+        let list = saved.pointer_mut(list).unwrap();
+        list.as_array_mut().unwrap().reverse();
+    }
+    let case: Reply = serde_json::from_str(case).unwrap();
+    let path = "ny/2023/it216";
+    let children = case["household"]["dependents"]["items"].as_array().unwrap();
+    let mut born: Vec<_> = (children.iter())
+        .map(|child| child["birth_date"].as_str().unwrap().to_owned())
+        .collect();
+    born.sort();
+    born.reverse();
+    let dates = [
+        "3 Year of Birth16",
+        "3 Year of Birth 216",
+        "3 Year of Birth316",
+        "3 Year of Birth 416",
+        "3 Year of Birth 516",
+    ];
+    let shown = texts(&saved, path, &dates);
+    let wanted: Vec<_> = (born.iter())
+        .map(|date| format!("{}{}{}", &date[5..7], &date[8..], &date[..4]))
+        .collect();
+    assert_eq!(shown, wanted);
+
+    let provider = &case["household"]["care_providers"]["items"][0];
+    let (city, rest) = provider["city"].as_str().unwrap().split_once(", ").unwrap();
+    let (state, zip) = rest.split_once(' ').unwrap();
+    let address = texts(&saved, path, &["2_1_b_city", "2_1_state", "2_1_ZIP"]);
+    assert_eq!(address, [city, state, zip]);
+    // Not a separate return, and every child is a dependent.
+    let boxes = texts(&saved, path, &["Already Filed", "line 4", "line 10"]);
+    assert_eq!(boxes, ["X No", "X Yes", ".20"]);
+}
+
+#[test]
+fn form_it_216_can_name_an_organization_that_pays_no_tax() {
+    let case = include_str!("../../../cases/us-ny-2024-couple-childcare-income-at-60000.json");
+    for (typed, printed) in [("Tax-Exempt", "TAXEXEMPT"), ("00-0000011", "000000011")] {
+        let mut saved = with_details(case);
+        saved["household"]["care_providers"]["items"][0]["number"] = typed.into();
+        assert_eq!(texts(&saved, "ny/2024/it216", &["2_1_c"]), [printed]);
     }
 }
 

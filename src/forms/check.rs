@@ -43,7 +43,13 @@ impl Form {
         let records = &self.map.records;
         for records in records {
             problems.extend(records.problems(ruleset));
-            let told = |by_hand: &ByHand| by_hand.if_records_over == Some(records.per_copy);
+            let told = |by_hand: &ByHand| {
+                by_hand.if_records_over == Some(records.per_copy)
+                    && by_hand
+                        .list
+                        .as_ref()
+                        .is_none_or(|list| *list == records.list)
+            };
             if records.rest_by_hand && !self.map.by_hand.iter().any(told) {
                 problems.push("`by_hand` must say what to do with the rest of the records".into());
             }
@@ -53,7 +59,7 @@ impl Form {
         }
         if records
             .windows(2)
-            .any(|two| two[0].per_copy != two[1].per_copy)
+            .any(|two| !two[1].own_records && two[0].per_copy != two[1].per_copy)
         {
             problems.push("the lists need the same number of records on a copy".into());
         }
@@ -301,6 +307,9 @@ impl Line {
                 | Format::Names
                 | Format::AreaCode
                 | Format::Zip5
+                | Format::City
+                | Format::StateInAddress
+                | Format::ZipInAddress
                 | Format::PhoneAfterAreaCode,
                 Kind::Text,
                 _,

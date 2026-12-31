@@ -1,9 +1,11 @@
 //! The New York City income tax elimination credit (Form IT-270), for city residents with dependents
 //! and a low income. From 2025.
 
-use super::city::{EarnedIncomeCredit, Resident, TaxAfterCredits, TaxEliminationCredit};
+use super::city::{
+    CareCredit, EarnedIncomeCredit, Resident, TaxAfterCredits, TaxEliminationCredit,
+};
 use super::city_tax_elimination::{
-    IncomeLeft, IncomeLimit, IncomeOverLimit, Qualifies, Share, TaxLeft,
+    IncomeLeft, IncomeLimit, IncomeOverLimit, OtherCredits, Qualifies, Share, TaxLeft,
 };
 use super::numbers::{
     CityTaxEliminationIncomeLimit, CityTaxEliminationInvestmentLimit, CityTaxEliminationPhaseOut,
@@ -75,11 +77,16 @@ fn share(most: Param<CityTaxEliminationPhaseOut>, left: In<IncomeLeft>) -> Eval<
     Ok(Rate::ratio(left, most, 4, Rounding::HalfUp).unwrap_or(Rate::ZERO))
 }
 
-// We don't handle the city child care credit on line 7.
+#[rule(fact = OtherCredits, scope = Return, years = 2025.., cite = "Form IT-270, lines 7 to 9")]
+fn other_credits(care: In<CareCredit>, earned_income: In<EarnedIncomeCredit>) -> Eval<Money> {
+    let (care, earned_income) = read_all!(care, earned_income)?;
+    Ok(care + earned_income)
+}
+
 #[rule(fact = TaxLeft, scope = Return, years = 2025.., cite = "Form IT-270, lines 6 to 10")]
-fn tax_left(tax: In<TaxAfterCredits>, earned_income: In<EarnedIncomeCredit>) -> Eval<Money> {
-    let (tax, earned_income) = read_all!(tax, earned_income)?;
-    Ok((tax - earned_income).max(Money::ZERO))
+fn tax_left(tax: In<TaxAfterCredits>, credits: In<OtherCredits>) -> Eval<Money> {
+    let (tax, credits) = read_all!(tax, credits)?;
+    Ok((tax - credits).max(Money::ZERO))
 }
 
 #[rule(
@@ -116,6 +123,7 @@ pub const RULES: &[Rule] = &[
     INCOME_OVER_LIMIT,
     INCOME_LEFT,
     SHARE,
+    OTHER_CREDITS,
     TAX_LEFT,
     TAX_ELIMINATION_CREDIT,
     NEEDS_IT270,

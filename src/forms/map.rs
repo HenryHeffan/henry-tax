@@ -47,6 +47,8 @@ pub struct Records {
     pub having: Option<Having>,
     /// How many records one copy of the form has.
     pub per_copy: usize,
+    /// Start with the latest of these dates, such as the youngest child.
+    pub latest_first: Option<String>,
     /// Start at the first record, whatever the lists before it took, because it has places of its own.
     #[serde(default)]
     pub own_records: bool,
@@ -106,7 +108,10 @@ pub struct Line {
     /// For a box to mark: its name in the PDF, because one field can have several boxes.
     #[serde(rename = "box")]
     pub mark: Option<String>,
-    /// For a code: what the form calls each one. Without this, it is written as it is.
+    /// For text: write this before it, such as a decimal point that the paper doesn't have.
+    pub before: Option<String>,
+    /// For a code: what the form calls each one. Without this, it is written as it is. For digits: a
+    /// word, in small letters, that can be there instead, and what the form calls it.
     pub words: Option<BTreeMap<String, String>>,
     /// The most characters the field takes, if a value could have more.
     pub longest: Option<usize>,
@@ -195,6 +200,12 @@ pub enum Format {
     Digits,
     /// A Social Security number, with its hyphens.
     Ssn,
+    /// The city in "City, ST 12345".
+    City,
+    /// The two letters of the state in it.
+    StateInAddress,
+    /// The ZIP code in it.
+    ZipInAddress,
     /// A first name, and the person's middle initial after it.
     FirstAndMiddle,
     /// For a last name: the full name of everyone on the return.
@@ -240,6 +251,8 @@ pub struct ByHand {
     pub what: String,
     /// Only if there are more records than this.
     pub if_records_over: Option<usize>,
+    /// With that: only count the records of this list. Without it, the list with the most counts.
+    pub list: Option<String>,
 }
 
 /// The name of the list that this scope is for. Dependents are a list too.

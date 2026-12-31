@@ -347,6 +347,8 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.interest_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.dividend_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.care_providers.number": [/^(\d{3}-?\d{2}-?\d{4}|\d{2}-?\d{7}|Tax-Exempt)$/i, "Enter all 9 digits, or Tax-Exempt."],
+  // New York’s form has a box for each part.
+  "facts.care_providers.city": [/^.*[^\s,].*,\s*[A-Za-z]{2}\s+\d{5}(-\d{4})?$/, "Enter it like Albany, NY 12207."],
   "facts.car_loans.vin": [/^[A-Za-z0-9]{17}$/, "Enter all 17 letters and numbers, without spaces."],
   "facts.retirement_forms.percentage": [/^\d{1,3}$/, "Enter a whole number, without the % sign."],
   "facts.retirement_forms.roth_year": [/^\d{4}$/, "Enter a year, such as 2015."],

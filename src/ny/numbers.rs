@@ -97,6 +97,16 @@ params! {
         child_credit_first_birth_year: u32,
         /// Over this federal AGI, the child credit shrinks.
         child_credit_income_limit: Money by FilingStatus,
+        /// The most childcare costs that count, by how many children.
+        care_costs_most: Schedule,
+        /// What the state gives for each $100 of the federal childcare credit, by New York AGI.
+        care_credit_rates: Schedule,
+        /// The most federal AGI for the city's childcare credit.
+        city_care_credit_income_limit: Money,
+        /// Someone born in this year or later was under 4 on December 31.
+        city_care_credit_first_birth_year: u32,
+        /// What the city gives for each $100 of the state's childcare credit, by federal AGI.
+        city_care_credit_rates: Schedule,
         /// The most federal AGI for all of the city tax elimination credit, by how many dependents.
         city_tax_elimination_income_limit: Schedule by FilingStatus in 2025..=2025,
         /// How much more federal AGI than that ends the credit.

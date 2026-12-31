@@ -3,9 +3,9 @@
   "id": "us-ny-2023-couple-childcare-credit",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2023 Publication 503; 2023 Schedule 3; 2023 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2023 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2023 Form 6251, Form 8959 and Form 8960 and their instructions; 2023 Form IT-201 and its instructions (lines 33 to 39 and 64, rate schedules); 2023 Form IT-216 and its instructions (Who qualifies)",
+  "source": "2023 Form 2441, Parts I and II, and its instructions (Qualifying Person(s); lines 1, 2, 4, 5, 9b and 10); 2023 Publication 503; 2023 Schedule 3; 2023 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3) and Tax Table; 2023 Schedule 8812 and its instructions (Credit Limit Worksheet A); 2023 Form 6251, Form 8959 and Form 8960 and their instructions; 2023 Form IT-201 and its instructions (item H and lines 28 to 80, household credit tables, rate schedules); 2023 Form IT-213 and its instructions; 2023 Form IT-216 and its instructions (lines 1 to 14 and 23 to 25, table for line 10, limitation tables, Worksheet 2); 2023 Form IT-2, its instructions (Entering whole dollar amounts; Transfer the tax withheld amounts)",
   "worked_by": "case-writer-childcare",
-  "note": "Full-year New York residents outside New York City. The costs are under the limit of 3,000 for one child. The federal return finishes. New York has its own credit, on Form IT-216, which is not handled, so the New York return stops.",
+  "note": "Full-year New York residents outside New York City. The costs are under the limit of 3,000 for one child. Both the federal credit and New York's own, on Form IT-216, are claimed.",
   "household": {
     "returns": [
       {
@@ -543,6 +543,11 @@
       "working": "Form 1040 instructions (2023), Dependents, Step 1: 5 at the end of 2023, under 19, so being disabled makes no difference"
     },
     {
+      "fact": "us.found.unmatched_care",
+      "value": false,
+      "working": "Form 2441 (2023) line 2, column (d): 2,875.00; line 1, column (e): 2,875.00. The costs are not more than the providers were paid"
+    },
+    {
       "fact": "us.found.unusual_care",
       "value": false,
       "working": "Form 2441 instructions (2023), Qualifying Person(s) and lines 1, 4, 5 and 9b: care only for their own child under 13, nobody a student or disabled, no 2022 costs paid in 2023, and no household employee"
@@ -658,6 +663,11 @@
       "working": "IT-201 line 36: 1 x 1,000"
     },
     {
+      "fact": "ny.family_size",
+      "value": 3,
+      "working": "IT-201 instructions (2023), household credit tables 2 and 5: 1 listed in item H, plus one for you and one for your spouse"
+    },
+    {
       "fact": "ny.taxable_income",
       "value": "78946",
       "working": "IT-201 line 35: 95,996 - 16,050 = 79,946; line 36: 1,000; lines 37 and 38: 79,946 - 1,000"
@@ -666,6 +676,197 @@
       "fact": "ny.income_tax",
       "value": "4010",
       "working": "IT-201 line 39: taxable income is 65,000 or more, so the New York State tax rate schedule for 2023, married filing jointly: 1,202 + 0.055 x (78,946 - 27,900) = 4,009.53, rounded to 4,010"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 95,996 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 2 (married filing jointly, 3 people counted): federal AGI of 95,996 is over 32,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "4010",
+      "working": "IT-201 lines 44 and 46: 4,010 - 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Neither ever lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 48 is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Neither is a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "4010",
+      "working": "IT-201 line 61: 4,010 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.child_credit_parts.children",
+      "value": 1,
+      "working": "Form IT-213 (2023) line 4: d1, under 17 on December 31, 2023, who qualifies for the federal child tax credit, whether or not it was claimed"
+    },
+    {
+      "fact": "ny.child_credit_parts.claimed_federal_credit",
+      "value": true,
+      "working": "Form IT-213 (2023) line 2: 2,000 on Form 1040 line 19 and 0 on line 28, so Yes"
+    },
+    {
+      "fact": "ny.child_credit_parts.income_within_limit",
+      "value": true,
+      "working": "Form IT-213 (2023) line 3, married filing a joint return: AGI of 95,996 is 110,000 or less"
+    },
+    {
+      "fact": "ny.child_credit_parts.income_over_limit",
+      "value": "0",
+      "working": "Form IT-213-I (2023), Worksheet A line 4: 95,996; line 5: 110,000; line 6: not more, so left blank, 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_federal_credit",
+      "value": "1000",
+      "working": "Form IT-213-I (2023), Worksheet A line 1: 1 x 1,000 = 1,000; line 7: 0 x 0.05 = 0; line 8: 1,000 - 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_credit_against_tax",
+      "value": "1000",
+      "working": "Form IT-213-I (2023), Worksheet A line 9: 7,753 (Form 1040 line 18); lines 10b and 10: 575 (Schedule 3 line 2, the federal childcare credit); line 11: 575; line 12: 7,753 - 575 = 7,178; line 13: line 8, 1,000, is not more than 7,178, so 1,000"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_refunded_credit",
+      "value": "0",
+      "working": "Form IT-213-I (2023), Worksheet B not used: Worksheet A line 13 is No, so 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_credit",
+      "value": "1000",
+      "working": "Form IT-213 (2023) line 8: 1,000 + 0"
+    },
+    {
+      "fact": "ny.child_credit_parts.share_of_old_credit",
+      "value": "330",
+      "working": "Form IT-213 (2023) line 9: 1,000 x 0.33 = 330"
+    },
+    {
+      "fact": "ny.child_credit_parts.least",
+      "value": "100",
+      "working": "Form IT-213 (2023) line 13: 1 x 100"
+    },
+    {
+      "fact": "ny.child_credit",
+      "value": "330",
+      "working": "Form IT-213 (2023) line 14, to IT-201 line 63: the larger of 330 and 100"
+    },
+    {
+      "fact": "ny.needs.it213",
+      "value": true,
+      "working": "IT-201 instructions, line 63: a credit is claimed, so Form IT-213 is submitted"
+    },
+    {
+      "fact": "ny.dependent.counts_for_child_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form IT-213-I (2023), Qualifying child: born 2018-10-07, 5 on December 31, 2023, under 17"
+    },
+    {
+      "fact": "ny.care_costs",
+      "value": "2875",
+      "working": "Form IT-216 (2023) line 3, column C, and line 3a: 2,875"
+    },
+    {
+      "fact": "ny.limited_care_costs",
+      "value": "2875",
+      "working": "Form IT-216 (2023) line 3, column C, and line 3a: 2,875; line 5: the smaller of that and 3,000, for one qualifying person. Line 3b is blank"
+    },
+    {
+      "fact": "ny.care_costs_that_count",
+      "value": "2875",
+      "working": "Form IT-216 (2023) line 6: 64,120; line 7: 31,876, the spouse's; line 8: the smallest of 2,875, 64,120 and 31,876"
+    },
+    {
+      "fact": "ny.care_credit_before_limit",
+      "value": "575",
+      "working": "Form IT-216 (2023) line 9: federal AGI, 95,996; line 10, Form IT-216-I (2023), table for line 10: over 43,000, 0.20; line 11: 2,875 x 0.20 = 575. The federal limit to the tax does not apply"
+    },
+    {
+      "fact": "ny.care_credit_rate",
+      "value": "0.6",
+      "working": "Form IT-216 (2023) line 13: New York AGI, 95,996; Form IT-216-I (2023) page 7, State limitation table, over 65,000 but not over 150,000: 0.600"
+    },
+    {
+      "fact": "ny.care_credit",
+      "value": "345",
+      "working": "Form IT-216 (2023) line 14: 575 (line 12) x 0.600 = 345"
+    },
+    {
+      "fact": "ny.city.care_credit",
+      "value": "0",
+      "working": "Form IT-216 (2023) line 24: not New York City residents, so it is left blank"
+    },
+    {
+      "fact": "ny.care_credits",
+      "value": "345",
+      "working": "Form IT-216 (2023) line 25, to IT-201 line 64: 345 (line 14) + 0 (line 24)"
+    },
+    {
+      "fact": "ny.needs.it216",
+      "value": true,
+      "working": "IT-201 instructions, line 64: a credit is claimed, so Form IT-216 is submitted"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "4671",
+      "working": "IT-201 line 72, W-2 box 17: 3,250.00 and 1,420.50 (entered as 1,421). Form IT-2, Entering whole dollar amounts: each is rounded on its own record, then 3,250 + 1,421 = 4,671"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "5346",
+      "working": "IT-201 line 76: 330 (line 63) + 345 (line 64) + 0 (line 65) + 0 (line 69) + 0 (line 69a) + 0 (line 70) + 4,671 (line 72) + 0 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "1336",
+      "working": "IT-201 lines 77 and 78: 5,346 - 4,010"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 4,010 is not more than payments of 5,346, so 0"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
     },
     {
       "fact": "ny.found.not_resident_all_year",
@@ -698,9 +899,14 @@
       "working": "Form 1099-INT box 17 is blank"
     },
     {
-      "fact": "ny.found.care_credit",
-      "value": true,
-      "working": "IT-216-I (2023), Who qualifies, New York State credit: someone who qualifies for the federal credit can claim the New York credit, on IT-201 line 64. These are full-year residents who paid for care and qualify for the federal credit of 575. Form IT-216 is not handled, so the New York return stops"
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody who says they weren't a full-year city resident had a New York City home and spent 184 days or more there (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Neither was a New York City resident all year"
     }
   ]
 }

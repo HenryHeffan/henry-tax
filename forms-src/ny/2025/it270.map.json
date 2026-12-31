@@ -15,8 +15,9 @@
     {"label": "4", "fact": "ny.city_tax_elimination.income_left", "field": "Line4", "format": "dollars"},
     {"label": "5", "fact": "ny.city_tax_elimination.share", "field": "Line5", "format": "text"},
     {"label": "6", "fact": "ny.city.tax_after_credits", "field": "Line6", "format": "dollars"},
+    {"label": "7", "fact": "ny.city.care_credit", "field": "Line7", "format": "dollars"},
     {"label": "8", "fact": "ny.city.earned_income_credit", "field": "Line8", "format": "dollars"},
-    {"label": "9", "fact": "ny.city.earned_income_credit", "field": "Line9", "format": "dollars"},
+    {"label": "9", "fact": "ny.city_tax_elimination.other_credits", "field": "Line9", "format": "dollars"},
     {"label": "10", "fact": "ny.city_tax_elimination.tax_left", "field": "Line10", "format": "dollars"},
     {"label": "11", "fact": "ny.city.tax_elimination_credit", "field": "Line11", "format": "dollars"}
   ]

@@ -8,7 +8,6 @@ Add something when you find it, and remove it in the same change that finishes i
 
 1. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Parents, parents-in-law, grandparents, brothers, sisters and grown children with little income count as relatives they support. These still stop:
    - Shared custody, and children there for part of the year.
-   - Childcare costs on a New York return, because Form IT-216 isn't done. This is next.
    - Childcare benefits from an employer (box 10 of a W-2), care for a spouse or for anyone of 13 or older, parents who were students or disabled, someone who worked in the home, a provider who won't give a number, and care paid for in a different year. For care that was prepaid, Publication 503 counts it in the year it was given, but Form 2441 doesn't say how to show it.
    - Brothers and sisters who are under 19, students under 24 or disabled, and grandchildren, nieces and nephews, who could be qualifying children.
    - Stepparents, aunts, uncles, other in-laws, and people who aren't related but lived there all year.
@@ -26,6 +25,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## New York
 
+- For the city's childcare credit, interest on Build America Bonds comes off federal income. We don't ask about it, so a family just over $30,000 with some could get too little.
 - State tax withheld from interest or dividends still stops the return. The instructions for Form IT-201, lines 72 to 74, list Forms W-2, 1099-R, 1099-G and W-2G, and don't say what to do with these.
 - From 2025, the instructions for Form IT-213 and the law only name children who are citizens or nationals, or who have an ITIN. The state's website only asks for a number. We stop for a child with a Social Security number who is neither.
 - Until 2024, line 2 of Form IT-213 asks whether a federal credit for the children was claimed. We stop when that credit came to $0 and the answer changes New York's credit.

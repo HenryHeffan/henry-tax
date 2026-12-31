@@ -69,15 +69,20 @@ impl FormMap {
         for line in self.lines.iter().filter(|line| !line.each_copy) {
             placed.line(filer, line, 0);
         }
-        let (mut taken, mut last) = (0, 0);
+        let (mut taken, mut last) = (Vec::new(), 0);
         for records in &self.records {
             let first = if records.own_records { 0 } else { last };
             last = placed.records(filer, records, first);
-            taken = taken.max(last);
+            taken.push((records.list.as_str(), last));
         }
         let by_hand = self.by_hand.iter();
-        let by_hand =
-            by_hand.filter(|by_hand| by_hand.if_records_over.is_none_or(|most| taken > most));
+        let by_hand = by_hand.filter(|by_hand| {
+            let about = |list: &str| by_hand.list.as_deref().is_none_or(|only| only == list);
+            let mut taken = taken.iter().filter(|(list, _)| about(list));
+            by_hand
+                .if_records_over
+                .is_none_or(|most| taken.any(|(_, taken)| *taken > most))
+        });
         placed.by_hand.extend(by_hand.cloned());
         for line in self.lines.iter().filter(|line| line.each_copy) {
             for copy in 0..placed.copies.len() {
@@ -364,6 +369,7 @@ impl Placed {
                     format!("`{text}`, because it is too long for us to fit")
                 },
                 if_records_over: None,
+                list: None,
             });
             return;
         }
@@ -413,7 +419,16 @@ impl Placed {
         if let Some(blocked) = found.unfinished {
             self.block(blocked);
         }
-        for item in found.items {
+        let mut items = found.items;
+        if let Some(date) = &records.latest_first {
+            items.sort_by_cached_key(|item| {
+                std::cmp::Reverse(match self.about(filer, date, item.clone()) {
+                    Some(Value::Date(date)) => Some((date.year(), date.month(), date.day())),
+                    _ => None,
+                })
+            });
+        }
+        for item in items {
             if let Some(having) = &records.having {
                 let mut rows = match &having.row {
                     Some(row) => self.picked(filer, &item, &having.amount, Some(row), None),
@@ -626,7 +641,16 @@ impl Line {
                     .ok_or_else(|| format!("we don't know how to write `{code}` here"))?
                     .clone(),
             },
-            (Format::Digits, Value::Text(text)) => digits(text, self.exactly)?,
+            (Format::Digits, Value::Text(text)) => {
+                let words = self.words.as_ref();
+                match words.and_then(|words| words.get(&text.trim().to_lowercase())) {
+                    Some(word) => word.clone(),
+                    None => digits(text, self.exactly)?,
+                }
+            }
+            (Format::City, Value::Text(text)) => address(text)?.0,
+            (Format::StateInAddress, Value::Text(text)) => address(text)?.1,
+            (Format::ZipInAddress, Value::Text(text)) => address(text)?.2,
             (Format::Date, Value::Date(date)) => {
                 format!("{:02}{:02}{:04}", date.month(), date.day(), date.year())
             }
@@ -644,6 +668,10 @@ impl Line {
         };
         let text = match self.character {
             Some(at) => text.chars().skip(at.saturating_sub(1)).take(1).collect(),
+            None => text,
+        };
+        let text = match &self.before {
+            Some(before) => format!("{before}{text}"),
             None => text,
         };
         if let Some(longest) = self.longest
@@ -683,6 +711,20 @@ fn digits(text: &str, exactly: Option<usize>) -> Result<String, String> {
         )),
         _ => Ok(digits),
     }
+}
+
+/// The city, state and ZIP code in "City, ST 12345".
+fn address(text: &str) -> Result<(String, String, String), String> {
+    let parts = text.rsplit_once(',').and_then(|(city, rest)| {
+        let mut rest = rest.split_whitespace();
+        let (state, zip) = (rest.next()?, rest.next()?);
+        let letters = state.len() == 2 && state.bytes().all(|byte| byte.is_ascii_alphabetic());
+        let digits = zip.bytes().filter(u8::is_ascii_digit).count();
+        let is_zip = matches!((zip.len(), digits), (5, 5) | (10, 9));
+        (letters && is_zip && rest.next().is_none() && !city.trim().is_empty())
+            .then(|| (plain(city.trim()), state.to_uppercase(), zip.to_owned()))
+    });
+    parts.ok_or_else(|| "write the address like “Albany, NY 12207”".into())
 }
 
 /// Text with the quotes and dashes that forms can show, because many keyboards change them.
