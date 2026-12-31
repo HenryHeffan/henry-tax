@@ -3,28 +3,34 @@
   "needed_if": "ma.needs.schedule_62_wh",
   "lines": [
     {"label": "Part 1, 5", "fact": "ma.other_withheld", "field": "Part 1, line 5 Total Massachusetts personal income tax withheld from Form(s) 1099, or Form(s) PWH-WA. Add all amounts in column c and enter here. See instructions", "format": "dollars", "blank_if_zero": true},
-    {"label": "Part 1, 3 and 4, a", "fact": "ma.unemployment_form.payer", "field": ["Part 1, line 3a Payer name", "Part 1, line 4a Payer name"], "format": "text", "longest": 40},
-    {"label": "Part 1, 3 and 4, b", "fact": "ma.unemployment_form.payer_id", "field": ["Part 1, line 3b Payer ID number", "Part 1, line 4b Payer ID number"], "format": "digits"},
-    {"label": "Part 1, 3 and 4, c", "fact": "ma.unemployment_form.withheld", "field": ["Part 1, line 3c Massachusetts personal income tax withheld", "Part 1, line 4c Massachusetts personal income tax withheld"], "format": "dollars", "blank_if_zero": true},
     {"label": "Names", "fact": "facts.identity.last_name", "field": "Name(s) as shown on return", "format": "names", "each_copy": true, "optional": true},
     {"label": "Identification number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Identification number", "format": "ssn", "each_copy": true, "optional": true}
   ],
-  "records": {
-    "list": "retirement_forms",
-    "having": {
-      "row": {
-        "fact": "facts.retirement_forms.states.state",
-        "codes": [
-          "MA"
-        ]
-      },
-      "amount": "facts.retirement_forms.states.withheld"
+  "records": [
+    {
+      "list": "retirement_forms",
+      "having": {"row": {"fact": "facts.retirement_forms.states.state", "codes": ["MA"]}, "amount": "facts.retirement_forms.states.withheld"},
+      "per_copy": 18,
+      "lines": [
+        {"label": "a", "fact": "facts.retirement_forms.payer", "field": ["Part 1, line 1a Payer name", "Part 1, line 2a Payer name", "Part 1, line 3a Payer name", "Part 1, line 4a Payer name", "1b Payer name", "2b Payer name", "3b Payer name", "4b Payer name", "5b Payer name", "6b Payer name", "7b Payer name", "8b Payer name", "9b Payer name", "10b Payer name", "11b Payer name", "12b Payer name", "13b Payer name", "14b Payer name"], "format": "text", "longest": 40},
+        {"label": "b", "fact": "facts.retirement_forms.payer_id", "field": ["Part 1, line 1b Payer ID number", "Part 1, line 2b Payer ID number", "Part 1, line 3b Payer ID number", "Part 1, line 4b Payer ID number", "1c Payer Identification number", "2c Payer Identification number", "3c Payer Identification number", "4c Payer Identification number", "5c Payer Identification number", "6c Payer Identification number", "7c Payer Identification number", "8c Payer Identification number", "9c Payer Identification number", "10c Payer Identification number", "11c Payer Identification number", "21c Payer Identification number", "13c Payer Identification number", "14c Payer Identification number"], "format": "digits"},
+        {"label": "c", "fact": "ma.retirement_form_state.withheld", "field": [["Part 1, line 1c Massachusetts personal income tax withheld"], ["Part 1, line 2c Massachusetts personal income tax withheld"], ["Part 1, line 3c Massachusetts personal income tax withheld"], ["Part 1, line 4c Massachusetts personal income tax withheld"], ["1d Massachusetts personal income tax withheld"], ["2d Massachusetts personal income tax withheld"], ["3d Massachusetts personal income tax withheld"], ["4d Massachusetts personal income tax withheld"], ["5d Massachusetts personal income tax withheld"], ["6d Massachusetts personal income tax withheld"], ["7d Massachusetts personal income tax withheld"], ["8d Massachusetts personal income tax withheld"], ["9d Massachusetts personal income tax withheld"], ["10d Massachusetts personal income tax withheld"], ["11d Massachusetts personal income tax withheld"], ["12d Massachusetts personal income tax withheld"], ["13d Massachusetts personal income tax withheld"], ["14d Massachusetts personal income tax withheld"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["MA"]}},
+        {"label": "Continuation sheet, a", "fact": "facts.retirement_forms.payer", "field": ["", "", "", "", "1a Massachusetts source", "2a Massachusetts source", "3a Massachusetts source", "4a Massachusetts source", "5a Massachusetts source", "6a Massachusetts source", "7a Massachusetts source", "8a Massachusetts source", "9a Massachusetts source", "10a Massachusetts source", "11a Massachusetts source", "12a Massachusetts source", "13a Massachusetts source", "14a Massachusetts source"], "format": "text", "says": "1099"}
+      ]
     },
-    "per_copy": 2,
-    "lines": [
-      {"label": "a", "fact": "facts.retirement_forms.payer", "field": ["Part 1, line 1a Payer name", "Part 1, line 2a Payer name"], "format": "text", "longest": 40},
-      {"label": "b", "fact": "facts.retirement_forms.payer_id", "field": ["Part 1, line 1b Payer ID number", "Part 1, line 2b Payer ID number"], "format": "digits"},
-      {"label": "c", "fact": "ma.retirement_form_state.withheld", "field": [["Part 1, line 1c Massachusetts personal income tax withheld"], ["Part 1, line 2c Massachusetts personal income tax withheld"]], "format": "dollars", "blank_if_zero": true, "only": {"fact": "facts.retirement_forms.states.state", "codes": ["MA"]}}
-    ]
-  }
+    {
+      "list": "unemployment_forms",
+      "having": {"amount": "ma.unemployment_form.withheld"},
+      "per_copy": 18,
+      "lines": [
+        {"label": "a", "fact": "ma.unemployment_form.payer", "field": ["Part 1, line 1a Payer name", "Part 1, line 2a Payer name", "Part 1, line 3a Payer name", "Part 1, line 4a Payer name", "1b Payer name", "2b Payer name", "3b Payer name", "4b Payer name", "5b Payer name", "6b Payer name", "7b Payer name", "8b Payer name", "9b Payer name", "10b Payer name", "11b Payer name", "12b Payer name", "13b Payer name", "14b Payer name"], "format": "text", "longest": 40},
+        {"label": "b", "fact": "ma.unemployment_form.payer_id", "field": ["Part 1, line 1b Payer ID number", "Part 1, line 2b Payer ID number", "Part 1, line 3b Payer ID number", "Part 1, line 4b Payer ID number", "1c Payer Identification number", "2c Payer Identification number", "3c Payer Identification number", "4c Payer Identification number", "5c Payer Identification number", "6c Payer Identification number", "7c Payer Identification number", "8c Payer Identification number", "9c Payer Identification number", "10c Payer Identification number", "11c Payer Identification number", "21c Payer Identification number", "13c Payer Identification number", "14c Payer Identification number"], "format": "digits"},
+        {"label": "c", "fact": "ma.unemployment_form.withheld", "field": ["Part 1, line 1c Massachusetts personal income tax withheld", "Part 1, line 2c Massachusetts personal income tax withheld", "Part 1, line 3c Massachusetts personal income tax withheld", "Part 1, line 4c Massachusetts personal income tax withheld", "1d Massachusetts personal income tax withheld", "2d Massachusetts personal income tax withheld", "3d Massachusetts personal income tax withheld", "4d Massachusetts personal income tax withheld", "5d Massachusetts personal income tax withheld", "6d Massachusetts personal income tax withheld", "7d Massachusetts personal income tax withheld", "8d Massachusetts personal income tax withheld", "9d Massachusetts personal income tax withheld", "10d Massachusetts personal income tax withheld", "11d Massachusetts personal income tax withheld", "12d Massachusetts personal income tax withheld", "13d Massachusetts personal income tax withheld", "14d Massachusetts personal income tax withheld"], "format": "dollars", "blank_if_zero": true},
+        {"label": "Continuation sheet, a", "fact": "ma.unemployment_form.payer", "field": ["", "", "", "", "1a Massachusetts source", "2a Massachusetts source", "3a Massachusetts source", "4a Massachusetts source", "5a Massachusetts source", "6a Massachusetts source", "7a Massachusetts source", "8a Massachusetts source", "9a Massachusetts source", "10a Massachusetts source", "11a Massachusetts source", "12a Massachusetts source", "13a Massachusetts source", "14a Massachusetts source"], "format": "text", "says": "1099"}
+      ]
+    }
+  ],
+  "by_hand": [
+    {"label": "Page 2, line 15a", "what": "the total of the amounts in column d on that page. Line 5 on page 1 already includes them", "if_records_over": 4}
+  ]
 }

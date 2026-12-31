@@ -65,14 +65,18 @@ impl FormMap {
                 return placed;
             }
         }
-        placed.by_hand.clone_from(&self.by_hand);
         // How many copies there are depends on the records.
         for line in self.lines.iter().filter(|line| !line.each_copy) {
             placed.line(filer, line, 0);
         }
-        if let Some(records) = &self.records {
-            placed.records(filer, records);
+        let mut taken = 0;
+        for records in &self.records {
+            taken = placed.records(filer, records, taken);
         }
+        let by_hand = self.by_hand.iter();
+        let by_hand =
+            by_hand.filter(|by_hand| by_hand.if_records_over.is_none_or(|most| taken > most));
+        placed.by_hand.extend(by_hand.cloned());
         for line in self.lines.iter().filter(|line| line.each_copy) {
             for copy in 0..placed.copies.len() {
                 placed.line(filer, line, copy);
@@ -347,6 +351,7 @@ impl Placed {
             self.by_hand.push(ByHand {
                 label: label.to_owned(),
                 what: format!("`{text}`, because it is too long for us to fit"),
+                if_records_over: None,
             });
             return;
         }
@@ -376,23 +381,27 @@ impl Placed {
         }
     }
 
-    /// One record for each item, and more for an item whose rows go on.
-    fn records(&mut self, filer: &Filer, records: &Records) {
+    /// One record for each item, and more for an item whose rows go on. The first is the one with
+    /// this number. Says how many are taken after that.
+    fn records(&mut self, filer: &Filer, records: &Records, mut next: usize) -> usize {
         let mut lists = filer.ruleset.lists().iter().map(|list| list.scope);
         let scope =
             lists.find(|scope| matches!(scope, Scope::Item(key) if key.as_str() == records.list));
         let Some(scope) = scope.filter(|_| records.per_copy > 0) else {
-            return self.problem("records", format!("there is no list `{}`", records.list));
+            self.problem("records", format!("there is no list `{}`", records.list));
+            return next;
         };
         let holder = Subject::Return(filer.tax_return.id.clone());
         let found = filer.evaluation.below(&holder, scope);
         if let Some(blocked) = found.unfinished {
             self.block(blocked);
         }
-        let mut next = 0;
         for item in found.items {
             if let Some(having) = &records.having {
-                let mut rows = self.picked(filer, &item, &having.amount, Some(&having.row), None);
+                let mut rows = match &having.row {
+                    Some(row) => self.picked(filer, &item, &having.amount, Some(row), None),
+                    None => vec![item.clone()],
+                };
                 rows.retain(|row| {
                     let amount = self.about(filer, &having.amount, row.clone());
                     amount.is_some_and(|amount| !is_zero(&amount))
@@ -403,6 +412,7 @@ impl Placed {
             }
             next += self.record(filer, records, &item, next);
         }
+        next
     }
 
     /// Fills in the records for one item, from the one with this number, and says how many it took.

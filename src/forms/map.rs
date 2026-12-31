@@ -7,7 +7,8 @@
 //! that needs it can say so.
 //!
 //! A form can also have records, each a copy of one item in a list, such as a W-2. When there are more
-//! items than one copy of the form has records, there are more copies.
+//! items than one copy of the form has records, there are more copies. Several lists can share a
+//! form's records, such as every kind of 1099: each goes on where the one before it stopped.
 
 use std::collections::BTreeMap;
 
@@ -21,7 +22,9 @@ pub struct FormMap {
     /// The yes or no fact that says whether the return needs this form. Without one, it always does.
     pub needed_if: Option<String>,
     pub lines: Vec<Line>,
-    pub records: Option<Records>,
+    /// The lists that have records, in order. Each fills the same places on the form.
+    #[serde(default)]
+    pub records: Vec<Records>,
     /// Facts about the return that this form doesn't show.
     #[serde(default)]
     pub unplaced: Vec<Unplaced>,
@@ -36,7 +39,7 @@ pub struct FormMap {
 pub struct Records {
     /// The list, such as `w2s`.
     pub list: String,
-    /// Only an item with a row like this gets a record.
+    /// Only an item with this gets a record.
     pub having: Option<Having>,
     /// How many records one copy of the form has.
     pub per_copy: usize,
@@ -47,12 +50,12 @@ pub struct Records {
     pub unplaced: Vec<Unplaced>,
 }
 
-/// A row that an item must have: one with the right code, and with something in this amount.
+/// What an item must have: something in this amount, on a row with the right code if it is on a row.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Having {
-    pub row: Pick,
-    /// The name of a fact about the same row.
+    pub row: Option<Pick>,
+    /// The name of a fact about the same row, or about the item if there is no `row`.
     pub amount: String,
 }
 
@@ -213,6 +216,8 @@ pub struct ByHand {
     pub label: String,
     /// What belongs there, for the user.
     pub what: String,
+    /// Only if there are more records than this.
+    pub if_records_over: Option<usize>,
 }
 
 impl FormMap {
@@ -223,7 +228,7 @@ impl FormMap {
     /// Whether it says how to fill in a PDF.
     #[cfg(feature = "pdf")]
     pub fn has_lines(&self) -> bool {
-        !self.lines.is_empty() || self.records.is_some()
+        !self.lines.is_empty() || !self.records.is_empty()
     }
 
     /// The facts it shows, the ones that stop it unless they are zero, and the one that says whether
@@ -239,9 +244,9 @@ impl FormMap {
                 .flat_map(|line| [&line.only, &line.except]);
             let having = records.having.iter();
             let (rows, amounts): (Vec<_>, Vec<_>) = having
-                .map(|having| (&having.row, having.amount.clone()))
+                .map(|having| (having.row.iter(), having.amount.clone()))
                 .unzip();
-            let picks = picks.flatten().chain(rows);
+            let picks = picks.flatten().chain(rows.into_iter().flatten());
             let picks: Vec<_> = picks.map(|pick| pick.fact.clone()).collect();
             let shown = records.lines.into_iter().flat_map(Line::facts);
             shown.chain(picks).chain(amounts).chain(refused)

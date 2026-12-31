@@ -5,7 +5,7 @@
     {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Page 1 Zone 6", "format": "names", "each_copy": true, "optional": true},
     {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Page 1 Zone 8", "format": "digits", "exactly": 9, "each_copy": true, "optional": true}
   ],
-  "records": {
+  "records": [{
     "list": "retirement_forms",
     "having": {"row": {"fact": "facts.retirement_forms.states.state", "codes": ["NY"]}, "amount": "facts.retirement_forms.states.withheld"},
     "per_copy": 3,
@@ -32,5 +32,5 @@
       {"fact": "facts.retirement_forms.local_withheld", "why": "We don't know which city it is for, and boxes 17 to 19 need that.", "must_be_zero": true},
       {"fact": "facts.retirement_forms.names_locality", "why": "We don't copy boxes 18 and 19 yet.", "must_be_zero": true}
     ]
-  }
+  }]
 }

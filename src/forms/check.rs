@@ -1,9 +1,9 @@
 //! Checks a form map against the official PDF and the year's rules.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use super::form::Form;
-use super::map::{Answer, Format, Line, Place, Records};
+use super::map::{Answer, Format, Having, Line, Place, Records};
 use super::pdf::{self, FieldKind};
 use super::place::{Placed, info};
 use crate::engine::{FactInfo, Kind, ListKey, Ruleset, Scope};
@@ -40,15 +40,27 @@ impl Form {
         };
 
         let pages = pdf::pages(blank).unwrap_or(0);
-        let records = self.map.records.as_ref();
-        if let Some(records) = records {
+        let records = &self.map.records;
+        for records in records {
             problems.extend(records.problems(ruleset));
         }
-        let list = records.map(|records| records.list.as_str());
+        if records
+            .windows(2)
+            .any(|two| two[0].per_copy != two[1].per_copy)
+        {
+            problems.push("the lists need the same number of records on a copy".into());
+        }
+        let mut by_hand = self.map.by_hand.iter();
+        if records.is_empty() && by_hand.any(|by_hand| by_hand.if_records_over.is_some()) {
+            problems.push("`if_records_over` needs records".into());
+        }
         let on_form = self.map.lines.iter().map(|line| (line, None));
-        let in_records = records.iter().flat_map(|records| &records.lines);
-        let mut filled = BTreeSet::new();
-        for (line, list) in on_form.chain(in_records.map(|line| (line, list))) {
+        let in_records = records.iter().flat_map(|records| {
+            let list = Some(records.list.as_str());
+            records.lines.iter().map(move |line| (line, list))
+        });
+        let mut filled = BTreeMap::new();
+        for (line, list) in on_form.chain(in_records) {
             let mut problem = |what: String| problems.push(format!("line {}: {what}", line.label));
             if let Some(other) = &line.but_zero_beside {
                 let amount = info(ruleset, other)
@@ -81,7 +93,10 @@ impl Form {
             let names: Vec<&String> = match &line.field {
                 Place::One(name) => vec![name],
                 Place::Rows(names) => names.iter().filter(|name| !name.is_empty()).collect(),
-                Place::RowsInRecords(names) => names.iter().flatten().collect(),
+                Place::RowsInRecords(names) => {
+                    let names = names.iter().flatten();
+                    names.filter(|name| !name.is_empty()).collect()
+                }
                 Place::Spot { page, .. } => {
                     // One more page can be added at the end.
                     if !(1..=pages + 1).contains(page) || line.format == Format::Check {
@@ -124,7 +139,9 @@ impl Form {
                     }
                     Some(_) => problem(format!("`{name}` is another kind of field")),
                 }
-                if !filled.insert((name, &line.mark)) {
+                // Two lists share the records, but never one record.
+                let before = filled.insert((name, &line.mark), list);
+                if before.is_some_and(|before| before.is_none() || before == list) {
                     problem(format!("another line also fills `{name}`"));
                 }
             }
@@ -191,9 +208,9 @@ impl Records {
             let own = info(ruleset, &line.fact).map(|info| info.scope);
             picks.map(move |pick| (pick, own))
         });
-        let having = self.having.iter().map(|having| {
+        let having = self.having.iter().filter_map(|having| {
             let own = info(ruleset, &having.amount).map(|info| info.scope);
-            (&having.row, own)
+            Some((having.row.as_ref()?, own))
         });
         for (pick, scope) in lines.chain(having) {
             let found = info(ruleset, &pick.fact);
@@ -210,9 +227,12 @@ impl Records {
                 problems.push(format!("`{}` can't pick rows with these codes", pick.fact));
             }
         }
-        let amount = self.having.iter().map(|having| &having.amount);
-        for amount in amount {
-            if info(ruleset, amount).is_none_or(|info| info.kind != Kind::Money) {
+        if let Some(Having { row, amount }) = &self.having {
+            let right = info(ruleset, amount).is_some_and(|info| {
+                let own = matches!(info.scope, Scope::Item(key) if key.as_str() == self.list);
+                info.kind == Kind::Money && (row.is_some() || own)
+            });
+            if !right {
                 problems.push(format!("there is no amount `{amount}`"));
             }
         }

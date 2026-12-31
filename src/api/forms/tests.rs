@@ -519,6 +519,85 @@ fn a_w2_goes_on_in_another_record_and_others_on_another_copy() {
     assert!(above.len() > 5, "{above:?}");
 }
 
+/// The amounts are invented. Schedule 62-WH's instructions put the first four forms on page 1, and
+/// the others on page 2 with "1099" beside them.
+#[test]
+fn massachusetts_lists_each_1099_and_goes_on_overleaf() {
+    let case = include_str!("../../../cases/us-ma-2025-couple-retired-exempt-pension.json");
+    let with = |pensions: usize, unemployment: usize| {
+        let mut with: Reply = serde_json::from_str(&saved(case)).unwrap();
+        let household = &mut with["household"];
+        let forms = household["retirement_forms"]["items"]
+            .as_array_mut()
+            .unwrap();
+        // The first has no Massachusetts tax withheld.
+        let last = forms.pop().unwrap();
+        forms.truncate(1);
+        forms.extend((1..=pensions).map(|number| {
+            let mut form = last.clone();
+            form["id"] = format!("p{number}").into();
+            form["payer"] = format!("Pension {number}").into();
+            form["states"]["items"][0]["withheld"] = format!("{number}00").into();
+            form
+        }));
+        let forms = (0..=unemployment).map(|number| {
+            serde_json::json!({
+                "id": format!("u{number}"), "owner": "p1",
+                "payer": format!("Unemployment {number}"), "payer_id": "00-0000071",
+                "compensation": "1000", "federal_withheld": null,
+                "state": "MA", "state_withheld": format!("{number}"),
+                "adjusted": false, "special": false
+            })
+        });
+        household["unemployment_forms"] =
+            serde_json::json!({ "complete": true, "items": forms.collect::<Vec<_>>() });
+        with
+    };
+    let row = |saved: &Reply, number: usize| {
+        let tax = "Massachusetts personal income tax withheld";
+        let names = match number {
+            1..=4 => ["a Payer name", "b Payer ID number", &format!("c {tax}")]
+                .map(|name| format!("Part 1, line {number}{name}")),
+            _ => [
+                "a Massachusetts source",
+                "b Payer name",
+                &format!("d {tax}"),
+            ]
+            .map(|name| format!("{}{name}", number - 4)),
+        };
+        let names = names.each_ref().map(String::as_str);
+        texts(saved, "ma/2025/sch62wh", &names)
+    };
+    let empty = ["", "", ""];
+
+    // The one with nothing withheld takes no row, and neither does the first pension.
+    let four = with(3, 1);
+    assert_eq!(row(&four, 1), ["Pension 1", "000000043", "100"]);
+    assert_eq!(row(&four, 3), ["Pension 3", "000000043", "300"]);
+    assert_eq!(row(&four, 4), ["Unemployment 1", "000000071", "1"]);
+    assert_eq!(row(&four, 5), empty);
+    assert_eq!(notes(&four, "sch62wh"), Vec::<String>::new());
+
+    let more = with(5, 2);
+    assert_eq!(row(&more, 4), ["Pension 4", "000000043", "400"]);
+    assert_eq!(row(&more, 5), ["1099", "Pension 5", "500"]);
+    assert_eq!(row(&more, 6), ["1099", "Unemployment 1", "1"]);
+    assert_eq!(row(&more, 7), ["1099", "Unemployment 2", "2"]);
+    assert_eq!(row(&more, 8), empty);
+    assert!(notes(&more, "sch62wh")[0].contains("line 15a"));
+    let total = "Part 1, line 5 Total Massachusetts personal income tax withheld from Form(s) 1099, or Form(s) PWH-WA. Add all amounts in column c and enter here. See instructions";
+    assert_eq!(texts(&more, "ma/2025/sch62wh", &[total]), ["1503"]);
+
+    let blank = blank("ma/2025/sch62wh");
+    let make = |saved: &Reply| pdf(&saved.to_string(), "sch62wh", "return/r1", false, blank);
+    // Every row, and one more on another copy.
+    let full = make(&with(16, 2)).unwrap();
+    assert_eq!(shown(&full, "Copy 2.").len(), 0);
+    let over = make(&with(17, 2)).unwrap();
+    let second = shown(&over, "Copy 2.");
+    assert!(second.contains(&("Part 1, line 1a Payer name".into(), "Unemployment 2".into())));
+}
+
 /// A form that is ready can always be made, whatever was typed.
 #[test]
 fn any_text_is_written_or_reported() {

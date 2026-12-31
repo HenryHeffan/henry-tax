@@ -2,7 +2,7 @@
   "title": "Form IT-2",
   "needed_if": "ny.needs.it2",
   "lines": [],
-  "records": {
+  "records": [{
     "list": "w2s",
     "per_copy": 2,
     "lines": [
@@ -37,5 +37,5 @@
       {"fact": "facts.w2s.dependent_care_benefits", "why": "An amount in box 10 stops the return.", "must_be_zero": true},
       {"fact": "facts.w2s.nonqualified_plans", "why": "An amount in box 11 stops the return.", "must_be_zero": true}
     ]
-  }
+  }]
 }
