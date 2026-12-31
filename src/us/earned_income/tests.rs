@@ -17,13 +17,62 @@ fn printed(year: u16) -> Vec<[i64; 4]> {
     serde_json::from_str(text).unwrap()
 }
 
-fn table(year: u16, status: FilingStatus) -> Table {
+/// The same for one, two and three children: a single filer's three credits and then a couple's.
+/// Nothing is in a cell that has a footnote.
+fn printed_with_children(year: u16) -> Vec<(i64, i64, [Option<i64>; 6])> {
+    let text = match year {
+        2023 => include_str!("2023-children.json"),
+        2024 => include_str!("2024-children.json"),
+        _ => include_str!("2025-children.json"),
+    };
+    let rows: Vec<[Option<i64>; 8]> = serde_json::from_str(text).unwrap();
+    rows.into_iter()
+        .map(|[from, to, a, b, c, d, e, f]| (from.unwrap(), to.unwrap(), [a, b, c, d, e, f]))
+        .collect()
+}
+
+fn table(year: u16, status: FilingStatus, children: u32) -> Table {
+    let children = ChildCount::new(children);
+    let joint = status == FilingStatus::MarriedJoint;
+    let start = EarnedIncomeCreditPhaseOutStart::for_year(year).unwrap();
+    let joint_start = EarnedIncomeCreditPhaseOutStartJoint::for_year(year).unwrap();
+    let limit = EarnedIncomeCreditLimit::for_year(year).unwrap();
+    let joint_limit = EarnedIncomeCreditLimitJoint::for_year(year).unwrap();
     Table {
-        rate: EarnedIncomeCreditRate::for_year(year).unwrap(),
-        full_income: EarnedIncomeCreditFullIncome::for_year(year).unwrap(),
-        most: EarnedIncomeCreditMost::for_year(year).unwrap(),
-        phase_out_start: EarnedIncomeCreditPhaseOutStart::for_year(year).unwrap()(status),
-        limit: EarnedIncomeCreditLimit::for_year(year).unwrap()(status),
+        rate: EarnedIncomeCreditRate::for_year(year).unwrap()(children),
+        full_income: EarnedIncomeCreditFullIncome::for_year(year).unwrap()(children),
+        most: EarnedIncomeCreditMost::for_year(year).unwrap()(children),
+        phase_out_start: if joint { joint_start } else { start }(children),
+        phase_out_rate: EarnedIncomeCreditPhaseOutRate::for_year(year).unwrap()(children),
+        limit: if joint { joint_limit } else { limit }(children),
+    }
+}
+
+#[test]
+fn every_row_of_the_printed_table_with_children() {
+    for (year, count) in [(2023, 1_268), (2024, 1_337), (2025, 1_374)] {
+        let rows = printed_with_children(year);
+        assert_eq!(rows.len(), count);
+        let mut next = 0;
+        for (from, to, credits) in rows {
+            assert_eq!(from, next, "{year}");
+            next = to;
+            let columns = [FilingStatus::HeadOfHousehold, FilingStatus::MarriedJoint]
+                .into_iter()
+                .flat_map(|status| [1, 2, 3].map(|children| (status, children)));
+            for ((status, children), credit) in columns.zip(credits) {
+                let Some(credit) = credit else { continue };
+                let table = table(year, status, children);
+                for income in [from.max(1), to - 1].map(Money::dollars) {
+                    let found = table.credit(income);
+                    assert_eq!(
+                        found,
+                        Money::dollars(credit),
+                        "{year} {status:?} {children} {income}"
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -40,7 +89,7 @@ fn every_row_of_the_printed_table() {
                 (FilingStatus::Single, single),
                 (FilingStatus::MarriedJoint, joint),
             ] {
-                let table = table(year, status);
+                let table = table(year, status, 0);
                 // The first and last whole dollar in the row. No income has no credit.
                 for income in [from.max(1), to - 1].map(Money::dollars) {
                     let credit = if income < table.limit { credit } else { 0 };

@@ -60,46 +60,63 @@
     "surviving_spouse": 1550
   },
   "earned_income_credit_limit": {
-    "source": "Instructions for Form 1040 (2024), line 27, Step 1",
-    "note": "With no qualifying children. The credit isn’t open to most people who file separately, who are given the limit for one person here.",
-    "single": 18591,
-    "married_joint": 25511,
-    "married_separate": 18591,
-    "head_of_household": 18591,
-    "surviving_spouse": 18591
+    "source": "Instructions for Form 1040 (2024), line 27, Step 1, question 1",
+    "note": "For everyone but couples filing jointly. Three children stands for three or more.",
+    "no_children": 18591,
+    "one_child": 49084,
+    "two_children": 55768,
+    "three_children": 59899
   },
   "earned_income_credit_rate": {
     "source": "26 U.S.C. 32(b)(1)",
-    "note": "With no qualifying children. The credit rises and falls at the same rate.",
-    "value": "0.0765"
+    "no_children": "0.0765",
+    "one_child": "0.34",
+    "two_children": "0.40",
+    "three_children": "0.45"
   },
   "earned_income_credit_full_income": {
     "source": "Revenue Procedure 2023-34, Earned Income Credit, earned income amount",
-    "note": "With no qualifying children.",
-    "value": 8260
+    "no_children": 8260,
+    "one_child": 12390,
+    "two_children": 17400,
+    "three_children": 17400
   },
   "earned_income_credit_most": {
     "source": "Revenue Procedure 2023-34, Earned Income Credit, maximum amount of credit; Instructions for Form 1040 (2024), EIC Table",
-    "note": "With no qualifying children. The printed table is worked out from this.",
-    "value": 632
+    "note": "The printed table is worked out from this.",
+    "no_children": 632,
+    "one_child": 4213,
+    "two_children": 6960,
+    "three_children": 7830
   },
   "earned_income_credit_phase_out_start": {
-    "source": "Instructions for Form 1040 (2024), line 27, Worksheet A, line 5",
-    "note": "With no qualifying children.",
-    "single": 10330,
-    "married_joint": 17250,
-    "married_separate": 10330,
-    "head_of_household": 10330,
-    "surviving_spouse": 10330
+    "source": "Instructions for Form 1040 (2024), line 27, Worksheet A, line 5; Revenue Procedure 2023-34, Earned Income Credit, threshold phaseout amount",
+    "note": "For everyone but couples filing jointly.",
+    "no_children": 10330,
+    "one_child": 22720,
+    "two_children": 22720,
+    "three_children": 22720
   },
-  "earned_income_credit_limit_with_children": {
+  "earned_income_credit_limit_joint": {
     "source": "Instructions for Form 1040 (2024), line 27, Step 1, question 1",
-    "note": "The limit for three children or more, which is the highest.",
-    "single": 59899,
-    "married_joint": 66819,
-    "married_separate": 59899,
-    "head_of_household": 59899,
-    "surviving_spouse": 59899
+    "no_children": 25511,
+    "one_child": 56004,
+    "two_children": 62688,
+    "three_children": 66819
+  },
+  "earned_income_credit_phase_out_rate": {
+    "source": "26 U.S.C. 32(b)(1)",
+    "no_children": "0.0765",
+    "one_child": "0.1598",
+    "two_children": "0.2106",
+    "three_children": "0.2106"
+  },
+  "earned_income_credit_phase_out_start_joint": {
+    "source": "Instructions for Form 1040 (2024), line 27, Worksheet A, line 5; Revenue Procedure 2023-34, Earned Income Credit, threshold phaseout amount",
+    "no_children": 17250,
+    "one_child": 29640,
+    "two_children": 29640,
+    "three_children": 29640
   },
   "first_birth_year_under_17": {
     "source": "Instructions for Form 1040 (2024), Who Qualifies as Your Dependent, Step 3, question 3",

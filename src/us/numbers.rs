@@ -3,6 +3,26 @@
 use crate::engine::params;
 use crate::facts::FilingStatus;
 
+/// How many children count for the earned income credit. More than three are like three.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChildCount {
+    NoChildren,
+    OneChild,
+    TwoChildren,
+    ThreeChildren,
+}
+
+impl ChildCount {
+    pub const fn new(children: u32) -> Self {
+        match children {
+            0 => Self::NoChildren,
+            1 => Self::OneChild,
+            2 => Self::TwoChildren,
+            _ => Self::ThreeChildren,
+        }
+    }
+}
+
 params! {
     us, from = "params/us", years = 2023..=2025 {
         /// The most student loan interest that can be deducted.
@@ -27,20 +47,24 @@ params! {
         child_investment_income_limit: Money,
         /// People born before January 2 of this year are at least 25.
         born_before_for_25: u32,
-        /// AGI must be under this to get the earned income credit without a child.
-        earned_income_credit_limit: Money by FilingStatus,
-        /// How fast that credit rises and falls with income.
-        earned_income_credit_rate: Rate,
+        /// AGI and wages must be under this to get the earned income credit.
+        earned_income_credit_limit: Money by ChildCount,
+        /// The same, for a couple filing jointly.
+        earned_income_credit_limit_joint: Money by ChildCount,
+        /// How fast that credit rises with income.
+        earned_income_credit_rate: Rate by ChildCount,
         /// It stops rising when wages reach this.
-        earned_income_credit_full_income: Money,
+        earned_income_credit_full_income: Money by ChildCount,
         /// The most it can be, before rounding.
-        earned_income_credit_most: Money,
+        earned_income_credit_most: Money by ChildCount,
         /// It starts falling when income is over this.
-        earned_income_credit_phase_out_start: Money by FilingStatus,
+        earned_income_credit_phase_out_start: Money by ChildCount,
+        /// The same, for a couple filing jointly.
+        earned_income_credit_phase_out_start_joint: Money by ChildCount,
+        /// How fast it falls.
+        earned_income_credit_phase_out_rate: Rate by ChildCount,
         /// With more investment income than this, there is no such credit.
         earned_income_credit_investment_limit: Money,
-        /// AGI must be under this to get the earned income credit with three children.
-        earned_income_credit_limit_with_children: Money by FilingStatus,
         /// Children born in this year or later are under 17.
         first_birth_year_under_17: u32,
         /// Children born in this year or later are under 19.
