@@ -2,7 +2,7 @@
 
 use super::numbers::{StudentLoanLimit, StudentLoanStart, StudentLoanStep};
 use super::unhandled::{
-    LimitedStudentLoan, NondeductibleIraAndPayment, OtherStatus, SpecialInterest,
+    ExcessHsa, LimitedStudentLoan, NondeductibleIraAndPayment, OtherStatus, SpecialInterest,
     UnusualUnemployment,
 };
 use super::{
@@ -155,12 +155,20 @@ fn total_adjustments(
     others: In<Adjustments>,
     penalty: In<EarlyWithdrawalPenalty>,
     hsa: In<HsaDeduction>,
+    excess_hsa: In<ExcessHsa>,
     ira: In<IraDeduction>,
     ira_and_payment: In<NondeductibleIraAndPayment>,
     student_loans: In<StudentLoanDeduction>,
 ) -> Eval<Money> {
-    let (others, penalty, hsa, ira, _, student_loans) =
-        read_all!(others, penalty, hsa, ira, ira_and_payment, student_loans)?;
+    let (others, penalty, hsa, _, ira, _, student_loans) = read_all!(
+        others,
+        penalty,
+        hsa,
+        excess_hsa,
+        ira,
+        ira_and_payment,
+        student_loans
+    )?;
     Ok(others + penalty + hsa + ira + student_loans)
 }
 

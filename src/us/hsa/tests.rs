@@ -6,7 +6,9 @@ use crate::facts::PutMoneyInIra;
 use crate::scenario::Scenario;
 use crate::us::needs::Form8889;
 use crate::us::tests::{filer, married, with_benefits, with_student_loan, with_w2};
-use crate::us::{Agi, IncomeForBenefits, IraDeductionIncome, StudentLoanDeduction};
+use crate::us::{
+    Agi, IncomeForBenefits, IraDeductionIncome, StudentLoanDeduction, TotalAdjustments,
+};
 
 const YEARS: [u16; 3] = [2023, 2024, 2025];
 const ONE: &str = "person/p1";
@@ -125,7 +127,10 @@ fn the_limit_depends_on_the_plan_and_age() {
                 for amount in [most - 1, most] {
                     assert_eq!(deduction(&at(amount)), whole(amount));
                 }
-                assert_eq!(at(most + 1).blocked::<HsaDeduction>(), stop("excess_hsa"));
+                assert_eq!(
+                    at(most + 1).blocked::<TotalAdjustments>(),
+                    stop("excess_hsa")
+                );
             }
         }
         // On New Year's Day itself, nobody says which it is.
@@ -146,18 +151,18 @@ fn money_through_work_uses_the_limit_too() {
         |own, employer| through_work(put_in(job(2025), ONE, own, HsaCoverage::JustMe), employer);
     assert_eq!(deduction(&both(whole(1_300), whole(3_000))), whole(1_300));
     let over = both(whole(1_301), whole(3_000));
-    assert_eq!(over.blocked::<HsaDeduction>(), stop("excess_hsa"));
+    assert_eq!(over.blocked::<TotalAdjustments>(), stop("excess_hsa"));
     // Only the employer's can be over, too.
     assert_eq!(deduction(&both(Money::ZERO, whole(4_300))), Money::ZERO);
     let over = both(Money::ZERO, whole(4_301));
-    assert_eq!(over.blocked::<HsaDeduction>(), stop("excess_hsa"));
+    assert_eq!(over.blocked::<TotalAdjustments>(), stop("excess_hsa"));
     let only = both(Money::ZERO, whole(4_300));
     assert_eq!(only.eval::<Form8889>(), Ok(true));
     // Exactly at the limit, to the cent.
     let cents = both(Money::cents(130_050), Money::cents(299_950));
-    assert!(cents.eval::<HsaDeduction>().is_ok());
+    assert!(cents.eval::<TotalAdjustments>().is_ok());
     let cents = both(Money::cents(130_051), Money::cents(299_950));
-    assert_eq!(cents.blocked::<HsaDeduction>(), stop("excess_hsa"));
+    assert_eq!(cents.blocked::<TotalAdjustments>(), stop("excess_hsa"));
     // A W-2 with the code needs the form, whatever the answer was.
     let unmentioned = both(Money::ZERO, whole(1)).set::<HadHsa>(false);
     assert_eq!(
@@ -193,7 +198,7 @@ fn a_couple_shares_one_family_limit() {
             (family, 1),
         ] {
             let over = couple(year, (first, Family), (second, Family));
-            assert_eq!(over.blocked::<HsaDeduction>(), stop("excess_hsa"));
+            assert_eq!(over.blocked::<TotalAdjustments>(), stop("excess_hsa"));
         }
     }
     // With a plan each, they have a limit each.
@@ -226,7 +231,7 @@ fn the_extra_amount_for_age_is_not_shared() {
     assert_eq!(on(&split, TWO), [8_550, 4_275, 0, 4_275, 4_275].map(whole));
     // The spouse can't use it.
     let over = older(0, 8_551);
-    assert_eq!(over.blocked::<HsaDeduction>(), stop("excess_hsa"));
+    assert_eq!(over.blocked::<TotalAdjustments>(), stop("excess_hsa"));
     let both = born(older(5_275, 5_275), TWO, 1965, 5, 5);
     assert_eq!(deduction(&both), whole(10_550));
     // With a plan for one, it is part of line 3.

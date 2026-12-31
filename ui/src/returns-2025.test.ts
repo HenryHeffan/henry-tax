@@ -15,5 +15,6 @@ testReturns([
   "us-ny-2025-head-of-household-city-seven-children",
   "us-ny-2025-couple-overtime-without-work-ssn",
   "us-ny-2025-ira-and-student-loan-both-reduced",
+  "us-ny-2025-couple-hsa-family-plan-shared-limit",
 ]);
 testReturns(["us-ma-2025-couple-public-pension-two-insurers", "us-ma-2025-single-tax-table-deductions", "us-ma-2025-couple-grown-disabled-child", "us-ma-2025-tax-withheld-from-investments", "us-ma-2025-single-tips-overtime-car-loan"], "MA");

@@ -6,7 +6,7 @@
 use super::numbers::{
     BornBeforeYearFor55, HsaEvenShare, HsaLimitForFamily, HsaLimitForOnePerson, HsaMoreAt55,
 };
-use super::unhandled::{ExcessHsa, UnmentionedHsa, UnusualHsa};
+use super::unhandled::{UnmentionedHsa, UnusualHsa};
 use super::{FamilyHsa, HsaDeduction, HsaNeeded, PeopleWithHsa, found, person};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, any_known, join,
@@ -316,6 +316,8 @@ fn person_hsa_deduction(
     Ok(amount.min(left.get()?))
 }
 
+// It is known even when too much went in. What isn't known then is the income, because an employer's
+// extra money can be taxed, and the tax on the rest.
 #[rule(
     fact = HsaDeduction,
     scope = Return,
@@ -325,10 +327,9 @@ fn person_hsa_deduction(
 fn hsa_deduction(
     people: List<Person, person::HsaDeduction>,
     unusual: In<UnusualHsa>,
-    excess: In<ExcessHsa>,
     unmentioned: In<UnmentionedHsa>,
 ) -> Eval<Money> {
-    read_all!(unusual, excess, unmentioned)?;
+    read_all!(unusual, unmentioned)?;
     people.sum(person::HsaDeduction)
 }
 

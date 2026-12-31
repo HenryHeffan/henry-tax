@@ -863,6 +863,7 @@ fn a_return_has_the_forms_it_needs_in_2023() {
     check_cases! {
         "2023-city-two-jobs": "f1040 it201 it2"
         "2023-city-earned-income-credit": "f1040 it201 it215 it2"
+        "2023-hsa-only-paid-medical-bills": "f1040 f8889 it201 it1099r"
         "2023-city-household-credit": "f1040 it201 it2"
         "2023-city-rollover-and-early-pension": "f1040 it201 it2"
         "2023-city-savings-penalties": "f1040 f1040s1 f1040sb it201 it2"
@@ -922,6 +923,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-city-tax-partly-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
         "2025-couple-city-children-around-4-and-17": "f1040 f1040s8 it201 it213 it2"
         "2025-head-of-household-city-seven-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2025-couple-hsa-family-plan-shared-limit": "f1040 f1040s1 f8889 it201 it2"
         "2025-ira-and-student-loan-both-reduced": "f1040 f1040s1 f8606 it201 it2"
         "2025-single-65-tips-and-car-loan": "f1040 f1040s1a f1040sb it201 it2"
         "2025-couple-overtime-without-work-ssn": "f1040 f1040s1a f1040sb it201 it2"

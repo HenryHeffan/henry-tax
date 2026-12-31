@@ -122,13 +122,15 @@ fn agi(
     income: In<Income>,
     penalty: In<us::EarlyWithdrawalPenalty>,
     hsa: In<us::HsaDeduction>,
+    excess_hsa: In<us::unhandled::ExcessHsa>,
     student_loans: In<us::StudentLoanDeduction>,
     banks: In<BankInterest>,
     taxed_banks: In<TaxedBankInterest>,
     interest: In<InterestAndDividends>,
     gains: In<us::CapitalGainDistributions>,
 ) -> Eval<Money> {
-    let (income, penalty, hsa, student_loans) = read_all!(income, penalty, hsa, student_loans)?;
+    let (income, penalty, hsa, _, student_loans) =
+        read_all!(income, penalty, hsa, excess_hsa, student_loans)?;
     let (banks, taxed_banks, interest, gains) = read_all!(banks, taxed_banks, interest, gains)?;
     let income = (income - penalty - hsa - student_loans).max(Money::ZERO);
     Ok(income + (banks - taxed_banks) + interest + gains)
