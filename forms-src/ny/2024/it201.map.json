@@ -54,7 +54,7 @@
     {"label": "24", "fact": "ny.income_with_additions", "field": "Line24", "format": "dollars"},
     {"label": "26", "fact": "ny.government_pensions", "field": "Line26", "format": "dollars", "blank_if_zero": true},
     {"label": "27", "fact": "us.taxable_benefits", "field": "Line27", "format": "dollars", "blank_if_zero": true},
-    {"label": "28", "fact": "ny.us_bond_interest", "field": "Line28", "format": "dollars", "blank_if_zero": true},
+    {"label": "28", "fact": "ny.us_bond_income", "field": "Line28", "format": "dollars", "blank_if_zero": true},
     {"label": "29", "fact": "ny.pension_exclusion", "field": "Line29", "format": "dollars", "blank_if_zero": true},
     {"label": "32", "fact": "ny.total_subtractions", "field": "Line32", "format": "dollars", "blank_if_zero": true},
     {"label": "33", "fact": "ny.agi", "field": "Line33", "format": "dollars"},
@@ -109,7 +109,16 @@
     {"label": "Designee’s phone, area code", "fact": "facts.designee.phone", "field": "designee_ac", "format": "area_code", "blank_unless": "facts.designee.allowed", "optional": true},
     {"label": "Designee’s phone", "fact": "facts.designee.phone", "field": "designees_phone", "format": "phone_after_area_code", "blank_unless": "facts.designee.allowed", "optional": true},
     {"label": "Designee’s email", "fact": "facts.designee.email", "field": "designee_email", "format": "text", "longest": 60, "blank_unless": "facts.designee.allowed", "optional": true},
-    {"label": "Designee’s PIN", "fact": "facts.designee.pin", "field": "designee_pin", "format": "digits", "exactly": 5, "blank_unless": "facts.designee.allowed", "optional": true}
+    {"label": "Designee’s PIN", "fact": "facts.designee.pin", "field": "designee_pin", "format": "digits", "exactly": 5, "blank_unless": "facts.designee.allowed", "optional": true},
+    {"label": "Separate sheet, name", "fact": "facts.identity.last_name", "field": {"page": 5, "x": 72, "y": 720}, "format": "names", "optional": true, "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 5, "x": 72, "y": 704}, "format": "ssn", "optional": true, "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, heading", "fact": "ny.bond_fund_dividends", "field": {"page": 5, "x": 72, "y": 680}, "format": "text", "says": "Form IT-201 for 2024, breakdown of line 28", "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, line 2", "fact": "ny.us_bond_interest", "field": {"page": 5, "x": 72, "y": 656}, "format": "text", "says": "Line 2, interest on US government bonds", "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, amount from line 2", "fact": "ny.us_bond_interest", "field": {"page": 5, "x": 400, "y": 656}, "format": "dollars", "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, line 3", "fact": "ny.bond_fund_dividends", "field": {"page": 5, "x": 72, "y": 640}, "format": "text", "says": "Line 3, dividends from US government bonds", "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, amount from line 3", "fact": "ny.bond_fund_dividends", "field": {"page": 5, "x": 400, "y": 640}, "format": "dollars", "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, total", "fact": "ny.us_bond_income", "field": {"page": 5, "x": 72, "y": 624}, "format": "text", "says": "Total on line 28, adding cents before rounding", "blank_unless": "ny.bond_fund_dividends"},
+    {"label": "Separate sheet, total amount", "fact": "ny.us_bond_income", "field": {"page": 5, "x": 400, "y": 624}, "format": "dollars", "blank_unless": "ny.bond_fund_dividends"}
   ],
   "unplaced": [
     {"fact": "us.other_income", "why": "It mixes lines 4 to 16. Each needs a fact of its own.", "must_be_zero": true},

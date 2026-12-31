@@ -8,8 +8,11 @@ facts! {
         #[ask("Do you have any other New York addition to or subtraction from income?", "It counts if you put money into or took it from a New York 529 account.")]
         has_other_changes: bool,
         /// Whether some dividends come from US government bonds. Only matters if there are dividends.
-        #[ask("Did any of your dividends come from a fund that says part of them is from US government bonds and isn’t taxed by New York?")]
+        #[ask("Did any of your dividends come from a fund that says part of them is from US government bonds and isn’t taxed by New York?", "Treasury bills and notes count as bonds. Many money market funds hold them.")]
         has_bond_fund_dividends: bool,
+        /// How much of the dividends that is. Only matters if there are some.
+        #[ask("How much of the dividends in box 1a of your 1099-DIVs is from US government bonds and isn’t taxed by New York?", "Your fund or broker gives a percentage for each fund, often in a tax guide on its website. Multiply box 1a by it, and add up the funds. Include your spouse’s if you file jointly. Leave out a fund that didn’t meet New York’s 50% asset requirement in every quarter. The guide says so.")]
+        bond_fund_dividends: Money,
         /// Whether there are New York credits to claim.
         #[ask("Do you want to claim any New York credit?", "Examples are for college tuition, property tax or rent, tax paid to another state, or as a parent paying child support.")]
         has_other_credits: bool,

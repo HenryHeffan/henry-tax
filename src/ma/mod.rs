@@ -41,6 +41,10 @@ facts! {
         all_interest_and_dividends: Money,
         /// Interest on US government bonds, which Massachusetts doesn't tax.
         us_bond_interest: Money,
+        /// The part of dividends from funds that comes from bonds that Massachusetts doesn't tax.
+        bond_fund_dividends: Money,
+        /// Both of those.
+        exempt_bond_income: Money,
         /// Interest and dividends, without US bonds and Massachusetts banks.
         interest_and_dividends: Money,
         /// Rent paid for a main home in Massachusetts.
@@ -212,6 +216,8 @@ facts! {
         tax_exempt_interest: bool,
         /// Whether some dividends may come from bonds that Massachusetts doesn't tax.
         bond_fund_dividends: bool,
+        /// Whether more dividends are said to come from bonds than there are.
+        bond_dividends_over_total: bool,
         /// Whether tax was withheld from interest or dividends.
         withheld_on_investments: bool,
         /// Whether someone turned 65 on the day after the year.
@@ -246,7 +252,7 @@ facts! {
         unclear_retirement: bool,
         /// Interest that only the federal return leaves out.
         tax_exempt_interest: bool,
-        /// Dividends from bonds that Massachusetts doesn't tax.
+        /// More dividends from bonds than there are dividends.
         bond_fund_dividends: bool,
         /// Tax withheld from interest or dividends.
         withheld_on_investments: bool,

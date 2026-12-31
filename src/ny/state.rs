@@ -7,17 +7,18 @@ use super::numbers::{
     RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn, RecaptureStart,
     RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate, TopRateThreshold,
 };
-use super::unhandled::{AddedBack, BondFundDividends, NotResidentAllYear, OtherState};
+use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
 use super::{
-    Agi, Deduction, GovernmentPensions, HouseholdCredit, IncomeAfterDeduction, IncomeTax,
-    IncomeWithAdditions, OtherChanges, PensionExclusion, RecapturedBenefit, StandardDeduction,
-    TaxAfterCredits, TaxableIncome, TotalCredits, TotalSubtractions, UsBondInterest,
+    Agi, BondFundDividends, Deduction, GovernmentPensions, HouseholdCredit, IncomeAfterDeduction,
+    IncomeTax, IncomeWithAdditions, OtherChanges, PensionExclusion, RecapturedBenefit,
+    StandardDeduction, TaxAfterCredits, TaxableIncome, TotalCredits, TotalSubtractions,
+    UsBondIncome, UsBondInterest, found, unhandled,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
-    read_all, rule,
+    join, read_all, rule,
 };
-use crate::facts::{FilingStatus, InterestForms, interest_forms};
+use crate::facts::{self, FilingStatus, InterestForms, interest_forms};
 use crate::us;
 use crate::us::unhandled::{ClaimedBySomeone, Dependents, Nonresident, OtherStatus};
 
@@ -29,6 +30,50 @@ use crate::us::unhandled::{ClaimedBySomeone, Dependents, Nonresident, OtherStatu
 )]
 fn us_bond_interest(forms: List<InterestForms, interest_forms::UsBondInterest>) -> Eval<Money> {
     let total = forms.sum(interest_forms::UsBondInterest)?;
+    Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
+    fact = BondFundDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 28",
+)]
+fn bond_fund_dividends(
+    any: In<found::BondFundDividends>,
+    amount: In<facts::new_york::BondFundDividends>,
+    over_total: In<unhandled::BondFundDividends>,
+) -> Eval<Money> {
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (amount, _) = read_all!(amount, over_total)?;
+    Ok(amount.round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+// The separate sheet shows each part in whole dollars, but the cents are added before rounding.
+#[rule(
+    fact = UsBondIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 28",
+)]
+fn us_bond_income(
+    any: In<found::BondFundDividends>,
+    interest: List<InterestForms, interest_forms::UsBondInterest>,
+    dividends: In<facts::new_york::BondFundDividends>,
+    over_total: In<unhandled::BondFundDividends>,
+) -> Eval<Money> {
+    let interest = interest.sum(interest_forms::UsBondInterest);
+    let dividends = any.get().and_then(|any| {
+        if any {
+            join(dividends.get(), over_total.get()).map(|(dividends, _)| dividends)
+        } else {
+            Ok(Money::ZERO)
+        }
+    });
+    let (interest, dividends) = join(interest, dividends)?;
+    let total = interest + dividends;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
@@ -54,14 +99,13 @@ fn income_with_additions(
     cite = "Form IT-201, lines 25 to 32",
 )]
 fn total_subtractions(
-    us_bonds: In<UsBondInterest>,
+    us_bonds: In<UsBondIncome>,
     government: In<GovernmentPensions>,
     excluded: In<PensionExclusion>,
     benefits: In<us::TaxableBenefits>,
-    bond_funds: In<BondFundDividends>,
 ) -> Eval<Money> {
-    let (us_bonds, government, excluded, benefits, _) =
-        read_all!(us_bonds, government, excluded, benefits, bond_funds)?;
+    let (us_bonds, government, excluded, benefits) =
+        read_all!(us_bonds, government, excluded, benefits)?;
     Ok(us_bonds + government + excluded + benefits)
 }
 
@@ -283,6 +327,8 @@ fn tax_after_credits(tax: In<IncomeTax>, credits: In<TotalCredits>) -> Eval<Mone
 
 pub const RULES: &[Rule] = &[
     US_BOND_INTEREST,
+    BOND_FUND_DIVIDENDS,
+    US_BOND_INCOME,
     INCOME_WITH_ADDITIONS,
     TOTAL_SUBTRACTIONS,
     AGI,

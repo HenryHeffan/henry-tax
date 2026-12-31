@@ -1,15 +1,15 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    AddedBack, BondFundDividends, MixedCityResidence, NotResidentAllYear, OtherState,
-    PartYearCityResident, PossibleCityResident, WithheldOn1099s, Yonkers,
+    AddedBack, BondDividendsOverTotal, BondFundDividends, MixedCityResidence, NotResidentAllYear,
+    OtherState, PartYearCityResident, PossibleCityResident, WithheldOn1099s, Yonkers,
 };
 use super::numbers::CityResidentDays;
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
 use super::{DaysInCity, HasCityLivingQuarters};
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, outcomes, read_all,
-    rule,
+    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
+    read_all, rule,
 };
 use crate::facts::new_york_person::{CityResidence, HadYonkersTies};
 use crate::facts::person::HomeState;
@@ -143,6 +143,24 @@ fn bond_fund_dividends(
         return Ok(false);
     }
     from_bonds.get()
+}
+
+#[rule(
+    fact = BondDividendsOverTotal,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, line 28",
+)]
+fn bond_dividends_over_total(
+    any: In<BondFundDividends>,
+    dividends: List<DividendForms, dividend_forms::Ordinary>,
+    from_bonds: In<facts::new_york::BondFundDividends>,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    let (dividends, from_bonds) = join(dividends.sum(dividend_forms::Ordinary), from_bonds.get())?;
+    Ok(from_bonds > dividends)
 }
 
 #[rule(
@@ -303,5 +321,6 @@ pub const RULES: &[Rule] = &[
     OTHER_STATE,
     ADDED_BACK,
     BOND_FUND_DIVIDENDS,
+    BOND_DIVIDENDS_OVER_TOTAL,
     WITHHELD_ON_1099S,
 ];

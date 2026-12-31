@@ -803,6 +803,23 @@ fn too_much_social_security_tax_comes_back() {
     }
 }
 
+// Two times 100.50 is 201, but each rounded first would come to 202.
+#[test]
+fn two_people_share_one_line_for_social_security_tax() {
+    let mut scenario = married(jobs(2025, &[("1", 600_000), ("2", 501_870)]));
+    for (name, employer, withheld) in [("w3", "3", 600_000), ("w4", "4", 501_870)] {
+        let about = &format!("w2s/{name}");
+        scenario = with_w2(scenario, name, Money::ZERO, Money::ZERO)
+            .set_on::<w2s::Owner>(about, id("p2"))
+            .set_on::<w2s::EmployerEin>(about, employer.to_owned())
+            .set_on::<w2s::SocialSecurityWithheld>(about, Money::cents(withheld));
+    }
+    assert_eq!(
+        dollars::<ExcessSocialSecurityCredit>(&scenario),
+        Money::dollars(201)
+    );
+}
+
 #[test]
 fn one_employer_that_withheld_too_much_stops_the_return() {
     let stop = [gap("unhandled.excess_social_security")];
@@ -823,7 +840,13 @@ fn one_employer_that_withheld_too_much_stops_the_return() {
             .set_on::<w2s::SocialSecurityWithheld>("w2s/w2", Money::cents(withheld))
     };
     assert_eq!(unnamed(limit).blocked::<Refund>(), Vec::<String>::new());
-    assert_eq!(unnamed(limit + 1).blocked::<Refund>().len(), 2);
+    assert_eq!(
+        unnamed(limit + 1).blocked::<Refund>(),
+        [
+            "facts.w2s.employer_ein of w2s/w1",
+            "facts.w2s.employer_ein of w2s/w2"
+        ]
+    );
 }
 
 #[test]

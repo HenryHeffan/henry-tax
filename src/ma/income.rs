@@ -3,12 +3,12 @@
 use super::detect::UNCLEAR_RETIREMENT;
 use super::numbers::{BankInterestExemptionJoint, BankInterestExemptionSingle};
 use super::unhandled::{
-    BondFundDividends, NotResidentAllYear, OtherState, TaxExemptInterest, UnclearRetirement,
-    UnclearWages,
+    NotResidentAllYear, OtherState, TaxExemptInterest, UnclearRetirement, UnclearWages,
 };
 use super::{
-    AllInterestAndDividends, BankInterest, BankInterestExemption, ExemptPensions, Income,
-    InterestAndDividends, IraDistributions, Pensions, TaxedBankInterest, UsBondInterest, Wages,
+    AllInterestAndDividends, BankInterest, BankInterestExemption, BondFundDividends,
+    ExemptBondIncome, ExemptPensions, Income, InterestAndDividends, IraDistributions, Pensions,
+    TaxedBankInterest, UsBondInterest, Wages, found, unhandled,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, outcomes, read_all, rule,
@@ -17,7 +17,7 @@ use crate::facts::retirement_forms::{Code, Gross, Ira, MassachusettsSource as So
 use crate::facts::w2s::{self, other};
 use crate::facts::{
     self, Box14Kind, FilingStatus, InterestForms, MassachusettsSource, RetirementForms, W2s,
-    interest_forms,
+    interest_forms, massachusetts,
 };
 use crate::us;
 use crate::us::retirement::is_taxed;
@@ -221,12 +221,52 @@ fn all_interest_and_dividends(
     years = 2023..,
     cite = "Form 1 Instructions, Schedule B, line 6a, Interest on U.S. debt obligations",
 )]
-fn us_bond_interest(
-    forms: List<InterestForms, interest_forms::UsBondInterest>,
-    bond_funds: In<BondFundDividends>,
-) -> Eval<Money> {
-    bond_funds.get()?;
+fn us_bond_interest(forms: List<InterestForms, interest_forms::UsBondInterest>) -> Eval<Money> {
     Ok(dollars(forms.sum(interest_forms::UsBondInterest)?))
+}
+
+#[rule(
+    fact = BondFundDividends,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, Schedule B, line 6a, Any exempt portion of interest or dividends from a mutual fund",
+)]
+fn bond_fund_dividends(
+    any: In<found::BondFundDividends>,
+    amount: In<massachusetts::BondFundDividends>,
+    over_total: In<unhandled::BondFundDividends>,
+) -> Eval<Money> {
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (amount, _) = read_all!(amount, over_total)?;
+    Ok(dollars(amount))
+}
+
+// The separate sheet shows each part in whole dollars, but the cents are added before rounding.
+#[rule(
+    fact = ExemptBondIncome,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, Schedule B, line 6a",
+)]
+fn exempt_bond_income(
+    any: In<found::BondFundDividends>,
+    interest: List<InterestForms, interest_forms::UsBondInterest>,
+    dividends: In<massachusetts::BondFundDividends>,
+    over_total: In<unhandled::BondFundDividends>,
+) -> Eval<Money> {
+    let interest = interest.sum(interest_forms::UsBondInterest);
+    let dividends = any.get().and_then(|any| {
+        if any {
+            join(dividends.get(), over_total.get()).map(|(dividends, _)| dividends)
+        } else {
+            Ok(Money::ZERO)
+        }
+    });
+    let (interest, dividends) = join(interest, dividends)?;
+    let total = interest + dividends;
+    Ok(dollars(total))
 }
 
 #[rule(
@@ -238,10 +278,10 @@ fn us_bond_interest(
 fn interest_and_dividends(
     all: In<AllInterestAndDividends>,
     banks: In<BankInterest>,
-    us_bonds: In<UsBondInterest>,
+    exempt: In<ExemptBondIncome>,
 ) -> Eval<Money> {
-    let (all, banks, us_bonds) = read_all!(all, banks, us_bonds)?;
-    Ok((all - banks - us_bonds).max(Money::ZERO))
+    let (all, banks, exempt) = read_all!(all, banks, exempt)?;
+    Ok((all - banks - exempt).max(Money::ZERO))
 }
 
 outcomes! {
@@ -264,5 +304,7 @@ pub const RULES: &[Rule] = &[
     INCOME,
     ALL_INTEREST_AND_DIVIDENDS,
     US_BOND_INTEREST,
+    BOND_FUND_DIVIDENDS,
+    EXEMPT_BOND_INCOME,
     INTEREST_AND_DIVIDENDS,
 ];

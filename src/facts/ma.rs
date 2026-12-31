@@ -13,8 +13,11 @@ facts! {
         gave_other_things: bool,
         /// Whether some dividends come from bonds that Massachusetts doesn’t tax. Only matters if
         /// there are dividends.
-        #[ask("Did any of your dividends come from a fund that says part of them is from US government or Massachusetts bonds and isn’t taxed by Massachusetts?")]
+        #[ask("Did any of your dividends come from a fund that says part of them is from US government or Massachusetts bonds and isn’t taxed by Massachusetts?", "Treasury bills and notes count as bonds. Many money market funds hold them.")]
         has_bond_fund_dividends: bool,
+        /// How much of the dividends that is. Only matters if there are some.
+        #[ask("How much of the dividends in box 1a of your 1099-DIVs is from US government or Massachusetts bonds and isn’t taxed by Massachusetts?", "Your fund or broker gives a percentage for each fund, often in a tax guide on its website. Multiply box 1a by it, and add up the funds. Include your spouse’s if you file jointly.")]
+        bond_fund_dividends: Money,
         /// Whether there are Massachusetts deductions that we can’t handle.
         #[ask("Do you want to take any other Massachusetts deduction?", "They are for more than $150 of commuting (E-ZPass tolls, transit fares or a bicycle), college tuition, interest on an undergraduate student loan that your federal return doesn’t deduct, money put into a Massachusetts 529 plan, fees to an adoption agency, gambling losses, student loan payments that your employer made and that were taxed, costs of donating an organ, income taxed in an earlier year that you had to pay back, pay for an injury as a police officer or firefighter, or anything else on Massachusetts Schedule Y.")]
         has_other_deductions: bool,

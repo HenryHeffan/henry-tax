@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2025 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2025 Schedule 62-WH and its instructions; 2025 Form 1040",
   "worked_by": "case-writer-ma-1",
-  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, a bond fund, Massachusetts tax withheld from an investment, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits.",
+  "note": "Someone over 65 with several things we can't handle: an annuity bought with taxed money, tax-exempt interest, an exempt amount for a bond fund that is one cent more than all its dividends, Massachusetts tax withheld from an investment, a gift of something that isn't clothing or household goods, high housing costs, use tax, and other deductions and credits.",
   "household": {
     "returns": [
       {
@@ -30,6 +30,7 @@
         "massachusetts.rent": "0.00",
         "massachusetts.gave_other_things": true,
         "massachusetts.has_bond_fund_dividends": true,
+        "massachusetts.bond_fund_dividends": "700.01",
         "massachusetts.has_other_deductions": true,
         "massachusetts.has_other_credits": true,
         "massachusetts.has_high_housing_costs": true,
@@ -187,7 +188,12 @@
     {
       "fact": "ma.found.bond_fund_dividends",
       "value": true,
-      "working": "2025 Schedule B instructions, line 6a: the exempt part of a fund's dividends is taken off, and the amount is not known"
+      "working": "2025 Schedule B instructions, line 6a: some dividends come from a fund with exempt bonds"
+    },
+    {
+      "fact": "ma.found.bond_dividends_over_total",
+      "value": true,
+      "working": "2025 Schedule B instructions, line 6a: only the exempt portion of dividends already included in lines 1, 2 or 3 can be taken off. Box 1a is 700.00 in all, and the answer is 700.01, so it can't be right"
     },
     {
       "fact": "ma.found.withheld_on_investments",
@@ -269,7 +275,7 @@
           "fact": "ma.unhandled.bond_fund_dividends"
         }
       ],
-      "working": "2025 Schedule B instructions, line 6a: the exempt part of a fund's dividends is taken off, and the amount is not known. The return stops"
+      "working": "2025 Schedule B instructions, line 6a: only the exempt portion of dividends already included in lines 1, 2 or 3 can be taken off. Box 1a is 700.00 in all, and the answer is 700.01, so it can't be right. The return stops"
     },
     {
       "fact": "ma.unhandled.withheld_on_investments",

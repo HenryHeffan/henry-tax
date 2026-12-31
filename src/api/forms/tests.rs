@@ -880,6 +880,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-investment-tax-savings-penalty": "f1040 f1040s1 f1040s2 f1040sb f8959 f8960 it201 it2"
         "2024-retired-four-withheld-1099rs": "f1040 it201 it1099r"
         "2024-student-loan-phased-out": "f1040 it201 it2"
+        "2024-upstate-treasury-fund-dividends": "f1040 it201 it2"
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
     }
 }
@@ -918,6 +919,38 @@ fn schedule_b_lists_each_payer() {
         ("1.c1_3[1]", "X 2"),                      // 8, No
     ];
     check(case, "us/2025/f1040sb", &expected);
+}
+
+/// What is drawn on the extra page for line 28 of Form IT-201 and line 6a of Schedule B. The amounts
+/// are from the cases, and dividends are on line 3 of Form IT-201.
+#[test]
+fn bond_income_is_broken_down_on_its_own_page() {
+    let new_york = include_str!("../../../cases/us-ny-2024-upstate-treasury-fund-dividends.json");
+    let massachusetts = include_str!("../../../cases/us-ma-2025-treasury-fund-dividends.json");
+    for (case, path, page, rows) in [
+        (
+            new_york,
+            "ny/2024/it201",
+            5,
+            [("Line 2, ", "641"), ("Line 3, ", "416"), ("Total ", "1056")],
+        ),
+        (
+            massachusetts,
+            "ma/2025/schb",
+            3,
+            [("Interest ", "250"), ("Exempt ", "380"), ("Total ", "631")],
+        ),
+    ] {
+        let form = path.rsplit('/').next().unwrap();
+        let made = pdf(&saved(case), form, "return/r1", false, blank(path)).unwrap();
+        let text = lopdf::Document::load_mem(&made).unwrap();
+        let text = text.extract_text(&[page]).unwrap();
+        let mut lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
+        for (says, amount) in rows {
+            assert!(lines.any(|line| line.starts_with(says)), "{says}: {text}");
+            assert_eq!(lines.next(), Some(amount), "{says}: {text}");
+        }
+    }
 }
 
 /// Each agency's return is one file, with only the forms that the return needs.

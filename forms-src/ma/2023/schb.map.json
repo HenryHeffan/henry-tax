@@ -6,7 +6,7 @@
     {"label": "2", "fact": "us.ordinary_dividends", "field": "00_2", "format": "dollars", "blank_if_zero": true},
     {"label": "4", "fact": "ma.all_interest_and_dividends", "field": "00_4", "format": "dollars", "blank_if_zero": true},
     {"label": "5", "fact": "ma.bank_interest", "field": "00_5", "format": "dollars", "blank_if_zero": true},
-    {"label": "6a", "fact": "ma.us_bond_interest", "field": "00_6", "format": "dollars", "blank_if_zero": true},
+    {"label": "6a", "fact": "ma.exempt_bond_income", "field": "00_6", "format": "dollars", "blank_if_zero": true},
     {"label": "7", "fact": "ma.interest_and_dividends", "field": "00_8", "format": "dollars"},
     {"label": "9", "fact": "ma.interest_and_dividends", "field": "00_10", "format": "dollars"},
     {"label": "29", "fact": "ma.interest_and_dividends", "field": "00_34", "format": "dollars"},
@@ -20,10 +20,14 @@
     {"label": "Your middle initial", "fact": "facts.identity.middle_initial", "person": 1, "field": "mi", "format": "text", "may_be_blank": true, "optional": true},
     {"label": "Your last name", "fact": "facts.identity.last_name", "person": 1, "field": "lname", "format": "text", "optional": true},
     {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "SSN", "format": "digits", "exactly": 9, "optional": true},
-    {"label": "6a statement, name", "fact": "facts.identity.last_name", "field": {"page": 3, "x": 72, "y": 720}, "format": "names", "blank_unless": "ma.us_bond_interest", "optional": true},
-    {"label": "6a statement, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 3, "x": 72, "y": 704}, "format": "ssn", "blank_unless": "ma.us_bond_interest", "optional": true},
-    {"label": "6a statement, heading", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 72, "y": 680}, "format": "text", "says": "Massachusetts Schedule B, 2023, statement for line 6a", "blank_unless": "ma.us_bond_interest"},
+    {"label": "6a statement, name", "fact": "facts.identity.last_name", "field": {"page": 3, "x": 72, "y": 720}, "format": "names", "blank_unless": "ma.exempt_bond_income", "optional": true},
+    {"label": "6a statement, Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": {"page": 3, "x": 72, "y": 704}, "format": "ssn", "blank_unless": "ma.exempt_bond_income", "optional": true},
+    {"label": "6a statement, heading", "fact": "ma.exempt_bond_income", "field": {"page": 3, "x": 72, "y": 680}, "format": "text", "says": "Massachusetts Schedule B, 2023, statement for line 6a", "blank_unless": "ma.exempt_bond_income"},
     {"label": "6a statement, source", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 72, "y": 656}, "format": "text", "says": "Interest on US savings bonds and Treasury bills, notes and bonds", "blank_unless": "ma.us_bond_interest"},
-    {"label": "6a statement, amount", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 400, "y": 656}, "format": "dollars", "blank_unless": "ma.us_bond_interest"}
+    {"label": "6a statement, amount", "fact": "ma.us_bond_interest", "field": {"page": 3, "x": 400, "y": 656}, "format": "dollars", "blank_unless": "ma.us_bond_interest"},
+    {"label": "6a statement, funds", "fact": "ma.bond_fund_dividends", "field": {"page": 3, "x": 72, "y": 640}, "format": "text", "says": "Exempt dividends from mutual funds", "blank_unless": "ma.bond_fund_dividends"},
+    {"label": "6a statement, amount from funds", "fact": "ma.bond_fund_dividends", "field": {"page": 3, "x": 400, "y": 640}, "format": "dollars", "blank_unless": "ma.bond_fund_dividends"},
+    {"label": "6a statement, total", "fact": "ma.exempt_bond_income", "field": {"page": 3, "x": 72, "y": 624}, "format": "text", "says": "Total on line 6a, adding cents before rounding", "blank_unless": "ma.bond_fund_dividends"},
+    {"label": "6a statement, total amount", "fact": "ma.exempt_bond_income", "field": {"page": 3, "x": 400, "y": 624}, "format": "dollars", "blank_unless": "ma.bond_fund_dividends"}
   ]
 }

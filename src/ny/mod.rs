@@ -24,6 +24,10 @@ facts! {
         income_with_additions: Money,
         /// Interest on US government bonds, which New York doesn't tax.
         us_bond_interest: Money,
+        /// The part of dividends from funds that comes from US government bonds.
+        bond_fund_dividends: Money,
+        /// Both of those.
+        us_bond_income: Money,
         /// Pensions from the federal government, New York State and local governments in it, which
         /// New York doesn't tax.
         government_pensions: Money,
@@ -237,6 +241,8 @@ facts! {
         added_back: bool,
         /// Whether some dividends may come from US government bonds.
         bond_fund_dividends: bool,
+        /// Whether more dividends are said to come from bonds than there are.
+        bond_dividends_over_total: bool,
         /// Whether we can't tell how much retirement income New York leaves out.
         unclear_pension: bool,
         /// Whether a state or city withheld tax on a 1099 in a way we can't count.
@@ -261,7 +267,7 @@ facts! {
         other_state: bool,
         /// Amounts that New York adds back to income.
         added_back: bool,
-        /// Dividends from US government bonds.
+        /// More dividends from bonds than there are dividends.
         bond_fund_dividends: bool,
         /// Retirement income that New York might leave out.
         unclear_pension: bool,

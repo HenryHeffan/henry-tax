@@ -141,6 +141,24 @@ fn bond_fund_dividends(
     from_bonds.get()
 }
 
+#[rule(
+    fact = found::BondDividendsOverTotal,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, Schedule B, line 6a",
+)]
+fn bond_dividends_over_total(
+    any: In<found::BondFundDividends>,
+    dividends: List<DividendForms, dividend_forms::Ordinary>,
+    from_bonds: In<massachusetts::BondFundDividends>,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    let (dividends, from_bonds) = join(dividends.sum(dividend_forms::Ordinary), from_bonds.get())?;
+    Ok(from_bonds > dividends)
+}
+
 // These forms don't say which state it was for.
 #[rule(
     fact = found::WithheldOnInvestments,
@@ -375,6 +393,7 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_RETIREMENT,
     TAX_EXEMPT_INTEREST,
     BOND_FUND_DIVIDENDS,
+    BOND_DIVIDENDS_OVER_TOTAL,
     WITHHELD_ON_INVESTMENTS,
     UNCLEAR_AGE,
     YOUNG_FILER,

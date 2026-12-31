@@ -577,13 +577,44 @@ fn dividends_from_us_bonds() {
     let bonds = some.set::<facts::new_york::HasBondFundDividends>(true);
     assert_eq!(
         bonds.blocked::<Refund>(),
-        [gap("unhandled.bond_fund_dividends")]
+        ["facts.new_york.bond_fund_dividends of return/r1"]
     );
     let withheld = taxed.set_on::<dividend_forms::StateWithheld>(about, Money::dollars(1));
     assert_eq!(
         withheld.blocked::<Refund>(),
         [gap("unhandled.withheld_on_1099s")]
     );
+}
+
+#[test]
+fn new_york_does_not_tax_dividends_from_us_bonds() {
+    for year in YEARS {
+        let about = "dividend_forms/d1";
+        let with = |from_bonds: i64| {
+            let scenario = with_interest(city_worker(year), "i9", Money::ZERO, Money::cents(1_050));
+            with_dividends(scenario, "d1")
+                .set_on::<dividend_forms::Ordinary>(about, Money::cents(50_000))
+                .set::<facts::new_york::HasBondFundDividends>(true)
+                .set::<facts::new_york::BondFundDividends>(Money::cents(from_bonds))
+        };
+        // The cents are added first: 10.50 and 200.50 are 211, though each alone rounds up.
+        for (from_bonds, part, all) in [(0, 0, 11), (20_049, 200, 211), (20_050, 201, 211)] {
+            let scenario = with(from_bonds);
+            assert_eq!(
+                dollars::<BondFundDividends>(&scenario),
+                Money::dollars(part)
+            );
+            assert_eq!(dollars::<UsBondIncome>(&scenario), Money::dollars(all));
+            assert_eq!(
+                dollars::<Agi>(&with(0)) - dollars::<Agi>(&scenario),
+                Money::dollars(all - 11)
+            );
+        }
+        for (from_bonds, stops) in [(49_900, false), (50_000, false), (50_001, true)] {
+            let stop = [gap("unhandled.bond_fund_dividends")];
+            assert_eq!(with(from_bonds).blocked::<Refund>() == stop, stops);
+        }
+    }
 }
 
 #[test]

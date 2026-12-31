@@ -393,12 +393,40 @@ fn interest_and_dividends() {
         scenario.blocked::<InterestAndDividends>(),
         ["facts.massachusetts.has_bond_fund_dividends of return/r1"]
     );
-    stops(
-        &scenario
-            .clone()
-            .set::<massachusetts::HasBondFundDividends>(true),
-        "bond_fund_dividends",
+    let funds = scenario
+        .clone()
+        .set::<massachusetts::HasBondFundDividends>(true);
+    assert_eq!(
+        funds.blocked::<InterestAndDividends>(),
+        ["facts.massachusetts.bond_fund_dividends of return/r1"]
     );
+    let from_bonds = |cents| {
+        funds
+            .clone()
+            .set::<massachusetts::BondFundDividends>(Money::cents(cents))
+    };
+    // 1,460, less 120 from a Massachusetts bank and 40 from US bonds.
+    for (cents, part) in [(0, 0), (25_049, 250), (25_050, 251), (100_000, 1_000)] {
+        let scenario = from_bonds(cents);
+        assert_eq!(dollars::<BondFundDividends>(&scenario), whole(part));
+        assert_eq!(dollars::<ExemptBondIncome>(&scenario), whole(40 + part));
+        assert_eq!(
+            dollars::<InterestAndDividends>(&scenario),
+            whole(1_300 - part)
+        );
+    }
+    stops(&from_bonds(100_001), "bond_fund_dividends");
+    for year in YEARS {
+        let with = |cents| {
+            with_dividends(commuter(year), "v1")
+                .set_on::<dividend_forms::Ordinary>("dividend_forms/v1", whole(1_000))
+                .set::<massachusetts::HasBondFundDividends>(true)
+                .set::<massachusetts::BondFundDividends>(Money::cents(cents))
+        };
+        let taxed = |cents| dollars::<InterestAndDividends>(&with(cents));
+        assert_eq!(taxed(0) - taxed(40_050), whole(401), "{year}");
+        stops(&with(100_001), "bond_fund_dividends");
+    }
     let scenario = scenario.set::<massachusetts::HasBondFundDividends>(false);
     assert_eq!(dollars::<AllInterestAndDividends>(&scenario), whole(1_460));
     assert_eq!(dollars::<BankInterest>(&scenario), whole(120));

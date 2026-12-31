@@ -98,10 +98,10 @@ unsupported! {
 unsupported! {
     fact = unhandled::BondFundDividends,
     years = 2023..,
-    applies_if = found::BondFundDividends,
+    applies_if = found::BondDividendsOverTotal,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "New York doesn't tax dividends that come from US government bonds, and we can't leave them out yet.",
+    effect = MayUnderpay,
+    reason = "You said that more of your dividends come from bonds than box 1a of your 1099-DIVs shows in all. Check the amount.",
 }
 
 unsupported! {
