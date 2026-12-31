@@ -1,0 +1,407 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-found-ira-over-the-limit",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions (Schedule 1, line 20); Publication 590-A (2024), chapter 1, General Limit and Excess Contributions; 2024 Form IT-201 instructions",
+  "worked_by": "case-writer-ira",
+  "note": "One person who put one dollar more into a traditional IRA than they can at 49. They turn 50 two days after the year ends, so the higher limit doesn't apply yet. Form 5329 and a 6% tax are needed unless the dollar comes out in time, so the return stops.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": true,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1975-01-02",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "ira_contributions": "7001.00",
+        "roth_ira_contributions": "0.00"
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "58400.00",
+          "federal_withheld": "5600.00",
+          "social_security_wages": "58400.00",
+          "social_security_withheld": "3620.80",
+          "medicare_wages": "58400.00",
+          "medicare_withheld": "846.80",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "58400.00",
+                "withheld": "2700.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "58400",
+      "working": "Form 1040 line 1a, W-2 box 1: 58,400.00"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.unemployment",
+      "value": "0",
+      "working": "Schedule 1 line 7, Form 1099-G box 1: no amount on any form: 0"
+    },
+    {
+      "fact": "us.income_without_benefits",
+      "value": "58400",
+      "working": "Form 1040 line 9 without line 6b: 58,400 (line 1z) + 0 (line 2b) + 0 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.early_withdrawal_penalty",
+      "value": "0",
+      "working": "Schedule 1 line 18, Form 1099-INT box 2: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "58400",
+      "working": "Form 1040 line 9: 58,400 + 0 (line 6b)"
+    },
+    {
+      "fact": "us.person.has_work_plan",
+      "of": "person/p1",
+      "value": false,
+      "working": "IRA Deduction Worksheet line 1a: the retirement plan box in W-2 box 13 is not checked"
+    },
+    {
+      "fact": "us.people_with_work_plan",
+      "value": 0,
+      "working": "IRA Deduction Worksheet line 1a: No"
+    },
+    {
+      "fact": "us.ira_deduction_income",
+      "value": "58400",
+      "working": "IRA Deduction Worksheet line 5, which is skipped without a plan at work, would be 58,400 (Form 1040 line 9) - 0"
+    },
+    {
+      "fact": "us.person.ira_contributions",
+      "of": "person/p1",
+      "value": "7001",
+      "working": "IRA Deduction Worksheet line 11a: 7,001.00"
+    },
+    {
+      "fact": "us.person.ira_limit",
+      "of": "person/p1",
+      "value": "7000",
+      "working": "Publication 590-A (2024), General Limit: 7,000, because they were born 1975-01-02 and are 49 at the end of 2024. Pay of 58,400 is more"
+    },
+    {
+      "fact": "us.person.most_ira_deduction",
+      "of": "person/p1",
+      "value": "7000",
+      "working": "IRA Deduction Worksheet line 1a is No, so line 7a is 7,000 (under 50)"
+    },
+    {
+      "fact": "us.person.unusual_ira",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20: nothing went into a Roth IRA, and none of the pay is from a nonqualified plan"
+    },
+    {
+      "fact": "us.person.excess_ira",
+      "of": "person/p1",
+      "value": true,
+      "working": "Publication 590-A (2024), Excess Contributions: 7,001 is 1 more than 7,000"
+    },
+    {
+      "fact": "us.person.nondeductible_ira_and_payment",
+      "of": "person/p1",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA"
+    },
+    {
+      "fact": "us.person.is_65",
+      "of": "person/p1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), standard deduction: born 1975-01-02, which is not before January 2, 1960"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "5600",
+      "working": "Form 1040 line 25a, W-2 box 2: 5,600.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, box 4 of Forms 1099-G and 1099-INT: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "2700",
+      "working": "IT-201 line 72, W-2 box 17 and Form 1099-G box 11: 2,700.00"
+    },
+    {
+      "fact": "us.found.unusual_unemployment",
+      "value": false,
+      "working": "No unemployment compensation"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Nothing in W-2 box 14"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "No New York City home (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.mixed_city_residence",
+      "value": false,
+      "working": "Only one person on the return"
+    },
+    {
+      "fact": "us.found.limited_student_loan",
+      "value": false,
+      "working": "No student loan interest"
+    },
+    {
+      "fact": "us.found.unusual_ira",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20: nothing went into a Roth IRA, and none of the pay is from a nonqualified plan"
+    },
+    {
+      "fact": "us.found.excess_ira",
+      "value": true,
+      "working": "Publication 590-A (2024), Excess Contributions: 7,001 is over 7,000, the limit for someone under 50"
+    },
+    {
+      "fact": "us.found.nondeductible_ira_and_payment",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA"
+    },
+    {
+      "fact": "us.unhandled.unusual_ira",
+      "value": false,
+      "working": "Schedule 1 instructions, line 20: nothing went into a Roth IRA, and none of the pay is from a nonqualified plan"
+    },
+    {
+      "fact": "us.unhandled.nondeductible_ira_and_payment",
+      "value": false,
+      "working": "No Form 1099-R, so no money was taken out of an IRA"
+    },
+    {
+      "fact": "us.unhandled.excess_ira",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.excess_ira"
+        }
+      ],
+      "working": "Publication 590-A (2024), Tax on Excess Contributions: Form 5329 and a 6% tax on Schedule 2 line 8, unless the money is taken out by the due date. The tax is not worked out, so the return stops"
+    },
+    {
+      "fact": "us.total_tax",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.excess_ira"
+        }
+      ],
+      "working": "Publication 590-A (2024), Tax on Excess Contributions: Form 5329 and a 6% tax on Schedule 2 line 8, unless the money is taken out by the due date. The tax is not worked out, so the return stops"
+    },
+    {
+      "fact": "us.refund",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.excess_ira"
+        }
+      ],
+      "working": "Publication 590-A (2024), Tax on Excess Contributions: Form 5329 and a 6% tax on Schedule 2 line 8, unless the money is taken out by the due date. The tax is not worked out, so the return stops"
+    },
+    {
+      "fact": "us.amount_owed",
+      "unsupported": [
+        {
+          "fact": "us.unhandled.excess_ira"
+        }
+      ],
+      "working": "Publication 590-A (2024), Tax on Excess Contributions: Form 5329 and a 6% tax on Schedule 2 line 8, unless the money is taken out by the due date. The tax is not worked out, so the return stops"
+    }
+  ]
+}

@@ -140,7 +140,8 @@ fn unusual_ira(
     ])
 }
 
-// A couple with less pay than both their limits stops for another reason.
+// Only the spouse who earned less can count the other's pay. A couple with less pay than both their
+// limits stops for another reason.
 #[rule(
     fact = person::ExcessIra,
     scope = Person,
@@ -150,6 +151,7 @@ fn unusual_ira(
 fn person_excess_ira(
     limit: In<person::IraLimit>,
     wages: In<TotalWages>,
+    own: List<W2s, w2s::Wages>,
     amount: In<person::IraContributions>,
     roth: In<RothIraContributions>,
 ) -> Eval<bool> {
@@ -157,7 +159,9 @@ fn person_excess_ira(
     if amount == Money::ZERO {
         return Ok(false);
     }
-    let (limit, wages, roth) = read_all!(limit, wages, roth)?;
+    let own = own.sum(w2s::Wages);
+    let ((limit, wages, roth), own) = join(read_all!(limit, wages, roth), own)?;
+    let wages = if own + own >= wages { own } else { wages };
     Ok(amount + roth > limit.min(wages))
 }
 
@@ -298,13 +302,13 @@ fn person_nondeductible_ira_and_payment(
     amount: In<person::NondeductibleIra>,
     forms: List<RetirementForms, (Code, Ira)>,
 ) -> Eval<bool> {
-    if amount.get()? == Money::ZERO {
-        return Ok(false);
-    }
     let payments = forms
         .only(Ira, |yes| yes)
         .only(Code, |code| code != RetirementCode::RothQ);
-    Ok(payments.count()? > 0)
+    if payments.count()? == 0 {
+        return Ok(false);
+    }
+    Ok(amount.get()? != Money::ZERO)
 }
 
 #[rule(

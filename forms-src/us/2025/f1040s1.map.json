@@ -14,6 +14,7 @@
   "unplaced": [
     {"fact": "us.other_income", "why": "It mixes lines 1 to 6 and 8. Each needs a fact of its own.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "It mixes the other lines of Part II. Each needs a fact of its own.", "must_be_zero": true},
+    {"fact": "us.ira_deduction_income", "why": "It is on the IRA Deduction Worksheet, which isn't filed."},
     {"fact": "us.student_loan_interest", "why": "It is on the Student Loan Interest Deduction Worksheet, which isn't filed."}
   ]
 }

@@ -113,7 +113,26 @@ fn pay_limits_it_too() {
     }
 }
 
-/// What is left of $1,000,000 at each income, so that only the income matters.
+#[test]
+fn the_higher_earner_can_only_use_their_own_pay() {
+    let couple = |first, second, amounts: (i64, i64)| {
+        let couple = married(saver(2025, first, false, amounts.0));
+        let couple = with_w2(couple, "w2", whole(second), Money::ZERO)
+            .set_on::<w2s::Owner>("w2s/w2", EntityId::new("p2").unwrap())
+            .set_on::<w2s::RetirementPlan>("w2s/w2", false);
+        born(put_in(couple, TWO, amounts.1), ONE, 1970, 5, 5)
+    };
+    // Their limits come to 15,000, and so does their pay. The first could put in 8,000 at their age.
+    let scenario = couple(7_600, 7_400, (7_600, 7_000));
+    assert_eq!(dollars::<IraDeduction>(&scenario), whole(14_600));
+    let over = couple(7_600, 7_400, (7_601, 7_000));
+    assert_eq!(over.blocked::<IraDeduction>(), stop("excess_ira"));
+    // The one who earned less can use the other's.
+    let scenario = couple(3_000, 12_000, (8_000, 7_000));
+    assert_eq!(dollars::<IraDeduction>(&scenario), whole(15_000));
+}
+
+/// The most that this person can deduct at each income.
 fn at<const N: usize>(scenario: &Scenario, person: &str, rows: [(i64, i64); N]) {
     for (income, most) in rows {
         let scenario = scenario.clone().set::<TotalIncome>(whole(income));
