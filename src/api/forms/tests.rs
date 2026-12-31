@@ -1258,6 +1258,43 @@ fn with_details(case: &str) -> Reply {
     saved
 }
 
+/// The case has the amounts, and says where each comes from.
+#[test]
+fn each_spouse_has_their_own_form_8889() {
+    let case = include_str!("../../../cases/us-ny-2025-couple-hsa-family-plan-shared-limit.json");
+    let saved = with_details(case).to_string();
+    let path = "us/2025/f8889";
+    let filled = pdf(&saved, "f8889", "return/r1", false, blank(path)).unwrap();
+    for (copy, number, rows) in [
+        (
+            "",
+            "900-00-0001",
+            [
+                "4000", "8550", "8550", "5500", "1000", "6500", "2500", "4000", "4000", "",
+            ],
+        ),
+        (
+            "Copy 2.",
+            "900-00-0002",
+            [
+                "3050", "8550", "8550", "3050", "", "3050", "", "3050", "3050", "1385",
+            ],
+        ),
+    ] {
+        let shown = shown(&filled, &format!("{copy}topmostSubform[0].Page1[0]."));
+        let at = |field: &str| {
+            let found = shown.iter().find(|(name, _)| name == field);
+            found.map_or("", |(_, value)| value.as_str())
+        };
+        assert_eq!(at("f1_1[0]"), "Maria Q Example & Sam Example-Sample");
+        assert_eq!(at("f1_2[0]"), number);
+        assert_eq!([at("c1_1[0]"), at("c1_1[1]")], ["", "X 2"]);
+        // Lines 2, 3, 5 to 9, 12, 13 and 14a.
+        let fields = [3, 4, 6, 7, 8, 9, 10, 13, 14, 15];
+        assert_eq!(fields.map(|field| at(&format!("f1_{field}[0]"))), rows);
+    }
+}
+
 /// What one form shows in these fields.
 fn texts(saved: &Reply, path: &str, names: &[&str]) -> Vec<String> {
     let form = path.rsplit('/').next().unwrap();
