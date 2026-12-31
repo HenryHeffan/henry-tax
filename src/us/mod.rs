@@ -425,6 +425,8 @@ facts! {
         child_with_investment_income: bool,
         /// Whether a dependent is someone we can't handle.
         unusual_dependent: bool,
+        /// Whether anyone is listed as a dependent.
+        listed_dependents: bool,
         /// Whether someone with children might get the earned income credit for them.
         children_with_low_income: bool,
         /// Whether a single person has a child, and might be a head of household.

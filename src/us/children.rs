@@ -7,7 +7,8 @@
 use std::num::NonZeroU32;
 
 use super::found::{
-    ChildCreditsRefused, ChildrenWithLowIncome, SingleWithChildren, UnusualDependent,
+    ChildCreditsRefused, ChildrenWithLowIncome, ListedDependents, SingleWithChildren,
+    UnusualDependent,
 };
 use super::numbers::{
     ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit, CreditForOtherDependents,
@@ -40,14 +41,6 @@ fn times(amount: Money, count: u32) -> Money {
     (0..count)
         .map(|_| amount)
         .fold(Money::ZERO, |sum, one| sum + one)
-}
-
-/// Whether anyone is listed. Someone can say yes at first, and then find that nobody counts.
-pub fn has_listed(any: In<HasDependents>, all: List<Dependent, BirthDate>) -> Eval<bool> {
-    if !any.get()? {
-        return Ok(false);
-    }
-    Ok(all.count()? > 0)
 }
 
 const THOUSAND: RoundTo = RoundTo::Dollars(NonZeroU32::MIN.saturating_add(999));
@@ -159,6 +152,20 @@ fn over_four_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>)
     Ok(all.count()? > 4)
 }
 
+// Someone can say yes at first, and then find that nobody counts.
+#[rule(
+    fact = ListedDependents,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent",
+)]
+fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    Ok(all.count()? > 0)
+}
+
 // These people could get the earned income credit for a child, which we can't work out. The limit is
 // the one for three children, so it can stop some who would get nothing.
 #[rule(
@@ -169,14 +176,13 @@ fn over_four_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>)
 )]
 fn children_with_low_income(
     limit: Param<EarnedIncomeCreditLimitWithChildren>,
-    any: In<HasDependents>,
-    all: List<Dependent, BirthDate>,
+    listed: In<ListedDependents>,
     status: In<FilingStatus>,
     agi: In<Agi>,
 ) -> Eval<bool> {
     let limit = limit.get()?;
     all_known([
-        has_listed(any, all),
+        listed.get(),
         join(agi.get(), status.get()).map(|(agi, status)| agi < limit(status)),
     ])
 }
@@ -188,13 +194,9 @@ fn children_with_low_income(
     years = 2023..,
     cite = "Instructions for Form 1040, Filing Status, Head of Household",
 )]
-fn single_with_children(
-    any: In<HasDependents>,
-    all: List<Dependent, BirthDate>,
-    status: In<FilingStatus>,
-) -> Eval<bool> {
+fn single_with_children(listed: In<ListedDependents>, status: In<FilingStatus>) -> Eval<bool> {
     all_known([
-        has_listed(any, all),
+        listed.get(),
         status.get().map(|status| status == FilingStatus::Single),
     ])
 }
@@ -664,6 +666,7 @@ pub const RULES: &[Rule] = &[
     SUPPORTED,
     UNUSUAL_DEPENDENT,
     OVER_FOUR_DEPENDENTS,
+    LISTED_DEPENDENTS,
     CHILDREN_WITH_LOW_INCOME,
     SINGLE_WITH_CHILDREN,
     MISSES_NUMBER,
