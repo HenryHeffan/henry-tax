@@ -32,6 +32,24 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::BondsInHouseholdCredit,
+    years = 2023..,
+    applies_if = found::BondsInHouseholdCredit,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York leaves out interest from Build America Bonds when it works out the household credit. We can't do that yet.",
+}
+
+unsupported! {
+    fact = unhandled::BondsInChildCredit,
+    years = 2023..=2024,
+    applies_if = found::BondsInChildCredit,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York leaves out interest from Build America Bonds when it works out its credit for children. We can't do that yet.",
+}
+
+unsupported! {
     fact = unhandled::BuildAmericaInterest,
     years = 2023..,
     applies_if = found::BuildAmericaInterest,
@@ -153,6 +171,8 @@ unsupported! {
 }
 
 pub const RULES: &[Rule] = &[
+    BONDS_IN_HOUSEHOLD_CREDIT,
+    BONDS_IN_CHILD_CREDIT,
     BUILD_AMERICA_INTEREST,
     NONCITIZEN_CHILD,
     UNCLEAR_FEDERAL_CLAIM,

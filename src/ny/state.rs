@@ -8,7 +8,7 @@ use super::numbers::{
     RecaptureStart, RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate,
     TopRateThreshold,
 };
-use super::unhandled::{AddedBack, NotResidentAllYear, OtherState};
+use super::unhandled::{AddedBack, BondsInHouseholdCredit, NotResidentAllYear, OtherState};
 use super::{
     Agi, BondFundDividends, Deduction, DependentExemption, FamilySize, GovernmentPensions,
     HouseholdCredit, IncomeAfterDeduction, IncomeTax, IncomeWithAdditions, OtherChanges,
@@ -322,10 +322,11 @@ fn household_credit(
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
     claimed: In<ClaimedBySomeone>,
+    bonds: In<BondsInHouseholdCredit>,
 ) -> Eval<Money> {
     let (single, joint, each) = read_all!(single, joint, each)?;
     let (status, family, federal_agi, ..) =
-        read_all!(status, family, federal_agi, other_status, claimed)?;
+        read_all!(status, family, federal_agi, other_status, claimed, bonds)?;
     Ok(for_household(
         status,
         family,

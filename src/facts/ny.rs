@@ -13,10 +13,11 @@ facts! {
         /// How much of the dividends that is. Only matters if there are some.
         #[ask("How much of the dividends in box 1a of your 1099-DIVs is from US government bonds and isn’t taxed by New York?", "Your fund or broker gives a percentage for each fund, often in a tax guide on its website. Multiply box 1a by it, and add up the funds. Include your spouse’s if you file jointly. Leave out a fund that didn’t meet New York’s 50% asset requirement in every quarter. The guide says so.")]
         bond_fund_dividends: Money,
-        /// Whether some taxable interest is from Build America Bonds. Only matters if it could raise the
-        /// city's childcare credit.
-        // Instructions for Form IT-216, New York City credit, Note.
-        #[ask("Is any of your taxable interest from Build America Bonds?", "States and cities sold these taxable bonds in 2009 and 2010. Your broker’s statement names them. New York City leaves this interest out when it works out the credit for childcare.")]
+        /// Whether some taxable interest is from Build America Bonds. Only matters if it could raise a
+        /// household credit, the child credit until 2024, or the city's childcare credit.
+        // Instructions for Form IT-201, Item G, code A6, and line 40, Note 1; Instructions for Form
+        // IT-213 (until 2024), line 3; Instructions for Form IT-216, New York City credit, Note.
+        #[ask("Is any of your taxable interest from Build America Bonds?", "States and cities sold these taxable bonds in 2009 and 2010. Your broker’s statement names them. New York leaves this interest out when it works out some credits.")]
         has_build_america_interest: bool,
         /// Whether there are New York credits to claim.
         #[ask("Do you want to claim any other New York credit?", "Leave out the credits for children, childcare and low income, the household credit, and New York City’s school tax credit, because we work those out. Examples are credits for college tuition, property tax or rent, tax paid to another state, the care of your spouse or of anyone who isn’t on your list of dependents, or as a parent paying child support.")]
