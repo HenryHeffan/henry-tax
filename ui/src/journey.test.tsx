@@ -195,6 +195,15 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   expect(asked("facts.massachusetts.refund_applied", "return/r1")).toBeNull();
   await go(user, "Your 1099-INTs");
   await waitFor(() => expect(bank()).toBeTruthy());
+  // The state and the payer's number only matter if tax was withheld.
+  const state = () => asked("facts.interest_forms.withheld_state", "interest_forms/i1");
+  const number = () => asked("facts.interest_forms.payer_id", "interest_forms/i1");
+  expect(state()).toBeNull();
+  expect(number()).toBeNull();
+  await put(user, question("facts.interest_forms.state_withheld", "interest_forms/i1"), "12.40");
+  await waitFor(() => expect(state()).toBeTruthy());
+  await put(user, question("facts.interest_forms.withheld_state", "interest_forms/i1"), "MA");
+  await waitFor(() => expect(number()).toBeTruthy());
 });
 
 test("removing a form only asks first when something would be lost", async () => {

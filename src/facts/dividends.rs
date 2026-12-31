@@ -1,5 +1,6 @@
 //! Dividends from stock and funds, as on Form 1099-DIV.
 
+use super::State;
 use crate::engine::{EntityId, Money, list};
 
 list! {
@@ -57,8 +58,14 @@ list! {
         /// Specified private activity bond interest dividends.
         #[paper("13")]
         private_activity: Money,
-        /// State tax withheld, for every state on the form.
+        /// State tax withheld.
         #[paper("16")]
         state_withheld: Money,
+        /// The state that it was withheld for. Only matters if there is some.
+        #[ask("Which state was this tax withheld for, in box 14?", "If the form shows two states, enter this one’s amount here. Then add another form from the same payer with only the other state’s tax.")]
+        withheld_state: State,
+        /// The payer’s federal identification number. Only Massachusetts needs it, if tax was withheld.
+        #[ask("What is the payer’s TIN, on the left of the form?")]
+        payer_id: String,
     }
 }

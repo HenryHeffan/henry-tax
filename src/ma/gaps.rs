@@ -80,15 +80,6 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::WithheldOnInvestments,
-    years = 2023..,
-    applies_if = found::WithheldOnInvestments,
-    otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't yet count state tax withheld from interest or dividends.",
-}
-
-unsupported! {
     fact = unhandled::UnclearAge,
     years = 2023..,
     applies_if = found::UnclearAge,
@@ -196,7 +187,6 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_RETIREMENT,
     TAX_EXEMPT_INTEREST,
     BOND_FUND_DIVIDENDS,
-    WITHHELD_ON_INVESTMENTS,
     UNCLEAR_AGE,
     YOUNG_FILER,
     NOT_INSURED_ALL_YEAR,

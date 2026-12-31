@@ -264,11 +264,6 @@
       "working": "2023 Schedule B instructions, line 6a: no dividends, or none from a fund with exempt bonds"
     },
     {
-      "fact": "ma.found.withheld_on_investments",
-      "value": false,
-      "working": "2023 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
-    },
-    {
       "fact": "ma.found.young_filer",
       "value": false,
       "working": "2023 Schedule HC instructions, Turning 18: nobody was under 18 in 2023"

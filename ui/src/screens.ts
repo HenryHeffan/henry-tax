@@ -276,6 +276,8 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.w2s.employer_state": [/^[A-Za-z]{2}$/, "Enter two letters, such as NY."],
   "facts.w2s.employer_zip_code": [/^\d{5}(-\d{4})?$/, "Enter 5 digits, or 9 such as 12345-6789."],
   "facts.retirement_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
+  "facts.interest_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
+  "facts.dividend_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.retirement_forms.percentage": [/^\d{1,3}$/, "Enter a whole number, without the % sign."],
   "facts.retirement_forms.roth_year": [/^\d{4}$/, "Enter a year, such as 2015."],
   "facts.new_york.school_district_code": [/^\d{3}$/, "Enter 3 digits."],
@@ -434,6 +436,10 @@ export const STATE_FACTS: { readonly [fact: string]: readonly State[] } = {
   "facts.unemployment_forms.payer": ["MA"],
   "facts.unemployment_forms.payer_id": ["MA"],
   "facts.interest_forms.massachusetts_bank": ["MA"],
+  "facts.interest_forms.withheld_state": ["MA"],
+  "facts.interest_forms.payer_id": ["MA"],
+  "facts.dividend_forms.withheld_state": ["MA"],
+  "facts.dividend_forms.payer_id": ["MA"],
 };
 
 /** What a state only wants to see of a 1099-R that has its row in boxes 14 to 16. */

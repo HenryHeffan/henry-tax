@@ -22,7 +22,8 @@ pub struct Step {
     pub what: String,
     /// The official source.
     pub cite: String,
-    /// Only for a return that has something in this list, such as `w2s`.
+    /// Only for a return that has something in this list, such as `w2s`, or that has a form with an
+    /// amount in this box, such as `facts.interest_forms.state_withheld`.
     pub with: Option<String>,
     /// Only for a return with tax to pay.
     #[serde(default)]

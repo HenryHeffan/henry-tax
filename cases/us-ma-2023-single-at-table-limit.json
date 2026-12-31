@@ -559,11 +559,6 @@
       "working": "2023 Schedule B instructions, line 6a: no dividends, or none from a fund with exempt bonds"
     },
     {
-      "fact": "ma.found.withheld_on_investments",
-      "value": false,
-      "working": "2023 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
-    },
-    {
       "fact": "ma.found.unclear_age",
       "value": false,
       "working": "2023 Form 1 instructions, line 2c: nobody was born on January 1, 1959. p1 born 1959-01-02"
@@ -632,11 +627,6 @@
       "fact": "ma.unhandled.bond_fund_dividends",
       "value": false,
       "working": "2023 Schedule B instructions, line 6a: no dividends, or none from a fund with exempt bonds"
-    },
-    {
-      "fact": "ma.unhandled.withheld_on_investments",
-      "value": false,
-      "working": "2023 Form 1 instructions, line 38b: Form 1099-INT box 17 and Form 1099-DIV box 16 are blank"
     },
     {
       "fact": "ma.unhandled.unclear_age",

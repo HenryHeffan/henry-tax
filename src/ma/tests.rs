@@ -576,6 +576,35 @@ fn unemployment_is_taxed_and_social_security_is_not() {
     assert_eq!(scenario.eval::<needs::Schedule62Wh>(), Ok(true));
 }
 
+// Nobody is asked about the state or the payer's number of a form without any tax withheld.
+#[test]
+fn tax_withheld_from_interest_and_dividends_counts() {
+    for year in YEARS {
+        let (i1, v1) = ("interest_forms/i1", "dividend_forms/v1");
+        let base = with_dividends(commuter(year), "v1");
+        assert_eq!(base.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(dollars::<OtherWithheld>(&base), Money::ZERO);
+        let withheld = base
+            .set_on::<interest_forms::StateWithheld>(i1, Money::cents(10_030))
+            .set_on::<dividend_forms::StateWithheld>(v1, Money::cents(2_030));
+        let blocked = withheld.blocked::<Refund>().join(" ");
+        assert!(
+            blocked.contains("facts.interest_forms.withheld_state"),
+            "{blocked}"
+        );
+        assert!(
+            blocked.contains("facts.dividend_forms.withheld_state"),
+            "{blocked}"
+        );
+        let known = withheld
+            .set_on::<interest_forms::WithheldState>(i1, State::MA)
+            .set_on::<dividend_forms::WithheldState>(v1, State::MA);
+        // 100.30 + 20.30 = 120.60.
+        assert_eq!(dollars::<OtherWithheld>(&known), whole(121));
+        assert_eq!(known.blocked::<Refund>(), Vec::<String>::new());
+    }
+}
+
 #[test]
 fn withheld_cents_are_added_before_rounding() {
     let with_cents = |cents| {
@@ -643,8 +672,10 @@ fn what_we_cannot_handle_stops_the_return() {
             "tax_exempt_interest",
         );
         stops(
-            &base().set_on::<interest_forms::StateWithheld>(interest, whole(1)),
-            "withheld_on_investments",
+            &base()
+                .set_on::<interest_forms::StateWithheld>(interest, whole(1))
+                .set_on::<interest_forms::WithheldState>(interest, State::NH),
+            "other_state",
         );
         let dividends = with_dividends(base(), "v1");
         stops(
@@ -654,8 +685,10 @@ fn what_we_cannot_handle_stops_the_return() {
             "tax_exempt_interest",
         );
         stops(
-            &dividends.set_on::<dividend_forms::StateWithheld>("dividend_forms/v1", whole(1)),
-            "withheld_on_investments",
+            &dividends
+                .set_on::<dividend_forms::StateWithheld>("dividend_forms/v1", whole(1))
+                .set_on::<dividend_forms::WithheldState>("dividend_forms/v1", State::NY),
+            "other_state",
         );
         assert_eq!(base().blocked::<Refund>(), Vec::<String>::new());
     }

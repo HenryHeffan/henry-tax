@@ -20,7 +20,7 @@ mod residency;
 mod tax;
 
 use crate::engine::{Dependent, Module, Money, Person, Return, facts};
-use crate::facts::{UnemploymentForms, W2s, retirement_forms};
+use crate::facts::{DividendForms, InterestForms, UnemploymentForms, W2s, retirement_forms};
 
 facts! {
     ma, scope = Return {
@@ -211,6 +211,30 @@ facts! {
 }
 
 facts! {
+    // What the list of taxes withheld shows about one form. Empty and zero when it isn't on it.
+    ma.interest_form, scope = InterestForms {
+        /// Who paid it.
+        payer: String,
+        /// The payer's federal identification number.
+        payer_id: String,
+        /// Massachusetts tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
+facts! {
+    // What the list of taxes withheld shows about one form. Empty and zero when it isn't on it.
+    ma.dividend_form, scope = DividendForms {
+        /// Who paid it.
+        payer: String,
+        /// The payer's federal identification number.
+        payer_id: String,
+        /// Massachusetts tax withheld, in whole dollars.
+        withheld: Money,
+    }
+}
+
+facts! {
     // Which other forms the return has.
     ma.needs, scope = Return {
         /// For dependents.
@@ -248,8 +272,6 @@ facts! {
         bond_fund_dividends: bool,
         /// Whether more dividends are said to come from bonds than there are.
         bond_dividends_over_total: bool,
-        /// Whether tax was withheld from interest or dividends.
-        withheld_on_investments: bool,
         /// Whether someone turned 65 on the day after the year.
         unclear_age: bool,
         /// Whether anyone was under 18 at any time.
@@ -288,8 +310,6 @@ facts! {
         tax_exempt_interest: bool,
         /// More dividends from bonds than there are dividends.
         bond_fund_dividends: bool,
-        /// Tax withheld from interest or dividends.
-        withheld_on_investments: bool,
         /// Someone who turned 65 on the day after the year.
         unclear_age: bool,
         /// Someone who was under 18.
@@ -323,6 +343,8 @@ pub const MODULE: Module = Module {
         w2::FACTS,
         retirement_form_state::FACTS,
         unemployment_form::FACTS,
+        interest_form::FACTS,
+        dividend_form::FACTS,
         needs::FACTS,
         found::FACTS,
         unhandled::FACTS,

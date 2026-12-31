@@ -196,11 +196,6 @@
       "working": "2025 Schedule B instructions, line 6a: only the exempt portion of dividends already included in lines 1, 2 or 3 can be taken off. Box 1a is 700.00 in all, and the answer is 700.01, so it can't be right"
     },
     {
-      "fact": "ma.found.withheld_on_investments",
-      "value": true,
-      "working": "2025 Form 1 instructions, \"Line 38b\": Form 1099-INT box 17 has 12.00"
-    },
-    {
       "fact": "ma.found.gave_other_things",
       "value": true,
       "working": "2025 Form 1 instructions, Schedule Y line 9c: only household goods and used clothing are left out, and something else was given"
@@ -276,15 +271,6 @@
         }
       ],
       "working": "2025 Schedule B instructions, line 6a: only the exempt portion of dividends already included in lines 1, 2 or 3 can be taken off. Box 1a is 700.00 in all, and the answer is 700.01, so it can't be right. The return stops"
-    },
-    {
-      "fact": "ma.unhandled.withheld_on_investments",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.withheld_on_investments"
-        }
-      ],
-      "working": "2025 Form 1 instructions, \"Line 38b\": Form 1099-INT box 17 has 12.00. The return stops"
     },
     {
       "fact": "ma.unhandled.gave_other_things",

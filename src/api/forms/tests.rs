@@ -1702,3 +1702,36 @@ fn new_york_lists_the_children() {
         assert!(left.contains("`Maximiliana Josephine`"), "{left}");
     }
 }
+
+#[test]
+fn massachusetts_lists_tax_withheld_from_interest_and_dividends() {
+    let case = include_str!("../../../cases/us-ma-2025-limited-income-credit-couple.json");
+    let mut file: Reply = serde_json::from_str(&saved(case)).unwrap();
+    let title = "Add some 1099-INTs";
+    let steps = |file: &Reply| filing(&file.to_string(), "ma")["steps"].to_string();
+    assert!(!steps(&file).contains(title));
+    let mut withhold = |list: &str, payer: &str, amount: &str| {
+        let form = &mut file["household"][list]["items"][0];
+        form["payer"] = payer.into();
+        form["payer_id"] = "00-0000081".into();
+        form["state_withheld"] = amount.into();
+        form["withheld_state"] = "MA".into();
+    };
+    withhold("interest_forms", "Invented Bank", "12.40");
+    withhold("dividend_forms", "Invented Fund", "7.20");
+    let path = "ma/2025/sch62wh";
+    let row = |number: usize| {
+        let names = [
+            "a Payer name",
+            "b Payer ID number",
+            "c Massachusetts personal income tax withheld",
+        ]
+        .map(|name| format!("Part 1, line {number}{name}"));
+        texts(&file, path, &names.each_ref().map(String::as_str))
+    };
+    // The pension comes first.
+    assert_eq!(row(2), ["Invented Bank", "000000081", "12"]);
+    assert_eq!(row(3), ["Invented Fund", "000000081", "7"]);
+    assert_eq!(row(4), ["", "", ""]);
+    assert!(steps(&file).contains(title) && steps(&file).contains("Add some 1099-DIVs"));
+}
