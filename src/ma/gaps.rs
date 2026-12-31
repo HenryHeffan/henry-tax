@@ -21,7 +21,7 @@ unsupported! {
     applies_if = found::UnclearDisability,
     otherwise = false,
     effect = MayOverpay,
-    reason = "Massachusetts isn't clear about whether its family credit covers a disabled child who can care for themselves, so we can't work it out.",
+    reason = "Massachusetts isn't clear about whether its family credit covers someone disabled who can care for themselves, or a relative of 65 or older who lives somewhere else, so we can't work it out.",
 }
 
 unsupported! {

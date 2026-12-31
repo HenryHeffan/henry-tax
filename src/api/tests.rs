@@ -88,7 +88,7 @@ fn a_limit_says_why() {
     let reason = gap["reason"].as_str().unwrap();
     assert!(
         reason.starts_with(
-            "So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child of their own and paid more than half the cost of their home."
+            "So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child or relative who lived with them and paid more than half the cost of their home, or did that for a parent who lived somewhere else."
         ),
         "{reason}"
     );
@@ -119,7 +119,7 @@ fn an_explanation_cites_its_source() {
     assert_eq!(steps[0]["source"]["from"], "rule");
     assert_eq!(
         steps[0]["source"]["cite"],
-        "Instructions for Form 1040, Filing Status, and Head of Household, Test 2"
+        "Instructions for Form 1040, Filing Status, and Head of Household, Tests 1 and 2"
     );
     let sources: Vec<_> = steps
         .iter()

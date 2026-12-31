@@ -1,6 +1,6 @@
 //! What only the forms need: which ones a return has, and amounts that they show in another way.
 
-use super::found::ListedDependents;
+use super::found::ListedChildren;
 use super::numbers::{Form8995Limit, MedicareWithholdingThreshold, ScheduleBLimit};
 use super::{
     AdditionalDeductions, AdditionalMedicareWithheld, AgiOverInvestmentTaxLimit,
@@ -324,17 +324,15 @@ fn needs_form_8995a(
     years = 2023..,
     cite = "Instructions for Form 1040, line 27 (line 27a in 2025), To Take the EIC",
 )]
-fn needs_schedule_eic(
-    credit: In<EarnedIncomeCredit>,
-    children: In<ListedDependents>,
-) -> Eval<bool> {
+fn needs_schedule_eic(credit: In<EarnedIncomeCredit>, children: In<ListedChildren>) -> Eval<bool> {
     all_known([
         credit.get().map(|credit| credit != Money::ZERO),
         children.get(),
     ])
 }
 
-// When no child has a valid number, the schedule still says that there is a child.
+// When no child has a valid number, the schedule still says that there is a child. Relatives never go
+// on it.
 #[rule(
     fact = dependent::CanBeOnScheduleEic,
     scope = Dependent,
@@ -342,10 +340,14 @@ fn needs_schedule_eic(
     cite = "Schedule EIC (Form 1040), Qualifying child doesn't have an SSN",
 )]
 fn can_be_on_schedule_eic(
+    child: In<dependent::Supported>,
     counts: In<dependent::CountsForEarnedIncomeCredit>,
     others: In<EarnedIncomeCreditChildren>,
 ) -> Eval<bool> {
-    any_known([counts.get(), others.get().map(|others| others == 0)])
+    all_known([
+        child.get(),
+        any_known([counts.get(), others.get().map(|others| others == 0)]),
+    ])
 }
 
 #[rule(

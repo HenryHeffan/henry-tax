@@ -3,8 +3,8 @@
 use super::found::{
     BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone,
     EmployerOverSocialSecurityLimit, ExcessDeferrals, ExcessSocialSecurity, ForeignTaxNeedsForm,
-    ListedDependents, Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends,
-    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount, UnmentionedHsa,
+    KeptUpAHome, Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends, SpecialInterest,
+    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount, UnmentionedHsa,
 };
 use super::numbers::{
     BornAfterForUnder24, ChildInvestmentIncomeLimit, ElectiveDeferralLimit, ForeignTaxCreditLimit,
@@ -24,32 +24,28 @@ use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
 use crate::facts::{
     self, Box14Kind, DividendForms, FilingStatus, HadHsa, InterestForms, MarriedOrRecentlyWidowed,
-    PaidOverHalfOfHome, W2Code, W2s, dividend_forms, interest_forms, w2s,
+    W2Code, W2s, dividend_forms, interest_forms, w2s,
 };
 
 #[rule(
     fact = OtherStatus,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, Filing Status, and Head of Household, Test 2",
+    cite = "Instructions for Form 1040, Filing Status, and Head of Household, Tests 1 and 2",
 )]
 fn other_status(
     status: In<FilingStatus>,
     people: List<Person, BirthDate>,
-    child: In<ListedDependents>,
-    paid: In<PaidOverHalfOfHome>,
+    home: In<KeptUpAHome>,
     other: In<MarriedOrRecentlyWidowed>,
 ) -> Eval<bool> {
     let wrong_people = |expected| people.count().map(|count| count != expected);
     match status.get()? {
         FilingStatus::Single => wrong_people(1),
         FilingStatus::MarriedJoint => wrong_people(2),
-        FilingStatus::HeadOfHousehold => any_known([
-            wrong_people(1),
-            child.get().map(|yes| !yes),
-            paid.get().map(|yes| !yes),
-            other.get(),
-        ]),
+        FilingStatus::HeadOfHousehold => {
+            any_known([wrong_people(1), home.get().map(|yes| !yes), other.get()])
+        }
         FilingStatus::MarriedSeparate | FilingStatus::SurvivingSpouse => Ok(true),
     }
 }

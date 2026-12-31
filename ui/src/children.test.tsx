@@ -16,6 +16,11 @@ const FAMILIES = [
   "us-2024-single-parent-paid-half-or-less",
   "us-2024-head-of-household-grown-student-and-disabled-child",
   "us-2025-couple-under-25-only-child-without-work-ssn",
+  "us-2025-couple-parent-and-child",
+  "us-2023-head-of-household-parent-in-own-home",
+  "us-2024-head-of-household-grandparent",
+  "us-2025-single-brother-and-parent-in-law-elsewhere",
+  "us-2023-single-parent-elsewhere-earned-income-credit",
 ];
 
 for (const id of FAMILIES) {
@@ -39,11 +44,11 @@ const saved = () => kept.get(2025) as Saved;
 test("only people with dependents see the screen, and only what matters is asked about a child", { timeout: 30_000 }, async () => {
   const user = await open(2025);
   const nav = () => within(screen.getByRole("navigation"));
-  expect(nav().queryByRole("button", { name: "Your children" })).toBeNull();
+  expect(nav().queryByRole("button", { name: "Your dependents" })).toBeNull();
   await put(user, question("facts.has_dependents", "return/r1"), true);
   await put(user, question("facts.filing_status", "return/r1"), "married_joint");
-  await go(user, "Your children");
-  await user.click(screen.getByRole("button", { name: "Add a child" }));
+  await go(user, "Your dependents");
+  await user.click(screen.getByRole("button", { name: "Add a person" }));
   await waitFor(() => expect(claimed(saved())).toEqual(["d1"]));
   await waitFor(() => expect(asks("birth_date")).toBe(true));
   expect(asks("full_time_student")).toBe(false);
@@ -55,9 +60,9 @@ test("only people with dependents see the screen, and only what matters is asked
   await waitFor(() => expect(asks("disabled")).toBe(true));
 
   // The return and the list never disagree about who the children are.
-  await user.click(screen.getByRole("button", { name: "Add a child" }));
+  await user.click(screen.getByRole("button", { name: "Add a person" }));
   await waitFor(() => expect(claimed(saved())).toEqual(["d1", "d2"]));
-  await user.click(screen.getByRole("button", { name: "Remove Child 2" }));
+  await user.click(screen.getByRole("button", { name: "Remove Person 2" }));
   await waitFor(() => expect(claimed(saved())).toEqual(["d1"]));
   expect(child(saved()).map(({ id }) => id)).toEqual(["d1"]);
 
@@ -71,8 +76,8 @@ test("each state only asks its own questions about a child", { timeout: 30_000 }
   await put(user, question(HOME, "person/p1"), "NY");
   await put(user, question("facts.has_dependents", "return/r1"), true);
   await put(user, question("facts.filing_status", "return/r1"), "married_joint");
-  await go(user, "Your children");
-  await user.click(screen.getByRole("button", { name: "Add a child" }));
+  await go(user, "Your dependents");
+  await user.click(screen.getByRole("button", { name: "Add a person" }));
   await waitFor(() => expect(asks("birth_date")).toBe(true));
   await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2010-05-05");
   // The engine works out every state, so it needs the answer even here.
@@ -89,9 +94,33 @@ test("each state only asks its own questions about a child", { timeout: 30_000 }
 
   await go(user, "About you");
   await put(user, question(HOME, "person/p1"), "MA");
-  await go(user, "Your children");
+  await go(user, "Your dependents");
   await waitFor(() => expect(asks("cannot_care_for_self")).toBe(true));
   expect(asks("citizen_or_national")).toBe(false);
   await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2013-01-01");
   await waitFor(() => expect(asks("cannot_care_for_self")).toBe(false));
+});
+
+test("a parent brings up the questions for a relative, not the ones for a child", { timeout: 30_000 }, async () => {
+  const user = await open(2025);
+  await put(user, question("facts.has_dependents", "return/r1"), true);
+  await put(user, question("facts.filing_status", "return/r1"), "single");
+  await go(user, "Your dependents");
+  await user.click(screen.getByRole("button", { name: "Add a person" }));
+  await waitFor(() => expect(asks("relationship")).toBe(true));
+  await put(user, question("facts.dependent.relationship", "dependent/d1"), "parent");
+  await waitFor(() => expect(asks("special")).toBe(false));
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "1950-05-05");
+  await waitFor(() => expect(asks("gross_income")).toBe(true));
+  for (const name of ["over_half_of_support", "special_relative", "lived_with_you_most_of_year"]) expect(asks(name)).toBe(true);
+  for (const name of ["special", "lived_with_you_all_year", "full_time_student", "kept_up_their_home"]) expect(asks(name)).toBe(false);
+
+  // Only a parent who lives somewhere else can have a home that the filer keeps up.
+  await put(user, question("facts.dependent.lived_with_you_most_of_year", "dependent/d1"), false);
+  await put(user, question("facts.dependents.complete", "household"), true);
+  await waitFor(() => expect(asks("kept_up_their_home")).toBe(true));
+
+  await put(user, question("facts.dependent.relationship", "dependent/d1"), "daughter");
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2015-05-05");
+  await waitFor(() => expect(asks("special")).toBe(true));
 });

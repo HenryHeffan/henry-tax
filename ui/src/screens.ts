@@ -1,6 +1,6 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
 import type { AnswerFact, Codes, Description, FactDescription, ListName, ResultFact } from "./engine/generated/types";
-import { answerTo, isSpouse, type Items, type Saved } from "./saved";
+import { answerTo, isSpouse, type Item, type Items, type Saved } from "./saved";
 import { SPOUSE_CODES, SPOUSE_QUESTIONS } from "./spouse";
 import { HOME_NAMES, type State, STATE_NAMES } from "./states";
 
@@ -52,10 +52,11 @@ export const SCREENS: readonly Screen[] = [
   },
   {
     id: "children",
-    title: "Your children",
-    intro: "Add each child who might be your dependent, and anyone else you support. We can only handle your own children who lived with you all year so far, and will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any child of yours who lived with you, even if someone else claims them or they support themselves.",
+    title: "Your dependents",
+    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children who lived with you all year, and parents, grandparents, brothers, sisters and grown children with little income whom you support. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves.",
+    formsNeed: true,
     onlyIf: "facts.has_dependents",
-    list: { name: "dependent", kind: "", one: "Child", add: "Add a child" },
+    list: { name: "dependent", kind: "", one: "Person", add: "Add a person" },
     facts: ["facts.has_unlisted_child", "facts.paid_over_half_of_home", "facts.married_or_recently_widowed", "facts.person.ssn_valid_for_work", "facts.had_late_number", "facts.lost_child_credits"],
   },
   { id: "forms", title: "Your forms", forms: true },
@@ -443,6 +444,11 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.ssn_valid_for_work",
   "facts.dependent.full_time_student",
   "facts.dependent.disabled",
+  "facts.dependent.gross_income",
+  "facts.dependent.over_half_of_support",
+  "facts.dependent.special_relative",
+  "facts.dependent.lived_with_you_most_of_year",
+  "facts.dependent.kept_up_their_home",
   "facts.dependent.cannot_care_for_self",
   "facts.dependent.citizen_or_national",
   "facts.w2s.employer_name",
@@ -611,7 +617,12 @@ const CODES: Pick<
     stepson: "Stepson",
     stepdaughter: "Stepdaughter",
     foster_child: "Foster child",
-    other: "Someone else, such as a grandchild, brother, sister or parent",
+    parent: "Parent, but not a stepparent or foster parent",
+    parent_in_law: "Mother-in-law or father-in-law",
+    grandparent: "Grandparent",
+    brother: "Brother or half brother",
+    sister: "Sister or half sister",
+    other: "Someone else, such as a grandchild, niece, nephew, stepparent, foster parent or friend",
   },
   "facts.refund.account_kind": { personal_checking: "My personal checking account", personal_savings: "My personal savings account", paper_check: "A check by mail" },
   "facts.w2s.localities.place": {
@@ -655,9 +666,19 @@ export function saidYes(description: Description, saved: Saved, name: AnswerFact
 
 const saysDependents = (description: Description, saved: Saved) => saidYes(description, saved, "facts.has_dependents");
 
-/** Someone can say yes at first, and then list nobody. */
+/** The relationships that the tests for a child can’t matter for. */
+export const NEVER_A_CHILD: ReadonlySet<unknown> = new Set(["parent", "parent_in_law", "grandparent"]);
+
+/** Whether the tests for a child apply, as in the engine’s `us.dependent.is_relative`: not from 19, unless they are a student under 24 or disabled. */
+function isChild({ relationship, birth_date, full_time_student, disabled }: Item, year: number): boolean {
+  if (NEVER_A_CHILD.has(relationship)) return false;
+  const turned = year - Number(String(birth_date ?? year).slice(0, 4));
+  return turned < 19 || disabled !== false || (turned < 24 && full_time_student === true);
+}
+
+/** Someone can say yes at first, and then list nobody, or only relatives. */
 const hasChildren = (description: Description, saved: Saved) =>
-  saysDependents(description, saved) && ((saved.household.dependents as Items | undefined)?.items ?? []).length > 0;
+  saysDependents(description, saved) && ((saved.household.dependents as Items | undefined)?.items ?? []).some((item) => isChild(item, saved.year));
 
 /**
  * Whether a question belongs on this screen for this person. Being claimed as a dependent is common only

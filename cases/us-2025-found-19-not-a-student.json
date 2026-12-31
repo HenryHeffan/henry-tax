@@ -5,7 +5,7 @@
   "evidence": "blind-worked",
   "source": "2025 Form 1040 instructions (Who Qualifies as Your Dependent, Steps 1 and 4; EIC Step 1)",
   "worked_by": "case-writer-children",
-  "note": "Their child turned 19 on the last day of the year and is neither a student nor disabled, so is not a qualifying child. They might still be a qualifying relative, which is not handled, so the return stops.",
+  "note": "Their child turned 19 on the last day of the year and is neither a student nor disabled, so is not a qualifying child. Their income is too high for a qualifying relative, so the return stops.",
   "household": {
     "returns": [
       {
@@ -81,6 +81,9 @@
           "birth_date": "2006-12-31",
           "lived_with_you_all_year": true,
           "special": false,
+          "gross_income": "9000.00",
+          "over_half_of_support": true,
+          "special_relative": false,
           "full_time_student": false,
           "disabled": false
         }
@@ -202,7 +205,7 @@
     {
       "fact": "us.found.unusual_dependent",
       "value": true,
-      "working": "Form 1040 instructions (2025), Dependents, Step 1: 19 at the end of 2025, not a full-time student and not disabled, so not a qualifying child. Step 4 (qualifying relative) is not handled. The return stops"
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 19 at the end of 2025, not a full-time student and not disabled, so not a qualifying child. Step 4: their gross income of 9,000 is not less than 5,200, so not a qualifying relative. The return stops"
     },
     {
       "fact": "us.found.child_credits_refused",

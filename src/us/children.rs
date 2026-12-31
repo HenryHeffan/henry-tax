@@ -1,20 +1,21 @@
 //! The child tax credit, the credit for other dependents and the part that can be refunded, in the
 //! order of Schedule 8812.
 //!
-//! Only someone's own child who lived with them all year is supported. `UnusualDependent` finds the
-//! rest, and the return stops.
+//! Someone's own child who lived with them all year is supported, and so are some relatives.
+//! `UnusualDependent` finds the rest, and the return stops.
 
 use std::num::NonZeroU32;
 
 use super::found::{
-    ChildCreditsRefused, ChildrenWithLowIncome, ListedDependents, SingleWithChildren,
-    UnusualDependent,
+    ChildCreditsRefused, ChildrenWithLowIncome, KeptUpAHome, ListedChildren, ListedDependents,
+    SingleWithChildren, UnusualDependent,
 };
 use super::numbers::{
     ChildCount, ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit,
     CreditForOtherDependents, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
     FirstBirthYearUnder17, FirstBirthYearUnder19, FirstBirthYearUnder24, LastBirthYear,
     RefundableChildTaxCredit, RefundableChildTaxCreditIncomeFloor, RefundableChildTaxCreditRate,
+    RelativeIncomeLimit,
 };
 use super::{
     AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, ChildCredits,
@@ -33,7 +34,8 @@ use crate::engine::{
     any_known, join, read_all, rule,
 };
 use crate::facts::dependent::{
-    BirthDate, Disabled, FullTimeStudent, LivedWithYouAllYear, Special, SsnValidForWork,
+    BirthDate, Disabled, FullTimeStudent, GrossIncome, KeptUpTheirHome, LivedWithYouAllYear,
+    LivedWithYouMostOfYear, OverHalfOfSupport, Special, SpecialRelative, SsnValidForWork,
 };
 use crate::facts::{self, FilingStatus, HasDependents, Relationship, W2s, person, w2s};
 
@@ -116,11 +118,151 @@ fn supported(
     age: In<dependent::RightAge>,
 ) -> Eval<bool> {
     all_known([
-        relationship.get().map(|kind| kind != Relationship::Other),
+        relationship.get().map(|kind| {
+            use Relationship::{Daughter, FosterChild, Son, Stepdaughter, Stepson};
+            matches!(kind, Son | Daughter | Stepson | Stepdaughter | FosterChild)
+        }),
         all_year.get(),
         special.get().map(|special| !special),
         age.get(),
     ])
+}
+
+// A brother or sister who is young, a student or disabled could be a qualifying child instead, so they
+// stop the return.
+#[rule(
+    fact = dependent::IsRelative,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 1 and 4",
+)]
+fn is_relative(
+    under_19: Param<FirstBirthYearUnder19>,
+    relationship: In<Relationship>,
+    born: In<BirthDate>,
+    age: In<dependent::RightAge>,
+) -> Eval<bool> {
+    use Relationship::{
+        Brother, Daughter, FosterChild, Grandparent, Other, Parent, ParentInLaw, Sister, Son,
+        Stepdaughter, Stepson,
+    };
+    match relationship.get()? {
+        Parent | ParentInLaw | Grandparent => Ok(true),
+        Other => Ok(false),
+        Son | Daughter | Stepson | Stepdaughter | FosterChild | Brother | Sister => {
+            let under_19 = under_19.get()?;
+            Ok(u32::from(born.get()?.year()) < under_19 && !age.get()?)
+        }
+    }
+}
+
+#[rule(
+    fact = dependent::SupportedRelative,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 4 and 5",
+)]
+fn supported_relative(
+    limit: Param<RelativeIncomeLimit>,
+    relative: In<dependent::IsRelative>,
+    income: In<GrossIncome>,
+    support: In<OverHalfOfSupport>,
+    special: In<SpecialRelative>,
+) -> Eval<bool> {
+    let limit = limit.get()?;
+    if !relative.get()? {
+        return Ok(false);
+    }
+    all_known([
+        income.get().map(|income| income < limit),
+        support.get(),
+        special.get().map(|special| !special),
+    ])
+}
+
+#[rule(
+    fact = dependent::Counts,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent",
+)]
+fn counts(
+    relative: In<dependent::IsRelative>,
+    child: In<dependent::Supported>,
+    supported_relative: In<dependent::SupportedRelative>,
+) -> Eval<bool> {
+    match relative.get() {
+        Ok(true) => supported_relative.get(),
+        Ok(false) => child.get(),
+        // Until that is known, ask what a child needs, so that a parent sees the questions together.
+        Err(unknown) => child.get().and(Err(unknown)),
+    }
+}
+
+// A child who is supported lived there all year.
+#[rule(
+    fact = dependent::AtHome,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Step 1; Head of Household, Test 2",
+)]
+fn at_home(relative: In<dependent::IsRelative>, lived: In<LivedWithYouMostOfYear>) -> Eval<bool> {
+    if !relative.get()? {
+        return Ok(true);
+    }
+    lived.get()
+}
+
+#[rule(
+    fact = dependent::ParentWithOwnHome,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Head of Household, Test 1",
+)]
+fn parent_with_own_home(
+    relationship: In<Relationship>,
+    at_home: In<dependent::AtHome>,
+    kept_up: In<KeptUpTheirHome>,
+) -> Eval<bool> {
+    Ok(relationship.get()? == Relationship::Parent && !at_home.get()? && kept_up.get()?)
+}
+
+#[rule(
+    fact = KeptUpAHome,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Head of Household, Tests 1 and 2",
+)]
+fn kept_up_a_home(
+    listed: In<ListedDependents>,
+    at_home: List<Dependent, dependent::AtHome>,
+    paid: In<facts::PaidOverHalfOfHome>,
+    parents: List<Dependent, dependent::ParentWithOwnHome>,
+) -> Eval<bool> {
+    if !listed.get()? {
+        return Ok(false);
+    }
+    any_known([
+        parents.any(dependent::ParentWithOwnHome, |yes| yes),
+        all_known([at_home.any(dependent::AtHome, |yes| yes), paid.get()]),
+    ])
+}
+
+// Relatives don't matter for the earned income credit.
+#[rule(
+    fact = ListedChildren,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 3",
+)]
+fn listed_children(
+    listed: In<ListedDependents>,
+    all: List<Dependent, dependent::IsRelative>,
+) -> Eval<bool> {
+    if !listed.get()? {
+        return Ok(false);
+    }
+    all.any(dependent::IsRelative, |relative| !relative)
 }
 
 #[rule(
@@ -129,25 +271,37 @@ fn supported(
     years = 2023..,
     cite = "Instructions for Form 1040, Who Qualifies as Your Dependent",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a child who was left off the list matters for two reasons"
+)]
 fn unusual_dependent(
+    limit: Param<EarnedIncomeCreditLimit>,
+    joint_limit: Param<EarnedIncomeCreditLimitJoint>,
     any: In<HasDependents>,
-    all: List<Dependent, dependent::Supported>,
+    all: List<Dependent, dependent::Counts>,
     listed: In<ListedDependents>,
-    low: In<ChildrenWithLowIncome>,
+    children: In<ListedChildren>,
+    status: In<FilingStatus>,
+    agi: In<Agi>,
     unlisted: In<facts::HasUnlistedChild>,
 ) -> Eval<bool> {
+    let (limit, joint_limit) = read_all!(limit, joint_limit)?;
     if !any.get()? {
         return Ok(false);
     }
     if listed.get() == Ok(false) {
         return unlisted.get();
     }
-    // Someone who isn't a dependent can still count for the earned income credit.
-    let left_out = all_known([low.get(), unlisted.get()]);
-    any_known([
-        all.any(dependent::Supported, |supported| !supported),
-        left_out,
-    ])
+    // A child who isn't a dependent can still count for the earned income credit, or make someone who
+    // only lists relatives a head of household.
+    let status = status.get();
+    let single = status.clone().map(|status| status == FilingStatus::Single);
+    let only_relatives = all_known([single, children.get().map(|any| !any)]);
+    let low = join(agi.get(), status)
+        .map(|(agi, status)| agi < highest_limit(limit, joint_limit, status));
+    let left_out = all_known([any_known([low, only_relatives]), unlisted.get()]);
+    any_known([all.any(dependent::Counts, |counts| !counts), left_out])
 }
 
 #[rule(
@@ -177,6 +331,19 @@ fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) ->
     Ok(all.count()? > 0)
 }
 
+/// The highest income anyone with this status can have and still get the earned income credit.
+fn highest_limit(
+    limit: impl Fn(ChildCount) -> Money,
+    joint_limit: impl Fn(ChildCount) -> Money,
+    status: FilingStatus,
+) -> Money {
+    if status == FilingStatus::MarriedJoint {
+        joint_limit(ChildCount::ThreeChildren)
+    } else {
+        limit(ChildCount::ThreeChildren)
+    }
+}
+
 // Only these people are asked what the earned income credit needs to know about a child. The limit is
 // the highest one, which is for three children.
 #[rule(
@@ -188,22 +355,15 @@ fn listed_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) ->
 fn children_with_low_income(
     limit: Param<EarnedIncomeCreditLimit>,
     joint_limit: Param<EarnedIncomeCreditLimitJoint>,
-    listed: In<ListedDependents>,
+    listed: In<ListedChildren>,
     status: In<FilingStatus>,
     agi: In<Agi>,
 ) -> Eval<bool> {
     let (limit, joint_limit) = read_all!(limit, joint_limit)?;
-    let highest = |status| {
-        let limit = if status == FilingStatus::MarriedJoint {
-            joint_limit
-        } else {
-            limit
-        };
-        limit(ChildCount::ThreeChildren)
-    };
     all_known([
         listed.get(),
-        join(agi.get(), status.get()).map(|(agi, status)| agi < highest(status)),
+        join(agi.get(), status.get())
+            .map(|(agi, status)| agi < highest_limit(limit, joint_limit, status)),
     ])
 }
 
@@ -214,15 +374,10 @@ fn children_with_low_income(
     years = 2023..,
     cite = "Instructions for Form 1040, Filing Status, Head of Household",
 )]
-fn single_with_children(
-    listed: In<ListedDependents>,
-    status: In<FilingStatus>,
-    paid: In<facts::PaidOverHalfOfHome>,
-) -> Eval<bool> {
+fn single_with_children(status: In<FilingStatus>, home: In<KeptUpAHome>) -> Eval<bool> {
     all_known([
-        listed.get(),
         status.get().map(|status| status == FilingStatus::Single),
-        paid.get(),
+        home.get(),
     ])
 }
 
@@ -689,6 +844,13 @@ pub const RULES: &[Rule] = &[
     REFUNDABLE_CHILD_TAX_CREDIT_FOR_INCOME,
     RIGHT_AGE,
     SUPPORTED,
+    IS_RELATIVE,
+    SUPPORTED_RELATIVE,
+    COUNTS,
+    AT_HOME,
+    PARENT_WITH_OWN_HOME,
+    KEPT_UP_A_HOME,
+    LISTED_CHILDREN,
     UNUSUAL_DEPENDENT,
     OVER_FOUR_DEPENDENTS,
     LISTED_DEPENDENTS,
