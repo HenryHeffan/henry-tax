@@ -463,6 +463,8 @@ facts! {
         children_with_low_income: bool,
         /// A single person with a child.
         single_with_children: bool,
+        /// Someone whose own number came too late for the credits for children.
+        late_number: bool,
         /// Credits for children that the IRS refused before.
         child_credits: bool,
         /// Someone whom another person can claim.

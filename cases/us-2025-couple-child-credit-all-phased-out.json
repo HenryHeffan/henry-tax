@@ -34,6 +34,7 @@
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
         "someone_died": false,
+        "had_late_number": false,
         "lost_child_credits": false
       }
     ],

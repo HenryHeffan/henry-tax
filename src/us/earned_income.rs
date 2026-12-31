@@ -5,6 +5,7 @@
 
 use std::num::NonZeroU32;
 
+use super::children::has_listed;
 use super::found::{EarnedIncomeCreditIncome, LowEarnedIncome};
 use super::numbers::{
     BornBeforeFor25, BornBeforeFor65, EarnedIncomeCreditFullIncome,
@@ -18,11 +19,11 @@ use super::{
     unhandled,
 };
 use crate::engine::{
-    Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule,
-    all_known, any_known, join, read_all, rule,
+    Dependent, Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding,
+    Rule, all_known, any_known, join, read_all, rule,
 };
 use crate::facts::person::{BirthDate, SsnValidForWork};
-use crate::facts::{FilingStatus, HasDependents, IsAnothersQualifyingChild, contact};
+use crate::facts::{FilingStatus, HasDependents, IsAnothersQualifyingChild, contact, dependent};
 
 // With a dependent, `ChildrenWithLowIncome` stops the return instead.
 //
@@ -40,14 +41,15 @@ fn low_earned_income(
     older: Param<BornBeforeFor65>,
     status: In<FilingStatus>,
     agi: In<Agi>,
-    dependents: In<HasDependents>,
+    any: In<HasDependents>,
+    dependents: List<Dependent, dependent::BirthDate>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (limit, year, older) = read_all!(limit, year, older)?;
     let limit = status.get().map(limit);
     all_known([
         join(agi.get(), limit).map(|(agi, limit)| agi < limit),
-        dependents.get().map(|any| !any),
+        has_listed(any, dependents).map(|any| !any),
         births.any(BirthDate, |born| {
             born_before_january_2(born, year) && u32::from(born.year()) >= older
         }),

@@ -126,7 +126,7 @@
     {"fact": "us.standard_deduction", "why": "It is for line 12e, which shows the larger deduction."}
   ],
   "by_hand": [
-    {"label": "Dependents", "what": "a separate page that lists every dependent after the fourth, with what this section asks: their name, Social Security number, relationship to you and credit. Write your name and Social Security number on it", "if_records_over": 4},
+    {"label": "Dependents", "what": "a separate page that lists every dependent after the fourth, with what this section asks: their name, Social Security number, relationship to you, whether they lived with you for more than half of 2025 and in the U.S., whether they were a full-time student or permanently and totally disabled, and which credit you claim. Write your name and Social Security number on it", "if_records_over": 4},
     {"label": "Sign Here", "what": "Signature and date, for each of you"}
   ]
 }

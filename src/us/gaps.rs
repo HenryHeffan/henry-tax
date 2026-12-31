@@ -117,6 +117,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::LateNumber,
+    years = 2023..,
+    applies_if = facts::HadLateNumber,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Nobody can claim a credit for a child if a parent on the return got their number after it was due. We can't leave the credits out yet.",
+}
+
+unsupported! {
     fact = unhandled::ChildCredits,
     years = 2023..,
     applies_if = found::ChildCreditsRefused,
@@ -408,6 +417,7 @@ pub const RULES: &[Rule] = &[
     DEPENDENTS,
     SINGLE_WITH_CHILDREN,
     CHILDREN_WITH_LOW_INCOME,
+    LATE_NUMBER,
     CHILD_CREDITS,
     CLAIMED_BY_SOMEONE,
     SOMEONE_DIED,

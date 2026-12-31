@@ -42,9 +42,20 @@ fn times(amount: Money, count: u32) -> Money {
         .fold(Money::ZERO, |sum, one| sum + one)
 }
 
+/// Whether anyone is listed. Someone can say yes at first, and then find that nobody counts.
+pub fn has_listed(any: In<HasDependents>, all: List<Dependent, BirthDate>) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    Ok(all.count()? > 0)
+}
+
 const THOUSAND: RoundTo = RoundTo::Dollars(NonZeroU32::MIN.saturating_add(999));
 
 // The questions about school and disability are only for children who need them.
+//
+// The form for 2025 also has a box for a disabled child of any age. We leave it blank for a child who
+// qualifies without it, because it changes no tax and every parent would have to be asked.
 #[rule(
     fact = dependent::StudentUnder24,
     scope = Dependent,
@@ -103,7 +114,7 @@ fn right_age(
     fact = dependent::Supported,
     scope = Dependent,
     years = 2023..,
-    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 1 and 2",
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 1 to 3",
 )]
 fn supported(
     relationship: In<Relationship>,
@@ -159,12 +170,13 @@ fn over_four_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>)
 fn children_with_low_income(
     limit: Param<EarnedIncomeCreditLimitWithChildren>,
     any: In<HasDependents>,
+    all: List<Dependent, BirthDate>,
     status: In<FilingStatus>,
     agi: In<Agi>,
 ) -> Eval<bool> {
     let limit = limit.get()?;
     all_known([
-        any.get(),
+        has_listed(any, all),
         join(agi.get(), status.get()).map(|(agi, status)| agi < limit(status)),
     ])
 }
@@ -176,9 +188,13 @@ fn children_with_low_income(
     years = 2023..,
     cite = "Instructions for Form 1040, Filing Status, Head of Household",
 )]
-fn single_with_children(any: In<HasDependents>, status: In<FilingStatus>) -> Eval<bool> {
+fn single_with_children(
+    any: In<HasDependents>,
+    all: List<Dependent, BirthDate>,
+    status: In<FilingStatus>,
+) -> Eval<bool> {
     all_known([
-        any.get(),
+        has_listed(any, all),
         status.get().map(|status| status == FilingStatus::Single),
     ])
 }
@@ -243,6 +259,7 @@ fn counts_for_child_tax_credit(
 fn children_for_tax_credit(
     any: In<HasDependents>,
     unusual: In<unhandled::Dependents>,
+    late: In<unhandled::LateNumber>,
     all: List<Dependent, dependent::CountsForChildTaxCredit>,
 ) -> Eval<u32> {
     if !any.get()? {
@@ -251,7 +268,7 @@ fn children_for_tax_credit(
     let count = all
         .only(dependent::CountsForChildTaxCredit, |yes| yes)
         .count();
-    let (_, count) = join(unusual.get(), count)?;
+    let (_, count) = join(join(unusual.get(), late.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -264,6 +281,7 @@ fn children_for_tax_credit(
 fn other_dependents(
     any: In<HasDependents>,
     unusual: In<unhandled::Dependents>,
+    late: In<unhandled::LateNumber>,
     all: List<Dependent, dependent::CountsForChildTaxCredit>,
 ) -> Eval<u32> {
     if !any.get()? {
@@ -272,7 +290,7 @@ fn other_dependents(
     let count = all
         .only(dependent::CountsForChildTaxCredit, |yes| !yes)
         .count();
-    let (_, count) = join(unusual.get(), count)?;
+    let (_, count) = join(join(unusual.get(), late.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 

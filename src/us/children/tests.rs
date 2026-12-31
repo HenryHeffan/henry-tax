@@ -28,6 +28,7 @@ fn parents(year: u16, wages: i64) -> Scenario {
     let couple = married(filer(year))
         .set::<HasDependents>(true)
         .set::<dependents::Complete>(true)
+        .set::<facts::HadLateNumber>(false)
         .set::<facts::LostChildCredits>(false);
     with_w2(couple, "w1", Money::dollars(wages), Money::ZERO)
 }
@@ -121,6 +122,7 @@ fn what_stops_a_family() {
             &usual().set::<facts::LostChildCredits>(true),
             "child_credits",
         );
+        stops(&usual().set::<facts::HadLateNumber>(true), "late_number");
         let unanswered = with_child(
             with_w2(
                 married(filer(year))
@@ -140,7 +142,10 @@ fn what_stops_a_family() {
         }
         assert_eq!(
             unanswered.blocked::<Refund>(),
-            ["facts.lost_child_credits of return/r1"]
+            [
+                "facts.had_late_number of return/r1",
+                "facts.lost_child_credits of return/r1"
+            ]
         );
     }
 }
@@ -150,6 +155,7 @@ fn a_single_parent_stops() {
     let single = with_w2(filer(2025), "w1", Money::dollars(90_000), Money::ZERO)
         .set::<HasDependents>(true)
         .set::<dependents::Complete>(true)
+        .set::<facts::HadLateNumber>(false)
         .set::<facts::LostChildCredits>(false);
     stops(
         &with_child(single, "d1", born(2020, 1, 1)),
@@ -263,6 +269,28 @@ fn nobody_without_children_is_asked_about_them() {
             Money::ZERO,
         );
         assert_eq!(couple.eval::<ChildCredits>(), Ok(Money::ZERO));
+        assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn nobody_listed_is_like_having_no_dependents() {
+    for year in YEARS {
+        let nobody = parents(year, 30_000);
+        assert_eq!(nobody.eval::<ChildrenWithLowIncome>(), Ok(false));
+        assert_eq!(nobody.eval::<ChildCredits>(), Ok(Money::ZERO));
+        let single = filer(year)
+            .set::<HasDependents>(true)
+            .set::<dependents::Complete>(true);
+        assert_eq!(single.eval::<SingleWithChildren>(), Ok(false));
+    }
+}
+
+#[test]
+fn people_without_dependents_get_no_questions_about_them() {
+    for year in YEARS {
+        let couple = married(filer(year)).set::<HasDependents>(false);
+        let couple = with_w2(couple, "w1", Money::dollars(150_000), Money::ZERO);
         assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
     }
 }

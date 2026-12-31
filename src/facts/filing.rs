@@ -42,7 +42,7 @@ facts! {
         #[ask("Did you get tips or overtime pay, or pay interest on a loan for a new car?")]
         has_tips_overtime_or_car_loan: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Examples are credits for education, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, and the earned income credit, because we work those out. Examples are credits for education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.
@@ -50,6 +50,10 @@ facts! {
         // (Form 1040 instructions, line 27, Step 3 and Step 4, question 5).
         #[ask("Are you permanently and totally disabled, and did you live with a close relative in the US for more than half of the year?", "It counts if you were disabled at any time in the year. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
         is_anothers_qualifying_child: bool,
+        /// Whether anyone on the return got their own number too late for the credits for children. Only
+        /// matters if they have dependents.
+        #[ask("On the day this return was due, were you still without a Social Security number or an ITIN?", "Say yes if either of you was, if you file jointly. Count any extension you got, and say no if you had applied for an ITIN by then or if the day hasn’t come yet.")]
+        had_late_number: bool,
         /// Whether the IRS refused a credit for a child before. Only matters if they could get one.
         #[ask("Has the IRS ever reduced or refused a credit you claimed for a child or other dependent?", "It counts if it happened to you or, if you file jointly, your spouse, for the child tax credit or the credit for other dependents. Say yes if the IRS barred you from claiming them for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_child_credits: bool,

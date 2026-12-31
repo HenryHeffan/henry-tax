@@ -93,7 +93,7 @@
     "surviving_spouse": 10620
   },
   "earned_income_credit_limit_with_children": {
-    "source": "Instructions for Form 1040 (2025), line 27, Step 1, question 1",
+    "source": "Instructions for Form 1040 (2025), line 27a, Step 1, question 1",
     "note": "The limit for three children or more, which is the highest.",
     "single": 61555,
     "married_joint": 68675,
@@ -103,14 +103,17 @@
   },
   "first_birth_year_under_17": {
     "source": "Instructions for Form 1040 (2025), Who Qualifies as Your Dependent, Step 3, question 3",
+    "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2009
   },
   "first_birth_year_under_19": {
     "source": "Instructions for Form 1040 (2025), Who Qualifies as Your Dependent, Step 1",
+    "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2007
   },
   "first_birth_year_under_24": {
     "source": "Instructions for Form 1040 (2025), Who Qualifies as Your Dependent, Step 1",
+    "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2002
   },
   "last_birth_year": {

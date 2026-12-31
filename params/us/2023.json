@@ -103,14 +103,17 @@
   },
   "first_birth_year_under_17": {
     "source": "Instructions for Form 1040 (2023), Who Qualifies as Your Dependent, Step 3, question 3",
+    "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2007
   },
   "first_birth_year_under_19": {
     "source": "Instructions for Form 1040 (2023), Who Qualifies as Your Dependent, Step 1",
+    "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2005
   },
   "first_birth_year_under_24": {
     "source": "Instructions for Form 1040 (2023), Who Qualifies as Your Dependent, Step 1",
+    "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2000
   },
   "last_birth_year": {
