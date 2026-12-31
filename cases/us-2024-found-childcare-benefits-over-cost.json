@@ -242,16 +242,6 @@
       "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
     },
     {
-      "fact": "us.found.children_with_low_income",
-      "value": false,
-      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 64,200 is not less than 59,899, the limit with 3 or more children for anyone not married filing jointly"
-    },
-    {
-      "fact": "us.found.low_earned_income",
-      "value": false,
-      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 64,200 is not less than 18,591 with no children"
-    },
-    {
       "fact": "us.found.single_with_children",
       "value": false,
       "working": "Filing as head of household, not single"
