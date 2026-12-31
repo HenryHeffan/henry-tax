@@ -1,0 +1,477 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-earned-income-credit-without-valid-ssn",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1040, its instructions (Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2025 Form IT-201 and its instructions (lines 28 to 80); 2025 Form IT-215 and its instructions; 2025 New York State and City tax tables, worked from the rate schedules in Form IT-201-I",
+  "worked_by": "case-writer-eic",
+  "note": "Income and age would allow an earned income credit, but the Social Security number is not valid for work. So there is no federal, state or city credit, and the box on line 27c is checked.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "has_foreign_accounts": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "had_digital_assets": false,
+        "has_tips_overtime_or_car_loan": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "contact.main_home_in_us": true,
+        "is_anothers_qualifying_child": false,
+        "lost_earned_income_credit": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1986-04-17",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "11960.45",
+          "federal_withheld": "60.00",
+          "social_security_wages": "11960.45",
+          "social_security_withheld": "741.55",
+          "medicare_wages": "11960.45",
+          "medicare_withheld": "173.43",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "11960.45",
+                "withheld": "180.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "11960.45",
+                "withheld": "118.00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "44.80",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "11960",
+      "working": "Form 1040 line 1a, W-2 box 1: 11,960.45, rounded to 11,960"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "45",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 44.80, rounded to 45"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "12005",
+      "working": "Form 1040 line 9: 11,960 + 45"
+    },
+    {
+      "fact": "us.agi",
+      "value": "12005",
+      "working": "Form 1040 line 11a: 12,005 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "0",
+      "working": "Form 1040 line 15: 12,005 - 15,750 is less than zero, so 0"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "0",
+      "working": "Form 1040 line 16: taxable income is 0, so there is no tax"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0 - 0 credits + 0 other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "60",
+      "working": "Form 1040 line 25a, W-2 box 2: 60.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099-INT box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.investment_income_for_credit",
+      "value": "45",
+      "working": "2025 Form 1040 instructions, EIC Step 2: 0 (line 2a) + 45 (line 2b) + 0 (line 3b) + 0 (line 7a). Not more than 11,950"
+    },
+    {
+      "fact": "us.found.earned_income_credit_income",
+      "value": true,
+      "working": "2025 Form 1040 instructions, EIC Step 1 question 1 and Step 5 question 3: AGI of 12,005 and earned income of 11,960 (line 1z) are both less than 19,104; Step 2 question 2: investment income of 45 is not more than 11,950; Step 4 question 2: born 1986-04-17, at least 25 and under 65"
+    },
+    {
+      "fact": "us.earned_income_credit_for_wages",
+      "value": "545",
+      "working": "2025 Worksheet A (line 27a) line 1: 11,960; line 2: EIC Table row 11,950 to 12,000, single, no children: 545"
+    },
+    {
+      "fact": "us.possible_earned_income_credit",
+      "value": "542",
+      "working": "EIC Steps 1 and 5: AGI of 12,005 and earned income of 11,960 (line 1z) are both less than 19,104; Step 4: born 1986-04-17, at least 25 and under 65. 2025 Worksheet A (line 27a) line 1: 11,960; line 2: EIC Table row 11,950 to 12,000, single, no children: 545; line 3: AGI of 12,005; line 5: not less than 10,620, so EIC Table row 12,000 to 12,050, same column: 542; line 6: the smaller, 542"
+    },
+    {
+      "fact": "us.barred_from_earned_income_credit",
+      "value": true,
+      "working": "2025 Form 1040 instructions, EIC Step 1 question 2: the Social Security number is not valid for work, so the credit is ruled out"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "0",
+      "working": "EIC Step 1, question 2: the Social Security number does not allow work, so \"You can't take the credit. Check the box on line 27c.\" Line 27a is 0"
+    },
+    {
+      "fact": "us.forgoes_earned_income_credit",
+      "value": true,
+      "working": "Form 1040 line 27c: checked, because EIC Step 1, question 2 says to when the Social Security number is not valid, and the amounts would allow 542"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27a) + 0 (line 28) + 0 (line 29) + 0 (line 30) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "60",
+      "working": "Form 1040 line 33: 60 (line 25d) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "60",
+      "working": "Form 1040 line 34: 60 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 0 is not more than payments of 60, so 0"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28, Form 1099-INT box 3: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "12005",
+      "working": "IT-201 line 33: 12,005 + 0 additions - 0"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "4005",
+      "working": "IT-201 lines 35 to 38: 12,005 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "161",
+      "working": "IT-201 line 39: 2025 New York State Tax Table. Table row 4,000 to 4,050, single column: 161 (rate schedule in Form IT-201-I, 4% at the middle of the row: 4,025 x 0.04)"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 12,005 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "45",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 12,005 is over 7,000 but not over 20,000"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "116",
+      "working": "IT-201 lines 44 and 46: 161 - 45"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "230",
+      "working": "IT-201 line 61: 116 state + 114 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "180",
+      "working": "IT-201 line 72, W-2 box 17: 180.00"
+    },
+    {
+      "fact": "ny.earned_income_credit_before_household_credit",
+      "value": "0",
+      "working": "Form IT-215 line 1: the federal credit was not claimed, so \"stop; you do not qualify for these credits.\" The instructions also require a valid Social Security number. Line 12 is not filled in, 0"
+    },
+    {
+      "fact": "ny.earned_income_credit",
+      "value": "0",
+      "working": "Form IT-215 line 1: the federal credit was not claimed, so \"stop; you do not qualify for these credits.\" The instructions also require a valid Social Security number. IT-201 line 65: 0"
+    },
+    {
+      "fact": "ny.city.earned_income_credit",
+      "value": "0",
+      "working": "Form IT-215 line 1: the federal credit was not claimed, so \"stop; you do not qualify for these credits.\" The instructions also require a valid Social Security number. IT-201 line 70: 0"
+    },
+    {
+      "fact": "ny.needs.it215",
+      "value": false,
+      "working": "IT-201 instructions, lines 65 and 70: there is no credit to claim, so Form IT-215 is not submitted"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "368",
+      "working": "IT-201 line 76: 0 (line 65) + 63 (line 69) + 7 (line 69a) + 0 (line 70) + 180 (line 72) + 118 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "138",
+      "working": "IT-201 lines 77 and 78: 368 - 230"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 230 is not more than payments of 368, so 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "124",
+      "working": "IT-201 line 47a: 2025 New York City Tax Table. Table row 4,000 to 4,050, single column: 124 (3.078% at the middle of the row: 4,025 x 0.03078)"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "10",
+      "working": "IT-201 line 48, New York City household credit table 4 (single): federal AGI of 12,005 is over 10,000 but not over 12,500"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "114",
+      "working": "IT-201 lines 49 and 54: 124 - 10"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 12,005 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "7",
+      "working": "IT-201 line 69a, single, city taxable income not over 12,000: 0.171% x 4,005 = 6.849, rounded to 7"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "118",
+      "working": "IT-201 line 73, W-2 box 19: 118.00"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "No W-2 box 12 code needs another form or line"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Total of W-2 box 4 is not over the yearly maximum in the Schedule 3 line 11 instructions"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, and none from a church that doesn't withhold Social Security and Medicare tax"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    }
+  ]
+}

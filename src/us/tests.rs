@@ -710,8 +710,6 @@ fn limits() {
             assert_eq!(couple.eval::<found::LowEarnedIncome>(), Ok(possible));
         }
     }
-    let no_wages = filer(2025).set::<Agi>(Money::dollars(50));
-    assert_eq!(no_wages.eval::<found::LowEarnedIncome>(), Ok(false));
 }
 
 fn with_code(scenario: Scenario, row: &str, code: W2Code, amount: Money) -> Scenario {

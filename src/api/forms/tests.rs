@@ -24,8 +24,8 @@ const BLANKS: &[(&str, &[u8], &str)] = blanks! {
     "us/2025/f1040s2" "us/2025/f1040s3" "us/2025/f1040sa" "us/2025/f1040sb"
     "us/2025/f8995" "us/2025/f8995a" "us/2025/f8959" "us/2025/f8960"
     "ma/2023/form1" "ma/2023/schhc" "ma/2023/schb" "ma/2023/schd" "ma/2023/schx" "ma/2023/schy" "ma/2024/form1" "ma/2024/schhc" "ma/2024/schb" "ma/2024/schd" "ma/2024/schx" "ma/2024/schy" "ma/2025/form1" "ma/2025/schhc" "ma/2025/schb" "ma/2025/schd" "ma/2025/schx" "ma/2025/schy" "ma/2025/sch62wh"
-    "ny/2023/it201" "ny/2023/it196" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it2" "ny/2024/it1099r"
-    "ny/2025/it201" "ny/2025/it196" "ny/2025/it2" "ny/2025/it1099r"
+    "ny/2023/it201" "ny/2023/it196" "ny/2023/it215" "ny/2023/it2" "ny/2023/it1099r" "ny/2024/it201" "ny/2024/it196" "ny/2024/it215" "ny/2024/it2" "ny/2024/it1099r"
+    "ny/2025/it201" "ny/2025/it196" "ny/2025/it215" "ny/2025/it2" "ny/2025/it1099r"
 };
 
 /// Forms that we can only name, for each year.
@@ -853,6 +853,7 @@ macro_rules! check_cases {
 fn a_return_has_the_forms_it_needs_in_2023() {
     check_cases! {
         "2023-city-two-jobs": "f1040 it201 it2"
+        "2023-city-earned-income-credit": "f1040 it201 it215 it2"
         "2023-city-household-credit": "f1040 it201 it2"
         "2023-city-rollover-and-early-pension": "f1040 it201 it2"
         "2023-city-savings-penalties": "f1040 f1040s1 f1040sb it201 it2"
@@ -880,6 +881,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-investment-tax-savings-penalty": "f1040 f1040s1 f1040s2 f1040sb f8959 f8960 it201 it2"
         "2024-retired-four-withheld-1099rs": "f1040 it201 it1099r"
         "2024-student-loan-phased-out": "f1040 it201 it2"
+        "2024-upstate-couple-earned-income-credit": "f1040 f1040s1 it201 it215 it2"
         "2024-upstate-treasury-fund-dividends": "f1040 it201 it2"
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
     }
@@ -894,6 +896,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-city-three-w2s": "f1040 it201 it2"
         "2025-couple-early-ira": "f1040 f1040s2 it201 it2"
         "2025-dividends-minimum-tax": "f1040 f1040s2 f1040s3 f1040sb f6251 f8995a f8960 it201 it2"
+        "2025-earned-income-credit-without-valid-ssn": "f1040 it201 it2"
         "2025-ira-rollover-to-plan": "f1040 it201 it2"
         "2025-older-couple-itemizes": "f1040 f1040s1a f1040sa f1040sb f8995 it201 it196 it1099r"
         "2025-retired-couple-dividends": "f1040 f1040s1a f1040s3 f1040sb f8995 it201"
@@ -919,6 +922,60 @@ fn schedule_b_lists_each_payer() {
         ("1.c1_3[1]", "X 2"),                      // 8, No
     ];
     check(case, "us/2025/f1040sb", &expected);
+}
+
+/// The PDF's names for the boxes on lines 2 to 4 of Form IT-215 are one line off, so these are the
+/// boxes that the printed lines have. The state adds nothing here, and the city does.
+#[test]
+fn the_forms_that_claim_earned_income_credits() {
+    let shows = |case: &str, path: &str, expected: &[(&str, &str)]| {
+        let form = path.rsplit('/').next().unwrap();
+        let made = pdf(&saved(case), form, "return/r1", false, blank(path)).unwrap();
+        let filled = fields(&made).unwrap();
+        for (name, value) in expected {
+            let put = match value.strip_prefix("X ") {
+                Some(mark) => Put::Check(mark.into()),
+                None => Put::Text((*value).into()),
+            };
+            assert_eq!(filled[*name].value, Some(put), "{path} {name}");
+        }
+    };
+    let city = include_str!("../../../cases/us-ny-2023-city-earned-income-credit.json");
+    let expected = [
+        ("Line 1", "X Yes"),
+        ("Line 1a", "X No"), // 2
+        ("Line 2", "X No"),  // 3
+        ("Line 3", "X No"),  // 4
+        ("Line 5", "X No"),
+        ("6 dollars15", "15612"),
+        ("9 dollars15", "16125"),
+        ("10 dollars15", "116"),
+        ("12 dollars15", "35"),
+        ("15 dollars15", "45"),
+        ("16 dollars15", "0"),
+        ("27 dollars15", "27"),
+    ];
+    shows(city, "ny/2023/it215", &expected);
+    let boston = include_str!("../../../cases/us-ma-2025-earned-income-credit.json");
+    let expected = [
+        (
+            "line 43b. Amount of earned income credit from U.S. return",
+            "201",
+        ),
+        (
+            "line 43c. percentage of federal earned income credit allowed. see instructions",
+            ".40",
+        ),
+        (
+            "line 43. line 43b multiplied by percentage in line 43c",
+            "80",
+        ),
+        (
+            "line 48. Total Refundable Credits. Add lines 43 through 47",
+            "80",
+        ),
+    ];
+    shows(boston, "ma/2025/form1", &expected);
 }
 
 /// What is drawn on the extra page for line 28 of Form IT-201 and line 6a of Schedule B. The amounts

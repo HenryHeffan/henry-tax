@@ -30,7 +30,7 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
+        #[ask("Did you have any other income?", "Examples are selling stock, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed, money taken from a health savings account, a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or an investment loss carried over from an earlier year.")]
         has_other_income: bool,
         /// Whether there was anything to report about digital assets.
         #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
@@ -44,6 +44,15 @@ facts! {
         /// Whether there are credits to claim.
         #[ask("Do you want to claim any tax credit?", "Examples are credits for education, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, dependent care, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
+        /// Whether a relative could count the filer as their child for the earned income credit. Only
+        /// matters if the filer files alone and could get that credit.
+        // Only a disabled person can be someone's qualifying child from the age of 25, when this matters
+        // (Form 1040 instructions, line 27, Step 3 and Step 4, question 5).
+        #[ask("Are you permanently and totally disabled, and did you live with a close relative in the US for more than half of the year?", "It counts if you were disabled at any time in the year. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
+        is_anothers_qualifying_child: bool,
+        /// Whether the IRS refused the earned income credit before. Only matters if they could get it.
+        #[ask("Has the IRS ever reduced or refused your earned income credit?", "It counts if it happened to you or, if you file jointly, your spouse. Say yes if the IRS barred you from claiming it for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, if the only problem was that a child didn’t count, or if you have since filed Form 8862, got the credit and not been refused again.")]
+        lost_earned_income_credit: bool,
         /// Whether some dividends don’t qualify for a lower tax, because the shares weren’t held for
         /// long enough. Only matters for amounts in box 1b or 5 of a 1099-DIV.
         // Boxes 1b and 5 can include these. The limits are 61 days (91 for some preferred stock)

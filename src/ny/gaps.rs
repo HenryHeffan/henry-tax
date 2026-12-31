@@ -3,7 +3,6 @@
 use super::{OtherChanges, RefundableCredits, UseTax, found, unhandled};
 use crate::engine::{Money, Rule, unsupported};
 use crate::facts;
-use crate::us;
 
 unsupported! {
     fact = OtherChanges,
@@ -122,15 +121,6 @@ unsupported! {
     reason = "We can't yet count state tax withheld from interest or dividends, or local tax withheld from retirement payments.",
 }
 
-unsupported! {
-    fact = unhandled::EarnedIncomeCredit,
-    years = 2023..,
-    applies_if = us::found::LowEarnedIncome,
-    otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't work out the state and city earned income credits yet.",
-}
-
 pub const RULES: &[Rule] = &[
     OTHER_CHANGES,
     USE_TAX,
@@ -145,5 +135,4 @@ pub const RULES: &[Rule] = &[
     BOND_FUND_DIVIDENDS,
     UNCLEAR_PENSION,
     WITHHELD_ON1099S,
-    EARNED_INCOME_CREDIT,
 ];

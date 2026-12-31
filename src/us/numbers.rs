@@ -29,6 +29,16 @@ params! {
         born_before_for_25: u32,
         /// AGI must be under this to get the earned income credit without a child.
         earned_income_credit_limit: Money by FilingStatus,
+        /// How fast that credit rises and falls with income.
+        earned_income_credit_rate: Rate,
+        /// It stops rising when wages reach this.
+        earned_income_credit_full_income: Money,
+        /// The most it can be, before rounding.
+        earned_income_credit_most: Money,
+        /// It starts falling when income is over this.
+        earned_income_credit_phase_out_start: Money by FilingStatus,
+        /// With more investment income than this, there is no such credit.
+        earned_income_credit_investment_limit: Money,
         /// The most Social Security tax that anyone owes on wages.
         social_security_tax_limit: Money,
         /// The most that someone under 50 can put into most retirement plans at work.

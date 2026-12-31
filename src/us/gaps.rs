@@ -353,10 +353,10 @@ unsupported! {
 unsupported! {
     fact = unhandled::EarnedIncomeCredit,
     years = 2023..,
-    applies_if = found::LowEarnedIncome,
+    applies_if = facts::LostEarnedIncomeCredit,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can't work out the earned income credit yet.",
+    reason = "Once the IRS has refused the earned income credit, it may need Form 8862 before you can get it again, or you may have to wait. We can't handle that yet.",
 }
 
 unsupported! {

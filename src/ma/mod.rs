@@ -117,6 +117,10 @@ facts! {
         estimated_payments: Money,
         /// What was paid for more time to file.
         extension_payment: Money,
+        /// The earned income credit.
+        earned_income_credit: Money,
+        /// Credits that are paid out even when there is no tax.
+        total_refundable_credits: Money,
         /// Total payments.
         total_payments: Money,
         /// The amount overpaid, all of which is refunded.
@@ -278,8 +282,6 @@ facts! {
         other_credits: bool,
         /// Sales and use tax.
         use_tax: bool,
-        /// The earned income credit.
-        earned_income_credit: bool,
     }
 }
 

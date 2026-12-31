@@ -80,5 +80,10 @@
     "source": "Form 1 Instructions (2024), line 49, Excess Paid Family and Medical Leave",
     "note": "The most that one person pays in the year.",
     "value": "775.56"
+  },
+  "earned_income_credit_rate": {
+    "source": "Form 1 Instructions (2024), line 43",
+    "note": "The part of the federal credit that Massachusetts adds.",
+    "value": "0.4"
   }
 }

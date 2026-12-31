@@ -44,5 +44,7 @@ params! {
         limited_credit_rate: Rate,
         /// The most that one person pays for family and medical leave.
         family_leave_limit: Money,
+        /// The part of the federal earned income credit that the state adds.
+        earned_income_credit_rate: Rate,
     }
 }

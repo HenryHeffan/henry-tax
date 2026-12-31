@@ -727,8 +727,8 @@
       "working": "Form 1 line 34: no use tax is due"
     },
     {
-      "fact": "ma.unhandled.earned_income_credit",
-      "value": false,
+      "fact": "ma.earned_income_credit",
+      "value": "0",
       "working": "Form 1 line 43: the federal earned income credit doesn't apply"
     }
   ]

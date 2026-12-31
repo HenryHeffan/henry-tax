@@ -3,6 +3,7 @@ import { testReturns } from "./journey";
 
 testReturns([
   "us-ny-2025-city-two-jobs",
+  "us-ny-2025-earned-income-credit-without-valid-ssn",
   "us-ny-2025-city-agi-157650",
   "us-ny-2025-couple-one-without-work-ssn",
   "us-ny-2025-retired-couple-dividends",

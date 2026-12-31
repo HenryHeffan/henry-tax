@@ -5,7 +5,7 @@ import type { AnswerFact, Description, Evaluated, FactDescription, Return } from
 import { Borough, BY_BOROUGH, COUNTY, isElsewhere } from "./Borough";
 import { COMPARED, Comparison } from "./Comparison";
 import { placeOf, Question } from "./Question";
-import { belongs, GROUPS, type Group, inParts, wording } from "./screens";
+import { belongs, GROUPS, type Group, inParts, type Screen, wording } from "./screens";
 import { HOME, isState, type StateCode } from "./states";
 import { stateOfZip } from "./zip";
 import { answer, answerTo, isSpouse, nameOfPerson, peopleOn, type Saved, type Value, withSpouse } from "./saved";
@@ -19,6 +19,7 @@ type Props = {
   /** The returns that a choice can change. */
   returns: readonly Return[];
   tick?: true | undefined;
+  onlyAbove?: Screen["onlyAbove"] | undefined;
   /** For what only goes on the forms: the places of the questions that someone's forms show. */
   details?: ReadonlySet<string> | undefined;
   /** The places of questions that no result needs, but that a form waits for. */
@@ -70,7 +71,7 @@ function Ticked({ words }: { words: string }) {
   );
 }
 
-export function Questions({ description, saved, evaluated, facts, returns, tick, details, also, onChange }: Props) {
+export function Questions({ description, saved, evaluated, facts, returns, tick, onlyAbove, details, also, onChange }: Props) {
   // Half of an amount, such as "1,", isn't an answer yet. The question must not vanish meanwhile.
   const [editing, setEditing] = useState<string>();
   // A ZIP code isn't an answer while someone retypes it, so the state that the last one gave is kept here.
@@ -81,7 +82,7 @@ export function Questions({ description, saved, evaluated, facts, returns, tick,
     facts
       .flatMap((name) => description.facts.find((fact) => fact.fact === name && fact.of === kind) ?? [])
       .filter((fact) => (details ? details.has(placeOf(fact.fact, of)) : fact.fact === HOME || answerTo(description, saved, fact, of) !== undefined || needed.has(placeOf(fact.fact, of)) || also?.has(placeOf(fact.fact, of))))
-      .filter(({ fact }) => belongs(description, saved, { fact, of }, tick === true))
+      .filter(({ fact }) => belongs(description, saved, { fact, of }, { tick, onlyAbove }))
       .map((fact) => ({ fact, of }));
   const people = peopleOn(saved);
   // In the order of the screen, with each person's questions together.

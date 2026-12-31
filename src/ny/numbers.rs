@@ -83,5 +83,9 @@ params! {
         gifts_only_lower_start: Money,
         /// How much that is.
         gifts_only_lower_rate: Rate,
+        /// The part of the federal earned income credit that the state adds.
+        earned_income_credit_rate: Rate,
+        /// What the city adds for each $100 of the federal credit, by New York AGI.
+        city_earned_income_credit: Schedule,
     }
 }

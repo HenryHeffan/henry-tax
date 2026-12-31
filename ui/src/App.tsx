@@ -147,17 +147,19 @@ export function App() {
       return states === undefined || states.some(residentOf);
     }),
   };
+  const isAbove = (name: string) => evaluated?.reply.results.some(({ fact, value }) => fact === name && Number(value) > 0) === true;
   const refund = evaluated !== undefined && returns.some((about) => finalOf(evaluated.reply, about).state === "refund");
   const screens = [
     ...all.filter(
-      ({ list, state, onlyIf, onlyRefund }) =>
-        (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyRefund || refund),
+      ({ list, state, onlyIf, onlyAbove, onlyRefund }) =>
+        (!list || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund),
     ),
     REVIEW,
     PDFS,
   ];
   const at = Math.max(0, screens.findIndex(({ id }) => id === screen));
   const now = screens[at] ?? REVIEW;
+  const asked = new Set<string>(now.details && screens.flatMap(({ onlyAbove, facts }) => (onlyAbove && facts) || []));
   const go = (to: string, place?: string) => {
     moved.current = true;
     setGoal(place);
@@ -255,9 +257,10 @@ export function App() {
               description={description}
               saved={saved}
               evaluated={evaluated.reply}
-              facts={now.facts}
+              facts={now.facts.filter((fact) => !asked.has(fact))}
               returns={returns}
               tick={now.tick}
+              onlyAbove={now.onlyAbove}
               also={now.formsNeed && forms.found && missingOn(forms.found, agencies)}
               details={now.details && forms.found && detailsOn(forms.found, agencies)}
               onChange={change}
@@ -382,7 +385,7 @@ function Review({ description, residency, returns, saved, evaluated, link }: Rev
 function screenOf(description: Description, saved: Saved, screens: readonly Screen[], { fact, of }: About): string {
   const list = of === "household" ? description.lists.find((list) => list.complete === fact)?.list : of.split("/")[0];
   const outermost = list?.split(".")[0];
-  const found = screens.find((screen) => (screen.facts?.some((name) => name === fact) && belongs(description, saved, { fact, of }, screen.tick === true)) || screen.list?.name === outermost);
+  const found = screens.find((screen) => (screen.facts?.some((name) => name === fact) && belongs(description, saved, { fact, of }, screen)) || screen.list?.name === outermost);
   // A kind of form that nobody has said they got.
   return found?.id ?? "forms";
 }

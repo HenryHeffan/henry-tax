@@ -2,13 +2,13 @@
 
 use super::numbers::SocialSecurityTaxLimit;
 use super::unhandled::{
-    EarnedIncomeCredit, ExcessSocialSecurity, PaymentsUnderAnotherName, SpecialDividends,
-    SpecialInterest,
+    ExcessSocialSecurity, PaymentsUnderAnotherName, SpecialDividends, SpecialInterest,
 };
 use super::{
-    AdditionalMedicareWithheld, AmountOwed, EstimatedPayments, ExcessSocialSecurityCredit,
-    ExtensionPayment, OtherPayments, Refund, RefundableCredits, TotalPayments, TotalTax,
-    TotalWithheld, WithheldFromWages, WithheldOn1099s, found, person,
+    AdditionalMedicareWithheld, AmountOwed, EarnedIncomeCredit, EstimatedPayments,
+    ExcessSocialSecurityCredit, ExtensionPayment, OtherPayments, OtherPaymentsAndCredits, Refund,
+    RefundableCredits, TotalPayments, TotalTax, TotalWithheld, WithheldFromWages, WithheldOn1099s,
+    found, person,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -157,21 +157,33 @@ fn other_payments(
 }
 
 #[rule(
+    fact = OtherPaymentsAndCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1040, lines 27 to 32",
+)]
+fn other_payments_and_credits(
+    earned_income: In<EarnedIncomeCredit>,
+    credits: In<RefundableCredits>,
+    others: In<OtherPayments>,
+) -> Eval<Money> {
+    let (earned_income, credits, others) = read_all!(earned_income, credits, others)?;
+    Ok(earned_income + credits + others)
+}
+
+#[rule(
     fact = TotalPayments,
     scope = Return,
     years = 2023..,
-    cite = "Form 1040, lines 25d to 33",
+    cite = "Form 1040, line 33",
 )]
 fn total_payments(
     withheld: In<TotalWithheld>,
     estimated: In<EstimatedPayments>,
-    others: In<OtherPayments>,
-    credits: In<RefundableCredits>,
-    earned_income: In<EarnedIncomeCredit>,
+    others: In<OtherPaymentsAndCredits>,
 ) -> Eval<Money> {
-    let (withheld, estimated, others, credits, _) =
-        read_all!(withheld, estimated, others, credits, earned_income)?;
-    Ok(withheld + estimated + others + credits)
+    let (withheld, estimated, others) = read_all!(withheld, estimated, others)?;
+    Ok(withheld + estimated + others)
 }
 
 #[rule(fact = Refund, scope = Return, years = 2023.., cite = "Form 1040, lines 34 and 35a")]
@@ -195,6 +207,7 @@ pub const RULES: &[Rule] = &[
     PERSON_EXCESS_SOCIAL_SECURITY,
     EXCESS_SOCIAL_SECURITY_CREDIT,
     OTHER_PAYMENTS,
+    OTHER_PAYMENTS_AND_CREDITS,
     TOTAL_PAYMENTS,
     REFUND,
     AMOUNT_OWED,

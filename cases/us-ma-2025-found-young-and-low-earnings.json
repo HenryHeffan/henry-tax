@@ -3,9 +3,9 @@
   "id": "us-ma-2025-found-young-and-low-earnings",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2025 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2025 Schedule 62-WH and its instructions; 2025 Form 1040",
+  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions, with the income tax table and the worksheets for line 27 (Massachusetts AGI), line 29 (Limited Income Credit) and Schedule B line 36 / Schedule D line 20; 2025 Massachusetts Schedules B, D, X, Y, HC and 4% Surtax and their instructions; 2025 Schedule 62-WH and its instructions; 2025 Form 1040; 2025 Form 1040 instructions (Earned Income Credit, Worksheet A and the EIC Table)",
   "worked_by": "case-writer-ma-1",
-  "note": "A young couple with one small wage. One turned 18 during the year. The federal earned income credit might apply, and Massachusetts adds 40% of it.",
+  "note": "A young couple with one small wage. One turned 18 during the year, so the return stops. They also get the federal earned income credit, and Massachusetts adds 40% of it.",
   "household": {
     "returns": [
       {
@@ -33,7 +33,9 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "had_digital_assets": false
+        "had_digital_assets": false,
+        "contact.main_home_in_us": true,
+        "lost_earned_income_credit": false
       }
     ],
     "people": [
@@ -243,13 +245,19 @@
       "working": "2025 Schedule HC instructions, Turning 18: p2, born 2007-06-15, was 17 until June. The return stops"
     },
     {
-      "fact": "ma.unhandled.earned_income_credit",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.earned_income_credit"
-        }
-      ],
-      "working": "2025 Form 1 instructions, \"Line 43\": 40% of the federal credit. AGI of 14,000 is less than 26,214 for a couple with no children, and p1 is between 25 and 64. The return stops"
+      "fact": "us.possible_earned_income_credit",
+      "value": "649",
+      "working": "EIC Steps 1 and 5: AGI and earned income of 14,000 are both less than 26,214; Step 4: p1, born 1993-05-05, is at least 25 and under 65, and only one of them has to be. 2025 Worksheet A (line 27a) line 1: 14,000; line 2: EIC Table row 14,000 to 14,050, married filing jointly, no children: 649; line 3: AGI of 14,000; line 4: the same as line 1, so skip line 5; line 6: 649"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "649",
+      "working": "Form 1040 line 27a: 649. Both Social Security numbers are valid for work (Step 1), the main home was in the United States (Step 4), and no earlier credit was refused (Form 8862)"
+    },
+    {
+      "fact": "ma.earned_income_credit",
+      "value": "260",
+      "working": "2025 Form 1 line 43 (2025 Form 1 instructions, \"Line 43\"): 649 (line 43b, federal credit from Worksheet A line 6) x 0.40 = 259.6, rounded to 260"
     }
   ]
 }

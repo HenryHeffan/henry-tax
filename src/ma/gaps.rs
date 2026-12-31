@@ -3,7 +3,6 @@
 use super::{found, unhandled};
 use crate::engine::{Rule, unsupported};
 use crate::facts;
-use crate::us;
 
 unsupported! {
     fact = unhandled::NotResidentAllYear,
@@ -168,15 +167,6 @@ unsupported! {
     reason = "We can't work out sales and use tax yet.",
 }
 
-unsupported! {
-    fact = unhandled::EarnedIncomeCredit,
-    years = 2023..,
-    applies_if = us::found::LowEarnedIncome,
-    otherwise = false,
-    effect = MayOverpay,
-    reason = "We can't work out the Massachusetts earned income credit yet.",
-}
-
 pub const RULES: &[Rule] = &[
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
@@ -196,5 +186,4 @@ pub const RULES: &[Rule] = &[
     OTHER_DEDUCTIONS,
     OTHER_CREDITS,
     USE_TAX,
-    EARNED_INCOME_CREDIT,
 ];

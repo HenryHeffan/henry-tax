@@ -3,21 +3,19 @@
 use super::found::{
     BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone,
     EmployerOverSocialSecurityLimit, ExcessDeferrals, ExcessSocialSecurity, ForeignTaxNeedsForm,
-    LowEarnedIncome, Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends,
-    SpecialInterest, SpecialW2Box, SpecialW2Code, UnexplainedW2Amount,
+    Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends, SpecialInterest, SpecialW2Box,
+    SpecialW2Code, UnexplainedW2Amount,
 };
 use super::numbers::{
-    BornAfterForUnder24, BornBeforeFor25, BornBeforeFor65, ChildInvestmentIncomeLimit,
-    EarnedIncomeCreditLimit, ElectiveDeferralLimit, ForeignTaxCreditLimit, SimpleDeferralLimit,
-    SocialSecurityTaxLimit,
+    BornAfterForUnder24, ChildInvestmentIncomeLimit, ElectiveDeferralLimit, ForeignTaxCreditLimit,
+    SimpleDeferralLimit, SocialSecurityTaxLimit,
 };
 use super::{
-    Agi, CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits,
-    TaxableInterest, Unemployment, Wages, born_before_january_2, person, w2,
+    CapitalGainDistributions, IraDistributions, OrdinaryDividends, Pensions, TaxableBenefits,
+    TaxableInterest, Unemployment, born_before_january_2, person, w2,
 };
 use crate::engine::{
-    Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
-    read_all, rule,
+    Eval, In, List, Money, Param, Person, Return, Rule, any_known, join, outcomes, read_all, rule,
 };
 use crate::facts::person::{
     BirthDate, CanBeClaimed, HadChurchPay, HadForeignGovernmentPay, NonresidentAlien,
@@ -373,35 +371,6 @@ fn child_with_investment_income(
     any_known([joint, grown, low]).map(|safe| !safe)
 }
 
-// One person of the right age is enough. Someone born on January 1 counts as 65 for the standard
-// deduction but not here. There are more tests, such as having little investment income. We stop
-// without asking.
-#[rule(
-    fact = LowEarnedIncome,
-    scope = Return,
-    years = 2023..,
-    cite = "Instructions for Form 1040, line 27 (line 27a in 2025)",
-)]
-fn low_earned_income(
-    limit: Param<EarnedIncomeCreditLimit>,
-    year: Param<BornBeforeFor25>,
-    older: Param<BornBeforeFor65>,
-    status: In<FilingStatus>,
-    agi: In<Agi>,
-    wages: In<Wages>,
-    births: List<Person, BirthDate>,
-) -> Eval<bool> {
-    let (limit, year, older) = read_all!(limit, year, older)?;
-    let limit = status.get().map(limit);
-    all_known([
-        join(agi.get(), limit).map(|(agi, limit)| agi < limit),
-        wages.get().map(|wages| wages > Money::ZERO),
-        births.any(BirthDate, |born| {
-            born_before_january_2(born, year) && u32::from(born.year()) >= older
-        }),
-    ])
-}
-
 #[rule(
     fact = person::OverSocialSecurityLimit,
     scope = Person,
@@ -487,7 +456,6 @@ pub const RULES: &[Rule] = &[
     BRIEFLY_HELD_DIVIDENDS,
     FOREIGN_TAX_NEEDS_FORM,
     CHILD_WITH_INVESTMENT_INCOME,
-    LOW_EARNED_INCOME,
     OVER_SOCIAL_SECURITY_LIMIT,
     EXCESS_SOCIAL_SECURITY,
     EMPLOYER_OVER_SOCIAL_SECURITY_LIMIT,

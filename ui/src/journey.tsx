@@ -123,7 +123,8 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
   const { household } = wanted;
   const people = household.people as Item[];
   const notAsked: string[] = [];
-  for (const [index, { title, facts = [], list, tick, forms, state, onlyIf, details }] of SCREENS.entries()) {
+  const answered = new Set<string>();
+  for (const [index, { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, details }] of SCREENS.entries()) {
     // No case has these, because they only go on the forms and change no result.
     if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
@@ -131,7 +132,10 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
     if ((list && items.length === 0) || (state && state !== resident)) continue;
     const answers = (household.returns as Item[])[0]!;
     if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
-    await go(user, title);
+    await settled();
+    // This screen only appears once a result says so. Until then nothing on it is asked.
+    const hidden = onlyAbove !== undefined && !within(screen.getByRole("navigation")).queryByRole("button", { name: title });
+    if (!hidden) await go(user, title);
     for (const name of facts) {
       const fact = description.facts.find((fact) => fact.fact === name)!;
       const holders: [string, Item][] =
@@ -142,7 +146,11 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
         const value = name === HOME && !resident ? "NJ" : holder[fact.name];
         if (value === undefined || (tick && value === false)) continue;
         await settled();
-        if (document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) await put(user, question(name, of), value);
+        if (answered.has(`${name} of ${of}`)) continue;
+        if (!hidden && document.querySelector(`[data-fact="${name}"][data-of="${of}"]`)) {
+          await put(user, question(name, of), value);
+          answered.add(`${name} of ${of}`);
+        }
         // A later screen can ask it instead, depending on their age.
         else if (!SCREENS.slice(index + 1).some((later) => later.facts?.some((fact) => fact === name))) notAsked.push(`${name} of ${of}`);
       }

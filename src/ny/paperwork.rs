@@ -1,7 +1,7 @@
 //! Which other forms go with a New York return, and what only the form asks.
 
-use super::{DaysInCity, HasCityLivingQuarters, needs};
-use crate::engine::{Eval, In, List, Money, Person, Return, Rule, rule};
+use super::{DaysInCity, EarnedIncomeCredit, HasCityLivingQuarters, city, needs};
+use crate::engine::{Eval, In, List, Money, Person, Return, Rule, read_all, rule};
 use crate::facts::{CityResidence, State, W2s, new_york_person, retirement_forms, w2s};
 
 #[rule(
@@ -12,6 +12,17 @@ use crate::facts::{CityResidence, State, W2s, new_york_person, retirement_forms,
 )]
 fn needs_it2(forms: List<W2s, w2s::MedicareWages>) -> Eval<bool> {
     Ok(forms.count()? > 0)
+}
+
+#[rule(
+    fact = needs::It215,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-215, How to claim the credit",
+)]
+fn needs_it215(state: In<EarnedIncomeCredit>, in_city: In<city::EarnedIncomeCredit>) -> Eval<bool> {
+    let (state, in_city) = read_all!(state, in_city)?;
+    Ok(state != Money::ZERO || in_city != Money::ZERO)
 }
 
 #[rule(
@@ -78,6 +89,7 @@ fn days_in_city(
 
 pub const RULES: &[Rule] = &[
     NEEDS_IT2,
+    NEEDS_IT215,
     NEEDS_IT1099R,
     HAS_CITY_LIVING_QUARTERS,
     DAYS_IN_CITY,

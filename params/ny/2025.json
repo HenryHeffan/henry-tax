@@ -225,5 +225,15 @@
   "gifts_only_lower_rate": {
     "source": "Instructions for Form IT-196 (2025), lines 46 and 47",
     "value": "0.25"
+  },
+  "earned_income_credit_rate": {
+    "source": "Form IT-215 (2025), line 11",
+    "note": "The part of the federal credit that the state adds.",
+    "value": "0.3"
+  },
+  "city_earned_income_credit": {
+    "source": "Instructions for Form IT-215 (2025), NYC EIC rate table and NYC EIC rate worksheet",
+    "note": "The credit for each $100 of the federal credit, by New York AGI. Worksheet line 4 takes .00002 off the rate for each dollar over line 2, which is $0.002 for each $100.",
+    "value": [[0, 30, 0], [4999, 30, "-0.002"], [7499, 25, 0], [14999, 25, "-0.002"], [17499, 20, 0], [19999, 20, "-0.002"], [22499, 15, 0], [39999, 15, "-0.002"], [42499, 10, 0]]
   }
 }

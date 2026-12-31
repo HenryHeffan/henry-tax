@@ -657,10 +657,6 @@ fn what_we_cannot_handle_stops_the_return() {
             &dividends.set_on::<dividend_forms::StateWithheld>("dividend_forms/v1", whole(1)),
             "withheld_on_investments",
         );
-        stops(
-            &base().set::<us::found::LowEarnedIncome>(true),
-            "earned_income_credit",
-        );
         assert_eq!(base().blocked::<Refund>(), Vec::<String>::new());
     }
 }

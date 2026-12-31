@@ -325,6 +325,44 @@ test("every blank on a form is a question, and only the forms that someone has a
   expect(download.suggestedFilename()).toBe("2023-us.pdf");
 });
 
+const homeInUs = (page: Page) => page.locator('[data-fact="facts.contact.main_home_in_us"]');
+const creditScreen = (page: Page) => page.getByRole("navigation").getByRole("button", { name: "Earned income credit" });
+
+async function openWithoutHome(page: Page, name: string) {
+  await start(page);
+  const { format, year, household } = JSON.parse(readFileSync(`../cases/${name}.json`, "utf8"));
+  delete household.returns[0]["contact.main_home_in_us"];
+  const buffer = Buffer.from(JSON.stringify({ format, year, household }));
+  await page.getByText("Save or open a file").click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer });
+  await expect(page.getByRole("navigation").getByRole("button", { name: "Your W-2s" })).toBeVisible();
+}
+
+test("the 2025 form asks about the main home without the earned income credit", async ({ page }) => {
+  await openWithoutHome(page, "us-ny-2025-city-two-jobs");
+  await go(page, "Details for your forms");
+  await expect(homeInUs(page)).toHaveCount(1);
+  await expect(creditScreen(page)).toHaveCount(0);
+});
+
+test("a question that decides a credit isn't asked again among the details", async ({ page }) => {
+  await openWithoutHome(page, "us-ny-2025-earned-income-credit-without-valid-ssn");
+  await expect(creditScreen(page)).toBeVisible();
+  await go(page, "Details for your forms");
+  await expect(page.locator('[data-fact="facts.identity.first_name"]')).toHaveCount(1);
+  await expect(homeInUs(page)).toHaveCount(0);
+  // An invalid number already rules the credit out, so nothing else is asked until that changes.
+  await creditScreen(page).click();
+  await choose(page, "facts.person.ssn_valid_for_work", "true");
+  await choose(page, "facts.contact.main_home_in_us", "false");
+  // The screen stays, so that the answer can be changed.
+  await expect(creditScreen(page)).toBeVisible();
+  await expect(homeInUs(page)).toHaveCount(1);
+  const { violations } = await audit(page);
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
 test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {
   await page.goto("/");
   const coming = page.getByRole("radio", { name: "2026 (not ready yet)" });

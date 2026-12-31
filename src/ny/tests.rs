@@ -632,7 +632,11 @@ fn what_stops_the_federal_return_stops_this_one() {
         city_worker(2025).set::<facts::person::CanBeClaimed>(true),
         city_worker(2025).set::<facts::person::NonresidentAlien>(true),
         city_worker(2025).set::<facts::person::HadChurchPay>(true),
-        city_worker(2025).set::<us::Agi>(Money::dollars(15_000)),
+        // The IRS refused the earned income credit before.
+        city_worker(2025)
+            .set::<us::PossibleEarnedIncomeCredit>(Money::dollars(300))
+            .set::<us::BarredFromEarnedIncomeCredit>(false)
+            .set::<facts::LostEarnedIncomeCredit>(true),
     ] {
         assert!(!change.blocked::<us::Refund>().is_empty());
         assert!(!change.blocked::<Refund>().is_empty());

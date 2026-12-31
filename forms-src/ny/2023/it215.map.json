@@ -1,0 +1,24 @@
+{
+  "title": "Form IT-215",
+  "needed_if": "ny.needs.it215",
+  "lines": [
+    {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Your last name", "format": "names", "longest": 60, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Your SSN", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "1, Yes", "fact": "ny.needs.it215", "field": "Line 1", "format": "check", "when": true, "box": "Yes"},
+    {"label": "2, No", "fact": "us.found.earned_income_credit_income", "field": "Line 1a", "format": "check", "when": true, "box": "No"},
+    {"label": "3, No", "fact": "us.found.other_status", "field": "Line 2", "format": "check", "when": false, "box": "No"},
+    {"label": "4, No", "fact": "facts.has_dependents", "field": "Line 3", "format": "check", "when": false, "box": "No"},
+    {"label": "5, No", "fact": "ny.needs.it215", "field": "Line 5", "format": "check", "when": true, "box": "No"},
+    {"label": "6", "fact": "us.wages", "field": "6 dollars15", "format": "dollars"},
+    {"label": "9", "fact": "us.agi", "field": "9 dollars15", "format": "dollars"},
+    {"label": "10", "fact": "us.earned_income_credit", "field": "10 dollars15", "format": "dollars"},
+    {"label": "12", "fact": "ny.earned_income_credit_before_household_credit", "field": "12 dollars15", "format": "dollars"},
+    {"label": "13", "fact": "ny.income_tax", "field": "13 dollars15", "format": "dollars"},
+    {"label": "14", "fact": "ny.household_credit", "field": "14 dollars15", "format": "dollars"},
+    {"label": "15", "fact": "ny.household_credit_already_used", "field": "15 dollars15", "format": "dollars"},
+    {"label": "16", "fact": "ny.earned_income_credit", "field": "16 dollars15", "format": "dollars"},
+    {"label": "27", "fact": "ny.city.earned_income_credit", "field": "27 dollars15", "format": "dollars", "blank_if_zero": true},
+    {"label": "Worksheet B, line 1", "fact": "ny.income_tax", "field": "Worksheet B 1 dollars15", "format": "dollars"},
+    {"label": "Worksheet B, line 5", "fact": "ny.income_tax", "field": "Worksheet B 5 dollars15", "format": "dollars"}
+  ]
+}

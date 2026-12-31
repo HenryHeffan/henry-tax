@@ -8,6 +8,7 @@ mod adjustments;
 mod benefits;
 mod deductions;
 mod detect;
+mod earned_income;
 mod gaps;
 mod high_income;
 mod income;
@@ -207,8 +208,22 @@ facts! {
         excess_social_security_credit: Money,
         /// Payments other than tax withheld and estimated tax.
         other_payments: Money,
-        /// Credits that are paid out even when there is no tax.
+        /// The investment income that counts for the earned income credit.
+        investment_income_for_credit: Money,
+        /// The earned income credit that their wages alone would give.
+        earned_income_credit_for_wages: Money,
+        /// The earned income credit, before the tests that aren't about amounts or age.
+        possible_earned_income_credit: Money,
+        /// Whether one of those tests rules it out.
+        barred_from_earned_income_credit: bool,
+        /// The earned income credit.
+        earned_income_credit: Money,
+        /// Whether to tell the IRS that they don't claim it, so that it doesn't ask why.
+        forgoes_earned_income_credit: bool,
+        /// Any other credits that are paid out even when there is no tax.
         refundable_credits: Money,
+        /// Those credits, with the payments other than tax withheld and estimated tax.
+        other_payments_and_credits: Money,
         /// All the tax withheld.
         total_withheld: Money,
         /// Total payments.
@@ -338,8 +353,10 @@ facts! {
         foreign_tax_needs_form: bool,
         /// Whether the tax on a child's investment income might apply.
         child_with_investment_income: bool,
-        /// Whether the earned income credit might apply.
+        /// Whether income and age allow the earned income credit.
         low_earned_income: bool,
+        /// Whether every test about amounts allows it too.
+        earned_income_credit_income: bool,
         /// Whether too much Social Security tax was withheld from anyone.
         excess_social_security: bool,
         /// Whether one employer withheld too much of it, which the return can't fix.
@@ -414,7 +431,7 @@ facts! {
         child_with_investment_income: bool,
         /// Health insurance from a Marketplace.
         marketplace_insurance: bool,
-        /// The earned income credit.
+        /// An earned income credit that the IRS refused before.
         earned_income_credit: bool,
         /// Too much Social Security tax withheld by one employer.
         excess_social_security: bool,
@@ -440,6 +457,7 @@ pub const MODULE: Module = Module {
         deductions::RULES,
         tax::RULES,
         high_income::RULES,
+        earned_income::RULES,
         payments::RULES,
         paperwork::RULES,
         retirement::RULES,

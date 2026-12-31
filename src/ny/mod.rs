@@ -6,6 +6,7 @@
 
 mod copies;
 mod detect;
+mod earned_income;
 mod gaps;
 mod itemized;
 mod local;
@@ -102,7 +103,13 @@ facts! {
         state_withheld: Money,
         /// Estimated tax and extension payments, for the state and the city.
         estimated_payments: Money,
-        /// Credits that are paid out even when there is no tax, other than the city's.
+        /// The state's part of the federal earned income credit.
+        earned_income_credit_before_household_credit: Money,
+        /// How much of the household credit has already lowered the tax.
+        household_credit_already_used: Money,
+        /// The state earned income credit.
+        earned_income_credit: Money,
+        /// Any other credits that are paid out even when there is no tax, other than the city's.
         refundable_credits: Money,
         /// Total payments.
         total_payments: Money,
@@ -148,6 +155,8 @@ facts! {
         school_credit: Money,
         /// The rate reduction amount of the school tax credit.
         school_credit_rate_reduction: Money,
+        /// The city earned income credit.
+        earned_income_credit: Money,
         /// New York City tax withheld on every W-2.
         withheld: Money,
     }
@@ -158,6 +167,8 @@ facts! {
     ny.needs, scope = Return {
         /// A copy of every W-2.
         it2: bool,
+        /// The claim for the earned income credits.
+        it215: bool,
         /// A copy of every 1099-R, if New York tax was withheld.
         it1099r: bool,
     }
@@ -273,8 +284,6 @@ facts! {
         unclear_pension: bool,
         /// State or city tax withheld on a 1099.
         withheld_on_1099s: bool,
-        /// The state and city earned income credits.
-        earned_income_credit: bool,
     }
 }
 
@@ -298,6 +307,7 @@ pub const MODULE: Module = Module {
         state::RULES,
         itemized::RULES,
         local::RULES,
+        earned_income::RULES,
         payments::RULES,
         paperwork::RULES,
         copies::RULES,

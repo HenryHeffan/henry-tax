@@ -3,9 +3,9 @@
   "id": "us-ny-2025-found-low-earned-income",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1040 instructions, Earned Income Credit",
+  "source": "2025 Form 1040 instructions, Earned Income Credit (Steps 1 to 6, Worksheet A and the EIC Table)",
   "worked_by": "case-writer-1",
-  "note": "Just old enough and with AGI one dollar under the limit, so the earned income credit might apply.",
+  "note": "Just old enough and with AGI one dollar under the limit, so the earned income credit has to be worked out. The EIC Table gives 0 for that AGI, so there is no credit and nothing more to ask.",
   "household": {
     "returns": [
       {
@@ -204,6 +204,16 @@
       "fact": "us.found.low_earned_income",
       "value": true,
       "working": "Form 1040 instructions, EIC Steps 1 and 4: AGI of 19,103 is less than 19,104 with no children, and being born before January 2, 2001 counts as 25"
+    },
+    {
+      "fact": "us.possible_earned_income_credit",
+      "value": "0",
+      "working": "2025 Worksheet A (line 27a) line 1: 19,000; line 2: EIC Table row 19,000 to 19,050, single, no children: 6; line 3: AGI of 19,103; line 5: not less than 10,620, so EIC Table row 19,100 to 19,150, same column (starred: at least 19,100 but less than 19,104 is 0): 0; line 6: the smaller, 0"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "0",
+      "working": "Form 1040 line 27a: Worksheet A line 6 is 0, so there is no credit"
     },
     {
       "fact": "us.found.excess_social_security",

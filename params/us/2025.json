@@ -68,6 +68,34 @@
     "head_of_household": 19104,
     "surviving_spouse": 19104
   },
+  "earned_income_credit_rate": {
+    "source": "26 U.S.C. 32(b)(1)",
+    "note": "With no qualifying children. The credit rises and falls at the same rate.",
+    "value": "0.0765"
+  },
+  "earned_income_credit_full_income": {
+    "source": "Revenue Procedure 2024-40, Earned Income Credit, earned income amount",
+    "note": "With no qualifying children.",
+    "value": 8490
+  },
+  "earned_income_credit_most": {
+    "source": "Revenue Procedure 2024-40, Earned Income Credit, maximum amount of credit; Instructions for Form 1040 (2025), EIC Table",
+    "note": "With no qualifying children. The printed table is worked out from this.",
+    "value": 649
+  },
+  "earned_income_credit_phase_out_start": {
+    "source": "Instructions for Form 1040 (2025), line 27, Worksheet A, line 5",
+    "note": "With no qualifying children.",
+    "single": 10620,
+    "married_joint": 17730,
+    "married_separate": 10620,
+    "head_of_household": 10620,
+    "surviving_spouse": 10620
+  },
+  "earned_income_credit_investment_limit": {
+    "source": "Instructions for Form 1040 (2025), line 27, Step 2, question 2",
+    "value": 11950
+  },
   "additional_medicare_tax_threshold": {
     "source": "Form 8959 (2025), line 5",
     "single": 200000,

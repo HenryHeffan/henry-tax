@@ -1,17 +1,19 @@
 //! What was already paid, and the refund or amount owed.
 
-use super::unhandled::{
-    EarnedIncomeCredit, OverpaidFamilyLeave, SeniorCredit, WithheldOnInvestments,
-};
+use super::numbers::EarnedIncomeCreditRate;
+use super::unhandled::{OverpaidFamilyLeave, SeniorCredit, WithheldOnInvestments};
 use super::{
-    AmountOwed, EstimatedPayments, ExtensionPayment, OtherWithheld, Refund, RefundApplied,
-    TotalPayments, TotalTax, TotalWithheld, WagesWithheld, retirement_form_state,
-    unemployment_form,
+    AmountOwed, EarnedIncomeCredit, EstimatedPayments, ExtensionPayment, OtherWithheld, Refund,
+    RefundApplied, TotalPayments, TotalRefundableCredits, TotalTax, TotalWithheld, WagesWithheld,
+    retirement_form_state, unemployment_form,
 };
-use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
+use crate::engine::{
+    Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, read_all, rule,
+};
 use crate::facts::{
     self, State, UnemploymentForms, massachusetts, retirement_forms, unemployment_forms, w2s,
 };
+use crate::us;
 
 fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
@@ -191,6 +193,35 @@ fn extension_payment(
 }
 
 #[rule(
+    fact = EarnedIncomeCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 43",
+)]
+fn earned_income_credit(
+    rate: Param<EarnedIncomeCreditRate>,
+    federal: In<us::EarnedIncomeCredit>,
+) -> Eval<Money> {
+    let (rate, federal) = read_all!(rate, federal)?;
+    Ok((federal * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+// The other refundable credits stop the return.
+#[rule(
+    fact = TotalRefundableCredits,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1, lines 43 to 48",
+)]
+fn total_refundable_credits(
+    earned_income: In<EarnedIncomeCredit>,
+    senior: In<SeniorCredit>,
+) -> Eval<Money> {
+    let (earned_income, _) = read_all!(earned_income, senior)?;
+    Ok(earned_income)
+}
+
+#[rule(
     fact = TotalPayments,
     scope = Return,
     years = 2023..,
@@ -201,14 +232,18 @@ fn total_payments(
     refund: In<RefundApplied>,
     estimated: In<EstimatedPayments>,
     extension: In<ExtensionPayment>,
-    earned_income: In<EarnedIncomeCredit>,
-    senior: In<SeniorCredit>,
+    credits: In<TotalRefundableCredits>,
     family_leave: In<OverpaidFamilyLeave>,
 ) -> Eval<Money> {
-    let (withheld, refund, estimated, extension) =
-        read_all!(withheld, refund, estimated, extension)?;
-    read_all!(earned_income, senior, family_leave)?;
-    Ok(withheld + refund + estimated + extension)
+    let (withheld, refund, estimated, extension, credits, _) = read_all!(
+        withheld,
+        refund,
+        estimated,
+        extension,
+        credits,
+        family_leave
+    )?;
+    Ok(withheld + refund + estimated + extension + credits)
 }
 
 #[rule(
@@ -244,6 +279,8 @@ pub const RULES: &[Rule] = &[
     REFUND_APPLIED,
     ESTIMATED_PAYMENTS,
     EXTENSION_PAYMENT,
+    EARNED_INCOME_CREDIT,
+    TOTAL_REFUNDABLE_CREDITS,
     TOTAL_PAYMENTS,
     REFUND,
     AMOUNT_OWED,

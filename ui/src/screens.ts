@@ -1,5 +1,5 @@
 // Which questions go on which screen. The words, boxes and choices come from the engine.
-import type { AnswerFact, Codes, Description, FactDescription, ListName } from "./engine/generated/types";
+import type { AnswerFact, Codes, Description, FactDescription, ListName, ResultFact } from "./engine/generated/types";
 import { answerTo, isSpouse, type Saved } from "./saved";
 import { SPOUSE_CODES, SPOUSE_QUESTIONS } from "./spouse";
 import { HOME_NAMES, type State, STATE_NAMES } from "./states";
@@ -26,9 +26,14 @@ export type Screen = {
   state?: State;
   /** Only when anyone has said yes to this question about the return. */
   onlyIf?: AnswerFact;
+  /** Only when this result is above zero. Its questions then aren’t repeated among the details. */
+  onlyAbove?: ResultFact;
   /** A list of forms in the household. It only has a screen when there is one of them. */
   list?: { name: ListName; kind: string; one: string; add: string };
 };
+
+/** Federal forms show this from 2025, and in any year it can decide a credit. So it is on two screens, and nobody sees it on both. */
+export const ALSO_A_DETAIL = "facts.contact.main_home_in_us";
 
 export const SCREENS: readonly Screen[] = [
   {
@@ -130,6 +135,13 @@ export const SCREENS: readonly Screen[] = [
       "facts.made_other_payments",
       "facts.someone_died",
     ],
+  },
+  {
+    id: "earned-income-credit",
+    title: "Earned income credit",
+    intro: "Your income is low enough for this credit, which can pay you even if you owe no tax. A few more things decide whether you get it.",
+    onlyAbove: "us.possible_earned_income_credit",
+    facts: ["facts.person.ssn_valid_for_work", ALSO_A_DETAIL, "facts.is_anothers_qualifying_child", "facts.lost_earned_income_credit"],
   },
   {
     id: "payments",
@@ -234,7 +246,7 @@ export const SCREENS: readonly Screen[] = [
 
 /** What identifies someone or their bank account. It stays out of files that aren't encrypted. */
 export const PRIVATE: ReadonlySet<string> = new Set([
-  ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []),
+  ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []).filter((fact) => fact !== ALSO_A_DETAIL),
   "facts.retirement_forms.account_number",
   "facts.massachusetts_person.subscriber_number",
   "facts.massachusetts_person.second_subscriber_number",
@@ -524,16 +536,24 @@ export function wording(fact: FactDescription, of: string): string {
 }
 
 const CLAIMED = "facts.person.can_be_claimed";
+const NUMBER_IS_VALID = "facts.person.ssn_valid_for_work";
 
 /**
  * Whether a question belongs on this screen for this person. Being claimed as a dependent is common only
  * before 24, the latest age for a student (section 152(c)(3) of the Internal Revenue Code). It can happen
  * at any age, so everyone else is still asked, among the things that few people tick.
+ *
+ * From 2025, everyone who is 65 needs to say whether their number is valid, and is asked with their
+ * birth date. For anyone else, only the earned income credit depends on it, after their income is known.
  */
-export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, tick: boolean): boolean {
-  if (fact !== CLAIMED) return true;
+export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove }: Pick<Screen, "tick" | "onlyAbove">): boolean {
+  if (fact !== CLAIMED && fact !== NUMBER_IS_VALID) return true;
   const birth = description.facts.find((found) => found.fact === "facts.person.birth_date");
   const born = birth && answerTo(description, saved, birth, of);
+  if (fact === NUMBER_IS_VALID) {
+    const is65 = typeof born === "string" && born < `${saved.year - 64}-01-02`;
+    return (saved.year >= 2025 && is65) === (onlyAbove === undefined);
+  }
   const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
-  return tick !== young;
+  return (tick === true) !== young;
 }

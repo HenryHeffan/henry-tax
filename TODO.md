@@ -6,11 +6,10 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Next
 
-1. **Earned income credit without children.** The return stops for many people with low wages, because they might qualify. New York and Massachusetts have their own versions.
-2. **State tax withheld from interest and dividends.** The amount is already asked for (box 17 of Form 1099-INT, box 16 of Form 1099-DIV), but not which state it was for. Ask for that, and the payer's number for Schedule 62-WH, only when the box isn't blank.
-3. **Dependents.** The largest gap, because anyone with children is stopped. It covers the child tax credit, head of household, the earned income credit with children, and the states' versions. Agree on how much to support before starting.
-4. **The 2025 deductions for tips, overtime and car loan interest.** Schedule 1-A is already filled in for the senior deduction.
-5. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
+1. **State tax withheld from interest and dividends.** The amount is already asked for (box 17 of Form 1099-INT, box 16 of Form 1099-DIV), but not which state it was for. Ask for that, and the payer's number for Schedule 62-WH, only when the box isn't blank.
+2. **Dependents.** The largest gap, because anyone with children is stopped. It covers the child tax credit, head of household, the earned income credit with children, and the states' versions. Agree on how much to support before starting.
+3. **The 2025 deductions for tips, overtime and car loan interest.** Schedule 1-A is already filled in for the senior deduction.
+4. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
 
 ## Massachusetts
 
@@ -24,5 +23,6 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Small things
 
+- The earned income credit after the IRS has refused it before, which may need Form 8862.
 - The breakdown pages for government bond income (Form IT-201 line 28, Schedule B line 6a) can leave out a part that rounds to zero.
 - Schedule 62-WH, line 15a, has to be added up by hand when there are more than four 1099s.
