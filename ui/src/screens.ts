@@ -226,8 +226,9 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york_person.had_yonkers_ties",
       "facts.new_york.has_bond_fund_dividends",
       "facts.new_york.bond_fund_dividends",
-      "facts.new_york.has_build_america_interest",
       "facts.new_york.has_other_changes",
+      // Whether it matters depends on the answers before it.
+      "facts.new_york.has_build_america_interest",
       "facts.new_york.has_other_credits",
       "facts.new_york.owes_use_tax",
       "facts.new_york.payments",

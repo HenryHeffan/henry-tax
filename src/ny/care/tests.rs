@@ -192,8 +192,8 @@ fn build_america_bonds_are_only_asked_about_if_they_matter() {
         (27_500, 50, false),
         (27_500, 101, true),
         (31_000, 999, false),
-        (31_000, 1_000, false),
-        (31_000, 1_001, true),
+        // The credit is for 30,000 or less.
+        (31_000, 1_000, true),
     ] {
         let blocked = family(agi, interest).blocked::<city::CareCredit>();
         let expected = if asked { &question[..] } else { &[] };

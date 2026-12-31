@@ -149,6 +149,10 @@ fn care_costs_under_4(
     years = 2023..,
     cite = "Instructions for Form IT-216, New York City credit, Note, and New York City child and dependent care credit limitation table",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "it is only asked about when all of these make it matter"
+)]
 fn build_america_interest(
     for_each_hundred: Param<CityCareCreditRates>,
     first: Param<CityCareCreditFirstBirthYear>,
