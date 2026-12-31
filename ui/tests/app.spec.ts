@@ -51,9 +51,9 @@ test("answers reach the engine, stay on the device and survive a refresh", async
   await context.setOffline(true);
   const loaded = requests.length;
   await choose(page, "facts.filing_status", "married_separate");
-  await expect(page.getByText("We only handle single filers and couples who file jointly so far.").first()).toBeVisible();
+  await expect(page.getByText("So far we handle single filers, couples who file jointly, and heads of household").first()).toBeVisible();
   await choose(page, "facts.filing_status", "single");
-  await expect(page.getByText("We only handle single filers and couples who file jointly so far.")).toHaveCount(0);
+  await expect(page.getByText("So far we handle single filers, couples who file jointly, and heads of household")).toHaveCount(0);
   await addW2(page);
   await page.getByLabel(/^Box 1: /).fill("60,000");
   await go(page, "Review");

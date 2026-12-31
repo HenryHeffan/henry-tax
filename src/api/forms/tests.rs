@@ -1572,6 +1572,7 @@ fn schedule_eic_lists_three_children() {
     work.truncate(1);
     work[0]["wages"] = "30000".into();
     home["returns"][0]["lost_earned_income_credit"] = false.into();
+    home["returns"][0]["has_unlisted_child"] = false.into();
     home["returns"][0]["contact.main_home_in_us"] = true.into();
     let children = home["dependents"]["items"].as_array_mut().unwrap();
     assert!(children.len() > 3);
@@ -1601,7 +1602,7 @@ fn schedule_eic_lists_three_children() {
             .clone()
     };
     let year = |fields: [&str; 4]| {
-        fields.map(|name| value(name)).map(|digit| match digit {
+        fields.map(&value).map(|digit| match digit {
             Some(Put::Text(digit)) => digit,
             other => panic!("{other:?}"),
         })
