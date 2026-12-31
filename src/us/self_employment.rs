@@ -682,3 +682,6 @@ pub const RULES: &[Rule] = &[
     QUALIFIED_BUSINESS_INCOME,
     BUSINESS_OVER_LIMIT,
 ];
+
+#[cfg(test)]
+mod tests;

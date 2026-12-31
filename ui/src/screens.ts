@@ -159,6 +159,7 @@ export const SCREENS: readonly Screen[] = [
     tick: true,
     facts: [
       "facts.person.nonresident_alien",
+      "facts.has_self_employment",
       "facts.has_other_income",
       "facts.person.has_taxed_ira_money",
       "facts.may_avoid_early_withdrawal_tax",
@@ -184,6 +185,15 @@ export const SCREENS: readonly Screen[] = [
       "facts.made_other_payments",
       "facts.someone_died",
     ],
+  },
+  {
+    id: "businesses",
+    title: "Your own work",
+    intro: "Add what you do for yourself, such as freelance work or driving for an app. You pay tax on what is left after costs. Two kinds of work are two businesses, but doing the same work for several customers is one.",
+    formsNeed: true,
+    onlyIf: "facts.has_self_employment",
+    list: { name: "businesses", kind: "", one: "Business", add: "Add a business" },
+    facts: ["facts.has_self_employed_deductions", "facts.has_business_loss_carryover"],
   },
   {
     id: "losses",
@@ -272,6 +282,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.new_york_person.has_city_living_quarters",
       "facts.new_york_person.days_in_city",
       "facts.new_york_person.had_yonkers_ties",
+      "facts.new_york_person.self_employed_near_city",
       "facts.new_york.has_bond_fund_dividends",
       "facts.new_york.bond_fund_dividends",
       "facts.new_york.has_other_changes",
@@ -375,6 +386,10 @@ export const PRIVATE: ReadonlySet<string> = new Set([
   "facts.care_providers.street",
   "facts.care_providers.city",
   "facts.care_providers.number",
+  "facts.businesses.name",
+  "facts.businesses.ein",
+  "facts.businesses.street",
+  "facts.businesses.city",
   // The school's name, address and number identify a business.
   "facts.students.name",
   "facts.students.number",
@@ -403,6 +418,9 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.care_providers.number": [/^(\d{3}-?\d{2}-?\d{4}|\d{2}-?\d{7}|Tax-Exempt)$/i, "Enter all 9 digits, or Tax-Exempt."],
   "facts.students.number": [/^\d{3}[- ]?\d{2}[- ]?\d{4}$/, "Enter all 9 digits, such as 123-45-6789."],
   "facts.students.school_number": [/^\d{2}-?\d{7}$/, "Enter all 9 digits, such as 12-3456789."],
+  "facts.businesses.code": [/^\d{6}$/, "Enter all 6 digits."],
+  "facts.businesses.ein": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
+  "facts.businesses.city": [/^.*[^\s,].*,\s*[A-Za-z]{2}\s+\d{5}(-\d{4})?$/, "Enter it like Albany, NY 12207."],
   "facts.students.city": [/^.*[^\s,].*,\s*[A-Za-z]{2}\s+\d{5}(-\d{4})?$/, "Enter it like Albany, NY 12207."],
   // New York’s form has a box for each part.
   "facts.care_providers.city": [/^.*[^\s,].*,\s*[A-Za-z]{2}\s+\d{5}(-\d{4})?$/, "Enter it like Albany, NY 12207."],
@@ -582,6 +600,31 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.car_loans.qualifies",
   "facts.car_loans.vin",
   "facts.car_loans.interest",
+  "facts.businesses.owner",
+  "facts.businesses.work",
+  "facts.businesses.is_unusual",
+  "facts.businesses.receipts",
+  "facts.businesses.costs.kind",
+  "facts.businesses.costs.what",
+  "facts.businesses.costs.amount",
+  "facts.businesses.has_car_costs",
+  "facts.businesses.business_miles",
+  "facts.businesses.commuting_miles",
+  "facts.businesses.other_miles",
+  "facts.businesses.parking_and_tolls",
+  "facts.businesses.car_first_used",
+  "facts.businesses.car_used_privately",
+  "facts.businesses.has_another_car",
+  "facts.businesses.has_mileage_records",
+  "facts.businesses.mileage_records_are_written",
+  "facts.businesses.code",
+  "facts.businesses.name",
+  "facts.businesses.ein",
+  "facts.businesses.street",
+  "facts.businesses.city",
+  "facts.businesses.started_this_year",
+  "facts.businesses.must_send_1099s",
+  "facts.businesses.sends_1099s",
 ];
 
 /** Questions that only matter to one state's return, on a screen that others see. */
@@ -645,7 +688,7 @@ export function screensFor(description: Description): readonly Screen[] {
 /** Words for codes that can't be read as they are. The compiler checks that none is missing. */
 const CODES: Pick<
   { [Fact in keyof Codes]: Record<Codes[Fact], string> },
-  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.person.hsa_coverage" | "facts.new_york_person.city_residence" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.dependent.relationship" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
+  "facts.filing_status" | "facts.federal_deduction" | "facts.person.home_state" | "facts.person.hsa_coverage" | "facts.new_york_person.city_residence" | "facts.businesses.costs.kind" | "facts.w2s.other.kind" | "facts.w2s.localities.place" | "facts.retirement_forms.code" | "facts.retirement_forms.source" | "facts.deductions.kind" | "facts.contact.state" | "facts.dependent.relationship" | "facts.refund.account_kind" | "facts.massachusetts_person.health_insurance" | "facts.retirement_forms.massachusetts_source"
 > = {
   "facts.filing_status": {
     single: "Single",
@@ -718,6 +761,20 @@ const CODES: Pick<
     UnionDues: "Union dues that aren’t on a W-2, which only New York counts",
     SomethingElse:
       "Something else, such as sales tax instead of state income tax, tax based on a car’s value, property tax in another country, points or mortgage interest not on a 1098, long-term care insurance, interest on money borrowed to invest, a disaster loss, gambling losses, other costs of your job, or gifts that were carried over, that grew in value, to a private foundation, or to a state fund such as New York’s Charitable Gifts Trust Fund",
+  },
+  "facts.businesses.costs.kind": {
+    Advertising: "Advertising, including a website",
+    Commissions: "Commissions and fees, such as what an app kept",
+    ContractLabor: "People you paid who aren’t your employees",
+    Insurance: "Insurance for the business, but not health or car insurance",
+    Professional: "Lawyers, accountants and tax preparation for the business",
+    Office: "Office costs and postage",
+    Supplies: "Supplies",
+    Taxes: "Business licenses and taxes, but not income tax",
+    Travel: "Travel away from home overnight, but not meals",
+    Meals: "Meals on a business trip or with a customer",
+    Utilities: "Utilities and phone, for the part that is for business",
+    SomethingElse: "Something else, such as software, bank fees or training",
   },
   "facts.contact.state": STATE_NAMES,
   "facts.dependent.relationship": {

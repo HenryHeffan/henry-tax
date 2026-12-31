@@ -41,6 +41,8 @@ export const SPOUSE_QUESTIONS: Readonly<Record<AboutPerson, string>> = {
   "facts.new_york_person.days_in_city": "On how many days was your spouse in New York City for any reason? Count any part of a day, but not days when they only went through it to catch a plane, train or bus.",
   "facts.new_york_person.had_yonkers_ties":
     "Did your spouse live or work in Yonkers, or have the use of living quarters there, at any time in the year?",
+  "facts.new_york_person.self_employed_near_city":
+    "Did your spouse do any of their work for themselves in New York City, or in Dutchess, Nassau, Orange, Putnam, Rockland, Suffolk or Westchester County?",
   "facts.massachusetts_person.health_insurance": "What health insurance did your spouse have for the whole year that met Massachusetts’s standard? Their Form MA 1099-HC says so with “Full-year minimum creditable coverage”.",
   "facts.massachusetts_person.insurer": "What is the name of your spouse’s health insurance company, or of the program? Copy box 1 of Form MA 1099-HC, in 36 characters or fewer.",
   "facts.massachusetts_person.insurer_id": "What is the federal identification number of your spouse’s insurance company? Copy box 2 of Form MA 1099-HC.",

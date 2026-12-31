@@ -100,9 +100,10 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
     const rows = (item[inner.name] as Items | undefined)?.items ?? [];
     for (const [index, row] of rows.entries()) {
       const box = document.querySelector<HTMLElement>(`[data-item="${to}"] [data-list="${inner.list}"]`)!;
-      await user.click(within(box).getByRole("button", { name: /^Add a row/ }));
+      await user.click(within(box).getByRole("button", { name: /^Add a (row|cost)/ }));
       await copyForm(user, description, row, inner.list, nameOf(inner, to, `${inner.name[0]}${index + 1}`));
     }
+    if (list === "businesses" && item.is_unusual !== true) await put(user, question(inner.complete, to), true);
   }
 }
 

@@ -3,7 +3,7 @@
   "id": "us-2024-single-self-employed-near-social-security-limit",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2024 Schedule SE (Form 1040), Part I, and its instructions; 2024 Form 8995 and its instructions; 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2024 Form 6251, Form 8959 and Form 8960",
+  "source": "2024 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2024 Schedule SE (Form 1040), Part I, and its instructions; 2024 Form 8995 and its instructions; 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2024 Form 6251, Form 8959 and Form 8960; 2024 Form 1040 instructions (Earned Income Credit, Worksheet B)",
   "worked_by": "case-writer-self-employed",
   "note": "One person with a job and a business. W-2 box 3 is 140,000, which is more than box 1 because of money put into a plan at work. It leaves 28,600 of the Social Security limit, less than the net earnings, so only part of them has the 12.4% tax. The 2.9% tax applies to all of them. Half the self-employment tax ends in 50 cents and goes up. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
   "household": {
@@ -512,6 +512,43 @@
       "fact": "us.medicare_self_employment_over_limit",
       "value": "0",
       "working": "Form 8959 (2024) line 12: 41,558 - 60,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "45000",
+      "working": "Schedule 1 (2024) line 10: 45,000 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "42624",
+      "working": "Form 8995 (2024) line 1, column (c): 45,000 (Schedule C line 31) - 2,376 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "8525",
+      "working": "Form 8995 (2024) line 10: 8,525 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "42624",
+      "working": "EIC Worksheet B (2024), line 1a: 45,000 (Schedule SE line 3); line 1d: 2,376 (Schedule SE line 13); line 1e: 45,000 - 2,376. Lines 2c and 3: 0. This return takes no earned income credit, so the worksheet only shows how the amount is worked out"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2024), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2024), Who Must File: line 4c is 41,558, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "140000",
+      "working": "Schedule SE (2024) lines 8a and 8d, p1: W-2 box 3, 140,000.00; box 7 is blank; lines 8b and 8c: 0"
     },
     {
       "fact": "us.found.other_status",

@@ -3,7 +3,7 @@
   "id": "us-2023-single-self-employed-standard-mileage",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2023 Schedule SE (Form 1040), Part I, and its instructions; 2023 Form 8995 and its instructions; 2023 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2023 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2023 Form 6251, Form 8959 and Form 8960; 2023 Schedule C instructions, line 9",
+  "source": "2023 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2023 Schedule SE (Form 1040), Part I, and its instructions; 2023 Form 8995 and its instructions; 2023 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2023 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2023 Form 6251, Form 8959 and Form 8960; 2023 Schedule C instructions, line 9; 2023 Form 1040 instructions (Earned Income Credit, Worksheet B)",
   "worked_by": "case-writer-self-employed",
   "note": "One person whose only income is their own business upstate, with one car on the standard mileage rate of 65.5 cents for 2023, plus parking and tolls. The mileage and the parking are added with their cents, and the total is rounded once. Commuting and other miles are given but do not count. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
   "household": {
@@ -463,6 +463,43 @@
       "fact": "us.medicare_self_employment_over_limit",
       "value": "0",
       "working": "Form 8959 (2023) line 12: 35,443 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "38379",
+      "working": "Schedule 1 (2023) line 10: 38,379 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "35667",
+      "working": "Form 8995 (2023) line 1, column (c): 38,379 (Schedule C line 31) - 2,712 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "7133",
+      "working": "Form 8995 (2023) line 10: 7,133 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "35667",
+      "working": "EIC Worksheet B (2023), line 1a: 38,379 (Schedule SE line 3); line 1d: 2,712 (Schedule SE line 13); line 1e: 38,379 - 2,712. Lines 2c and 3: 0. This return takes no earned income credit, so the worksheet only shows how the amount is worked out"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2023), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2023), Who Must File: line 4c is 35,443, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Schedule SE (2023) lines 8a and 8d, p1: no Form W-2: 0"
     },
     {
       "fact": "us.found.other_status",

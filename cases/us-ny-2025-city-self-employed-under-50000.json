@@ -3,7 +3,7 @@
   "id": "us-ny-2025-city-self-employed-under-50000",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2025 Schedule SE (Form 1040), Part I, and its instructions; 2025 Form 8995 and its instructions; 2025 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2025 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2025 Form 6251, Form 8959 and Form 8960; 2025 Form IT-201 instructions (lines 28 to 80, lines 54a through 54e, tables, and New York State and City tax rate schedules); 2025 Form IT-2 instructions",
+  "source": "2025 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2025 Schedule SE (Form 1040), Part I, and its instructions; 2025 Form 8995 and its instructions; 2025 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2025 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2025 Form 6251, Form 8959 and Form 8960; 2025 Form IT-201 instructions (lines 28 to 80, lines 54a through 54e, tables, and New York State and City tax rate schedules); 2025 Form IT-2 instructions; 2025 Form 1040 instructions (Earned Income Credit, Worksheet B)",
   "worked_by": "case-writer-self-employed",
   "note": "A New York City resident with a job and a business, all of it in Manhattan. Net earnings are not over 50,000, so there is no Metropolitan Commuter Transportation Mobility Tax. New York starts from federal AGI, so half the self-employment tax lowers it, but the business deduction does not. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
   "household": {
@@ -528,6 +528,43 @@
       "of": "person/p1",
       "value": false,
       "working": "IT-201 instructions (2025), lines 54a through 54e: net earnings from self-employment, Schedule SE line 6, are 38,985, not over 50,000"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "42214",
+      "working": "Schedule 1 (2025) line 10: 42,214 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "39231",
+      "working": "Form 8995 (2025) line 1, column (c): 42,214 (Schedule C line 31) - 2,983 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "7846",
+      "working": "Form 8995 (2025) line 10: 7,846 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "39231",
+      "working": "EIC Worksheet B (2025), line 1a: 42,214 (Schedule SE line 3); line 1d: 2,983 (Schedule SE line 13); line 1e: 42,214 - 2,983. Lines 2c and 3: 0. This return takes no earned income credit, so the worksheet only shows how the amount is worked out"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2025), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2025), Who Must File: line 4c is 38,985, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "38401",
+      "working": "Schedule SE (2025) lines 8a and 8d, p1: W-2 box 3, 38,400.60, rounded to 38,401; box 7 is blank; lines 8b and 8c: 0"
     },
     {
       "fact": "us.found.other_status",
