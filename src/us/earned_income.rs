@@ -15,11 +15,11 @@ use super::numbers::{
     EarnedIncomeCreditPhaseOutStartJoint, EarnedIncomeCreditRate,
 };
 use super::{
-    Agi, BarredFromEarnedIncomeCredit, CapitalGain, EarnedIncomeCredit, EarnedIncomeCreditChildren,
-    EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages, EarnedIncomeCreditIncomeLimit,
-    ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit, OrdinaryDividends,
-    PossibleEarnedIncomeCredit, TaxableInterest, Wages, born_before_january_2, dependent,
-    unhandled,
+    Agi, BarredFromEarnedIncomeCredit, CapitalGain, EarnedIncome, EarnedIncomeCredit,
+    EarnedIncomeCreditChildren, EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages,
+    EarnedIncomeCreditIncomeLimit, ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit,
+    OrdinaryDividends, PossibleEarnedIncomeCredit, TaxableInterest, born_before_january_2,
+    dependent, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding,
@@ -168,7 +168,7 @@ fn earned_income_credit_income(
     low: In<LowEarnedIncome>,
     limit: In<EarnedIncomeCreditIncomeLimit>,
     investments: In<InvestmentIncomeForCredit>,
-    wages: In<Wages>,
+    wages: In<EarnedIncome>,
 ) -> Eval<bool> {
     let most_investments = most_investments.get()?;
     all_known([
@@ -219,7 +219,7 @@ impl Table {
     fact = EarnedIncomeCreditForWages,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, Worksheet A for the earned income credit, line 2, \
+    cite = "Instructions for Form 1040, Worksheets A and B for the earned income credit, lines 2 and 7, \
             and the EIC Table",
 )]
 #[expect(
@@ -235,7 +235,7 @@ fn earned_income_credit_for_wages(
     children: In<EarnedIncomeCreditChildren>,
     start: In<EarnedIncomeCreditFallsFrom>,
     limit: In<EarnedIncomeCreditIncomeLimit>,
-    wages: In<Wages>,
+    wages: In<EarnedIncome>,
 ) -> Eval<Money> {
     if !allowed.get()? {
         return Ok(Money::ZERO);

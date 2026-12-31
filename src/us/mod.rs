@@ -24,11 +24,14 @@ mod paperwork;
 mod payments;
 pub mod retirement;
 mod savings;
+mod self_employment;
 mod tax;
 mod temporary;
 
 use crate::engine::{Date, Dependent, Module, Money, Person, Rate, Return, facts};
-use crate::facts::{CarLoans, CareProviders, DividendForms, InterestForms, Students, W2s};
+use crate::facts::{
+    Businesses, CarLoans, CareProviders, DividendForms, InterestForms, Students, W2s,
+};
 
 facts! {
     us, scope = Return {
@@ -130,6 +133,18 @@ facts! {
         student_loan_deduction: Money,
         /// Any other adjustments to income.
         adjustments: Money,
+        /// The profit from every business.
+        business_income: Money,
+        /// Social Security and Medicare tax on it.
+        self_employment_tax: Money,
+        /// The half of that tax that is deducted.
+        half_self_employment_tax: Money,
+        /// Pay and business profit, after half of the tax on it.
+        earned_income: Money,
+        /// Business profit that a deduction is for.
+        qualified_business_income: Money,
+        /// The deduction for it, before looking at income.
+        qualified_business_deduction: Money,
         /// Every adjustment to income.
         total_adjustments: Money,
         /// Adjusted gross income.
@@ -330,6 +345,16 @@ facts! {
         /// How far they are above it.
         medicare_wages_over_limit: Money,
         /// The extra Medicare tax on high wages.
+        additional_medicare_tax_on_wages: Money,
+        /// Business income that the regular Medicare tax is on.
+        medicare_self_employment: Money,
+        /// What is left of the limit after wages.
+        medicare_limit_left: Money,
+        /// Business income over that.
+        medicare_self_employment_over_limit: Money,
+        /// The extra Medicare tax on it.
+        additional_medicare_tax_on_self_employment: Money,
+        /// Both together.
         additional_medicare_tax: Money,
         /// Interest, dividends and capital gains.
         investment_income: Money,
@@ -468,6 +493,24 @@ facts! {
 
 facts! {
     us.person, scope = Person {
+        /// Whether they run more than one business.
+        has_several_businesses: bool,
+        /// The profit from their business.
+        self_employment_profit: Money,
+        /// The part of it that the tax is on.
+        net_self_employment: Money,
+        /// The same, or zero if it is too little to be taxed.
+        taxed_self_employment: Money,
+        /// How much more they could earn before Social Security tax stops.
+        social_security_room: Money,
+        /// Social Security tax on their business.
+        self_employment_social_security: Money,
+        /// Medicare tax on it.
+        self_employment_medicare: Money,
+        /// Both together.
+        self_employment_tax: Money,
+        /// The half of it that is deducted.
+        half_self_employment_tax: Money,
         /// Whether they count as 65 or older at the end of the year.
         is_65: bool,
         /// What they put into health savings accounts outside their pay.
@@ -680,6 +723,43 @@ facts! {
 }
 
 facts! {
+    us.business, scope = Businesses {
+        /// What the business was paid.
+        gross_income: Money,
+        /// What driving for the business counts for, with parking and tolls.
+        car_costs: Money,
+        /// The part of the cost of meals that can be deducted.
+        deductible_meals: Money,
+        /// Advertising.
+        advertising: Money,
+        /// Commissions and fees.
+        commissions: Money,
+        /// Contract labor.
+        contract_labor: Money,
+        /// Insurance, other than for health.
+        insurance: Money,
+        /// Legal and professional services.
+        professional: Money,
+        /// Office costs.
+        office: Money,
+        /// Supplies.
+        supplies: Money,
+        /// Taxes and licenses.
+        taxes: Money,
+        /// Travel.
+        travel: Money,
+        /// Utilities.
+        utilities: Money,
+        /// Every other cost.
+        other_costs: Money,
+        /// Every cost.
+        total_costs: Money,
+        /// What is left after costs. A loss is below zero.
+        profit: Money,
+    }
+}
+
+facts! {
     us.student, scope = Students {
         /// Whether the American opportunity credit was claimed for them in fewer than four earlier years.
         has_opportunity_years_left: bool,
@@ -704,6 +784,14 @@ facts! {
 
 facts! {
     us.found, scope = Return {
+        /// Whether a business has something that we can't handle.
+        unusual_business: bool,
+        /// Whether a business lost money.
+        business_loss: bool,
+        /// Whether income is too high for the short form for the business deduction.
+        business_over_limit: bool,
+        /// Whether rounding decides if there is self-employment tax.
+        unclear_self_employment: bool,
         /// Whether sales of investments need more than their totals.
         unusual_sales: bool,
         /// Whether there is enough money abroad to need a form that we can't fill in.
@@ -808,6 +896,14 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     us.unhandled, scope = Return {
+        /// A business with something that we can't handle.
+        unusual_business: bool,
+        /// A business that lost money.
+        business_loss: bool,
+        /// Income too high for the short form for the business deduction.
+        business_over_limit: bool,
+        /// Business income that rounding puts at the least that is taxed.
+        unclear_self_employment: bool,
         /// College costs that need more than we can do.
         unusual_education: bool,
         /// A young filer whose age isn't clear.
@@ -925,6 +1021,7 @@ pub const MODULE: Module = Module {
         dividend_form::FACTS,
         car_loan::FACTS,
         care_provider::FACTS,
+        business::FACTS,
         student::FACTS,
         person::FACTS,
         dependent::FACTS,
@@ -935,6 +1032,7 @@ pub const MODULE: Module = Module {
     rules: &[
         income::RULES,
         gains::RULES,
+        self_employment::RULES,
         hsa::RULES,
         care::RULES,
         savings::RULES,
@@ -957,6 +1055,7 @@ pub const MODULE: Module = Module {
     ],
     params: &[numbers::PARAMS],
     outcomes: &[
+        self_employment::BUSINESS_COST_KIND_OUTCOMES,
         detect::W2_CODE_OUTCOMES,
         detect::BOX14_KIND_OUTCOMES,
         retirement::RETIREMENT_CODE_OUTCOMES,

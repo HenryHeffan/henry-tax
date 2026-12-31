@@ -1,5 +1,6 @@
 //! Total New York tax, payments, and the refund or amount owed.
 
+use super::unhandled;
 use super::unhandled::{WithheldOn1099s, Yonkers};
 use super::{
     AmountOwed, CareCredits, ChildCredit, EarnedIncomeCredit, EstimatedPayments, Refund,
@@ -44,8 +45,9 @@ fn total_tax(
     state: In<TotalStateTax>,
     local: In<TotalLocalTax>,
     use_tax: In<UseTax>,
+    mobility: In<unhandled::MobilityTax>,
 ) -> Eval<Money> {
-    let (state, local, use_tax) = read_all!(state, local, use_tax)?;
+    let (state, local, use_tax, _) = read_all!(state, local, use_tax, mobility)?;
     Ok(state + local + use_tax)
 }
 

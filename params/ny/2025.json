@@ -1,4 +1,8 @@
 {
+  "mobility_tax_limit": {
+    "source": "Instructions for Form IT-201 (2025), lines 54a through 54e",
+    "value": 50000
+  },
   "basic_standard_deduction": {
     "source": "Instructions for Form IT-201 (2025), line 34, New York State standard deduction table",
     "note": "For someone who can’t be claimed as a dependent.",

@@ -1,0 +1,479 @@
+{
+  "format": 1,
+  "id": "us-2024-single-self-employed-near-social-security-limit",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2024 Schedule SE (Form 1040), Part I, and its instructions; 2024 Form 8995 and its instructions; 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2024 Form 6251, Form 8959 and Form 8960",
+  "worked_by": "case-writer-self-employed",
+  "note": "One person with a job and a business. W-2 box 3 is 140,000, which is more than box 1 because of money put into a plan at work. It leaves 28,600 of the Social Security limit, less than the net earnings, so only part of them has the 12.4% tax. The 2.9% tax applies to all of them. Half the self-employment tax ends in 50 cents and goes up. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_capital_loss_carryover": false,
+        "has_self_employment": true,
+        "has_self_employed_deductions": false,
+        "has_business_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1980-06-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "134000.00",
+          "federal_withheld": "22100.00",
+          "social_security_wages": "140000.00",
+          "social_security_withheld": "8680.00",
+          "medicare_wages": "140000.00",
+          "medicare_withheld": "2030.00",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": true,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1c1",
+                "code": "D",
+                "amount": "6000.00"
+              }
+            ]
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "134000.00",
+                "withheld": "7300.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "businesses": {
+      "complete": true,
+      "items": [
+        {
+          "id": "b1",
+          "owner": "p1",
+          "receipts": "47300.40",
+          "is_unusual": false,
+          "has_car_costs": false,
+          "costs": {
+            "complete": true,
+            "items": [
+              {
+                "id": "b1c1",
+                "kind": "Professional",
+                "amount": "1150.00"
+              },
+              {
+                "id": "b1c2",
+                "kind": "Office",
+                "amount": "620.35"
+              },
+              {
+                "id": "b1c3",
+                "kind": "Utilities",
+                "amount": "530.00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "134000",
+      "working": "Form 1040 line 1a, W-2 box 1: 134,000.00"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.business.gross_income",
+      "of": "businesses/b1",
+      "value": "47300",
+      "working": "Schedule C (2024) line 1: 47,300.40, rounded to 47,300; lines 2, 4 and 6 are blank, so line 7 is 47,300"
+    },
+    {
+      "fact": "us.business.car_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 9: no car or truck costs: 0"
+    },
+    {
+      "fact": "us.business.deductible_meals",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24b: no meals: 0"
+    },
+    {
+      "fact": "us.business.total_costs",
+      "of": "businesses/b1",
+      "value": "2300",
+      "working": "Schedule C (2024) line 28: 1,150 (line 17) + 620 (line 18) + 530 (line 25) = 2,300. line 17: 1,150.00; line 18: 620.35, rounded to 620; line 25: 530.00"
+    },
+    {
+      "fact": "us.business.profit",
+      "of": "businesses/b1",
+      "value": "45000",
+      "working": "Schedule C (2024) line 31: 47,300 (line 7) - 2,300 (line 28) - 0 (line 30)"
+    },
+    {
+      "fact": "us.business_income",
+      "value": "45000",
+      "working": "Schedule 1 (2024) line 3, Schedule C line 31: 45,000"
+    },
+    {
+      "fact": "us.person.self_employment_profit",
+      "of": "person/p1",
+      "value": "45000",
+      "working": "Schedule SE (2024) lines 2 and 3, p1: 45,000, from Schedule C line 31"
+    },
+    {
+      "fact": "us.person.net_self_employment",
+      "of": "person/p1",
+      "value": "41558",
+      "working": "Schedule SE (2024) lines 4a, 4c and 6, p1: 45,000 x 0.9235 = 41,557.5000, rounded to 41,558. Not less than 400"
+    },
+    {
+      "fact": "us.person.social_security_room",
+      "of": "person/p1",
+      "value": "28600",
+      "working": "Schedule SE (2024) line 9, p1: 168,600 (line 7) - 140,000 (line 8d, W-2 box 3: 140,000.00)"
+    },
+    {
+      "fact": "us.person.self_employment_social_security",
+      "of": "person/p1",
+      "value": "3546",
+      "working": "Schedule SE (2024) line 10, p1: the smaller of 41,558 (line 6) and 28,600 (line 9), 28,600 x 0.124 = 3,546.400, rounded to 3,546"
+    },
+    {
+      "fact": "us.person.self_employment_medicare",
+      "of": "person/p1",
+      "value": "1205",
+      "working": "Schedule SE (2024) line 11, p1: 41,558 x 0.029 = 1,205.182, rounded to 1,205"
+    },
+    {
+      "fact": "us.person.self_employment_tax",
+      "of": "person/p1",
+      "value": "4751",
+      "working": "Schedule SE (2024) line 12, p1: 3,546 + 1,205"
+    },
+    {
+      "fact": "us.person.half_self_employment_tax",
+      "of": "person/p1",
+      "value": "2376",
+      "working": "Schedule SE (2024) line 13, p1: 4,751 x 0.50 = 2,375.50, rounded to 2,376"
+    },
+    {
+      "fact": "us.self_employment_tax",
+      "value": "4751",
+      "working": "Schedule 2 (2024) line 4, Schedule SE line 12: 4,751"
+    },
+    {
+      "fact": "us.half_self_employment_tax",
+      "value": "2376",
+      "working": "Schedule 1 (2024) line 15, Schedule SE line 13: 2,376"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "179000",
+      "working": "Form 1040 line 9: 134,000 (line 1z) + 45,000 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "2376",
+      "working": "Schedule 1 (2024) line 26: 2,376 (line 15), and every other line is blank"
+    },
+    {
+      "fact": "us.agi",
+      "value": "176624",
+      "working": "Form 1040 line 11: 179,000 - 2,376 (line 10)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 45,000 of business income and 2,376 of adjustments come from Schedule 1"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "14600",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: single, 14,600"
+    },
+    {
+      "fact": "us.qualified_business_income",
+      "value": "42624",
+      "working": "Form 8995 (2024) lines 1(c) and 2: (45,000 - 2,376). The instructions, Determining Your Qualified Business Income, take off the deductible part of self-employment tax. Line 3: no loss from last year; line 4: 42,624"
+    },
+    {
+      "fact": "us.income_before_business_deduction",
+      "value": "162024",
+      "working": "Form 8995 (2024) line 11, Form 1040 line 11 minus line 12: 176,624 - 14,600. Not over 191,950, so Form 8995 can be used"
+    },
+    {
+      "fact": "us.business_deduction",
+      "value": "8525",
+      "working": "Form 8995 (2024) line 5: 42,624 x 0.20 = 8,524.80, rounded to 8,525; lines 6 to 9: 0; line 10: 8,525; line 12: 0; line 13: 162,024; line 14: 162,024 x 0.20 = 32,404.80, rounded to 32,405; line 15, the smaller of 8,525 and 32,405: 8,525"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": true,
+      "working": "Form 8995 (2024) instructions: Form 8995 is attached to claim the deduction of 8,525"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "153499",
+      "working": "Form 1040 line 15: 176,624 - 14,600 (line 12) - 8,525 (line 13)"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "29882",
+      "working": "Form 1040 line 16, 2024 Tax Computation Worksheet, Section A, row over 100,525: 153,499 x 0.24 - 6,957.50 = 29,882.26, rounded to 29,882"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 153,499 + 14,600 = 168,099; line 5: 85,700; line 6: 82,399; lines 7 and 9: 82,399 x 0.26 = 21,423.74, rounded to 21,424, less than the regular tax of 29,882 on line 10, so line 11 is 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "29882",
+      "working": "Form 1040 line 18: 29,882 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "29882",
+      "working": "Form 1040 line 22: 29,882 - 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 18: line 4, W-2 box 5: 140,000.00; line 8, Schedule SE line 6: 41,558; 140,000 + 41,558 is not over 200,000 for single, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 line 24: W-2 box 6 is only the regular Medicare tax, 1.45% of box 5, so nothing extra was withheld"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1: 0; line 2, ordinary dividends: 0; line 5a: 0; line 4: profit from a business that the owner works in is not investment income; line 12: 0"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 176,624 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 (2024): 4,751 on line 4 go to Form 1040 line 23"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "34633",
+      "working": "Form 1040 line 24: 29,882 (line 22) + 4,751 (line 23, from Schedule 2 line 21: 4,751 on line 4 + 0 on line 11 + 0 on line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "22100",
+      "working": "Form 1040 line 25a, W-2 box 2: 22,100.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "22100",
+      "working": "Form 1040 line 33: 22,100 (line 25a) + 0 (line 25b) + 0 (line 25c) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 22,100 are not more than tax of 34,633, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "12533",
+      "working": "Form 1040 line 37: 34,633 - 22,100"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: code D needs no other line of income or tax"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "W-2 (2024) box 12 instructions: deferrals are limited to 23,000 for each person. p1: 6,000.00, not over it"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: no investment income at all"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 176,624 is not less than 18,591 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 8,680.00"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    }
+  ]
+}

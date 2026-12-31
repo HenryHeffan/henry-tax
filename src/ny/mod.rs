@@ -203,6 +203,8 @@ facts! {
 
 facts! {
     ny.person, scope = Person {
+        /// Whether they owe the tax for commuter transport on their own business.
+        owes_mobility_tax: bool,
         /// Their retirement income that can be left out up to a limit.
         other_retirement_income: Money,
         /// How much of it is left out.
@@ -345,6 +347,8 @@ facts! {
 
 facts! {
     ny.found, scope = Return {
+        /// Whether anyone owes the tax for commuter transport on their own business.
+        mobility_tax: bool,
         /// Whether interest from Build America Bonds could raise a household credit.
         bonds_in_household_credit: bool,
         /// Whether it could raise the child credit. Until 2024.
@@ -385,6 +389,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ny.unhandled, scope = Return {
+        /// The tax for commuter transport.
+        mobility_tax: bool,
         /// Interest from Build America Bonds that could raise a household credit.
         bonds_in_household_credit: bool,
         /// Interest from them that could raise the child credit. Until 2024.

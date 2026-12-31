@@ -10,6 +10,7 @@ use super::found::{
     ChildCreditsRefused, ChildrenWithLowIncome, KeptUpAHome, ListedChildren, ListedDependents,
     SingleWithChildren, UnusualDependent,
 };
+use super::numbers::SelfEmploymentDeductionRate;
 use super::numbers::{
     ChildCount, ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit,
     CreditForOtherDependents, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
@@ -18,16 +19,17 @@ use super::numbers::{
     RelativeIncomeLimit,
 };
 use super::{
-    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, CareCredit,
-    ChildCredits, ChildCreditsAfterIncome, ChildCreditsAgiLimit, ChildCreditsNotUsed,
-    ChildCreditsReduction, ChildrenForTaxCredit, CreditsAgainstPayrollTax, EarnedIncomeCredit,
+    AdditionalMedicareTaxOnSelfEmployment, AdditionalMedicareTaxOnWages,
+    AdditionalMedicareWithheld, Agi, AgiOverChildCreditsLimit, CareCredit, ChildCredits,
+    ChildCreditsAfterIncome, ChildCreditsAgiLimit, ChildCreditsNotUsed, ChildCreditsReduction,
+    ChildrenForTaxCredit, CreditsAgainstPayrollTax, EarnedIncome, EarnedIncomeCredit,
     EducationCredits, EnoughWagesForChildTaxCredit, ExcessSocialSecurityCredit, ForeignTaxCredit,
-    FullChildCredits, FullChildTaxCredit, FullCreditForOtherDependents,
+    FullChildCredits, FullChildTaxCredit, FullCreditForOtherDependents, HalfSelfEmploymentTax,
     HasThreeChildrenForTaxCredit, MissesNumberForChildTaxCredit, MostRefundableChildTaxCredit,
     NonrefundableCredits, OtherDependents, OverFourDependents, PayrollTax, PayrollTaxCounts,
     PayrollTaxOverCredits, RefundableChildTaxCreditForIncome, RefundableChildTaxCreditForWages,
     RefundableChildTaxCreditLeft, RefundedChildTaxCredit, SavingsCredit, TaxBeforeCredits,
-    TaxForChildCredits, Wages, WagesForChildTaxCredit, dependent, unhandled,
+    TaxForChildCredits, WagesForChildTaxCredit, dependent, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
@@ -667,10 +669,10 @@ fn refundable_child_tax_credit_left(
 )]
 fn wages_for_child_tax_credit(
     floor: Param<RefundableChildTaxCreditIncomeFloor>,
-    wages: In<Wages>,
+    earned: In<EarnedIncome>,
 ) -> Eval<Money> {
     let floor = floor.get()?;
-    Ok((wages.get()? - floor).max(Money::ZERO))
+    Ok((earned.get()? - floor).max(Money::ZERO))
 }
 
 #[rule(
@@ -731,21 +733,26 @@ fn payroll_tax_counts(
     fact = PayrollTax,
     scope = Return,
     years = 2023..,
-    cite = "Schedule 8812 (Form 1040), lines 21 to 23, and the Additional Medicare Tax and RRTA Tax Worksheet, lines 1 to 6",
+    cite = "Schedule 8812 (Form 1040), lines 21 to 23, and the Additional Medicare Tax and RRTA Tax Worksheet, lines 1 to 7",
 )]
 fn payroll_tax(
     social_security: List<W2s, w2s::SocialSecurityWithheld>,
     medicare: List<W2s, w2s::MedicareWithheld>,
-    extra_tax: In<AdditionalMedicareTax>,
+    half: Param<SelfEmploymentDeductionRate>,
+    extra_tax: In<AdditionalMedicareTaxOnWages>,
     extra_withheld: In<AdditionalMedicareWithheld>,
+    extra_on_business: In<AdditionalMedicareTaxOnSelfEmployment>,
+    business: In<HalfSelfEmploymentTax>,
 ) -> Eval<Money> {
     let (social_security, medicare) = join(
         social_security.sum(w2s::SocialSecurityWithheld),
         medicare.sum(w2s::MedicareWithheld),
     )?;
-    let (extra_tax, extra_withheld) = read_all!(extra_tax, extra_withheld)?;
+    let (half, extra_tax, extra_withheld, extra_on_business, business) =
+        read_all!(half, extra_tax, extra_withheld, extra_on_business, business)?;
+    let extra_half = (extra_on_business * half).round(RoundTo::Dollar, Rounding::HalfUp);
     let paid = (social_security + medicare).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok(paid + extra_tax - extra_withheld)
+    Ok(paid + extra_tax - extra_withheld + extra_half + business)
 }
 
 #[rule(

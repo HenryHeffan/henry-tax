@@ -6,9 +6,10 @@ use super::unhandled::{
     UnexplainedW2Amount,
 };
 use super::{
-    Agi, CapitalGain, IncomeWithoutBenefits, IraDistributions, LongTermGain, LowerRateIncome,
-    OrdinaryDividends, OtherIncome, OverallGain, Pensions, QualifiedDividends, TaxableBenefits,
-    TaxableInterest, TotalAdjustments, TotalIncome, TotalWages, Unemployment, Wages,
+    Agi, BusinessIncome, CapitalGain, IncomeWithoutBenefits, IraDistributions, LongTermGain,
+    LowerRateIncome, OrdinaryDividends, OtherIncome, OverallGain, Pensions, QualifiedDividends,
+    TaxableBenefits, TaxableInterest, TotalAdjustments, TotalIncome, TotalWages, Unemployment,
+    Wages,
 };
 use crate::engine::{Eval, In, List, Money, Return, RoundTo, Rounding, Rule, join, read_all, rule};
 use crate::facts::{DividendForms, InterestForms, W2s, dividend_forms, interest_forms, w2s};
@@ -118,13 +119,15 @@ fn income_without_benefits(
     pensions: In<Pensions>,
     gains: In<CapitalGain>,
     unemployment: In<Unemployment>,
+    business: In<BusinessIncome>,
     other: In<OtherIncome>,
 ) -> Eval<Money> {
-    let ((wages, interest, dividends, unemployment), (iras, pensions, gains, other)) = join(
-        read_all!(wages, interest, dividends, unemployment),
-        read_all!(iras, pensions, gains, other),
-    )?;
-    Ok(wages + interest + dividends + iras + pensions + gains + unemployment + other)
+    let ((wages, interest, dividends, unemployment), (iras, pensions, gains, business, other)) =
+        join(
+            read_all!(wages, interest, dividends, unemployment),
+            read_all!(iras, pensions, gains, business, other),
+        )?;
+    Ok(wages + interest + dividends + iras + pensions + gains + unemployment + business + other)
 }
 
 #[rule(
@@ -148,7 +151,7 @@ fn total_income(
     years = 2023..,
     cite = "Form 1040, line 11 (line 11a in 2025)",
 )]
-// Half of self-employment tax would be an adjustment, so it stops here and not at the tax.
+// Pay that is taxed like a business, such as a church's, would change the adjustments.
 fn agi(
     income: In<TotalIncome>,
     adjustments: In<TotalAdjustments>,

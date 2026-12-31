@@ -12,7 +12,7 @@ unsupported! {
     applies_if = facts::HasOtherIncome,
     otherwise = Money::ZERO,
     effect = Unclear,
-    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments, Social Security and unemployment so far.",
+    reason = "We only handle W-2 wages, interest, dividends, simple retirement payments, Social Security, unemployment and small businesses so far.",
 }
 
 unsupported! {
@@ -458,6 +458,42 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualBusiness,
+    years = 2023..,
+    applies_if = found::UnusualBusiness,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We only handle a simple business so far: one for each person, without goods to sell, employees, a home office, equipment that is written off over several years, health insurance or a retirement plan of its own, or losses from earlier years. We also can't work out what someone with a business can put into an IRA.",
+}
+
+unsupported! {
+    fact = unhandled::BusinessLoss,
+    years = 2023..,
+    applies_if = found::BusinessLoss,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't work out a business loss yet. How much of it counts depends on rules that need more forms.",
+}
+
+unsupported! {
+    fact = unhandled::BusinessOverLimit,
+    years = 2023..,
+    applies_if = found::BusinessOverLimit,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Your income is over the limit for the simple way to work out the deduction for business income. We can't fill in the longer form yet.",
+}
+
+unsupported! {
+    fact = unhandled::UnclearSelfEmployment,
+    years = 2023..,
+    applies_if = found::UnclearSelfEmployment,
+    otherwise = false,
+    effect = Unclear,
+    reason = "The IRS taxes a business from $400 of net earnings. Yours are a few cents less, but $400 in whole dollars, and the instructions don't say which counts.",
+}
+
+unsupported! {
     fact = unhandled::UnusualSales,
     years = 2023..,
     applies_if = found::UnusualSales,
@@ -580,6 +616,10 @@ pub const RULES: &[Rule] = &[
     EARLY_WITHDRAWAL_EXCEPTION,
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
+    UNUSUAL_BUSINESS,
+    BUSINESS_LOSS,
+    BUSINESS_OVER_LIMIT,
+    UNCLEAR_SELF_EMPLOYMENT,
     UNUSUAL_SALES,
     FOREIGN_TRUST,
     FOREIGN_FUND_OR_COMPANY,

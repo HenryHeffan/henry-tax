@@ -306,15 +306,20 @@ fn limited_care_costs(limit: In<CareLimitAfterBenefits>, costs: In<CareCosts>) -
     Ok(costs.min(limit).round(DOLLAR, Rounding::HalfUp))
 }
 
-// Nobody here has any other kind of earned income, because that stops the return.
+// Every other kind of earned income stops the return.
 #[rule(
     fact = person::EarnedIncomeForCare,
     scope = Person,
     years = 2023..,
     cite = "Instructions for Form 2441, lines 4 and 5",
 )]
-fn earned_income(forms: List<W2s, w2s::Wages>) -> Eval<Money> {
-    Ok(forms.sum(w2s::Wages)?.round(DOLLAR, Rounding::HalfUp))
+fn earned_income(
+    forms: List<W2s, w2s::Wages>,
+    profit: In<person::SelfEmploymentProfit>,
+    half: In<person::HalfSelfEmploymentTax>,
+) -> Eval<Money> {
+    let (wages, (profit, half)) = join(forms.sum(w2s::Wages), read_all!(profit, half))?;
+    Ok(wages.round(DOLLAR, Rounding::HalfUp) + profit - half)
 }
 
 // Read from the first person on the return, this is the amount for line 5: the spouse's, or their own

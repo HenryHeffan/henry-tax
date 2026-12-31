@@ -32,6 +32,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::MobilityTax,
+    years = 2023..,
+    applies_if = found::MobilityTax,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "People who earn more than $50,000 from their own business in or near New York City owe the Metropolitan Commuter Transportation Mobility Tax. We can't work it out yet.",
+}
+
+unsupported! {
     fact = unhandled::BondsInHouseholdCredit,
     years = 2023..,
     applies_if = found::BondsInHouseholdCredit,
@@ -171,6 +180,7 @@ unsupported! {
 }
 
 pub const RULES: &[Rule] = &[
+    MOBILITY_TAX,
     BONDS_IN_HOUSEHOLD_CREDIT,
     BONDS_IN_CHILD_CREDIT,
     BUILD_AMERICA_INTEREST,

@@ -4,6 +4,7 @@ use super::numbers::{
     BasicStandardDeduction, BornBeforeFor65, BusinessDeductionRate, ExtraStandardDeduction,
     SeniorDeductionAmount, SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
 };
+use super::unhandled::BusinessOverLimit;
 use super::unhandled::{
     BrieflyHeldDividends, ClaimedBySomeone, Nonresident, OtherStatus, PartnershipLoss, SomeoneDied,
     SpecialDividends,
@@ -15,6 +16,7 @@ use super::{
     SeniorDeductionLimit, SeniorDeductionReduction, StandardDeduction, TaxableIncome,
     TemporaryDeductions, TotalDeductions, born_before_january_2, person,
 };
+use super::{QualifiedBusinessDeduction, QualifiedBusinessIncome};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
@@ -234,6 +236,20 @@ fn reit_deduction(
 }
 
 #[rule(
+    fact = QualifiedBusinessDeduction,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8995, lines 4 and 5",
+)]
+fn qualified_business_deduction(
+    rate: Param<BusinessDeductionRate>,
+    business: In<QualifiedBusinessIncome>,
+) -> Eval<Money> {
+    let (rate, business) = read_all!(rate, business)?;
+    Ok((business.max(Money::ZERO) * rate).round(RoundTo::Dollar, Rounding::HalfUp))
+}
+
+#[rule(
     fact = IncomeWithoutLowerRates,
     scope = Return,
     years = 2023..,
@@ -269,12 +285,18 @@ fn business_deduction_limit(
     years = 2023..,
     cite = "Form 8995, line 15; Form 8995-A, lines 37 to 39",
 )]
-fn business_deduction(reit: In<ReitDeduction>, limit: In<BusinessDeductionLimit>) -> Eval<Money> {
-    let reit = reit.get()?;
-    if reit == Money::ZERO {
+fn business_deduction(
+    reit: In<ReitDeduction>,
+    business: In<QualifiedBusinessDeduction>,
+    limit: In<BusinessDeductionLimit>,
+    over_limit: In<BusinessOverLimit>,
+) -> Eval<Money> {
+    let (reit, business) = read_all!(reit, business)?;
+    if reit + business == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    Ok(reit.min(limit.get()?))
+    let (limit, _) = read_all!(limit, over_limit)?;
+    Ok((reit + business).min(limit))
 }
 
 #[rule(
@@ -332,6 +354,7 @@ pub const RULES: &[Rule] = &[
     INCOME_BEFORE_BUSINESS_DEDUCTION_V2025,
     REIT_DIVIDENDS,
     REIT_DEDUCTION,
+    QUALIFIED_BUSINESS_DEDUCTION,
     INCOME_WITHOUT_LOWER_RATES,
     BUSINESS_DEDUCTION_LIMIT,
     BUSINESS_DEDUCTION,

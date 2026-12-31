@@ -44,6 +44,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::Business,
+    years = 2023..,
+    applies_if = facts::HasSelfEmployment,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Massachusetts has its own form for a business, Schedule C, which we can't fill in yet.",
+}
+
+unsupported! {
     fact = unhandled::Sales,
     years = 2023..,
     applies_if = us::needs::ScheduleD,
@@ -193,6 +202,7 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_DISABILITY,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
+    BUSINESS,
     SALES,
     UNCLEAR_WAGES,
     UNCLEAR_RETIREMENT,

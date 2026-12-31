@@ -76,5 +76,10 @@ facts! {
         /// Whether they had anything to do with Yonkers.
         #[ask("Did you live or work in Yonkers, or have the use of living quarters there, at any time in the year?")]
         had_yonkers_ties: bool,
+        /// Whether their own business worked in or near New York City. Only matters when it earned
+        /// enough for the commuter tax.
+        // Instructions for Form IT-201, lines 54a through 54e.
+        #[ask("Did you do any of your work for yourself in New York City, or in Dutchess, Nassau, Orange, Putnam, Rockland, Suffolk or Westchester County?")]
+        self_employed_near_city: bool,
     }
 }

@@ -1,4 +1,36 @@
 {
+  "mileage_rate": {
+    "source": "Instructions for Schedule C (Form 1040) (2025), What's New, Standard mileage rate",
+    "value": "0.70"
+  },
+  "meals_rate": {
+    "source": "Instructions for Schedule C (Form 1040) (2025), line 24b",
+    "value": "0.50"
+  },
+  "self_employment_income_rate": {
+    "source": "Schedule SE (Form 1040) (2025), line 4a",
+    "value": "0.9235"
+  },
+  "self_employment_least": {
+    "source": "Schedule SE (Form 1040) (2025), line 4c",
+    "value": 400
+  },
+  "social_security_wage_limit": {
+    "source": "Schedule SE (Form 1040) (2025), line 7",
+    "value": 176100
+  },
+  "self_employment_social_security_rate": {
+    "source": "Schedule SE (Form 1040) (2025), line 10",
+    "value": "0.124"
+  },
+  "self_employment_medicare_rate": {
+    "source": "Schedule SE (Form 1040) (2025), line 11",
+    "value": "0.029"
+  },
+  "self_employment_deduction_rate": {
+    "source": "Schedule SE (Form 1040) (2025), line 13",
+    "value": "0.50"
+  },
   "capital_loss_limit": {
     "source": "Schedule D (Form 1040) (2025), line 21",
     "single": 3000,

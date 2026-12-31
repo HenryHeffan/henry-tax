@@ -188,9 +188,10 @@ fn income(
     resident: In<NotResidentAllYear>,
     other_state: In<OtherState>,
     sales: In<Sales>,
+    business: In<unhandled::Business>,
     nonresident: In<Nonresident>,
 ) -> Eval<Money> {
-    read_all!(federal, resident, other_state, sales, nonresident)?;
+    read_all!(federal, resident, other_state, sales, business, nonresident)?;
     let (wages, pensions, interest, unemployment, iras) =
         read_all!(wages, pensions, interest, unemployment, iras)?;
     Ok(wages + pensions + interest + unemployment + iras)
