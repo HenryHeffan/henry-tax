@@ -1,11 +1,11 @@
 //! Every person, job and car here is invented.
 
-use super::super::needs::Schedule1a;
-use super::super::tests::{married, with_w2, worker};
 use super::*;
 use crate::engine::EntityId;
 use crate::facts::person::SsnValidForWork;
 use crate::scenario::Scenario;
+use crate::us::needs::Schedule1a;
+use crate::us::tests::{married, with_w2, worker};
 
 fn dollars<F: Fact<Value = Money>>(scenario: &Scenario) -> i64 {
     let amount = scenario.eval::<F>().unwrap();
@@ -257,7 +257,7 @@ fn they_lower_taxable_income_and_need_the_schedule() {
         3_000,
     );
     assert_eq!(after.eval::<Schedule1a>(), Ok(true));
-    let taxable = dollars::<super::super::TaxableIncome>;
+    let taxable = dollars::<crate::us::TaxableIncome>;
     assert_eq!(taxable(&before) - taxable(&after), 1_230);
 }
 
@@ -265,7 +265,7 @@ fn they_lower_taxable_income_and_need_the_schedule() {
 #[test]
 fn earlier_years_have_none() {
     for year in [2023, 2024] {
-        let taxable = |scenario: &Scenario| dollars::<super::super::TaxableIncome>(scenario);
+        let taxable = |scenario: &Scenario| dollars::<crate::us::TaxableIncome>(scenario);
         let tips = tipped(worker(year), "w2s/w1", 100_000);
         assert_eq!(taxable(&tips), taxable(&worker(year)));
     }

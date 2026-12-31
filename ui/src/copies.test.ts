@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { isLocked, lock, plain, unlock } from "./copies";
 import { engine } from "./engine/direct";
-import { empty, type Holder } from "./saved";
+import { empty, type Holder, type Items } from "./saved";
 import { PRIVATE } from "./screens";
 
 const copy = empty(2025, 1);
@@ -36,11 +36,13 @@ test("a file without encryption leaves out who it is about", async () => {
   const saved = structuredClone(copy);
   const [filer] = saved.household.returns as Holder[];
   const [person] = saved.household.people as Holder[];
-  const form: Holder = { id: "r1" };
-  saved.household.retirement_forms = { items: [form] };
+  const inList = (of: string): Holder => {
+    const { name } = description.lists.find(({ list }) => list === of)!;
+    const { items } = (saved.household[name] ??= { items: [{ id: "x1" }] }) as Items;
+    return items[0]!;
+  };
   for (const { fact, name, of } of description.facts) {
-    const holder = { person, return: filer }[of as string] ?? form;
-    if (PRIVATE.has(fact)) holder![name] = "an invented secret";
+    if (PRIVATE.has(fact)) ({ person, return: filer }[of as string] ?? inList(of))[name] = "an invented secret";
   }
   person!.blind = false;
   const text = plain(saved, description);
