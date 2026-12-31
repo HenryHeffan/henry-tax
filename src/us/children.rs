@@ -187,17 +187,22 @@ fn children_with_low_income(
     ])
 }
 
-// Head of household would usually give them a lower tax.
+// Head of household gives them a lower tax, or the same.
 #[rule(
     fact = SingleWithChildren,
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, Filing Status, Head of Household",
 )]
-fn single_with_children(listed: In<ListedDependents>, status: In<FilingStatus>) -> Eval<bool> {
+fn single_with_children(
+    listed: In<ListedDependents>,
+    status: In<FilingStatus>,
+    paid: In<facts::PaidOverHalfOfHome>,
+) -> Eval<bool> {
     all_known([
         listed.get(),
         status.get().map(|status| status == FilingStatus::Single),
+        paid.get(),
     ])
 }
 

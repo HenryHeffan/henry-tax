@@ -17,6 +17,7 @@
           "d1"
         ],
         "filing_status": "single",
+        "paid_over_half_of_home": true,
         "had_marketplace_insurance": false,
         "has_adjustments": false,
         "has_dependents": true,

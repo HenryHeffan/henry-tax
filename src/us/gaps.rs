@@ -86,7 +86,7 @@ unsupported! {
     applies_if = found::OtherStatus,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle single filers and couples who file jointly so far.",
+    reason = "We only handle single filers, couples who file jointly, and heads of household. A head of household has to be unmarried, list a child, and have paid more than half the cost of the home, and we can't handle someone whose spouse died in the last two years yet.",
 }
 
 unsupported! {
@@ -104,7 +104,7 @@ unsupported! {
     applies_if = found::SingleWithChildren,
     otherwise = false,
     effect = Unclear,
-    reason = "You may be a head of household, which lowers your tax. We can't handle that yet.",
+    reason = "You can probably file as a head of household, which lowers your tax. Choose it as your filing status to go on.",
 }
 
 unsupported! {

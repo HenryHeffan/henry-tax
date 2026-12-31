@@ -4,7 +4,7 @@ use crate::engine::{Date, Money, Person, Return, choice, codes, facts};
 
 choice! {
     /// How the return is filed.
-    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried.")]
+    #[ask("What is your filing status?", "Single means that on December 31 you were never married, divorced, legally separated by a court, or widowed before this tax year and not remarried. Head of household is for someone in that position who also paid for more than half of the home that they shared with their child.")]
     facts.filing_status, scope = Return {
         Single, MarriedJoint, MarriedSeparate, HeadOfHousehold, SurvivingSpouse,
     }
@@ -50,6 +50,15 @@ facts! {
         // (Form 1040 instructions, line 27, Step 3 and Step 4, question 5).
         #[ask("Are you permanently and totally disabled, and did you live with a close relative in the US for more than half of the year?", "It counts if you were disabled at any time in the year. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
         is_anothers_qualifying_child: bool,
+        /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
+        /// dependent.
+        // Publication 501, Keeping Up a Home and Worksheet 1.
+        #[ask("Did you pay more than half of what it cost to keep up your home during the year?", "Count rent, mortgage interest, property tax, insurance on the home, repairs, utilities and food eaten at home, whoever paid them. Leave out clothes, school, medical costs, vacations, life insurance and transportation. Money from TANF or similar help counts as paid by you, but money in your child’s name, such as their Social Security, doesn’t.")]
+        paid_over_half_of_home: bool,
+        /// Whether a head of household was still married, or could be a surviving spouse, which gives a
+        /// lower tax. Only matters for a head of household.
+        #[ask("Were you still married on December 31, or did your spouse die in either of the two years before this tax year?", "You were still married if you lived apart, unless a court had granted a divorce or legal separation by then. Say no if you have remarried and divorced since your spouse died.")]
+        married_or_recently_widowed: bool,
         /// Whether anyone on the return got their own number too late for the credits for children. Only
         /// matters if they have dependents.
         #[ask("On the day this return was due, were you still without a Social Security number or an ITIN?", "Say yes if either of you was, if you file jointly. Count any extension you got, and say no if you had applied for an ITIN by then or if the day hasn’t come yet.")]

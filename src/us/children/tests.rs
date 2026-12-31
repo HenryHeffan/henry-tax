@@ -150,17 +150,75 @@ fn what_stops_a_family() {
     }
 }
 
-#[test]
-fn a_single_parent_stops() {
-    let single = with_w2(filer(2025), "w1", Money::dollars(90_000), Money::ZERO)
+fn single_parent(year: u16, status: FilingStatus) -> Scenario {
+    let filer = with_w2(filer(year), "w1", Money::dollars(90_000), Money::ZERO)
+        .set::<FilingStatus>(status)
         .set::<HasDependents>(true)
         .set::<dependents::Complete>(true)
         .set::<facts::HadLateNumber>(false)
         .set::<facts::LostChildCredits>(false);
-    stops(
-        &with_child(single, "d1", born(2020, 1, 1)),
-        "single_with_children",
-    );
+    with_child(filer, "d1", born(year - 5, 1, 1))
+}
+
+#[test]
+fn a_single_parent_who_paid_for_the_home_is_a_head_of_household() {
+    for (year, credit) in [(2023, 2_000), (2024, 2_000), (2025, 2_200)] {
+        let single = single_parent(year, FilingStatus::Single);
+        assert_eq!(
+            single.blocked::<Refund>(),
+            ["facts.paid_over_half_of_home of return/r1"]
+        );
+        let paid = |yes| single.clone().set::<facts::PaidOverHalfOfHome>(yes);
+        stops(&paid(true), "single_with_children");
+        assert_eq!(paid(false).blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(
+            paid(false).eval::<ChildCredits>(),
+            Ok(Money::dollars(credit))
+        );
+    }
+}
+
+#[test]
+fn who_can_be_a_head_of_household() {
+    for year in YEARS {
+        let head = || single_parent(year, FilingStatus::HeadOfHousehold);
+        assert_eq!(
+            head().blocked::<Refund>(),
+            [
+                "facts.married_or_recently_widowed of return/r1",
+                "facts.paid_over_half_of_home of return/r1"
+            ]
+        );
+        let answered = |paid, other| {
+            head()
+                .set::<facts::PaidOverHalfOfHome>(paid)
+                .set::<facts::MarriedOrRecentlyWidowed>(other)
+        };
+        assert_eq!(
+            answered(true, false).blocked::<Refund>(),
+            Vec::<String>::new()
+        );
+        stops(&answered(false, false), "other_status");
+        stops(&answered(true, true), "other_status");
+        stops(
+            &answered(true, false).set::<HasDependents>(false),
+            "other_status",
+        );
+    }
+}
+
+#[test]
+fn a_head_of_household_with_a_low_income_could_mean_another_credit() {
+    for (year, limit) in [(2023, 56_838), (2024, 59_899), (2025, 61_555)] {
+        let found = |agi| {
+            single_parent(year, FilingStatus::HeadOfHousehold)
+                .set::<Agi>(Money::dollars(agi))
+                .eval::<ChildrenWithLowIncome>()
+        };
+        assert_eq!(found(limit - 1), Ok(true));
+        assert_eq!(found(limit), Ok(false));
+        assert_eq!(found(limit + 1), Ok(false));
+    }
 }
 
 #[test]

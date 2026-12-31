@@ -429,7 +429,7 @@ facts! {
         listed_dependents: bool,
         /// Whether someone with children might get the earned income credit for them.
         children_with_low_income: bool,
-        /// Whether a single person has a child, and might be a head of household.
+        /// Whether a single person could file as a head of household instead.
         single_with_children: bool,
         /// Whether the IRS refused the credits for children before.
         child_credits_refused: bool,
@@ -463,7 +463,7 @@ facts! {
         dependents: bool,
         /// Children whose parents might get the earned income credit for them.
         children_with_low_income: bool,
-        /// A single person with a child.
+        /// A single person who could be a head of household.
         single_with_children: bool,
         /// Someone whose own number came too late for the credits for children.
         late_number: bool,
