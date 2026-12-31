@@ -1,8 +1,10 @@
 //! What Massachusetts gives for dependents. The federal rules decide who is one.
 
 use super::numbers::{
-    DependentExemption as ExemptionEach, FamilyCredit as CreditEach, FirstBirthYearUnder13,
+    BornBeforeFor65, DependentExemption as ExemptionEach, FamilyCredit as CreditEach,
+    FirstBirthYearUnder13,
 };
+use super::unhandled::UnclearDisability;
 use super::{
     DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
 };
@@ -71,7 +73,8 @@ fn counts_as_disabled(
     Ok(u32::from(born.get()?.year()) < under_13 && cannot.get()?)
 }
 
-// A dependent here is always the filer's own child who lived with them all year. None is 65.
+// A dependent here is always the filer's own child who lived with them all year. A disabled child can
+// be any age, even 65.
 #[rule(
     fact = dependent::CountsForFamilyCredit,
     scope = Dependent,
@@ -81,11 +84,36 @@ fn counts_as_disabled(
 )]
 fn counts_for_family_credit(
     under_13: Param<FirstBirthYearUnder13>,
+    before_for_65: Param<BornBeforeFor65>,
     born: In<BirthDate>,
     disabled: In<dependent::CountsAsDisabled>,
 ) -> Eval<bool> {
-    let under_13 = under_13.get()?;
-    Ok(u32::from(born.get()?.year()) >= under_13 || disabled.get()?)
+    let (under_13, before_for_65) = read_all!(under_13, before_for_65)?;
+    let year = u32::from(born.get()?.year());
+    Ok(year >= under_13 || year < before_for_65 || disabled.get()?)
+}
+
+#[rule(
+    fact = found::UnclearDisability,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x)",
+)]
+fn unclear_disability(
+    any: In<us::found::ListedDependents>,
+    all: List<
+        Dependent,
+        (
+            us::dependent::CountsAsDisabled,
+            dependent::CountsForFamilyCredit,
+        ),
+    >,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    all.only(us::dependent::CountsAsDisabled, |yes| yes)
+        .any(dependent::CountsForFamilyCredit, |counts| !counts)
 }
 
 #[rule(
@@ -96,6 +124,7 @@ fn counts_for_family_credit(
 )]
 fn family_credit_people(
     dependents: In<Dependents>,
+    unclear: In<UnclearDisability>,
     all: List<Dependent, dependent::CountsForFamilyCredit>,
 ) -> Eval<u32> {
     if dependents.get()? == 0 {
@@ -103,7 +132,8 @@ fn family_credit_people(
     }
     let count = all
         .only(dependent::CountsForFamilyCredit, |yes| yes)
-        .count()?;
+        .count();
+    let (_, count) = join(unclear.get(), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -148,6 +178,7 @@ pub const RULES: &[Rule] = &[
     DEPENDENT_EXEMPTION,
     COUNTS_AS_DISABLED,
     COUNTS_FOR_FAMILY_CREDIT,
+    UNCLEAR_DISABILITY,
     FAMILY_CREDIT_PEOPLE,
     FAMILY_CREDIT,
     COUNTS_FOR_EARNED_INCOME_CREDIT,

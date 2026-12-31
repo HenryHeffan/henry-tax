@@ -64,8 +64,9 @@ facts! {
         #[ask("Was this child permanently and totally disabled at any time in the year?", "It means they couldn’t do any substantial paid work because of a physical or mental condition that a doctor says has lasted or will last at least a year, or can lead to death.")]
         disabled: bool,
         /// Whether they couldn't look after themselves. Only Massachusetts needs it, from 13.
-        // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals.
-        #[ask("Was this child physically or mentally unable to care for themselves?", "Massachusetts gives a credit for a child of 13 or older who is. Say no if they only needed the usual help for their age.")]
+        // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals; Publication 503,
+        // Persons not able to care for themselves.
+        #[ask("At the end of the year, was this child physically or mentally unable to care for themselves?", "It means they couldn’t dress, wash or feed themselves, or needed constant attention so that they didn’t hurt themselves or others. Massachusetts gives a credit for a child of 13 or older like this.")]
         cannot_care_for_self: bool,
     }
 }

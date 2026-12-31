@@ -13,6 +13,17 @@ unsupported! {
     reason = "Schedule DI only has room for 10 dependents, and we can't add the statement for more yet.",
 }
 
+// The instructions for line 46 list "disabled" beside "incapable of taking care of himself or
+// herself", but mass.gov says that they are the same.
+unsupported! {
+    fact = unhandled::UnclearDisability,
+    years = 2023..,
+    applies_if = found::UnclearDisability,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Massachusetts isn't clear about whether its family credit covers a disabled child who can care for themselves, so we can't work it out.",
+}
+
 unsupported! {
     fact = unhandled::NotResidentAllYear,
     years = 2023..,
@@ -178,6 +189,7 @@ unsupported! {
 
 pub const RULES: &[Rule] = &[
     MANY_DEPENDENTS,
+    UNCLEAR_DISABILITY,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
     UNCLEAR_WAGES,

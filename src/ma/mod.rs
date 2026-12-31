@@ -232,6 +232,8 @@ facts! {
     ma.found, scope = Return {
         /// Whether there are more dependents than Schedule DI has room for.
         many_dependents: bool,
+        /// Whether a dependent is disabled, but can care for themselves.
+        unclear_disability: bool,
         /// Whether anyone lived outside Massachusetts at any time.
         not_resident_all_year: bool,
         /// Whether a form is from another state.
@@ -272,6 +274,8 @@ facts! {
     ma.unhandled, scope = Return {
         /// More dependents than the form has room for.
         many_dependents: bool,
+        /// A disabled dependent who can care for themselves.
+        unclear_disability: bool,
         /// Someone who wasn't a resident all year.
         not_resident_all_year: bool,
         /// Income from another state.

@@ -18,7 +18,7 @@ use crate::facts::person::{BirthDate, Blind};
 use crate::facts::w2s::{self, other};
 use crate::facts::{Box14Kind, FilingStatus, W2s, massachusetts};
 use crate::us;
-use crate::us::unhandled::{LargeGifts, OtherStatus, SomeoneDied};
+use crate::us::unhandled::{LargeGifts, OtherStatus, SingleWithChildren, SomeoneDied};
 
 fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
@@ -135,6 +135,7 @@ fn income_after_deductions(income: In<Income>, deductions: In<TotalDeductions>) 
     Ok((income - deductions).max(Money::ZERO))
 }
 
+// Someone who files as single, but should be a head of household, gets the wrong amounts here too.
 #[rule(
     fact = PersonalExemption,
     scope = Return,
@@ -145,8 +146,9 @@ fn personal_exemption(
     amount: Param<PersonalAmount>,
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
+    single_parent: In<SingleWithChildren>,
 ) -> Eval<Money> {
-    let (amount, status, _) = read_all!(amount, status, other_status)?;
+    let (amount, status, ..) = read_all!(amount, status, other_status, single_parent)?;
     Ok(amount(status))
 }
 

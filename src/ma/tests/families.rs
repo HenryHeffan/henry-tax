@@ -175,3 +175,36 @@ fn heads_of_household_keep_100_dollars_of_bank_interest() {
         );
     }
 }
+
+// Its form says that the status must be the one on the federal return.
+#[test]
+fn a_single_parent_with_the_wrong_status_stops_here_too() {
+    for year in YEARS {
+        let wrong = family(year, FilingStatus::Single, 17_000, 2)
+            .set::<facts::PaidOverHalfOfHome>(true)
+            .set::<facts::MarriedOrRecentlyWidowed>(false);
+        let gap = "unsupported us.unhandled.single_with_children of return/r1".to_owned();
+        assert!(wrong.blocked::<Refund>().contains(&gap));
+    }
+}
+
+#[test]
+fn a_disabled_child_who_can_care_for_themselves_is_unclear() {
+    for (year, each) in [(2023, 310), (2024, 440), (2025, 440)] {
+        let aged = |age, cannot| {
+            let none = family(year, FilingStatus::HeadOfHousehold, 90_000, 0)
+                .set::<facts::HasDependents>(true)
+                .set::<facts::person::BirthDate>(born(year - 90, 5, 5));
+            with_child(none, "d1", born(year - age, 5, 5))
+                .set_on::<child::FullTimeStudent>("dependent/d1", false)
+                .set_on::<child::Disabled>("dependent/d1", true)
+                .set_on::<child::CannotCareForSelf>("dependent/d1", cannot)
+        };
+        let gap = "unsupported ma.unhandled.unclear_disability of return/r1".to_owned();
+        assert_eq!(aged(30, false).blocked::<FamilyCredit>(), [gap]);
+        for (age, cannot) in [(30, true), (66, false)] {
+            let credit = aged(age, cannot).eval::<FamilyCredit>();
+            assert_eq!(credit, Ok(Money::dollars(each)));
+        }
+    }
+}
