@@ -961,6 +961,8 @@ An integrator agent, run by a maintainer, looks after the engine, the shared fac
 
 Many people each run their own agents, so the repository is the only shared memory. If a decision isn’t in an issue, a pull request or `docs/`, it doesn’t exist.
 
+`TODO.md` lists what to work on next. Add things to it as you find them, and remove each one in the change that finishes it.
+
 ### How a task moves
 
 1. **Publish.** A maintainer or the integrator opens an issue from the task template. It is labelled `ready` only when the facts it needs are merged.
