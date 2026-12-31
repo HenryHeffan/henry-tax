@@ -64,8 +64,8 @@ facts! {
         #[ask("Did you live with a close relative in the US for more than half of the year, while you were under 19, a full-time student under 24 (during any part of five months), or permanently and totally disabled?", "Your age is the one at the end of the year, and it counts if you were disabled at any time in it. The relative can be your parent, stepparent, foster parent, brother, sister, half or step brother or sister, or any grandparent, great-grandparent, aunt, uncle, great-aunt or great-uncle. Unless you were disabled, they or the spouse they file jointly with must be older than you. Say no if that person doesn’t have to file a tax return for the year, and doesn’t file one or only files to get back tax that they paid in.")]
         is_anothers_qualifying_child: bool,
         /// Whether a child is missing from the list because someone else claims them. Their parent can
-        /// still be a head of household, or get the earned income credit. Only matters if nobody is listed
-        /// or income is low.
+        /// still be a head of household, or get the earned income credit. Only matters if no child is
+        /// listed or income is low.
         // Head of Household, Test 2, items 2 to 4, and line 27, Step 3, in the instructions for Form 1040.
         #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332, someone else is claiming them, or they paid for more than half of their own living costs. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
         has_unlisted_child: bool,

@@ -1,10 +1,10 @@
 //! The children on a return.
 //!
-//! These come from Steps 1 to 3 of "Who Qualifies as Your Dependent" in the instructions for Form
-//! 1040. Only someone's own child who lived with them all year is supported. One question finds
-//! everything else that could change the answer.
+//! These come from Steps 1 to 4 of "Who Qualifies as Your Dependent" in the instructions for Form
+//! 1040. Someone's own child who lived with them all year is supported, and so are some relatives (Step
+//! 4). One question for each kind finds everything else that could change the answer.
 
-use crate::engine::{Date, Dependent, Fact, Household, ListInfo, Scope, choice, facts};
+use crate::engine::{Date, Dependent, Fact, Household, ListInfo, Money, Scope, choice, facts};
 
 facts! {
     facts.dependents, scope = Household {
@@ -24,9 +24,10 @@ pub const DEPENDENTS: &[ListInfo] = &[ListInfo {
 
 choice! {
     /// How they are related to the people on the return. An adopted child is a son or daughter.
-    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child instead. A foster child counts as one only if an agency or a court placed them with you.")]
+    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child or relative instead. A foster child counts as one only if an agency or a court placed them with you.")]
     facts.dependent.relationship, scope = Dependent {
-        Son, Daughter, Stepson, Stepdaughter, FosterChild, Other,
+        Son, Daughter, Stepson, Stepdaughter, FosterChild, Parent, ParentInLaw, Grandparent, Brother,
+        Sister, Other,
     }
 }
 
@@ -52,21 +53,40 @@ facts! {
         /// Whether anything unusual could change who may claim them, or for what.
         #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse, or weren’t a US citizen, US national or US resident. Or their other parent isn’t on this return and lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
         special: bool,
+        /// A relative's own income. Only matters for someone who isn't a young, student or disabled
+        /// child, as do the next four.
+        // Publication 501, Gross Income Test.
+        #[ask("How much income did this person have?", "Count what is taxable, before any deductions, such as wages, interest, pensions, unemployment pay and rent. Leave out gifts, help from the government that isn’t taxed, and Social Security, unless they had enough other income for some of it to be taxed. Enter 0 if they had none.")]
+        gross_income: Money,
+        /// Whether the filer provided over half of a relative's support.
+        // Publication 501, Support Test (To Be a Qualifying Relative).
+        #[ask("Did you pay for more than half of this person’s support?", "Compare what you paid with everything spent on their housing, food, clothes, medical care and other needs, including what they spent from their own money, such as Social Security. Money that they saved doesn’t count.")]
+        over_half_of_support: bool,
+        /// Whether anything unusual could change who may claim a relative.
+        #[ask("Does any of these apply to this person?", "They were married at the end of the year, died during the year, don’t have a Social Security number or ITIN that was issued before this return is due (including any extension), or weren’t a US citizen, US national or US resident. Or someone else could claim them, such as a parent they lived with while under 19, a student under 24, or disabled. Or you and others share their support and agreed who claims them.")]
+        special_relative: bool,
+        /// Whether a relative lived with the filer for more than half of the year.
+        #[ask("Did this person live with you in the US for more than half of the year?", "Count time away at school, on vacation, in the hospital or in military service as time at home.")]
+        lived_with_you_most_of_year: bool,
+        /// Whether the filer kept up the home of a parent who lived somewhere else.
+        // Instructions for Form 1040, Head of Household, Test 1; Publication 501, Special rule for parent.
+        #[ask("Did you pay more than half of what it cost to keep up this parent’s home for the whole year?", "It must have been their main home all year. Paying more than half of the cost of a rest home or a home for the elderly counts too.")]
+        kept_up_their_home: bool,
         /// Whether they have a Social Security number that the child tax credit and the earned
         /// income credit need. Only matters under 17, or when income is low.
         #[ask("Is this child’s Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
         /// Whether they were a full-time student. Only matters from 19 to 23.
-        #[ask("Was this child a full-time student during any part of five months of the year?", "A school counts if it has a regular teaching staff, courses and students. So does a full-time farm training course from a school or a government agency. Online-only schools, correspondence schools and on-the-job training don’t count.")]
+        #[ask("Was this person a full-time student during any part of five months of the year?", "A school counts if it has a regular teaching staff, courses and students. So does a full-time farm training course from a school or a government agency. Online-only schools, correspondence schools and on-the-job training don’t count.")]
         full_time_student: bool,
         /// Whether they were permanently and totally disabled. Only matters from 19, unless they
         /// were a student under 24.
-        #[ask("Was this child permanently and totally disabled at any time in the year?", "It means they couldn’t do any substantial paid work because of a physical or mental condition that a doctor says has lasted or will last at least a year, or can lead to death.")]
+        #[ask("Was this person permanently and totally disabled at any time in the year?", "It means they couldn’t do any substantial paid work because of a physical or mental condition that a doctor says has lasted or will last at least a year, or can lead to death.")]
         disabled: bool,
         /// Whether they couldn't look after themselves. Only Massachusetts needs it, from 13.
         // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals; Publication 503,
         // Persons not able to care for themselves.
-        #[ask("At the end of the year, was this child physically or mentally unable to care for themselves?", "It means they couldn’t dress, wash or feed themselves, or needed constant attention so that they didn’t hurt themselves or others. Massachusetts gives a credit for a child of 13 or older like this.")]
+        #[ask("At the end of the year, was this person physically or mentally unable to care for themselves?", "It means they couldn’t dress, wash or feed themselves, or needed constant attention so that they didn’t hurt themselves or others. Massachusetts gives a credit for someone of 13 or older like this.")]
         cannot_care_for_self: bool,
         /// Whether they were a citizen or national. Only New York needs it, from 2025, under 17.
         // Instructions for Form IT-213 (2025), Qualifying child.

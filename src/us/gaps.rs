@@ -76,7 +76,7 @@ unsupported! {
     applies_if = found::OtherStatus,
     otherwise = false,
     effect = Unclear,
-    reason = "So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child of their own and paid more than half the cost of their home. If you were unmarried and paid half or less, choose Single instead. Others can be heads of household too, such as some married people who lived apart, and someone whose spouse died in the last two years may have a better status, but we can't handle those yet.",
+    reason = "So far we handle single filers, couples who file jointly, and heads of household who were unmarried, list a child or relative who lived with them and paid more than half the cost of their home, or did that for a parent who lived somewhere else. If you were unmarried and paid half or less, choose Single instead. Others can be heads of household too, such as some married people who lived apart, and someone whose spouse died in the last two years may have a better status, but we can't handle those yet.",
 }
 
 unsupported! {
@@ -85,7 +85,7 @@ unsupported! {
     applies_if = found::UnusualDependent,
     otherwise = false,
     effect = Unclear,
-    reason = "So far we only handle your own children who lived with you all year, who are under 19, students under 24, or disabled, and whom nobody else can claim. Something about a child or another person you told us about doesn't fit that, so the return could be wrong.",
+    reason = "So far we handle your own children who lived with you all year, who are under 19, students under 24, or disabled, and whom nobody else can claim. We also handle parents, grandparents, parents-in-law, brothers, sisters and your own grown children, if you paid for more than half of their support and they had little income. Someone who doesn't pass these tests may not be a dependent, so take them off the list if that is right. Something about a child or another person you told us about doesn't fit that, so the return could be wrong.",
 }
 
 unsupported! {

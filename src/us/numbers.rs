@@ -65,6 +65,8 @@ params! {
         born_before_year_for_55: u32,
         /// What each spouse gets of one family limit, unless they agree otherwise.
         hsa_even_share: Rate,
+        /// A relative with this much income or more can't be a dependent.
+        relative_income_limit: Money,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

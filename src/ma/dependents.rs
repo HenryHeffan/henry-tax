@@ -8,7 +8,9 @@ use super::unhandled::UnclearDisability;
 use super::{
     DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
 };
-use crate::engine::{Dependent, Eval, In, List, Money, Param, Return, Rule, join, read_all, rule};
+use crate::engine::{
+    Dependent, Eval, In, List, Money, Param, Return, Rule, any_known, join, read_all, rule,
+};
 use crate::facts::HasDependents;
 use crate::facts::dependent::{BirthDate, CannotCareForSelf};
 use crate::us;
@@ -34,14 +36,14 @@ fn many_dependents(
     cite = "Form 1 Instructions, line 2b",
 )]
 fn dependents(
-    all: List<Dependent, us::dependent::Supported>,
+    all: List<Dependent, us::dependent::Counts>,
     any: In<us::found::ListedDependents>,
     unusual: In<us::unhandled::Dependents>,
 ) -> Eval<u32> {
     if !any.get()? {
         return unusual.get().map(|_| 0);
     }
-    let count = all.only(us::dependent::Supported, |yes| yes).count();
+    let count = all.only(us::dependent::Counts, |yes| yes).count();
     let (_, count) = join(unusual.get(), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
@@ -57,7 +59,8 @@ fn dependent_exemption(each: Param<ExemptionEach>, people: In<Dependents>) -> Ev
     Ok(each.times(people))
 }
 
-// Nobody is asked about a younger child, who gets the credit anyway.
+// Nobody is asked about a younger child, who gets the credit anyway. It only covers someone who mainly
+// lives with the filer.
 #[rule(
     fact = dependent::CountsAsDisabled,
     scope = Dependent,
@@ -68,14 +71,15 @@ fn dependent_exemption(each: Param<ExemptionEach>, people: In<Dependents>) -> Ev
 fn counts_as_disabled(
     under_13: Param<FirstBirthYearUnder13>,
     born: In<BirthDate>,
+    at_home: In<us::dependent::AtHome>,
     cannot: In<CannotCareForSelf>,
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
-    Ok(u32::from(born.get()?.year()) < under_13 && cannot.get()?)
+    Ok(u32::from(born.get()?.year()) < under_13 && at_home.get()? && cannot.get()?)
 }
 
-// A dependent here is always the filer's own child who lived with them all year. A disabled child can
-// be any age, even 65.
+// A dependent here is a child who lived with the filer all year, of any age if they are disabled, or a
+// relative. `UnclearDisability` stops the return for a relative who lives somewhere else.
 #[rule(
     fact = dependent::CountsForFamilyCredit,
     scope = Dependent,
@@ -94,27 +98,38 @@ fn counts_for_family_credit(
     Ok(year >= under_13 || year < before_for_65 || disabled.get()?)
 }
 
+// The instructions for line 46 give the credit for any dependent who is 65 or disabled, but the ones
+// about what is new say that the household must include them.
 #[rule(
     fact = found::UnclearDisability,
     scope = Return,
     years = 2023..,
-    cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x)",
+    cite = "Form 1 Instructions, line 46, and Child and Family Tax Credit; Massachusetts General Laws, \
+            chapter 62, section 6(x)",
 )]
 fn unclear_disability(
+    before_for_65: Param<BornBeforeFor65>,
     any: In<HasDependents>,
-    all: List<
+    disabled: List<
         Dependent,
         (
             us::dependent::CountsAsDisabled,
             dependent::CountsForFamilyCredit,
         ),
     >,
+    away: List<Dependent, (us::dependent::AtHome, BirthDate)>,
 ) -> Eval<bool> {
+    let before_for_65 = before_for_65.get()?;
     if !any.get()? {
         return Ok(false);
     }
-    all.only(us::dependent::CountsAsDisabled, |yes| yes)
-        .any(dependent::CountsForFamilyCredit, |counts| !counts)
+    any_known([
+        disabled
+            .only(us::dependent::CountsAsDisabled, |yes| yes)
+            .any(dependent::CountsForFamilyCredit, |counts| !counts),
+        away.only(us::dependent::AtHome, |yes| !yes)
+            .any(BirthDate, |born| u32::from(born.year()) < before_for_65),
+    ])
 }
 
 // It looks at each child even before the dependents are settled, so that all the questions about a

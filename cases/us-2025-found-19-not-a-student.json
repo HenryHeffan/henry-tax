@@ -81,6 +81,9 @@
           "birth_date": "2006-12-31",
           "lived_with_you_all_year": true,
           "special": false,
+          "gross_income": "9000.00",
+          "over_half_of_support": true,
+          "special_relative": false,
           "full_time_student": false,
           "disabled": false
         }

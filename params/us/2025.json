@@ -105,6 +105,10 @@
     "source": "Instructions for Form 8889 (2025), line 6",
     "value": "0.5"
   },
+  "relative_income_limit": {
+    "source": "Instructions for Form 1040 (2025), Who Qualifies as Your Dependent, Step 4",
+    "value": 5200
+  },
   "born_before_for_65": {
     "source": "Instructions for Form 1040 (2025), line 12, Standard Deduction Chart",
     "note": "A birthday on January 1 of this year still counts.",

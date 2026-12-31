@@ -448,6 +448,16 @@ facts! {
         right_age: bool,
         /// Whether they are a child of a kind that we can handle.
         supported: bool,
+        /// Whether the tests for a relative apply to them, not the ones for a child.
+        is_relative: bool,
+        /// Whether they pass the tests for a relative.
+        supported_relative: bool,
+        /// Whether they are a dependent, as a child or a relative.
+        counts: bool,
+        /// Whether their home was with the filer for more than half of the year.
+        at_home: bool,
+        /// Whether the filer kept up the home of this parent, who lived somewhere else.
+        parent_with_own_home: bool,
         /// Whether they count for the child tax credit, not for the smaller credit.
         counts_for_child_tax_credit: bool,
         /// Whether they count for the earned income credit.
@@ -589,6 +599,10 @@ facts! {
         unusual_dependent: bool,
         /// Whether anyone is listed as a dependent.
         listed_dependents: bool,
+        /// Whether a child is listed, not only relatives.
+        listed_children: bool,
+        /// Whether the filer kept up a home for someone who makes them a head of household.
+        kept_up_a_home: bool,
         /// Whether someone with children might get the earned income credit for them.
         children_with_low_income: bool,
         /// Whether a single person could file as a head of household instead.

@@ -183,7 +183,11 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
-const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national"]);
+const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home"]);
+
+/** What is only asked about someone’s own child, and the relationships it can’t matter for. */
+const ABOUT_A_CHILD: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.lived_with_you_all_year", "facts.dependent.special"]);
+const NEVER_A_CHILD: ReadonlySet<unknown> = new Set(["parent", "parent_in_law", "grandparent"]);
 
 /** What is only asked once the form shows state tax withheld. */
 const IF_WITHHELD: ReadonlySet<string> = new Set<AnswerFact>(["facts.interest_forms.withheld_state", "facts.interest_forms.payer_id", "facts.dividend_forms.withheld_state", "facts.dividend_forms.payer_id"]);
@@ -207,6 +211,9 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
     if (ASKED_LATER.has(fact)) return false;
     // Nothing else about a loan matters unless its interest can be deducted.
     if (list.list === "car_loans" && !fact.endsWith(".qualifies")) return item.qualifies === true;
+    if (ABOUT_A_CHILD.has(fact) && item.relationship !== undefined && item.birth_date !== undefined) {
+      return !NEVER_A_CHILD.has(item.relationship) && (needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined);
+    }
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;

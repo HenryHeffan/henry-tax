@@ -84,6 +84,8 @@ fn older_children_must_be_students_or_disabled() {
             scenario
                 .set_on::<child::FullTimeStudent>("dependent/d1", student)
                 .set_on::<child::Disabled>("dependent/d1", disabled)
+                // Too much for a relative.
+                .set_on::<child::GrossIncome>("dependent/d1", Money::dollars(9_000))
                 .eval::<UnusualDependent>()
         };
         // Nobody asks about school or disability under 19.
@@ -359,3 +361,5 @@ fn people_without_dependents_get_no_questions_about_them() {
         assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
     }
 }
+
+mod relatives;

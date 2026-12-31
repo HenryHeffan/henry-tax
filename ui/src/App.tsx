@@ -250,7 +250,7 @@ export function App() {
           {STATES.filter(residentOf).map((state) => now.also?.[state] && <p className="intro" key={state}>{now.also[state]}</p>)}
           {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
           {/* What someone lists here can raise a question about it. */}
-          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} needed={needed} />}
+          {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} needed={now.formsNeed && forms.found ? new Set([...needed, ...missingOn(forms.found, agencies)]) : needed} />}
           {now.onEach && <OnEach description={description} saved={saved} onChange={change} onEach={now.onEach} />}
           {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions

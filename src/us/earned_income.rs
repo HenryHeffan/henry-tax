@@ -6,7 +6,7 @@
 use std::num::NonZeroU32;
 
 use super::found::{
-    ChildrenWithLowIncome, EarnedIncomeCreditIncome, ListedDependents, LowEarnedIncome,
+    ChildrenWithLowIncome, EarnedIncomeCreditIncome, ListedChildren, LowEarnedIncome,
 };
 use super::numbers::{
     BornBeforeFor25, BornBeforeFor65, ChildCount, EarnedIncomeCreditFullIncome,
@@ -125,7 +125,7 @@ fn low_earned_income(
     older: Param<BornBeforeFor65>,
     limit: In<EarnedIncomeCreditIncomeLimit>,
     agi: In<Agi>,
-    children: In<ListedDependents>,
+    children: In<ListedChildren>,
     births: List<Person, BirthDate>,
 ) -> Eval<bool> {
     let (year, older) = read_all!(year, older)?;
@@ -313,7 +313,7 @@ fn possible_earned_income_credit(
 fn barred_from_earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     status: In<FilingStatus>,
-    children: In<ListedDependents>,
+    children: In<ListedChildren>,
     numbers: List<Person, SsnValidForWork>,
     home: In<contact::MainHomeInUs>,
     child: In<IsAnothersQualifyingChild>,

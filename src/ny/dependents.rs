@@ -18,12 +18,12 @@ use crate::us;
 fn dependents(
     any: In<HasDependents>,
     unusual: In<us::unhandled::Dependents>,
-    all: List<Dependent, us::dependent::Supported>,
+    all: List<Dependent, us::dependent::Counts>,
 ) -> Eval<u32> {
     if !any.get()? {
         return Ok(0);
     }
-    let count = all.only(us::dependent::Supported, |yes| yes).count();
+    let count = all.only(us::dependent::Counts, |yes| yes).count();
     let (_, count) = join(unusual.get(), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
