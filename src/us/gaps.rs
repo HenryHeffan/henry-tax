@@ -463,7 +463,16 @@ unsupported! {
     applies_if = found::UnusualBusiness,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle a simple business so far: one for each person, without goods to sell, employees, a home office, equipment that is written off over several years, health insurance or a retirement plan of its own, or losses from earlier years. We also can't work out what someone with a business can put into an IRA.",
+    reason = "We only handle a simple business so far: one for each person, without goods to sell, employees, a home office, equipment that is written off over several years, health insurance or a retirement plan of its own, or losses from earlier years, and with the standard rate for each mile of one car. We also can't work out what someone with a business can put into an IRA.",
+}
+
+unsupported! {
+    fact = unhandled::BusinessTips,
+    years = 2025..,
+    applies_if = found::BusinessTips,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "We can't work out the deduction for tips that you got in your own business yet.",
 }
 
 unsupported! {
@@ -617,6 +626,7 @@ pub const RULES: &[Rule] = &[
     FOREIGN_TAX,
     PARTNERSHIP_LOSS,
     UNUSUAL_BUSINESS,
+    BUSINESS_TIPS,
     BUSINESS_LOSS,
     BUSINESS_OVER_LIMIT,
     UNCLEAR_SELF_EMPLOYMENT,

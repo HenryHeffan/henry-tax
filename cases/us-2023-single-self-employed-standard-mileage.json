@@ -92,7 +92,8 @@
                 "amount": "1875.45"
               }
             ]
-          }
+          },
+          "has_unusual_car": false
         }
       ]
     },

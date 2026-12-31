@@ -23,6 +23,7 @@ fn with_business(scenario: Scenario, name: &str, receipts: i64) -> Scenario {
         .set::<facts::HasSelfEmployment>(true)
         .set::<facts::HasSelfEmployedDeductions>(false)
         .set::<facts::HasBusinessLossCarryover>(false)
+        .set::<facts::HasBusinessTips>(false)
         .set::<businesses::Complete>(true)
         .add(about)
         .set_on::<businesses::Owner>(about, EntityId::new("p1").unwrap())
@@ -109,6 +110,10 @@ fn only_meals_are_halved() {
         for kind in [
             BusinessCostKind::Travel,
             BusinessCostKind::Supplies,
+            BusinessCostKind::EquipmentRent,
+            BusinessCostKind::Rent,
+            BusinessCostKind::Repairs,
+            BusinessCostKind::Interest,
             BusinessCostKind::SomethingElse,
         ] {
             assert_eq!(profit(kind), Ok(Money::dollars(899)));
@@ -167,6 +172,38 @@ fn what_we_cannot_handle_stops() {
                 "{blocked:?}"
             );
         }
+    }
+}
+
+#[test]
+fn a_car_question_is_only_for_someone_with_a_car() {
+    for year in YEARS {
+        let car = with_business(filer(year), "b1", 60_000)
+            .set_on::<businesses::HasCarCosts>(ONE, true)
+            .set_on::<businesses::BusinessMiles>(ONE, 100)
+            .set_on::<businesses::ParkingAndTolls>(ONE, Money::ZERO);
+        let asked = car.blocked::<Refund>();
+        assert_eq!(
+            asked,
+            [format!("facts.businesses.has_unusual_car of {ONE}")]
+        );
+        let usual = car.clone().set_on::<businesses::HasUnusualCar>(ONE, false);
+        assert_eq!(usual.blocked::<Refund>(), Vec::<String>::new());
+        let unusual = car.set_on::<businesses::HasUnusualCar>(ONE, true);
+        assert_eq!(unusual.blocked::<Refund>(), stop("unusual_business"));
+    }
+}
+
+#[test]
+fn tips_in_a_business_only_matter_from_2025() {
+    for year in YEARS {
+        let tipped = with_business(filer(year), "b1", 60_000).set::<facts::HasBusinessTips>(true);
+        let stops = if year < 2025 {
+            vec![]
+        } else {
+            stop("business_tips")
+        };
+        assert_eq!(tipped.blocked::<Refund>(), stops, "{year}");
     }
 }
 

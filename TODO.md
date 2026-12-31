@@ -17,11 +17,15 @@ Add something when you find it, and remove it in the same change that finishes i
 
 4. **Income from working for yourself, the rest.** We fill in Schedules C and SE for someone with one business that made a profit, on the cash method, with ordinary costs and the standard rate for each mile. These still stop:
    - Two businesses of the same person, or a business that lost money, this year or before.
+   - Tips in one's own business, for the deduction that began in 2025 (Schedule 1-A, line 5).
+   - A car whose real costs or depreciation were deducted before, or interest on a loan for it.
    - Goods made or bought to sell, employees, a home office, equipment written off over several years, and the real costs of a car.
    - Deductions for one's own health insurance or retirement plan, and IRA contributions in the same year.
    - Income over the limit for Form 8995, which needs Form 8995-A.
    - Profit of exactly $433. Net earnings are then $399.88, which is under $400 but rounds to it, and the IRS doesn't say which counts.
    - Massachusetts (its Schedule C), and in New York the tax for commuter transport (MCTMT) once net earnings are over $50,000.
+
+   We don't mention the optional method on Schedule SE, which can raise the earned income credit when profit is low.
 5. **Selling investments, the rest.** We only take a broker's totals when the cost was reported to the IRS and nothing needs adjusting. We stop for anything that needs Form 8949, such as wash sales, a cost that wasn't reported, collectibles and digital assets, for state tax withheld by a broker, and for opportunity funds. Massachusetts stops for any sale. We don't work out the loss that is left for next year.
 6. **College costs, the rest.** We stop for a student at more than one school or a school abroad, without a Form 1098-T, with costs that were also paid from a 529 account, or with a scholarship that counts as income, for a credit that the IRS refused before, for paying back an earlier one, and for a filer who turns 24 on January 1.
 7. **Roth IRAs, the income limits.** Someone whose income is too high for a Roth IRA owes a tax on what they put in (Form 5329). We know the amount now, but only check it against the yearly limit and their pay. The question about other taxes mentions it.

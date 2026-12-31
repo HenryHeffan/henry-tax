@@ -91,17 +91,16 @@ impl Form {
                     problem(format!("`{and}` can't go after `{}`", line.fact));
                 }
             }
-            if line.and_unless.is_some()
-                && (line.blank_unless.is_none() || matches!(line.field, Place::Rows(_)))
-            {
-                problem("`and_unless` only goes with `blank_unless`, outside records".into());
+            if line.and_unless.is_some() && line.blank_unless.is_none() {
+                problem("`and_unless` only goes with `blank_unless`".into());
             }
-            if let Some(other) = &line.blank_unless
-                && matches!(line.field, Place::Rows(_))
-                && !info(ruleset, other)
-                    .is_some_and(|info| list.is_some() && list_name(info.scope) == list)
-            {
-                problem(format!("`{other}` isn't about the same record"));
+            for other in line.blank_unless.iter().chain(&line.and_unless) {
+                if matches!(line.field, Place::Rows(_))
+                    && !info(ruleset, other)
+                        .is_some_and(|info| list.is_some() && list_name(info.scope) == list)
+                {
+                    problem(format!("`{other}` isn't about the same record"));
+                }
             }
             match info(ruleset, &line.fact) {
                 None => problem(format!("there is no fact `{}`", line.fact)),

@@ -774,6 +774,14 @@ facts! {
         travel: Money,
         /// Utilities.
         utilities: Money,
+        /// Rent for equipment.
+        equipment_rent: Money,
+        /// Other rent.
+        rent: Money,
+        /// Repairs and maintenance.
+        repairs: Money,
+        /// Interest, but not on a mortgage.
+        interest: Money,
         /// Every other cost.
         other_costs: Money,
         /// Every cost.
@@ -810,6 +818,8 @@ facts! {
     us.found, scope = Return {
         /// Whether a business has something that we can't handle.
         unusual_business: bool,
+        /// Tips that someone got in their own business.
+        business_tips: bool,
         /// Whether a business lost money.
         business_loss: bool,
         /// Whether income is too high for the short form for the business deduction.
@@ -922,6 +932,8 @@ facts! {
     us.unhandled, scope = Return {
         /// A business with something that we can't handle.
         unusual_business: bool,
+        /// Tips that someone got in their own business.
+        business_tips: bool,
         /// A business that lost money.
         business_loss: bool,
         /// Income too high for the short form for the business deduction.

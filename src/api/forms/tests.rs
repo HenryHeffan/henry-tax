@@ -2473,3 +2473,29 @@ fn a_business_fills_in_its_own_forms() {
         ]
     );
 }
+
+#[test]
+fn someone_without_mileage_records_still_gets_their_form() {
+    let mut saved = with_business_details(include_str!(
+        "../../../cases/us-2023-single-self-employed-standard-mileage.json"
+    ));
+    let business = &mut saved["household"]["businesses"]["items"][0];
+    business["has_mileage_records"] = false.into();
+    business
+        .as_object_mut()
+        .unwrap()
+        .remove("mileage_records_are_written");
+    let path = "us/2023/f1040sc";
+    let made = pdf(
+        &saved.to_string(),
+        "f1040sc",
+        "return/r1",
+        false,
+        blank(path),
+    )
+    .unwrap();
+    let checked: Vec<_> = (shown(&made, "topmostSubform[0].Page2[0].").into_iter())
+        .filter(|(name, _)| name.starts_with("c2_7") || name.starts_with("c2_8"))
+        .collect();
+    assert_eq!(checked, [("c2_7[1]".to_owned(), "X 2".to_owned())]);
+}

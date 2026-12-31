@@ -178,6 +178,46 @@ fn utilities(costs: List<businesses::Costs, (costs::Kind, costs::Amount)>) -> Ev
 }
 
 #[rule(
+    fact = business::EquipmentRent,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Schedule C (Form 1040), line 20a",
+)]
+fn equipment_rent(costs: List<businesses::Costs, (costs::Kind, costs::Amount)>) -> Eval<Money> {
+    cost_of(costs, BusinessCostKind::EquipmentRent)
+}
+
+#[rule(
+    fact = business::Rent,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Schedule C (Form 1040), line 20b",
+)]
+fn rent(costs: List<businesses::Costs, (costs::Kind, costs::Amount)>) -> Eval<Money> {
+    cost_of(costs, BusinessCostKind::Rent)
+}
+
+#[rule(
+    fact = business::Repairs,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Schedule C (Form 1040), line 21",
+)]
+fn repairs(costs: List<businesses::Costs, (costs::Kind, costs::Amount)>) -> Eval<Money> {
+    cost_of(costs, BusinessCostKind::Repairs)
+}
+
+#[rule(
+    fact = business::Interest,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Schedule C (Form 1040), line 16b",
+)]
+fn interest(costs: List<businesses::Costs, (costs::Kind, costs::Amount)>) -> Eval<Money> {
+    cost_of(costs, BusinessCostKind::Interest)
+}
+
+#[rule(
     fact = business::OtherCosts,
     scope = Businesses,
     years = 2023..,
@@ -206,11 +246,15 @@ fn total_costs(
     taxes: In<business::Taxes>,
     travel: In<business::Travel>,
     utilities: In<business::Utilities>,
+    equipment_rent: In<business::EquipmentRent>,
+    rent: In<business::Rent>,
+    repairs: In<business::Repairs>,
+    interest: In<business::Interest>,
     other_costs: In<business::OtherCosts>,
     car: In<business::CarCosts>,
     meals: In<business::DeductibleMeals>,
 ) -> Eval<Money> {
-    let (first, (second, (car, meals))) = join(
+    let (first, (second, (rent_of_equipment, third))) = join(
         read_all!(
             advertising,
             commissions,
@@ -221,11 +265,15 @@ fn total_costs(
         ),
         join(
             read_all!(supplies, taxes, travel, utilities, other_costs),
-            read_all!(car, meals),
+            join(
+                equipment_rent.get(),
+                read_all!(rent, repairs, interest, car, meals),
+            ),
         ),
     )?;
     let (advertising, commissions, contract_labor, insurance, professional, office) = first;
     let (supplies, taxes, travel, utilities, other_costs) = second;
+    let (rent, repairs, interest, car, meals) = third;
     Ok(advertising
         + commissions
         + contract_labor
@@ -236,6 +284,10 @@ fn total_costs(
         + taxes
         + travel
         + utilities
+        + rent_of_equipment
+        + rent
+        + repairs
+        + interest
         + other_costs
         + car
         + meals)
@@ -262,9 +314,14 @@ fn profit(income: In<business::GrossIncome>, costs: In<business::TotalCosts>) ->
             More Than One Business; Instructions for Form 8995, line 3; Publication 590-A, \
             What Is Compensation",
 )]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one for each thing that stops it"
+)]
 fn unusual_business(
     any: In<facts::HasSelfEmployment>,
     unusual: List<Businesses, businesses::IsUnusual>,
+    cars: List<Businesses, (businesses::HasCarCosts, businesses::HasUnusualCar)>,
     receipts: List<Businesses, businesses::Receipts>,
     several: List<Person, person::HasSeveralBusinesses>,
     deductions: In<facts::HasSelfEmployedDeductions>,
@@ -276,12 +333,26 @@ fn unusual_business(
     }
     any_known([
         unusual.any(businesses::IsUnusual, |yes| yes),
+        (cars.only(businesses::HasCarCosts, |yes| yes)).any(businesses::HasUnusualCar, |yes| yes),
         receipts.any(businesses::Receipts, |paid| paid < Money::ZERO),
         several.any(person::HasSeveralBusinesses, |yes| yes),
         deductions.get(),
         losses.get(),
         ira.get(),
     ])
+}
+
+#[rule(
+    fact = found::BusinessTips,
+    scope = Return,
+    years = 2025..,
+    cite = "Schedule 1-A (Form 1040) (2025), line 5, and its instructions",
+)]
+fn business_tips(
+    any: In<facts::HasSelfEmployment>,
+    tips: In<facts::HasBusinessTips>,
+) -> Eval<bool> {
+    Ok(any.get()? && tips.get()?)
 }
 
 #[rule(
@@ -635,6 +706,10 @@ outcomes! {
         Travel => TRAVEL,
         Meals => DEDUCTIBLE_MEALS,
         Utilities => UTILITIES,
+        EquipmentRent => EQUIPMENT_RENT,
+        Rent => RENT,
+        Repairs => REPAIRS,
+        Interest => INTEREST,
         SomethingElse => OTHER_COSTS,
     }
 }
@@ -653,10 +728,15 @@ pub const RULES: &[Rule] = &[
     TAXES,
     TRAVEL,
     UTILITIES,
+    EQUIPMENT_RENT,
+    RENT,
+    REPAIRS,
+    INTEREST,
     OTHER_COSTS,
     TOTAL_COSTS,
     PROFIT,
     UNUSUAL_BUSINESS,
+    BUSINESS_TIPS,
     HAS_SEVERAL_BUSINESSES,
     BUSINESS_LOSS,
     SELF_EMPLOYMENT_PROFIT,

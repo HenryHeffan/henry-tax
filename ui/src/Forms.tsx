@@ -35,6 +35,7 @@ const WITHOUT_BOX: { readonly [list: string]: { title: string; one: string } } =
 /** Questions about a business that only follow one answer to another. */
 const AFTER: { readonly [fact: string]: readonly [name: string, answer: Value] } = {
   "facts.businesses.parking_and_tolls": ["has_car_costs", true],
+  "facts.businesses.has_unusual_car": ["has_car_costs", true],
   "facts.businesses.business_miles": ["has_car_costs", true],
   "facts.businesses.commuting_miles": ["has_car_costs", true],
   "facts.businesses.other_miles": ["has_car_costs", true],

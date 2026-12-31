@@ -42,7 +42,8 @@
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
-        "someone_died": false
+        "someone_died": false,
+        "has_business_tips": false
       }
     ],
     "people": [
@@ -151,7 +152,8 @@
                 "amount": "702.20"
               }
             ]
-          }
+          },
+          "has_unusual_car": false
         }
       ]
     },

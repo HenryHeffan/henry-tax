@@ -6,7 +6,7 @@ codes! {
     /// What a business cost was for.
     BusinessCostKind {
         Advertising, Commissions, ContractLabor, Insurance, Professional, Office, Supplies, Taxes,
-        Travel, Meals, Utilities, SomethingElse,
+        Travel, Meals, Utilities, EquipmentRent, Rent, Repairs, Interest, SomethingElse,
     }
 }
 
@@ -51,11 +51,15 @@ list! {
         receipts: Money,
         /// Whether the business has something that we can't handle.
         // Schedule C (Form 1040), lines 2, 4, 6, 9, 13, 26, 30, F and G; Instructions for Schedule SE.
-        #[ask("Does any of these apply to this business?", "Say yes if it: made things or bought them to sell; gave refunds to customers; had employees; used equipment that has to be written off over several years; used part of your home that you want to deduct; used more than one car, or a car whose real costs you want to deduct instead of the rate for each mile; counts income when it is earned and not when it is paid; had losses in earlier years that you couldn’t use; or had tax withheld on a 1099. Also say yes if you don’t work in it regularly, or if it is farming, fishing, work as a notary or as a member of the clergy, or renting out property.")]
+        #[ask("Does any of these apply to this business?", "Say yes if you: run it with your spouse or anyone else; made things or bought them to sell; gave refunds to customers; had employees; used equipment that has to be written off over several years; want to deduct part of your home; paid costs before the business opened; count income when it is earned and not when it is paid; had losses in earlier years that you couldn’t use; had tax withheld on a 1099; or drive long distances under federal limits on hours, which changes how meals count. Also say yes if you don’t work in it regularly, or if it is farming, fishing, work as a notary or as a member of the clergy, renting out property, or care for someone in your home that Medicaid pays for.")]
         is_unusual: bool,
         /// Whether a car was driven for the business.
         #[ask("Did you drive your own car for this business?", "Say no if you don’t want to deduct it. Driving between home and a regular place of work doesn’t count.")]
         has_car_costs: bool,
+        /// Whether the standard rate for each mile may not be all there is to deduct, or not be allowed.
+        // Instructions for Schedule C (Form 1040), line 9.
+        #[ask("Does any of these apply to your car?", "Say yes if you: used more than one car for the business; want to deduct what the car really cost instead of the rate for each mile, or interest on a loan for it; or deducted its real costs or depreciation in an earlier year.")]
+        has_unusual_car: bool,
         /// Parking fees and tolls on business trips.
         // Instructions for Schedule C (Form 1040), line 9.
         #[ask("How much did you pay for parking and tolls on business trips?")]
@@ -83,7 +87,7 @@ list! {
         #[ask("Do you or your spouse have another car for private use?")]
         has_another_car: bool,
         /// Whether there are records of the miles.
-        #[ask("Do you have evidence for the miles you entered?", "Such as a mileage log, an app or a calendar.")]
+        #[ask("Do you have evidence for the miles you entered?", "Such as a mileage log, an app or a calendar. Without any, the IRS can refuse the deduction.")]
         has_mileage_records: bool,
         /// Whether those records are written. Only matters if there are any.
         #[ask("Is that evidence written down?", "Records on a phone or computer count.")]

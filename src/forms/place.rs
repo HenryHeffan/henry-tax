@@ -491,9 +491,11 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
-            if let Some(other) = &line.blank_unless
-                && (self.about(filer, other, item.clone())).is_none_or(|other| is_zero(&other))
-            {
+            // The second is only looked at if the first has something. Without it, nobody may be asked.
+            let mut others = line.blank_unless.iter().chain(&line.and_unless);
+            if others.any(|other| {
+                (self.about(filer, other, item.clone())).is_none_or(|other| is_zero(&other))
+            }) {
                 continue;
             }
             let about = if line.whose {
