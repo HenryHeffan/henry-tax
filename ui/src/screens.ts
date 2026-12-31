@@ -314,6 +314,8 @@ export const PRIVATE: ReadonlySet<string> = new Set([
   ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []).filter((fact) => fact !== ALSO_A_DETAIL),
   "facts.retirement_forms.account_number",
   "facts.car_loans.vin",
+  // It can name a doctor.
+  "facts.deductions.paid_to",
   // Dependents' details and who looked after them are asked on their own screens, not with the other details.
   "facts.dependent.first_name",
   "facts.dependent.last_name",
@@ -344,7 +346,7 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.retirement_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.interest_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.dividend_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
-  "facts.care_providers.number": [/^(\d{3}-?\d{2}-?\d{4}|\d{2}-?\d{7}|Tax-Exempt)$/, "Enter all 9 digits, or Tax-Exempt."],
+  "facts.care_providers.number": [/^(\d{3}-?\d{2}-?\d{4}|\d{2}-?\d{7}|Tax-Exempt)$/i, "Enter all 9 digits, or Tax-Exempt."],
   "facts.car_loans.vin": [/^[A-Za-z0-9]{17}$/, "Enter all 17 letters and numbers, without spaces."],
   "facts.retirement_forms.percentage": [/^\d{1,3}$/, "Enter a whole number, without the % sign."],
   "facts.retirement_forms.roth_year": [/^\d{4}$/, "Enter a year, such as 2015."],

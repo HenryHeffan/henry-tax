@@ -185,6 +185,24 @@ fn what_stops_it() {
 }
 
 #[test]
+fn the_costs_must_have_been_paid_to_someone() {
+    let gap = ["unsupported us.unhandled.unmatched_care of return/r1"];
+    let family = || couple(2025, 60_000, 60_000);
+    // The provider got 9,000.
+    for (cents, stops) in [(899_900, false), (900_000, false), (900_001, true)] {
+        let family = with_child(family(), "d1", young(2025), cents);
+        let blocked = family.blocked::<Refund>();
+        assert_eq!(blocked, if stops { &gap[..] } else { &[] });
+    }
+    let one = with_child(family(), "d1", young(2025), 500_000);
+    let two = with_child(one, "d2", young(2025), 400_100);
+    assert_eq!(two.blocked::<Refund>(), gap);
+    let unpaid = with_child(family(), "d1", young(2025), 100)
+        .set_on::<care_providers::Amount>("care_providers/c1", Money::ZERO);
+    assert_eq!(unpaid.blocked::<Refund>(), gap);
+}
+
+#[test]
 fn nobody_without_dependents_is_asked() {
     let alone = with_w2(filer(2025), "w1", Money::dollars(50_000), Money::ZERO)
         .set::<FilingStatus>(FilingStatus::Single)

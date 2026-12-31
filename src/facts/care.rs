@@ -18,11 +18,13 @@ list! {
         /// The rest of the address.
         #[ask("What is their city, state and ZIP code?")]
         city: String,
-        /// A Social Security number or an employer identification number.
-        #[ask("What is their Social Security number or employer identification number (EIN)?", "It is on a daycare’s yearly statement, or you can ask for it with Form W-10. If it is a church, school or other organization that doesn’t pay tax, enter “Tax-Exempt”.")]
+        /// A Social Security number, an ITIN or an employer identification number.
+        #[ask("What is their Social Security number, ITIN or employer identification number (EIN)?", "It is on a daycare’s yearly statement, or you can ask for it with Form W-10. If it is a church, school or other organization that doesn’t pay tax, enter “Tax-Exempt”.")]
         number: String,
         /// What they were paid.
-        #[ask("How much did you pay them during the year?")]
+        // Instructions for Form 2441, line 1, column (e). It has what was paid in the year, whenever
+        // the care was given.
+        #[ask("How much did you pay them during the year?", "Count everything you paid them, for all of your children, even if someone paid some of it back to you. Leave out what you paid in another year.")]
         amount: Money,
         /// Whether they were a household employee, which can mean other taxes.
         // Instructions for Form 2441, line 1, column (d); Publication 926.

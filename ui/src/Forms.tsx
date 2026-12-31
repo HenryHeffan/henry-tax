@@ -1,4 +1,5 @@
 // A list of forms, such as W-2s, with the boxes and rows of each.
+import { useEffect, useRef } from "react";
 import type { AnswerFact, Description, FactDescription, ListDescription } from "./engine/generated/types";
 import { Question, placeOf } from "./Question";
 import {
@@ -206,6 +207,11 @@ const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
   const { description, saved, onChange, needed } = shared;
+  // Someone who clears a box to type again must not lose the box before the engine has caught up.
+  const answered = useRef(new Set<string>());
+  useEffect(() => {
+    for (const fact of IF_NEEDED) if (item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined) answered.current.add(fact);
+  });
   const wanted = (fact: string) => {
     if (ASKED_LATER.has(fact)) return false;
     // Nothing else about a loan matters unless its interest can be deducted.
@@ -215,7 +221,7 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
       return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     }
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
-    if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
+    if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined || answered.current.has(fact);
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;
     if (IF_WITHHELD.has(fact)) {
       const filled = item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;

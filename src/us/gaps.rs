@@ -310,7 +310,16 @@ unsupported! {
     applies_if = found::UnusualCare,
     otherwise = false,
     effect = Unclear,
-    reason = "We can only handle the credit for childcare when the care was for children under 13, given and paid for in the same year, while you (and your spouse, if you file jointly) worked. We can't yet handle care for someone older or disabled, a parent who was a student or disabled, or someone who worked in your home, because you may owe employment taxes for them (Schedule H).",
+    reason = "We can only handle the credit for childcare when the care was for children under 13, given and paid for in the same year, while you (and your spouse, if you file jointly) worked. We can't yet handle care for someone older or disabled, a parent who was a student or disabled, someone who won't give you their number, or someone who worked in your home, because you may owe employment taxes for them (Schedule H).",
+}
+
+unsupported! {
+    fact = unhandled::UnmatchedCare,
+    years = 2023..,
+    applies_if = found::UnmatchedCare,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "Your childcare costs add up to more than you paid the people or businesses that you listed. Add anyone who is missing, or correct the amounts, because Form 2441 must show who was paid.",
 }
 
 unsupported! {
@@ -483,6 +492,7 @@ pub const RULES: &[Rule] = &[
     BRIEFLY_HELD_DIVIDENDS,
     SPECIAL_RETIREMENT,
     UNUSUAL_CARE,
+    UNMATCHED_CARE,
     UNUSUAL_HSA,
     EXCESS_HSA,
     UNMENTIONED_HSA,

@@ -21,6 +21,7 @@ const FAMILIES = [
   "us-2024-couple-childcare-child-turns-13",
   "us-2023-head-of-household-childcare-limited-by-tax",
   "us-2025-couple-childcare-lower-earner",
+  "us-2024-couple-childcare-two-providers-exact",
   "us-2024-single-parent-childcare-top-of-bracket",
   "us-2023-head-of-household-parent-in-own-home",
   "us-2024-head-of-household-grandparent",
@@ -128,4 +129,17 @@ test("a parent brings up the questions for a relative, not the ones for a child"
   await put(user, question("facts.dependent.relationship", "dependent/d1"), "daughter");
   await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2015-05-05");
   await waitFor(() => expect(asks("special")).toBe(true));
+});
+
+test("someone is told why childcare lowers no tax", { timeout: 60_000 }, async () => {
+  const wanted = read("us-2025-couple-childcare-two-children");
+  const user = await open(2025);
+  await fillIn(user, wanted, null);
+  const note = () => document.querySelector('[data-care="none"]')?.textContent ?? "";
+  await go(user, "Childcare");
+  expect(note()).toBe("");
+  await go(user, "Your dependents");
+  for (const id of ["d1", "d2"]) await put(user, question("facts.dependent.care_costs", `dependent/${id}`), "0");
+  await go(user, "Childcare");
+  await waitFor(() => expect(note()).toContain("while they were under 13"));
 });

@@ -579,6 +579,8 @@ facts! {
     us.found, scope = Return {
         /// Whether childcare costs need more than we can do.
         unusual_care: bool,
+        /// Whether childcare cost more than the people who gave it were paid.
+        unmatched_care: bool,
         /// Whether some unemployment compensation may not be taxable.
         unusual_unemployment: bool,
         /// Whether a health savings account needs more than we can do.
@@ -667,6 +669,8 @@ facts! {
     us.unhandled, scope = Return {
         /// Childcare costs that need more than we can do.
         unusual_care: bool,
+        /// Childcare that cost more than the people who gave it were paid.
+        unmatched_care: bool,
         /// Digital assets that someone got or disposed of.
         digital_assets: bool,
         /// Estimated payments that need a former spouse's number, or a statement about a former name.

@@ -60,10 +60,10 @@ facts! {
         paid_for_care: bool,
         /// Whether the credit needs more than the main part of its form.
         // Instructions for Form 2441, Qualifying Person(s), lines 4, 5 and 9b.
-        #[ask("Does any of these apply to the care you paid for?", "Some of it was for your spouse, or for a dependent of 13 or older who can’t dress, wash or feed themselves or needs constant attention. You, or your spouse if you file jointly, were a full-time student during any part of five months, or couldn’t care for yourself. Or you paid this year for care that was given last year.")]
+        #[ask("Does any of these apply to the care you paid for?", "Your spouse, or anyone of 13 or older who lived with you for more than half of the year, couldn’t dress, wash or feed themselves or needed constant attention, even if their care cost nothing. Some of the care was for your spouse, or for a child or adult who isn’t on your list of dependents. You couldn’t care for yourself, or you or your spouse were a full-time student during any part of five months. You paid this year for care that was given last year, or want to count care given this year that you paid for in an earlier year. Or someone you paid won’t give you their Social Security number, ITIN or EIN.")]
         has_unusual_care: bool,
         /// Whether there are credits to claim.
-        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children, childcare and other dependents, and the earned income credit, because we work those out. Examples are credits for education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
+        #[ask("Do you want to claim any tax credit?", "Leave out the credits for children and other dependents, for their care, and the earned income credit, because we work those out. Examples are credits for the care of your spouse or of anyone who isn’t on your list of dependents, education (including a child’s college costs), adoption, retirement savings, being 65 or older or disabled with a low income, clean energy, a vehicle, or foreign tax that isn’t on a 1099-DIV.")]
         has_other_credits: bool,
         /// Whether a relative could count the filer as their child for the earned income credit. Only
         /// matters if the filer files alone and could get that credit.

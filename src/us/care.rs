@@ -101,6 +101,27 @@ fn unusual_care(
     ])
 }
 
+// Everyone who was paid must be on the form, so the children's costs can't be more than they got.
+#[rule(
+    fact = found::UnmatchedCare,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 2441, Part I; Instructions for Form 2441, line 1, column (e), and line 2, column (d)",
+)]
+fn unmatched_care(
+    any: In<HasDependents>,
+    paid: In<PaidForCare>,
+    children: List<Dependent, dependent::CareCosts>,
+    providers: List<CareProviders, care_providers::Amount>,
+) -> Eval<bool> {
+    if !any.get()? || !paid.get()? {
+        return Ok(false);
+    }
+    let costs = children.sum(dependent::CareCosts);
+    let (costs, amounts) = join(costs, providers.sum(care_providers::Amount))?;
+    Ok(costs > amounts)
+}
+
 // Two children raise the limit even if only one of them cost anything.
 #[rule(
     fact = ChildrenInCare,
@@ -130,6 +151,7 @@ fn care_costs(
     any: In<HasDependents>,
     paid: In<PaidForCare>,
     unusual: In<unhandled::UnusualCare>,
+    unmatched: In<unhandled::UnmatchedCare>,
     dependents: In<unhandled::Dependents>,
     all: List<Dependent, dependent::CareCosts>,
 ) -> Eval<Money> {
@@ -137,7 +159,10 @@ fn care_costs(
         return Ok(Money::ZERO);
     }
     let costs = all.sum(dependent::CareCosts);
-    let (costs, ..) = join(costs, join(unusual.get(), dependents.get()))?;
+    let (costs, ..) = join(
+        costs,
+        join(join(unusual.get(), unmatched.get()), dependents.get()),
+    )?;
     Ok(costs)
 }
 
@@ -291,6 +316,7 @@ pub const RULES: &[Rule] = &[
     COSTS_SHOWN,
     AMOUNT_SHOWN,
     UNUSUAL_CARE,
+    UNMATCHED_CARE,
     CHILDREN_IN_CARE,
     CARE_COSTS,
     LIMITED_CARE_COSTS,

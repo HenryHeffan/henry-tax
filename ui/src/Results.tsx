@@ -61,6 +61,21 @@ export function IraResult({ people, evaluated }: { people: readonly string[]; ev
   });
 }
 
+/** Why paying for childcare lowers no tax, once that is known. */
+export function CareResult({ paid, evaluated }: { paid: boolean; evaluated: Evaluated }) {
+  const none = (fact: string) => {
+    const found = outcome(evaluated, fact, "return/r1")?.value;
+    return typeof found === "string" && isZero(found);
+  };
+  if (!paid || !none("us.care_credit")) return null;
+  const why = none("us.care_costs")
+    ? "none of the costs you entered were for a child on your list while they were under 13"
+    : none("us.care_costs_that_count")
+      ? "you (or either of you, if you file jointly) had no pay from a job this year"
+      : "you have no federal tax left for it to lower";
+  return <p data-care="none">Your childcare costs don’t lower your federal tax, because {why}.</p>;
+}
+
 export function Reasons({ gaps }: { gaps: Gap[] }) {
   return (
     <ul className="reasons">
