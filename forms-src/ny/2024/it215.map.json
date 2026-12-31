@@ -7,7 +7,8 @@
     {"label": "1, Yes", "fact": "ny.needs.it215", "field": "Line 1", "format": "check", "when": true, "box": "Yes"},
     {"label": "2, No", "fact": "us.found.earned_income_credit_income", "field": "Line 1a", "format": "check", "when": true, "box": "No"},
     {"label": "3, No", "fact": "us.found.other_status", "field": "Line 2", "format": "check", "when": false, "box": "No"},
-    {"label": "4, No", "fact": "facts.has_dependents", "field": "Line 3", "format": "check", "when": false, "box": "No"},
+    {"label": "4, Yes", "fact": "us.needs.schedule_eic", "field": "Line 3", "format": "check", "when": true, "box": "Yes"},
+    {"label": "4, No", "fact": "us.needs.schedule_eic", "field": "Line 3", "format": "check", "when": false, "box": "No"},
     {"label": "5, No", "fact": "ny.needs.it215", "field": "Line 5", "format": "check", "when": true, "box": "No"},
     {"label": "6", "fact": "us.wages", "field": "6 dollars15", "format": "dollars"},
     {"label": "9", "fact": "us.agi", "field": "9 dollars15", "format": "dollars"},
@@ -20,5 +21,24 @@
     {"label": "27", "fact": "ny.city.earned_income_credit", "field": "27 dollars15", "format": "dollars", "blank_if_zero": true},
     {"label": "Worksheet B, line 1", "fact": "ny.income_tax", "field": "Worksheet B 1 dollars15", "format": "dollars"},
     {"label": "Worksheet B, line 5", "fact": "ny.income_tax", "field": "Worksheet B 5 dollars15", "format": "dollars"}
+  ],
+  "records": [
+    {
+      "list": "dependents",
+      "only_if": "facts.has_dependents",
+      "having": {"amount": "us.dependent.can_be_on_schedule_eic"},
+      "per_copy": 3,
+      "rest_not_needed": true,
+      "lines": [
+        {"label": "4, first name", "fact": "facts.dependent.first_name", "field": ["ln34fn1", "ln34fn2", "ln34fn3"], "format": "text", "optional": true},
+        {"label": "4, last name", "fact": "facts.dependent.last_name", "field": ["ln34ln1", "ln34ln2", "ln34ln3"], "format": "text", "optional": true},
+        {"label": "4, relationship", "fact": "facts.dependent.relationship", "field": ["ln34real1", "ln34real2", "ln34real3"], "format": "text", "words": {"son": "Son", "daughter": "Daughter", "stepson": "Stepson", "stepdaughter": "Stepdaughter", "foster_child": "Foster child"}},
+        {"label": "4, months", "fact": "us.dependent.months_at_home", "field": ["month1", "month2", "month3"], "format": "text"},
+        {"label": "4, full-time student", "fact": "us.dependent.student_under_24", "field": ["ln34student1", "ln34student2", "ln34student3"], "format": "check", "when": true, "box": "Yes"},
+        {"label": "4, person with disability", "fact": "us.dependent.counts_as_disabled", "field": ["ln34disability1", "ln34disability2", "ln34disability3"], "format": "check", "when": true, "box": "Yes"},
+        {"label": "4, Social Security number", "fact": "facts.dependent.social_security_number", "field": ["ln34ssn1", "ln34ssn2", "ln34ssn3"], "format": "digits", "exactly": 9, "optional": true},
+        {"label": "4, date of birth", "fact": "facts.dependent.birth_date", "field": ["ln34birth1", "ln34birth2", "ln34birth3"], "format": "date"}
+      ]
+    }
   ]
 }

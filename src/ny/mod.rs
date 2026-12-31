@@ -163,6 +163,8 @@ facts! {
         income_over_limit: Money,
         /// How much that takes off the credit.
         reduction: Money,
+        /// Whether the federal return claims any credit for children or other dependents. Until 2024.
+        claimed_federal_credit: bool,
         /// Whether federal AGI is no more than the limit. Until 2024.
         income_within_limit: bool,
         /// What the federal credit would be under its rules from 2017, before any limit by tax.
@@ -221,6 +223,8 @@ facts! {
 facts! {
     // Which other forms the return has.
     ny.needs, scope = Return {
+        /// The claim for the child credit.
+        it213: bool,
         /// A copy of every W-2.
         it2: bool,
         /// The claim for the earned income credits.

@@ -1,0 +1,35 @@
+{
+  "title": "Form IT-213",
+  "needed_if": "ny.needs.it213",
+  "lines": [
+    {"label": "Name(s) as shown on return", "fact": "facts.identity.last_name", "field": "Page 1 Zone 6", "format": "names", "longest": 60, "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Page 1 Zone 8", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "1", "fact": "ny.child_credit_parts.under_4", "field": "Page 1 Zone 12", "format": "text"},
+    {"label": "2", "fact": "ny.child_credit_parts.for_under_4", "field": "Page 1 Zone 15", "format": "dollars"},
+    {"label": "3", "fact": "ny.child_credit_parts.from_4", "field": "Page 1 Zone 19", "format": "text"},
+    {"label": "4", "fact": "ny.child_credit_parts.for_from_4", "field": "Page 1 Zone 22", "format": "dollars"},
+    {"label": "5", "fact": "ny.child_credit_parts.before_income", "field": "Page 1 Zone 26", "format": "dollars"},
+    {"label": "6", "fact": "ny.child_credit_parts.income", "field": "Page 1 Zone 30", "format": "dollars"},
+    {"label": "7", "fact": "ny.child_credit_parts.income_over_limit", "field": "Page 1 Zone 39", "format": "dollars"},
+    {"label": "8", "fact": "ny.child_credit_parts.reduction", "field": "Page 1 Zone 43", "format": "dollars"},
+    {"label": "9", "fact": "ny.child_credit", "field": "Page 1 Zone 47", "format": "dollars"}
+  ],
+  "records": [
+    {
+      "list": "dependents",
+      "only_if": "facts.has_dependents",
+      "having": {"amount": "ny.dependent.counts_for_child_credit"},
+      "per_copy": 6,
+      "rest_not_needed": true,
+      "lines": [
+        {"label": "First name", "fact": "facts.dependent.first_name", "field": ["Page 1 Zone 51", "Page 1 Zone 52", "Page 1 Zone 53", "Page 1 Zone 54", "Page 1 Zone 55", "Page 1 Zone 56"], "format": "text", "optional": true},
+        {"label": "Last name", "fact": "facts.dependent.last_name", "field": ["Page 1 Zone 63", "Page 1 Zone 64", "Page 1 Zone 65", "Page 1 Zone 66", "Page 1 Zone 67", "Page 1 Zone 68"], "format": "text", "optional": true},
+        {"label": "SSN", "fact": "facts.dependent.social_security_number", "field": ["Page 1 Zone 75", "Page 1 Zone 76", "Page 1 Zone 77", "Page 1 Zone 78", "Page 1 Zone 79", "Page 1 Zone 80"], "format": "digits", "exactly": 9, "optional": true},
+        {"label": "Date of birth", "fact": "facts.dependent.birth_date", "field": ["Page 1 Zone 81", "Page 1 Zone 82", "Page 1 Zone 83", "Page 1 Zone 84", "Page 1 Zone 85", "Page 1 Zone 86"], "format": "date"}
+      ]
+    }
+  ],
+  "by_hand": [
+    {"label": "Child information", "what": "Form IT-213-ATT, with the same information for every child after the sixth", "if_records_over": 6}
+  ]
+}

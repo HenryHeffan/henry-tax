@@ -4,9 +4,9 @@
 //! amount for each child. From 2025 it has amounts of its own.
 
 use super::child_credit_parts::{
-    BeforeIncome, Children, ForFrom4, ForUnder4, From4, Income, IncomeOverLimit, IncomeWithinLimit,
-    Least, OldCredit, OldCreditAgainstTax, OldFederalCredit, OldRefundedCredit, Reduction,
-    ShareOfOldCredit, Under4,
+    BeforeIncome, Children, ClaimedFederalCredit, ForFrom4, ForUnder4, From4, Income,
+    IncomeOverLimit, IncomeWithinLimit, Least, OldCredit, OldCreditAgainstTax, OldFederalCredit,
+    OldRefundedCredit, Reduction, ShareOfOldCredit, Under4,
 };
 use super::numbers::{
     ChildCreditFederalShare, ChildCreditFirstBirthYear, ChildCreditFirstBirthYearUnder4,
@@ -225,6 +225,25 @@ fn income_within_limit(
     Ok(agi <= limit(status))
 }
 
+// Without one, this return only gets the fixed amount for each child.
+#[rule(
+    fact = ClaimedFederalCredit,
+    scope = Return,
+    years = 2023..=2024,
+    cite = "Form IT-213, line 2, and Credit calculation",
+)]
+fn claimed_federal_credit(
+    children: In<Children>,
+    against_tax: In<us::ChildCredits>,
+    refunded: In<us::RefundedChildTaxCredit>,
+) -> Eval<bool> {
+    if children.get()? == 0 {
+        return Ok(false);
+    }
+    let (against_tax, refunded) = read_all!(against_tax, refunded)?;
+    Ok(against_tax + refunded > Money::ZERO)
+}
+
 #[rule(
     fact = OldFederalCredit,
     scope = Return,
@@ -235,10 +254,11 @@ fn old_federal_credit(
     each: Param<ChildCreditOldAmount>,
     rate: Param<ChildCreditOldReductionRate>,
     children: In<Children>,
+    claimed: In<ClaimedFederalCredit>,
     over: In<IncomeOverLimit>,
 ) -> Eval<Money> {
-    let (each, rate, children) = read_all!(each, rate, children)?;
-    if children == 0 {
+    let (each, rate, children, claimed) = read_all!(each, rate, children, claimed)?;
+    if !claimed {
         return Ok(Money::ZERO);
     }
     let reduction = (over.get()? * rate).round(RoundTo::Dollar, Rounding::HalfUp);
@@ -363,6 +383,7 @@ pub const RULES: &[Rule] = &[
     REDUCTION,
     CHILD_CREDIT,
     INCOME_WITHIN_LIMIT,
+    CLAIMED_FEDERAL_CREDIT,
     OLD_FEDERAL_CREDIT,
     OLD_CREDIT_AGAINST_TAX,
     OLD_REFUNDED_CREDIT,
