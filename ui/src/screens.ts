@@ -128,6 +128,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_unusual_benefits",
       "facts.has_adjustments",
+      "facts.put_money_in_ira",
       "facts.had_tips",
       "facts.had_overtime",
       "facts.paid_car_loan_interest",
@@ -147,6 +148,13 @@ export const SCREENS: readonly Screen[] = [
       "facts.made_other_payments",
       "facts.someone_died",
     ],
+  },
+  {
+    id: "ira",
+    title: "Money you put into IRAs",
+    intro: "This can come off your income. We work out how much from your income and from box 13 of your W-2, which shows whether you have a retirement plan at work. Your IRA’s own statement (Form 5498) shows what you put in.",
+    onlyIf: "facts.put_money_in_ira",
+    facts: ["facts.person.ira_contributions", "facts.person.roth_ira_contributions"],
   },
   {
     id: "tips",

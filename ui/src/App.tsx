@@ -8,8 +8,8 @@ import { detailsOn, FormsDownload, missingOn, Pdfs, useForms } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
-import { finalOf, Reasons, Summary, Working } from "./Results";
-import { answerTo, empty, type Items, type Saved } from "./saved";
+import { finalOf, IraResult, Reasons, Summary, Working } from "./Results";
+import { answerTo, empty, type Items, peopleOn, type Saved } from "./saved";
 import { ASKED_LATER, asList, belongs, inParts, isPaper, saidYes, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
@@ -268,6 +268,7 @@ export function App() {
               onChange={change}
             />
           )}
+          {now.facts?.includes("facts.person.ira_contributions") && evaluated && <IraResult people={peopleOn(saved)} evaluated={evaluated.reply} />}
           {now.facts?.includes(HOME) && <NoReturnFor residency={residency} />}
           {now.forms && <Kinds description={description} saved={saved} onChange={change} screens={all.filter(isPaper)} />}
           {now.id === REVIEW.id && evaluated && (

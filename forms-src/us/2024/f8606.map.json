@@ -1,0 +1,8 @@
+{
+  "title": "Form 8606",
+  "needed_if": "us.needs.form_8606",
+  "lines": [],
+  "by_hand": [
+    {"label": "Part I", "what": "We can't fill in this form yet. Fill it in and attach it. It keeps track of money that you put into a traditional IRA and can't deduct, so that it isn't taxed again later. Line 1 is the amount that you can't deduct, which we show under “Money you put into IRAs”. Line 2 is what was on line 14 of your last Form 8606, or 0 if you never had one. Add them on line 3, enter the same on line 14, and leave out the lines between. Each of you who has an amount for line 1 needs a form"}
+  ]
+}

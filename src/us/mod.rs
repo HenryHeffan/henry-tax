@@ -13,6 +13,7 @@ mod earned_income;
 mod gaps;
 mod high_income;
 mod income;
+mod ira;
 mod itemized;
 mod numbers;
 mod paperwork;
@@ -70,6 +71,12 @@ facts! {
         total_income: Money,
         /// What banks charged for taking savings out early.
         early_withdrawal_penalty: Money,
+        /// The income that decides how much of IRA contributions can be deducted.
+        ira_deduction_income: Money,
+        /// How many people on the return have a retirement plan at work.
+        people_with_work_plan: u32,
+        /// The deduction for putting money into traditional IRAs.
+        ira_deduction: Money,
         /// Student loan interest, up to the most that counts.
         student_loan_interest: Money,
         /// The part of it that can be deducted.
@@ -345,6 +352,24 @@ facts! {
     us.person, scope = Person {
         /// Whether they count as 65 or older at the end of the year.
         is_65: bool,
+        /// Whether they have a retirement plan at work.
+        has_work_plan: bool,
+        /// What they put into traditional IRAs.
+        ira_contributions: Money,
+        /// The most they can put into IRAs, for their age.
+        ira_limit: Money,
+        /// The most they could deduct at this income.
+        most_ira_deduction: Money,
+        /// What they can deduct.
+        ira_deduction: Money,
+        /// What they put in and can't deduct.
+        nondeductible_ira: Money,
+        /// Whether we can't work out their deduction.
+        unusual_ira: bool,
+        /// Whether they put in more than they can.
+        excess_ira: bool,
+        /// Whether they also took money out in a year when they can't deduct all they put in.
+        nondeductible_ira_and_payment: bool,
         /// Their tips that count.
         qualified_tips: Money,
         /// Their overtime pay that counts.
@@ -421,6 +446,8 @@ facts! {
         form_8960: bool,
         /// The minimum tax.
         form_6251: bool,
+        /// IRA contributions that can't be deducted.
+        form_8606: bool,
         /// The deduction for REIT dividends.
         form_8995: bool,
         /// The same, for higher incomes.
@@ -455,6 +482,12 @@ facts! {
     us.found, scope = Return {
         /// Whether some unemployment compensation may not be taxable.
         unusual_unemployment: bool,
+        /// Whether we can't work out the deduction for IRA contributions.
+        unusual_ira: bool,
+        /// Whether anyone put more into IRAs than they can.
+        excess_ira: bool,
+        /// Whether anyone took money out of an IRA and put in some that they can't deduct.
+        nondeductible_ira_and_payment: bool,
         /// Whether some student loan interest may not count.
         limited_student_loan: bool,
         /// Whether the usual worksheet might be wrong for taxable Social Security benefits.
@@ -529,6 +562,12 @@ facts! {
         payments_under_another_name: bool,
         /// Unemployment compensation of which some may not be taxable.
         unusual_unemployment: bool,
+        /// IRA contributions whose deduction we can't work out.
+        unusual_ira: bool,
+        /// More money put into IRAs than the limit.
+        excess_ira: bool,
+        /// Money taken out of an IRA beside some put in that can't be deducted.
+        nondeductible_ira_and_payment: bool,
         /// A student loan whose interest may not count.
         limited_student_loan: bool,
         /// Social Security benefits that need more than the usual worksheet.
@@ -615,6 +654,7 @@ pub const MODULE: Module = Module {
     ],
     rules: &[
         income::RULES,
+        ira::RULES,
         adjustments::RULES,
         benefits::RULES,
         itemized::RULES,

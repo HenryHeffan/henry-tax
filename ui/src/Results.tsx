@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { isZero, showAmount } from "./amounts";
 import { engine } from "./engine/client";
 import type { About, Blocker, Evaluated, ExplainedStep, Gap, Outcome, Return } from "./engine/generated/types";
-import type { Saved } from "./saved";
+import { nameOfPerson, type Saved } from "./saved";
 
 export type Final =
   | { state: "refund" | "owed" | "even"; amount: string }
@@ -37,6 +37,29 @@ const EFFECTS = {
   may_underpay: "Without it, you could pay too little tax.",
   unclear: "Without it, your tax could be wrong either way.",
 } as const;
+
+/** What each person can deduct of the money they put into IRAs, once that is known. */
+export function IraResult({ people, evaluated }: { people: readonly string[]; evaluated: Evaluated }) {
+  const amount = (fact: string, id: string) => {
+    const found = evaluated.results.find((result) => result.fact === fact && result.of === `person/${id}`)?.value;
+    return typeof found === "string" ? found : undefined;
+  };
+  return people.map((id) => {
+    const put = amount("us.person.ira_contributions", id);
+    const deducted = amount("us.person.ira_deduction", id);
+    const rest = amount("us.person.nondeductible_ira", id);
+    if (put === undefined || isZero(put) || deducted === undefined || rest === undefined) return null;
+    const who = people.length > 1 ? `${nameOfPerson(id)}: ` : "";
+    return (
+      <p key={id} data-ira={id}>
+        {who}
+        {isZero(rest)
+          ? `${who ? "we" : "We"} deduct all ${showAmount(put)}.`
+          : `${who ? "at" : "At"} this income, we deduct ${showAmount(deducted)}. The other ${showAmount(rest)} can’t be deducted, and goes on line 1 of Form 8606.`}
+      </p>
+    );
+  });
+}
 
 export function Reasons({ gaps }: { gaps: Gap[] }) {
   return (

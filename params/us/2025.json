@@ -19,6 +19,71 @@
     "source": "Instructions for Form 1040 (2025), line 16, \"Tax Table or Tax Computation Worksheet\"",
     "value": 100000
   },
+  "ira_limit": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 1b",
+    "value": 7000
+  },
+  "ira_limit_at_50": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 1b",
+    "value": 8000
+  },
+  "born_before_year_for_50": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 1b",
+    "note": "Age 50 or older at the end of 2025. The instructions do not say what a birthday on January 1 of this year means.",
+    "value": 1976
+  },
+  "ira_deduction_end": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 2",
+    "single": 89000,
+    "married_joint": 146000,
+    "married_separate": 10000,
+    "head_of_household": 89000,
+    "surviving_spouse": 146000
+  },
+  "ira_deduction_end_spouse_has_plan": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 2",
+    "value": 246000
+  },
+  "ira_deduction_range": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 6",
+    "single": 10000,
+    "married_joint": 20000,
+    "married_separate": 10000,
+    "head_of_household": 10000,
+    "surviving_spouse": 20000
+  },
+  "ira_deduction_range_spouse_has_plan": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 6",
+    "value": 10000
+  },
+  "ira_deduction_rate": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 7",
+    "single": "0.70",
+    "married_joint": "0.35",
+    "married_separate": "0.70",
+    "head_of_household": "0.70",
+    "surviving_spouse": "0.35"
+  },
+  "ira_deduction_rate_at_50": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 7",
+    "single": "0.80",
+    "married_joint": "0.40",
+    "married_separate": "0.80",
+    "head_of_household": "0.80",
+    "surviving_spouse": "0.40"
+  },
+  "ira_deduction_rate_spouse_has_plan": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 7",
+    "value": "0.70"
+  },
+  "ira_deduction_rate_spouse_has_plan_at_50": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 7",
+    "value": "0.80"
+  },
+  "ira_deduction_least": {
+    "source": "Instructions for Form 1040 (2025), IRA Deduction Worksheet, line 7",
+    "value": 200
+  },
   "born_before_for_65": {
     "source": "Instructions for Form 1040 (2025), line 12, Standard Deduction Chart",
     "note": "A birthday on January 1 of this year still counts.",

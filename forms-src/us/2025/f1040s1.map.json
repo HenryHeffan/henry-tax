@@ -7,12 +7,14 @@
     {"label": "7", "fact": "us.unemployment", "field": "topmostSubform[0].Page1[0].f1_12[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "10", "fact": "us.unemployment", "field": "topmostSubform[0].Page1[0].f1_38[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "18", "fact": "us.early_withdrawal_penalty", "field": "topmostSubform[0].Page2[0].f2_08[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "20", "fact": "us.ira_deduction", "field": "topmostSubform[0].Page2[0].f2_12[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "21", "fact": "us.student_loan_deduction", "field": "topmostSubform[0].Page2[0].f2_13[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "26", "fact": "us.total_adjustments", "field": "topmostSubform[0].Page2[0].f2_30[0]", "format": "dollars", "blank_if_zero": true}
   ],
   "unplaced": [
     {"fact": "us.other_income", "why": "It mixes lines 1 to 6 and 8. Each needs a fact of its own.", "must_be_zero": true},
     {"fact": "us.adjustments", "why": "It mixes the other lines of Part II. Each needs a fact of its own.", "must_be_zero": true},
+    {"fact": "us.ira_deduction_income", "why": "It is on the IRA Deduction Worksheet, which isn't filed."},
     {"fact": "us.student_loan_interest", "why": "It is on the Student Loan Interest Deduction Worksheet, which isn't filed."}
   ]
 }

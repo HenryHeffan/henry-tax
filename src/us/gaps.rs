@@ -39,7 +39,7 @@ unsupported! {
     applies_if = facts::HasAdjustments,
     otherwise = Money::ZERO,
     effect = MayOverpay,
-    reason = "The only adjustments to income we can work out so far are student loan interest and the penalty for taking savings out early.",
+    reason = "The only adjustments to income we can work out so far are IRA contributions, student loan interest and the penalty for taking savings out early.",
 }
 
 unsupported! {
@@ -305,6 +305,33 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnusualIra,
+    years = 2023..,
+    applies_if = found::UnusualIra,
+    otherwise = false,
+    effect = Unclear,
+    reason = "We can't work out the deduction for money put into an IRA when you also got Social Security benefits, when someone filing jointly also put money into a Roth IRA, when a couple's pay is under twice the yearly limit, or for someone born on January 1 who might just have turned 50.",
+}
+
+unsupported! {
+    fact = unhandled::ExcessIra,
+    years = 2023..,
+    applies_if = found::ExcessIra,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "Someone put more into IRAs than the yearly limit or their pay allows. The extra has a tax on Form 5329, unless they take it out in time. We can't handle that yet.",
+}
+
+unsupported! {
+    fact = unhandled::NondeductibleIraAndPayment,
+    years = 2023..,
+    applies_if = found::NondeductibleIraAndPayment,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Someone took money out of an IRA and also put in some that they can't deduct. Form 8606 works out how much of the payment is taxed, and we can't fill it in yet.",
+}
+
+unsupported! {
     fact = unhandled::TaxedIraMoney,
     years = 2023..,
     applies_if = found::TaxedIraMoney,
@@ -419,6 +446,9 @@ pub const RULES: &[Rule] = &[
     SPECIAL_DIVIDENDS,
     BRIEFLY_HELD_DIVIDENDS,
     SPECIAL_RETIREMENT,
+    UNUSUAL_IRA,
+    EXCESS_IRA,
+    NONDEDUCTIBLE_IRA_AND_PAYMENT,
     TAXED_IRA_MONEY,
     EARLY_WITHDRAWAL_EXCEPTION,
     FOREIGN_TAX,

@@ -7,7 +7,8 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Dependents, beyond the first version.** For married couples and unmarried parents, their own children who lived with them all year work on the federal, Massachusetts and New York returns. Shared custody, children there for part of the year, other relatives and childcare costs still stop.
-2. **IRA contributions,** then HSAs. The only adjustments to income so far are student loan interest and the penalty for early withdrawals.
+2. **HSA contributions.** The only adjustments to income so far are IRA contributions, student loan interest and the penalty for early withdrawals.
+3. **IRA contributions, the rest.** We stop for Social Security benefits in the same year (only a plan at work makes that hard), a spouse with both a traditional and a Roth IRA, a couple whose pay is under both their limits, too much put in, and money taken out in a year when some can't be deducted. We also stop for someone who turns 50 on January 1, even if it wouldn't matter, because the IRS doesn't say how old they are. We name Form 8606 but don't fill it in. For 2023, the IRS's form instructions and Publication 590-A round one rate differently, and we follow the instructions.
 
 ## Massachusetts
 

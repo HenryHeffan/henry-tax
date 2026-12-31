@@ -29,7 +29,7 @@ const BLANKS: &[(&str, &[u8], &str)] = blanks! {
 };
 
 /// Forms that we can only name, for each year.
-const NAMED_ONLY: [&str; 1] = ["f6251"];
+const NAMED_ONLY: [&str; 2] = ["f6251", "f8606"];
 
 fn blank(path: &str) -> &'static [u8] {
     let found = BLANKS.iter().find(|(known, ..)| *known == path);
@@ -897,6 +897,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-union-dues-over-the-floor": "f1040 it201 it196 it2"
         "2024-head-of-household-city-all-credits": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
         "2024-couple-payroll-tax-sets-child-credit": "f1040 f1040sb f1040s8 it201 it213 it2"
+        "2024-couple-iras-one-work-plan": "f1040 f1040s1 it201 it2"
         "2024-single-city-two-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
     }
 }
@@ -921,6 +922,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-city-tax-partly-eliminated": "f1040 f1040sei f1040s8 it201 it213 it215 it270 it2"
         "2025-couple-city-children-around-4-and-17": "f1040 f1040s8 it201 it213 it2"
         "2025-head-of-household-city-seven-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2025-ira-and-student-loan-both-reduced": "f1040 f1040s1 f8606 it201 it2"
         "2025-single-65-tips-and-car-loan": "f1040 f1040s1a f1040sb it201 it2"
         "2025-couple-overtime-without-work-ssn": "f1040 f1040s1a f1040sb it201 it2"
         "2025-couple-car-loan-at-maximum-over-limit": "f1040 f1040s1a f1040sb it201 it2 it1099r"

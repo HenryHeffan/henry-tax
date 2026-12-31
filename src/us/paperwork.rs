@@ -11,11 +11,11 @@ use super::{
     MinimumTaxBeforeRegularTax, NonrefundableCredits, OrdinaryDividends, OtherPayments,
     PensionPaymentsShown, PensionRollover, Pensions, TaxableInterest, TotalAdjustments,
     TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form, interest_form,
-    needs,
+    needs, person,
 };
 use crate::engine::{
-    Dependent, Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, all_known, any_known,
-    join, read_all, rule,
+    Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
+    any_known, join, read_all, rule,
 };
 use crate::facts::retirement_forms::{Code, Gross, Ira};
 use crate::facts::{
@@ -267,6 +267,16 @@ fn needs_form_6251(
 }
 
 #[rule(
+    fact = needs::Form8606,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Schedule 1, line 20",
+)]
+fn needs_form_8606(people: List<Person, person::NondeductibleIra>) -> Eval<bool> {
+    people.any(person::NondeductibleIra, |amount| amount != Money::ZERO)
+}
+
+#[rule(
     fact = needs::Form8995,
     scope = Return,
     years = 2023..,
@@ -372,6 +382,7 @@ pub const RULES: &[Rule] = &[
     NEEDS_FORM_8959,
     NEEDS_FORM_8960,
     NEEDS_FORM_6251,
+    NEEDS_FORM_8606,
     NEEDS_FORM_8995,
     NEEDS_FORM_8995A,
 ];

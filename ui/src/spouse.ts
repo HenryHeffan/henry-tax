@@ -13,6 +13,8 @@ export const SPOUSE_QUESTIONS: Readonly<Record<AboutPerson, string>> = {
   "facts.person.blind": "Was your spouse legally blind at the end of the year?",
   "facts.person.can_be_claimed": "Could someone else, such as a parent, claim your spouse as a dependent, even if they chose not to?",
   "facts.person.ssn_valid_for_work": "Is your spouse’s Social Security number valid for work? It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.",
+  "facts.person.ira_contributions": "How much did your spouse put into traditional IRAs for this year? Include money that went in after the year ended, by the April due date, if they told the IRA that it was for this year. Leave out money for the year before, money they took back in time, Roth IRAs, and money moved from another plan. Enter 0 if they put in nothing.",
+  "facts.person.roth_ira_contributions": "How much did your spouse put into Roth IRAs for this year? One yearly limit covers both kinds. Leave out money that they converted, moved from another account, or took back in time. Enter 0 if they put in nothing.",
   "facts.person.has_taxed_ira_money": "Has your spouse ever put after-tax money into a traditional IRA? It counts if they put money into one without deducting it, moved after-tax money into one from a plan at work, or took back a contribution to an IRA this year. Form 8606 keeps track of after-tax money.",
   "facts.person.nonresident_alien": "Was your spouse a nonresident alien for US tax at any time in the year? Many students, teachers and trainees on F, J, M or Q visas are. It counts even if they chose to be taxed as a resident.",
   "facts.person.had_church_pay":
