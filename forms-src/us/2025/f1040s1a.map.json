@@ -6,17 +6,51 @@
     {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "form1[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
     {"label": "1", "fact": "us.agi", "field": "form1[0].Page1[0].f1_03[0]", "format": "dollars"},
     {"label": "3", "fact": "us.agi", "field": "form1[0].Page1[0].f1_09[0]", "format": "dollars"},
-    {"label": "31", "fact": "us.agi", "field": "form1[0].Page2[0].f2_15[0]", "format": "dollars"},
-    {"label": "32", "fact": "us.senior_deduction_limit", "field": "form1[0].Page2[0].f2_16[0]", "format": "dollars"},
-    {"label": "33", "fact": "us.senior_deduction_excess", "field": "form1[0].Page2[0].f2_17[0]", "format": "dollars"},
-    {"label": "34", "fact": "us.senior_deduction_reduction", "field": "form1[0].Page2[0].f2_18[0]", "format": "dollars", "blank_if_zero": true},
-    {"label": "35", "fact": "us.senior_deduction_each", "field": "form1[0].Page2[0].f2_19[0]", "format": "dollars"},
+    {"label": "4a", "fact": "us.tips_from_one_employer", "field": "form1[0].Page1[0].f1_10[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "4b", "fact": "us.qualified_tips", "field": "form1[0].Page1[0].f1_11[0]", "format": "text", "blank_unless": "us.qualified_tips", "says": "0"},
+    {"label": "4c", "fact": "us.qualified_tips", "field": "form1[0].Page1[0].f1_12[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "6", "fact": "us.qualified_tips", "field": "form1[0].Page1[0].f1_14[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "7", "fact": "us.full_tips_deduction", "field": "form1[0].Page1[0].f1_15[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "8", "fact": "us.agi", "field": "form1[0].Page1[0].f1_16[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "9", "fact": "us.tips_deduction_limit", "field": "form1[0].Page1[0].f1_17[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "10", "fact": "us.tips_deduction_excess", "field": "form1[0].Page1[0].f1_18[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "11", "fact": "us.tips_deduction_steps", "field": "form1[0].Page1[0].f1_19[0]", "format": "text", "blank_unless": "us.tips_deduction_excess"},
+    {"label": "12", "fact": "us.tips_deduction_reduction", "field": "form1[0].Page1[0].f1_20[0]", "format": "dollars", "blank_unless": "us.tips_deduction_excess"},
+    {"label": "13", "fact": "us.tips_deduction", "field": "form1[0].Page1[0].f1_21[0]", "format": "dollars", "blank_unless": "us.qualified_tips"},
+    {"label": "14a", "fact": "us.qualified_overtime", "field": "form1[0].Page1[0].f1_22[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "14c", "fact": "us.qualified_overtime", "field": "form1[0].Page1[0].f1_24[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "15", "fact": "us.full_overtime_deduction", "field": "form1[0].Page1[0].f1_25[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "16", "fact": "us.agi", "field": "form1[0].Page1[0].f1_26[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "17", "fact": "us.overtime_deduction_limit", "field": "form1[0].Page1[0].f1_27[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "18", "fact": "us.overtime_deduction_excess", "field": "form1[0].Page1[0].f1_28[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "19", "fact": "us.overtime_deduction_steps", "field": "form1[0].Page1[0].f1_29[0]", "format": "text", "blank_unless": "us.overtime_deduction_excess"},
+    {"label": "20", "fact": "us.overtime_deduction_reduction", "field": "form1[0].Page1[0].f1_30[0]", "format": "dollars", "blank_unless": "us.overtime_deduction_excess"},
+    {"label": "21", "fact": "us.overtime_deduction", "field": "form1[0].Page1[0].f1_31[0]", "format": "dollars", "blank_unless": "us.qualified_overtime"},
+    {"label": "23", "fact": "us.car_loan_interest", "field": "form1[0].Page2[0].f2_07[0]", "format": "dollars", "blank_unless": "us.car_loan_interest"},
+    {"label": "24", "fact": "us.full_car_loan_deduction", "field": "form1[0].Page2[0].f2_08[0]", "format": "dollars", "blank_unless": "us.car_loan_interest"},
+    {"label": "25", "fact": "us.agi", "field": "form1[0].Page2[0].f2_09[0]", "format": "dollars", "blank_unless": "us.car_loan_interest"},
+    {"label": "26", "fact": "us.car_loan_deduction_limit", "field": "form1[0].Page2[0].f2_10[0]", "format": "dollars", "blank_unless": "us.car_loan_interest"},
+    {"label": "27", "fact": "us.car_loan_deduction_excess", "field": "form1[0].Page2[0].f2_11[0]", "format": "dollars", "blank_unless": "us.car_loan_interest"},
+    {"label": "28", "fact": "us.car_loan_deduction_steps", "field": "form1[0].Page2[0].f2_12[0]", "format": "text", "blank_unless": "us.car_loan_deduction_excess"},
+    {"label": "29", "fact": "us.car_loan_deduction_reduction", "field": "form1[0].Page2[0].f2_13[0]", "format": "dollars", "blank_unless": "us.car_loan_deduction_excess"},
+    {"label": "30", "fact": "us.car_loan_deduction", "field": "form1[0].Page2[0].f2_14[0]", "format": "dollars", "blank_unless": "us.car_loan_interest"},
+    {"label": "31", "fact": "us.agi", "field": "form1[0].Page2[0].f2_15[0]", "format": "dollars", "blank_unless": "us.senior_deduction"},
+    {"label": "32", "fact": "us.senior_deduction_limit", "field": "form1[0].Page2[0].f2_16[0]", "format": "dollars", "blank_unless": "us.senior_deduction"},
+    {"label": "33", "fact": "us.senior_deduction_excess", "field": "form1[0].Page2[0].f2_17[0]", "format": "dollars", "blank_unless": "us.senior_deduction"},
+    {"label": "34", "fact": "us.senior_deduction_reduction", "field": "form1[0].Page2[0].f2_18[0]", "format": "dollars", "blank_unless": "us.senior_deduction"},
+    {"label": "35", "fact": "us.senior_deduction_each", "field": "form1[0].Page2[0].f2_19[0]", "format": "dollars", "blank_unless": "us.senior_deduction"},
     {"label": "36a", "fact": "us.person.senior_deduction", "person": 1, "field": "form1[0].Page2[0].f2_20[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "36b", "fact": "us.person.senior_deduction", "person": 2, "field": "form1[0].Page2[0].f2_21[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "37", "fact": "us.senior_deduction", "field": "form1[0].Page2[0].f2_22[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "38", "fact": "us.additional_deductions", "field": "form1[0].Page2[0].f2_23[0]", "format": "dollars"}
   ],
   "unplaced": [
-    {"fact": "us.temporary_deductions", "why": "It mixes lines 13, 21 and 30. Each needs a fact of its own.", "must_be_zero": true}
+    {"fact": "us.temporary_deductions", "why": "Form 6251 needs it. Lines 13, 21 and 30 have its parts."}
+  ],
+  "records": [
+    {"list": "car_loans", "only_if": "facts.paid_car_loan_interest", "having": {"amount": "us.car_loan.interest"}, "per_copy": 2, "rest_by_hand": true, "lines": [{"label": "22 (i)", "fact": "facts.car_loans.vin", "field": ["form1[0].Page2[0].Table_Line22[0].Line22a[0].VIN-1_Comb[0].f2_01[0]", "form1[0].Page2[0].Table_Line22[0].Line22b[0].VIN-2_Comb[0].f2_04[0]"], "format": "text", "longest": 17}, {"label": "22 (iii)", "fact": "us.car_loan.listed", "field": ["form1[0].Page2[0].Table_Line22[0].Line22a[0].f2_03[0]", "form1[0].Page2[0].Table_Line22[0].Line22b[0].f2_06[0]"], "format": "dollars"}]}
+  ],
+  "by_hand": [
+    {"label": "Line 22", "what": "a separate page that lists every other vehicle, with what this line asks: its VIN and the interest for its loan. Line 23 already includes them. Write your name and Social Security number on it", "if_records_over": 2}
   ]
 }

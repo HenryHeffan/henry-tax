@@ -19,9 +19,10 @@ mod paperwork;
 mod payments;
 pub mod retirement;
 mod tax;
+mod temporary;
 
-use crate::engine::{Date, Dependent, Module, Money, Person, Return, facts};
-use crate::facts::{DividendForms, InterestForms, W2s};
+use crate::engine::{Date, Dependent, Module, Money, Person, Rate, Return, facts};
+use crate::facts::{CarLoans, DividendForms, InterestForms, W2s};
 
 facts! {
     us, scope = Return {
@@ -121,6 +122,50 @@ facts! {
         senior_deduction_each: Money,
         /// The deduction for each person who is 65 or older, which started in 2025.
         senior_deduction: Money,
+        /// Qualified tips from every job.
+        qualified_tips: Money,
+        /// The same, if they all came from one employer.
+        tips_from_one_employer: Money,
+        /// The tips deduction before looking at income.
+        full_tips_deduction: Money,
+        /// AGI over this lowers it.
+        tips_deduction_limit: Money,
+        /// How far AGI is over it.
+        tips_deduction_excess: Money,
+        /// How many times that takes something off the deduction.
+        tips_deduction_steps: Rate,
+        /// How much it takes off.
+        tips_deduction_reduction: Money,
+        /// The deduction for tips.
+        tips_deduction: Money,
+        /// Qualified overtime pay from every job.
+        qualified_overtime: Money,
+        /// The overtime deduction before looking at income.
+        full_overtime_deduction: Money,
+        /// AGI over this lowers it.
+        overtime_deduction_limit: Money,
+        /// How far AGI is over it.
+        overtime_deduction_excess: Money,
+        /// How many times that takes something off the deduction.
+        overtime_deduction_steps: Rate,
+        /// How much it takes off.
+        overtime_deduction_reduction: Money,
+        /// The deduction for overtime pay.
+        overtime_deduction: Money,
+        /// Interest on every car loan that qualifies.
+        car_loan_interest: Money,
+        /// The car loan deduction before looking at income.
+        full_car_loan_deduction: Money,
+        /// AGI over this lowers it.
+        car_loan_deduction_limit: Money,
+        /// How far AGI is over it.
+        car_loan_deduction_excess: Money,
+        /// How many times that takes something off the deduction.
+        car_loan_deduction_steps: Rate,
+        /// How much it takes off.
+        car_loan_deduction_reduction: Money,
+        /// The deduction for car loan interest.
+        car_loan_deduction: Money,
         /// The deductions for tips, overtime and car loan interest.
         temporary_deductions: Money,
         /// The deductions that started in 2025.
@@ -300,6 +345,10 @@ facts! {
     us.person, scope = Person {
         /// Whether they count as 65 or older at the end of the year.
         is_65: bool,
+        /// Their tips that count.
+        qualified_tips: Money,
+        /// Their overtime pay that counts.
+        qualified_overtime: Money,
         /// Their part of the senior deduction.
         senior_deduction: Money,
         /// Whether they get the deduction for people who are 65 or older.
@@ -389,6 +438,15 @@ facts! {
 facts! {
     us.dividend_form, scope = DividendForms {
         /// The dividends on it that Schedule B lists.
+        listed: Money,
+    }
+}
+
+facts! {
+    us.car_loan, scope = CarLoans {
+        /// The interest on it that can be deducted.
+        interest: Money,
+        /// The same, as Schedule 1-A lists it.
         listed: Money,
     }
 }
@@ -548,6 +606,7 @@ pub const MODULE: Module = Module {
         needs::FACTS,
         interest_form::FACTS,
         dividend_form::FACTS,
+        car_loan::FACTS,
         person::FACTS,
         dependent::FACTS,
         w2::FACTS,
@@ -561,6 +620,7 @@ pub const MODULE: Module = Module {
         itemized::RULES,
         deductions::RULES,
         tax::RULES,
+        temporary::RULES,
         high_income::RULES,
         earned_income::RULES,
         children::RULES,

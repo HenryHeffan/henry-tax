@@ -17,7 +17,7 @@ import {
   setComplete,
   type Value,
 } from "./saved";
-import { IN_ORDER, ON_STATE_FORM, type Screen, STATE_FACTS } from "./screens";
+import { ASKED_LATER, IN_ORDER, ON_STATE_FORM, saidYes, type Screen, SCREENS, STATE_FACTS } from "./screens";
 
 type Shared = {
   description: Description;
@@ -93,6 +93,44 @@ export function Forms({ description, saved, onChange, needed, list: wanted }: Sh
   );
 }
 
+/** Asks a few more questions about each form that is already listed on another screen. */
+export function OnEach({ description, saved, onChange, onEach }: Omit<Shared, "needed"> & { onEach: NonNullable<Screen["onEach"]> }) {
+  const list = description.lists.find((found) => found.list === onEach.list);
+  const one = SCREENS.find((screen) => screen.list?.name === onEach.list)?.list?.one;
+  if (!list) return null;
+  const facts = onEach.ask.flatMap(({ fact, after }) => (saidYes(description, saved, after) ? (description.facts.find((found) => found.fact === fact) ?? []) : []));
+  const owner = description.facts.find((fact) => fact.fact === list.owner);
+  const several = peopleOn(saved).length > 1;
+  const { items } = listIn(description, saved, list, "household");
+  if (items.length === 0) return <p>You haven’t added a {one} yet. Say that you got one under “Your forms”.</p>;
+  return items.map((item, index) => {
+    const of = nameOf(list, "household", item.id);
+    const whose = owner && item[owner.name];
+    return (
+      <section className="form" key={item.id} aria-labelledby={`${of}-more`} data-more={of}>
+        <header>
+          <h2 id={`${of}-more`}>
+            {one} {index + 1}
+            {several && typeof whose === "string" && `, ${nameOfPerson(whose)}`}
+          </h2>
+        </header>
+        <div className="fields">
+          {facts.map((fact) => (
+            <Question
+              key={fact.fact}
+              fact={fact}
+              of={of}
+              year={saved.year}
+              value={item[fact.name] as Value | undefined}
+              onAnswer={(value) => onChange((saved) => answer(description, saved, fact, of, value))}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  });
+}
+
 /** Asks which kinds of form there are, so that nobody sees the others. */
 export function Kinds({ description, saved, onChange, screens }: Omit<Shared, "needed"> & { screens: readonly Screen[] }) {
   const kinds = screens.flatMap(({ list: wanted }) => {
@@ -166,6 +204,9 @@ const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
   const { description, saved, onChange, needed } = shared;
   const wanted = (fact: string) => {
+    if (ASKED_LATER.has(fact)) return false;
+    // Nothing else about a loan matters unless its interest can be deducted.
+    if (list.list === "car_loans" && !fact.endsWith(".qualifies")) return item.qualifies === true;
     // Nobody is asked about a child’s school or disability unless their age makes it matter.
     if (IF_NEEDED.has(fact)) return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
     if (ONLY_ON[fact] && !description.results.some((result) => result.fact === ONLY_ON[fact])) return false;

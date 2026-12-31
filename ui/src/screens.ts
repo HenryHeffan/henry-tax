@@ -24,8 +24,10 @@ export type Screen = {
   forms?: true;
   /** Only for people who were residents of this state. */
   state?: State;
-  /** Only when anyone has said yes to this question about the return. */
-  onlyIf?: AnswerFact;
+  /** Only when anyone has said yes to this question about the return, or to one of these. */
+  onlyIf?: AnswerFact | readonly AnswerFact[];
+  /** Questions about each form in a list that has a screen of its own, each only after a yes to `after`. */
+  onEach?: { list: ListName; ask: readonly { fact: AnswerFact; after: AnswerFact }[] };
   /** Only when this result is above zero. Its questions then aren’t repeated among the details. */
   onlyAbove?: ResultFact;
   /** A list in the household. A list of forms only has a screen when there is one of them. The other lists have `onlyIf`. */
@@ -126,7 +128,9 @@ export const SCREENS: readonly Screen[] = [
       "facts.may_avoid_early_withdrawal_tax",
       "facts.has_unusual_benefits",
       "facts.has_adjustments",
-      "facts.has_tips_overtime_or_car_loan",
+      "facts.had_tips",
+      "facts.had_overtime",
+      "facts.paid_car_loan_interest",
       "facts.has_other_credits",
       "facts.has_briefly_held_dividends",
       "facts.foreign_tax_may_not_count",
@@ -143,6 +147,27 @@ export const SCREENS: readonly Screen[] = [
       "facts.made_other_payments",
       "facts.someone_died",
     ],
+  },
+  {
+    id: "tips",
+    title: "Tips and overtime",
+    intro: "Part of these can come off the income that the US government taxes. Your W-2 doesn’t show the exact amounts for 2025, so you may need your pay stubs. Keep whatever you use to work them out.",
+    onlyIf: ["facts.had_tips", "facts.had_overtime"],
+    onEach: {
+      list: "w2s",
+      ask: [
+        { fact: "facts.w2s.qualified_tips", after: "facts.had_tips" },
+        { fact: "facts.w2s.qualified_overtime", after: "facts.had_overtime" },
+      ],
+    },
+    facts: ["facts.person.ssn_valid_for_work"],
+  },
+  {
+    id: "car-loans",
+    title: "Your car loans",
+    intro: "Add each loan for a car, truck, van or motorcycle that you paid interest on. Your lender can tell you how much interest you paid.",
+    onlyIf: "facts.paid_car_loan_interest",
+    list: { name: "car_loans", kind: "", one: "Car loan", add: "Add a car loan" },
   },
   {
     id: "earned-income-credit",
@@ -256,6 +281,7 @@ export const SCREENS: readonly Screen[] = [
 export const PRIVATE: ReadonlySet<string> = new Set([
   ...SCREENS.flatMap(({ details, facts }) => (details && facts) || []).filter((fact) => fact !== ALSO_A_DETAIL),
   "facts.retirement_forms.account_number",
+  "facts.car_loans.vin",
   "facts.massachusetts_person.subscriber_number",
   "facts.massachusetts_person.second_subscriber_number",
 ]);
@@ -278,6 +304,7 @@ export const PATTERNS: { readonly [fact: string]: readonly [RegExp, string] } = 
   "facts.retirement_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.interest_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
   "facts.dividend_forms.payer_id": [/^\d{2}-?\d{7}$/, "Enter 9 digits, such as 12-3456789."],
+  "facts.car_loans.vin": [/^[A-Za-z0-9]{17}$/, "Enter all 17 letters and numbers, without spaces."],
   "facts.retirement_forms.percentage": [/^\d{1,3}$/, "Enter a whole number, without the % sign."],
   "facts.retirement_forms.roth_year": [/^\d{4}$/, "Enter a year, such as 2015."],
   "facts.new_york.school_district_code": [/^\d{3}$/, "Enter 3 digits."],
@@ -415,6 +442,9 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dividend_forms.state_withheld",
   "facts.dividend_forms.withheld_state",
   "facts.dividend_forms.payer_id",
+  "facts.car_loans.qualifies",
+  "facts.car_loans.vin",
+  "facts.car_loans.interest",
 ];
 
 /** Questions that only matter to one state's return, on a screen that others see. */
@@ -452,6 +482,12 @@ export const STATE_FACTS: { readonly [fact: string]: readonly State[] } = {
 export const ON_STATE_FORM: ReadonlySet<string> = new Set(
   Object.keys(STATE_FACTS).filter((fact) => fact.startsWith("facts.retirement_forms.") && !/source$/.test(fact)),
 );
+
+/** What is asked on a later screen than the rest of its form. */
+export const ASKED_LATER: ReadonlySet<string> = new Set(SCREENS.flatMap(({ onEach }) => onEach?.ask.map(({ fact }) => fact) ?? []));
+
+/** The questions that bring up a screen. */
+export const asList = (onlyIf: Screen["onlyIf"]): readonly AnswerFact[] => (typeof onlyIf === "string" ? [onlyIf] : (onlyIf ?? []));
 
 /** Whether a screen is for a kind of paper form. The children aren’t one. */
 export const isPaper = ({ list, onlyIf }: Screen) => list !== undefined && onlyIf === undefined;
@@ -494,6 +530,7 @@ const CODES: Pick<
     DisabilityInsurance: "Disability insurance (such as SDI)",
     FamilyLeaveInsurance: "Paid family or medical leave insurance",
     UnionDues: "Union dues",
+    TipsOrOvertime: "Tips or overtime pay",
     SomethingElse: "Something else, or I don’t know",
   },
   "facts.retirement_forms.code": {
@@ -583,10 +620,13 @@ export function wording(fact: FactDescription, of: string): string {
 const CLAIMED = "facts.person.can_be_claimed";
 const NUMBER_IS_VALID = "facts.person.ssn_valid_for_work";
 
-const saysDependents = (description: Description, saved: Saved) => {
-  const asked = description.facts.find((found) => found.fact === "facts.has_dependents");
+/** Whether anyone has said yes to this question about the return. */
+export function saidYes(description: Description, saved: Saved, name: AnswerFact): boolean {
+  const asked = description.facts.find((found) => found.fact === name);
   return asked !== undefined && answerTo(description, saved, asked, "return/r1") === true;
-};
+}
+
+const saysDependents = (description: Description, saved: Saved) => saidYes(description, saved, "facts.has_dependents");
 
 /** Someone can say yes at first, and then list nobody. */
 const hasChildren = (description: Description, saved: Saved) =>
@@ -598,10 +638,11 @@ const hasChildren = (description: Description, saved: Saved) =>
  * at any age, so everyone else is still asked, among the things that few people tick.
  *
  * From 2025, everyone who is 65 needs to say whether their number is valid, and is asked with their
- * birth date. For anyone else, only credits depend on it. People with dependents are asked with their
- * children, and the others after their income is known, for the earned income credit.
+ * birth date. For anyone else, only credits and the deductions for tips and overtime depend on it. People
+ * with dependents are asked with their children, those with tips or overtime with those, and the others
+ * after their income is known, for the earned income credit.
  */
-export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove, onlyIf }: Pick<Screen, "tick" | "onlyAbove" | "onlyIf">): boolean {
+export function belongs(description: Description, saved: Saved, { fact, of }: { fact: string; of: string }, { tick, onlyAbove, onlyIf, onEach }: Pick<Screen, "tick" | "onlyAbove" | "onlyIf" | "onEach">): boolean {
   // It can only decide the credit for someone without children. For a parent, it is just a detail.
   if (fact === ALSO_A_DETAIL) return onlyAbove === undefined || !hasChildren(description, saved);
   if (fact !== CLAIMED && fact !== NUMBER_IS_VALID) return true;
@@ -610,7 +651,9 @@ export function belongs(description: Description, saved: Saved, { fact, of }: { 
   if (fact === NUMBER_IS_VALID) {
     const is65 = typeof born === "string" && born < `${saved.year - 64}-01-02`;
     if (saved.year >= 2025 && is65) return onlyAbove === undefined && onlyIf === undefined;
-    return saysDependents(description, saved) ? onlyIf !== undefined : onlyAbove !== undefined;
+    if (saysDependents(description, saved)) return onlyIf !== undefined && !onEach;
+    const later = saidYes(description, saved, "facts.had_tips") || saidYes(description, saved, "facts.had_overtime");
+    return later ? onEach !== undefined : onlyAbove !== undefined;
   }
   const young = typeof born === "string" && saved.year - Number(born.slice(0, 4)) < 24;
   return (tick === true) !== young;

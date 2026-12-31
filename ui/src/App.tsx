@@ -3,14 +3,14 @@ import { BetterChoice, COMPARED } from "./Comparison";
 import { Copies } from "./Copies";
 import { engine } from "./engine/client";
 import type { About, Description, Evaluated, Problem, Return } from "./engine/generated/types";
-import { Forms, Kinds } from "./Forms";
+import { Forms, Kinds, OnEach } from "./Forms";
 import { detailsOn, FormsDownload, missingOn, Pdfs, useForms } from "./Pdfs";
 import { placeOf } from "./Question";
 import { Questions } from "./Questions";
 import { NoReturnFor, NotResidentOf } from "./Residency";
 import { finalOf, Reasons, Summary, Working } from "./Results";
 import { answerTo, empty, type Items, type Saved } from "./saved";
-import { belongs, inParts, isPaper, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
+import { ASKED_LATER, asList, belongs, inParts, isPaper, saidYes, SCREENS, type Screen, screensFor, STATE_FACTS, wording } from "./screens";
 import { HOME, homeState, type Residency, residencyOf, type State, STATES, statesOnForms } from "./states";
 import { store } from "./store";
 import { comingYears, EngineDownload, Welcome } from "./Welcome";
@@ -132,8 +132,6 @@ export function App() {
   const residentOf = (state: State) => states.includes(state);
   const listed = (name: string) =>
     ((saved.household[description.lists.find((list) => list.list === name)?.name ?? ""] as Items | undefined)?.items ?? []).length > 0;
-  const saidYes = (name: string) =>
-    description.facts.some((fact) => fact.fact === name && answerTo(description, saved, fact, "return/r1") === true);
   const returns = description.returns.filter(({ name }) => {
     const state = STATE_OF[name];
     return state === undefined || residentOf(state);
@@ -152,7 +150,7 @@ export function App() {
   const screens = [
     ...all.filter(
       ({ list, state, onlyIf, onlyAbove, onlyRefund }) =>
-        (!list || onlyIf || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || saidYes(onlyIf)) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund),
+        (!list || onlyIf || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || asList(onlyIf).some((name) => saidYes(description, saved, name))) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund),
     ),
     REVIEW,
     PDFS,
@@ -253,6 +251,7 @@ export function App() {
           {(now.details || now.id === PDFS.id) && problems.length === 0 && (forms.problem ? <p className="mistake" role="alert">{forms.problem}</p> : !forms.found && <FormsDownload />)}
           {/* What someone lists here can raise a question about it. */}
           {now.list && <Forms description={described} saved={saved} onChange={change} list={now.list} needed={needed} />}
+          {now.onEach && <OnEach description={description} saved={saved} onChange={change} onEach={now.onEach} />}
           {now.facts && evaluated && (!now.details || forms.found) && (
             <Questions
               description={description}
@@ -263,6 +262,7 @@ export function App() {
               tick={now.tick}
               onlyAbove={now.onlyAbove}
               onlyIf={now.onlyIf}
+              onEach={now.onEach}
               also={now.formsNeed && forms.found && missingOn(forms.found, agencies)}
               details={now.details && forms.found && detailsOn(forms.found, agencies)}
               onChange={change}
@@ -387,7 +387,7 @@ function Review({ description, residency, returns, saved, evaluated, link }: Rev
 function screenOf(description: Description, saved: Saved, screens: readonly Screen[], { fact, of }: About): string {
   const list = of === "household" ? description.lists.find((list) => list.complete === fact)?.list : of.split("/")[0];
   const outermost = list?.split(".")[0];
-  const found = screens.find((screen) => (screen.facts?.some((name) => name === fact) && belongs(description, saved, { fact, of }, screen)) || screen.list?.name === outermost);
+  const found = screens.find((screen) => (screen.facts?.some((name) => name === fact) && belongs(description, saved, { fact, of }, screen)) || (ASKED_LATER.has(fact) ? screen.onEach?.ask.some((later) => later.fact === fact) : screen.list?.name === outermost));
   // A kind of form that nobody has said they got.
   return found?.id ?? "forms";
 }

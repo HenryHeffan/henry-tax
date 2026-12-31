@@ -25,7 +25,9 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::HasOtherIncome>(false)
         .set::<facts::HadDigitalAssets>(false)
         .set::<facts::HasAdjustments>(false)
-        .set::<facts::HasTipsOvertimeOrCarLoan>(false)
+        .set::<facts::HadTips>(false)
+        .set::<facts::HadOvertime>(false)
+        .set::<facts::PaidCarLoanInterest>(false)
         .set::<facts::HasOtherCredits>(false)
         .set::<facts::HadMarketplaceInsurance>(false)
         .set::<facts::OwesOtherTaxes>(false)
@@ -428,13 +430,6 @@ fn answers_that_stop_the_return() {
         credits.blocked::<Refund>(),
         [gap("nonrefundable_credits"), gap("refundable_credits")]
     );
-    // This only matters from 2025.
-    let tips = |year| worker(year).set::<facts::HasTipsOvertimeOrCarLoan>(true);
-    assert_eq!(
-        tips(2025).blocked::<Refund>(),
-        [gap("temporary_deductions")]
-    );
-    assert!(tips(2024).blocked::<Refund>().is_empty());
 }
 
 #[test]

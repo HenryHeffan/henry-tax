@@ -10,7 +10,7 @@ import { App } from "./App";
 import { engine } from "./engine/direct";
 import type { Description } from "./engine/generated/types";
 import { type Item, type Items, listIn, nameOf, type Saved } from "./saved";
-import { IN_ORDER, isPaper, SCREENS } from "./screens";
+import { ASKED_LATER, asList, IN_ORDER, isPaper, SCREENS } from "./screens";
 import { HOME, type State } from "./states";
 
 vi.mock("./engine/client", () => import("./engine/direct"));
@@ -72,7 +72,8 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
   for (const fact of [...description.facts].sort((a, b) => place(a.fact) - place(b.fact))) {
     const value = item[fact.name];
     const owner = description.lists.some((list) => list.owner === fact.fact);
-    if (fact.of !== list || owner || value === undefined || value === null) continue;
+    if (fact.of !== list || owner || ASKED_LATER.has(fact.fact) || value === undefined || value === null) continue;
+    if (list === "car_loans" && item.qualifies === false && !fact.fact.endsWith(".qualifies")) continue;
     // A question about a child can wait for an earlier answer.
     if (list === "dependent") {
       await settled();
@@ -165,14 +166,15 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
   const notAsked: string[] = [];
   const answered = new Set<string>();
   for (const [index, now] of SCREENS.entries()) {
-    const { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, details } = now;
+    const { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, onEach, details } = now;
     // No case has these, because they only go on the forms and change no result.
     if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
     const items = about ? listIn(description, wanted, about, "household").items : [];
     if ((list && items.length === 0) || (state && state !== resident)) continue;
     const answers = (household.returns as Item[])[0]!;
-    if (onlyIf && !answers[description.facts.find(({ fact }) => fact === onlyIf)!.name]) continue;
+    const saidYes = (name: string) => answers[description.facts.find(({ fact }) => fact === name)!.name] === true;
+    if (onlyIf && !asList(onlyIf).some(saidYes)) continue;
     await settled();
     if (onlyAbove) await goBackToChildren(user, description, household);
     // This screen only appears once a result says so. Until then nothing on it is asked.
@@ -199,6 +201,15 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
         }
       }
     };
+    if (onEach) {
+      const forms = description.lists.find((found) => found.list === onEach.list)!;
+      for (const [index, item] of listIn(description, wanted, forms, "household").items.entries()) {
+        for (const { fact, after } of onEach.ask) {
+          const { name } = description.facts.find((found) => found.fact === fact)!;
+          if (saidYes(after)) await put(user, question(fact, `${onEach.list}/${forms.name[0]}${index + 1}`), item[name]!);
+        }
+      }
+    }
     // What someone lists can raise the questions under it.
     if (!list) await answerFacts();
     if (forms) {
