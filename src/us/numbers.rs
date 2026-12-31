@@ -31,6 +31,30 @@ params! {
         student_loan_start: Money by FilingStatus,
         /// The deduction is gone when income is over it by this much.
         student_loan_step: Money by FilingStatus,
+        /// The most that anyone under 50 can put into IRAs.
+        ira_limit: Money,
+        /// The most that anyone who is 50 or older can put into IRAs.
+        ira_limit_at_50: Money,
+        /// People born before this year are 50 or older. The one day that is unclear is January 1 of it.
+        born_before_year_for_50: u32,
+        /// The IRA deduction is gone at this income, for someone with a retirement plan at work.
+        ira_deduction_end: Money by FilingStatus,
+        /// The same, for someone without one whose spouse has one.
+        ira_deduction_end_spouse_has_plan: Money,
+        /// How far below that income the deduction starts to shrink, for someone with a plan.
+        ira_deduction_range: Money by FilingStatus,
+        /// The same, for someone without one whose spouse has one.
+        ira_deduction_range_spouse_has_plan: Money,
+        /// How much can be deducted for each dollar below that income.
+        ira_deduction_rate: Rate by FilingStatus,
+        /// The same, from age 50.
+        ira_deduction_rate_at_50: Rate by FilingStatus,
+        /// The same, for someone without a plan whose spouse has one.
+        ira_deduction_rate_spouse_has_plan: Rate,
+        /// The same, from age 50.
+        ira_deduction_rate_spouse_has_plan_at_50: Rate,
+        /// The least that can be deducted below that income.
+        ira_deduction_least: Money,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// What age and blindness each add to it, for each person.

@@ -206,6 +206,18 @@ test("a Massachusetts resident gets its questions, and nobody else does", async 
   await waitFor(() => expect(number()).toBeTruthy());
 });
 
+test("a Roth IRA only matters beside a traditional one", async () => {
+  const user = await open(2025);
+  await go(user, "What else applies");
+  await put(user, question("facts.put_money_in_ira", "return/r1"), true);
+  await go(user, "Money you put into IRAs");
+  const roth = () => document.querySelector('[data-fact="facts.person.roth_ira_contributions"]');
+  await waitFor(() => question("facts.person.ira_contributions", "person/p1"));
+  expect(roth()).toBeNull();
+  await put(user, question("facts.person.ira_contributions", "person/p1"), "1000");
+  await waitFor(() => expect(roth()).not.toBeNull());
+});
+
 test("tips and overtime are asked about on each W-2, and only what someone had", async () => {
   const user = await open(2025);
   await go(user, "Your forms");

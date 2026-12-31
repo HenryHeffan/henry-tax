@@ -25,6 +25,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::HasOtherIncome>(false)
         .set::<facts::HadDigitalAssets>(false)
         .set::<facts::HasAdjustments>(false)
+        .set::<facts::PutMoneyInIra>(false)
         .set::<facts::HadTips>(false)
         .set::<facts::HadOvertime>(false)
         .set::<facts::PaidCarLoanInterest>(false)

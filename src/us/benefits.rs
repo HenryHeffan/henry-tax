@@ -24,7 +24,7 @@ fn benefits(forms: List<BenefitForms, benefit_forms::Benefits>) -> Eval<Money> {
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// Tax-exempt interest would count too, but it stops the return. Student loan interest isn't taken
+// Tax-exempt interest would count too, but it stops the return. So does an IRA deduction beside benefits. Student loan interest isn't taken
 // off here, because that deduction depends on how much of the benefits is taxed.
 #[rule(
     fact = IncomeForBenefits,

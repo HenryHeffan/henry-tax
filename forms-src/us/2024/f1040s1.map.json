@@ -7,6 +7,7 @@
     {"label": "7", "fact": "us.unemployment", "field": "form1[0].Page1[0].f1_11[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "10", "fact": "us.unemployment", "field": "form1[0].Page1[0].f1_38[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "18", "fact": "us.early_withdrawal_penalty", "field": "form1[0].Page2[0].f2_08[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "20", "fact": "us.ira_deduction", "field": "form1[0].Page2[0].f2_12[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "21", "fact": "us.student_loan_deduction", "field": "form1[0].Page2[0].f2_13[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "26", "fact": "us.total_adjustments", "field": "form1[0].Page2[0].f2_31[0]", "format": "dollars", "blank_if_zero": true}
   ],

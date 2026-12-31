@@ -29,7 +29,7 @@ const BLANKS: &[(&str, &[u8], &str)] = blanks! {
 };
 
 /// Forms that we can only name, for each year.
-const NAMED_ONLY: [&str; 1] = ["f6251"];
+const NAMED_ONLY: [&str; 2] = ["f6251", "f8606"];
 
 fn blank(path: &str) -> &'static [u8] {
     let found = BLANKS.iter().find(|(known, ..)| *known == path);

@@ -36,8 +36,11 @@ facts! {
         #[ask("Did you get, sell, trade, spend or give away any digital assets, such as crypto or NFTs?", "It counts if you got any as payment for work or for something you sold, as a reward or award, or from mining, staking, a fork or anything similar, or if you disposed of any in any other way, or of a financial interest in any. Buying them with real money, holding them, or moving them between your own accounts doesn’t count.")]
         had_digital_assets: bool,
         /// Whether there are adjustments to income.
-        #[ask("Do you want to deduct anything else that adjusts income?", "Examples are IRA or HSA contributions, teacher expenses, or unemployment from an earlier year that you paid back. Student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
+        #[ask("Do you want to deduct anything else that adjusts income?", "Examples are HSA contributions, teacher expenses, or unemployment from an earlier year that you paid back. IRA contributions, student loan interest and the penalty for taking savings out early don’t count, because we ask about them elsewhere.")]
         has_adjustments: bool,
+        /// Whether anyone put money into a traditional IRA for the year.
+        #[ask("Did you put money into a traditional IRA for this year?", "It counts if you did it by the April due date of this return and told the IRA that it was for this year. A Roth IRA, a plan at work and money moved from another plan don’t count.")]
+        put_money_in_ira: bool,
         /// Whether anyone got tips at work, for the deduction that started in 2025.
         #[ask("Did you get tips at work?")]
         had_tips: bool,
@@ -154,6 +157,12 @@ facts! {
         /// Whether they have a Social Security number that some credits and deductions need.
         #[ask("Is your Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
+        /// What they put into traditional IRAs for the year.
+        #[ask("How much did you put into traditional IRAs for this year?", "Include money that went in by the April due date, if you told the IRA that it was for this year. Leave out Roth IRAs and money moved from another plan. Enter 0 if you put in nothing.")]
+        ira_contributions: Money,
+        /// What they put into Roth IRAs for the year. Only matters beside a traditional one.
+        #[ask("How much did you put into Roth IRAs for this year?", "One yearly limit covers both kinds. Leave out money that you converted or moved from another account. Enter 0 if you put in nothing.")]
+        roth_ira_contributions: Money,
         /// Whether part of their IRA money was already taxed. Only matters if they took some out.
         #[ask("Have you ever put after-tax money into a traditional IRA?", "It counts if you put money into one without deducting it, moved after-tax money into one from a plan at work, or took back a contribution to an IRA this year. Form 8606 keeps track of after-tax money.")]
         has_taxed_ira_money: bool,
