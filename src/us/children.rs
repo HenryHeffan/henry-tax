@@ -111,7 +111,8 @@ fn right_age(
 }
 
 // A parent comes before anyone else, and `Special` finds one. If no parent can claim a child, the person with
-// the highest income can.
+// the highest income can. A stepparent or foster parent doesn't count as a parent, but on a joint return the
+// spouse is the parent of a stepchild.
 #[rule(
     fact = dependent::Supported,
     scope = Dependent,
@@ -123,6 +124,7 @@ fn supported(
     relationship: In<Relationship>,
     all_year: In<LivedWithYouAllYear>,
     special: In<Special>,
+    status: In<FilingStatus>,
     relative: In<RelativeWithMoreIncome>,
     age: In<dependent::RightAge>,
 ) -> Eval<bool> {
@@ -132,8 +134,14 @@ fn supported(
     };
     all_known([
         relationship.get().and_then(|kind| match kind {
-            Son | Daughter | Stepson | Stepdaughter | FosterChild => Ok(true),
-            Grandchild | Niece | Nephew | Brother | Sister => relative.get().map(|other| !other),
+            Son | Daughter => Ok(true),
+            Stepson | Stepdaughter => {
+                let joint = status.get()? == FilingStatus::MarriedJoint;
+                Ok(joint || !relative.get()?)
+            }
+            FosterChild | Grandchild | Niece | Nephew | Brother | Sister => {
+                relative.get().map(|other| !other)
+            }
             Parent | ParentInLaw | Grandparent | Other => Ok(false),
         }),
         all_year.get(),

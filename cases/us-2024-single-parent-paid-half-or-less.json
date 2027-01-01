@@ -80,6 +80,7 @@
         {
           "id": "d2",
           "relationship": "stepdaughter",
+          "relative_with_more_income": false,
           "birth_date": "2006-03-21",
           "lived_with_you_all_year": true,
           "special": false

@@ -95,6 +95,7 @@
         {
           "id": "d2",
           "relationship": "foster_child",
+          "relative_with_more_income": false,
           "birth_date": "2019-11-03",
           "lived_with_you_all_year": true,
           "special": false,

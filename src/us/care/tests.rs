@@ -59,6 +59,27 @@ fn young(year: u16) -> Date {
 }
 
 #[test]
+fn care_for_a_grandchild_or_sibling_counts_like_care_for_a_child() {
+    for year in YEARS {
+        let own = with_child(couple(year, 60_000, 60_000), "d1", young(year), 250_000);
+        assert!(own.eval::<CareCredit>().unwrap() > Money::ZERO);
+        for kind in [
+            Relationship::Grandchild,
+            Relationship::Niece,
+            Relationship::Nephew,
+            Relationship::Brother,
+            Relationship::Sister,
+        ] {
+            let other = own
+                .clone()
+                .set_on::<Relationship>("dependent/d1", kind)
+                .set_on::<child::RelativeWithMoreIncome>("dependent/d1", false);
+            assert_eq!(other.eval::<CareCredit>(), own.eval::<CareCredit>());
+        }
+    }
+}
+
+#[test]
 fn one_child_and_two_have_different_limits() {
     for year in YEARS {
         for (cents, counted) in [(299_949, 2_999), (300_000, 3_000), (300_100, 3_000)] {

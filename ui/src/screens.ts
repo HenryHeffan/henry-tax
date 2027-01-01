@@ -56,7 +56,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "children",
     title: "Your dependents",
-    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you all year, and parents, grandparents and grown relatives with little income whom you support. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves.",
+    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you all year, and parents, grandparents and grown relatives with little income whom you support. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves. Add a young grandchild, niece, nephew, brother or sister too, unless their parent lived with you.",
     formsNeed: true,
     onlyIf: "facts.has_dependents",
     list: { name: "dependent", kind: "", one: "Person", add: "Add a person" },

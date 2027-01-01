@@ -48,16 +48,17 @@ facts! {
         /// Whether they lived with the filer all year.
         // Temporary absences count as time at home. A child who was born, or was placed for adoption
         // or foster care, during the year only has to live there from then on.
-        #[ask("Did this child live with you in the US all year?", "Count time away at school, on vacation, in the hospital or in military service as time at home. If they were born, adopted or placed with you this year, say yes if they lived with you from then on.")]
+        #[ask("Did this child live with you in the US all year?", "Count time away at school, on vacation, in the hospital or in military service as time at home. If they were born this year, or placed with you this year by an agency or a court or to be adopted, say yes if they lived with you from then on. If they moved in during the year for any other reason, say no.")]
         lived_with_you_all_year: bool,
         /// Whether anything unusual could change who may claim them, or for what.
-        #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse, or weren’t a US citizen, US national or US resident. Or a parent of theirs who isn’t on this return lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
+        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse (unless they were permanently and totally disabled), or weren’t a US citizen, US national or US resident. Or a parent who isn’t filing this return with you lived with you, or had them for more than half of the year, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
         special: bool,
-        /// Whether someone else has the better claim to a child who isn't the filer's own. Only matters
-        /// for a grandchild, niece, nephew, brother or sister.
+        /// Whether someone else has the better claim to a child. Doesn't matter for someone's own son or
+        /// daughter, or for a stepchild on a joint return.
         // Publication 501, Tiebreaker rules: when no parent can claim a child, the person with the highest
-        // AGI can. `special` finds a parent who lived there.
-        #[ask("Did another relative of this child live with you for more than half of the year, and have as much income as you or more?", "For example their grandparent, aunt, uncle or grown brother or sister. Compare adjusted gross income, which is on line 11 of Form 1040. If you file jointly, count your spouse’s income with yours, and don’t count your spouse as another relative.")]
+        // AGI can. A stepparent or foster parent isn't a parent there. `special` finds a parent who lived
+        // there. A proposed regulation, 1.152-2(g)(2) (82 FR 6370), counts all the income on a joint return.
+        #[ask("Did another relative of this child live with you for more than half of the year, and have as much income as you or more?", "For example their grandparent, stepparent, aunt, uncle or grown brother or sister. Compare adjusted gross income, which is on Form 1040. For anyone who files jointly, you or them, count both spouses’ income together. Your spouse isn’t another relative if you file jointly.")]
         relative_with_more_income: bool,
         /// What was paid to look after them. Only matters for someone who was under 13 for part of the
         /// year, on a return that says it paid for care.
