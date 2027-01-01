@@ -21,8 +21,8 @@ Add something when you find it, and remove it in the same change that finishes i
 2. **HSAs, the rest.** We stop when the high-deductible plan wasn't the same all year, when money was spent on anything but medical care, when more went in than the limit, and for money moved from an IRA, Archer MSAs, inherited HSAs and anything left over from another year. Someone who turns 55 on January 1 stops too, because the IRS doesn't say how old they are.
 3. **IRA contributions, the rest.** We stop for Social Security benefits in the same year (only a plan at work makes that hard), a spouse with both a traditional and a Roth IRA, a couple whose pay is under both their limits, too much put in, and money taken out in a year when some can't be deducted. We also stop for someone who turns 50 on January 1, even if it wouldn't matter, because the IRS doesn't say how old they are. We name Form 8606 but don't fill it in. For 2023, the IRS's form instructions and Publication 590-A round one rate differently, and we follow the instructions.
 
-4. **Income from working for yourself, the rest.** We fill in Schedules C and SE for someone with one business that made a profit, on the cash method, with ordinary costs and the standard rate for each mile. These still stop:
-   - Two businesses of the same person, or a business that lost money, this year or before.
+4. **Income from working for yourself, the rest.** We fill in Schedules C and SE for someone whose businesses each made a profit, on the cash method, with ordinary costs and the standard rate for each mile. These still stop:
+   - A business that lost money, this year or before, more than five businesses, or two home offices of the same person.
    - Tips in one's own business, for the deduction that began in 2025 (Schedule 1-A, line 5).
    - A car whose real costs or depreciation were deducted before, or interest on a loan for it.
    - Goods made or bought to sell, employees, equipment written off over several years, and the real costs of a car.
@@ -40,6 +40,18 @@ Add something when you find it, and remove it in the same change that finishes i
 5. **Selling investments, the rest.** We only take a broker's totals when the cost was reported to the IRS and nothing needs adjusting. We stop for anything that needs Form 8949, such as wash sales, a cost that wasn't reported, collectibles and digital assets, for state tax withheld by a broker, and for opportunity funds. Massachusetts stops for any sale. We don't work out the loss that is left for next year.
 6. **College costs, the rest.** We stop for a student at more than one school or a school abroad, without a Form 1098-T, with costs that were also paid from a 529 account, or with a scholarship that counts as income, for a credit that the IRS refused before, for paying back an earlier one, and for a filer who turns 24 on January 1.
 7. **Roth IRAs, the income limits.** Someone whose income is too high for a Roth IRA owes a tax on what they put in (Form 5329). We know the amount now, but only check it against the yearly limit and their pay. The question about other taxes mentions it.
+
+## Common situations that stop the whole return
+
+Most useful first, by our own guess at how common each one is. The first is next.
+
+1. **Someone whom another person can claim,** such as a student with a part-time job.
+2. **Health insurance from the Marketplace** (Form 8962).
+3. **Sales that need Form 8949,** and digital assets. Item 5 above has the details.
+4. **Other filing statuses:** married filing separately, recently widowed, and married people who lived apart.
+5. **More than one state:** moving during the year, or living in one and working in another.
+6. **Rental income, and Schedules K-1.**
+7. **Smaller ones:** teacher expenses, credits for home energy and electric cars, gambling, Forms 8606 and 5329, other codes on a 1099-R, capital gain distributions, and someone who died during the year.
 
 ## Massachusetts
 

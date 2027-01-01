@@ -472,7 +472,7 @@ unsupported! {
     applies_if = found::UnusualBusiness,
     otherwise = false,
     effect = Unclear,
-    reason = "We only handle a simple business so far: one for each person, without goods to sell, employees, equipment that is written off over several years, health insurance or a retirement plan of its own, or losses from earlier years, with the standard rate for each mile of one car and the simplified method for a home office. That method is only for a return filed on time, and we only handle an office used all year. You can finish without that deduction by saying that you don't want it. We can't handle a marijuana business, or costs of research or developing software before 2025. We also can't work out what someone with a business can put into an IRA.",
+    reason = "We only handle simple businesses so far: at most five, without goods to sell, employees, equipment that is written off over several years, health insurance or a retirement plan of its own, or losses from earlier years, with one home office for each person, and with the standard rate for each mile of one car and the simplified method for a home office. That method is only for a return filed on time, and we only handle an office used all year. You can finish without that deduction by saying that you don't want it. We can't handle a marijuana business, or costs of research or developing software before 2025. We also can't work out what someone with a business can put into an IRA.",
 }
 
 unsupported! {

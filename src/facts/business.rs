@@ -76,7 +76,7 @@ list! {
         commuting_miles: u32,
         /// All other miles.
         // Schedule C (Form 1040), line 44c.
-        #[ask("How many other miles did you drive that car during the year?")]
+        #[ask("How many other miles did you drive that car during the year?", "Count personal trips, and any for another business of yours.")]
         other_miles: u32,
         /// When the car was first used for the business.
         // Schedule C (Form 1040), line 43. The lines after it are 45, 46, 47a and 47b.

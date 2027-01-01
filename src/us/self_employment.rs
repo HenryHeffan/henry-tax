@@ -359,11 +359,12 @@ fn profit(
 )]
 fn unusual_business(
     any: In<facts::HasSelfEmployment>,
+    all: List<Businesses, businesses::Owner>,
     unusual: List<Businesses, businesses::IsUnusual>,
     cars: List<Businesses, (businesses::HasCarCosts, businesses::HasUnusualCar)>,
     offices: List<Businesses, (businesses::UsesHomeOffice, businesses::HasUnusualHomeOffice)>,
     receipts: List<Businesses, businesses::Receipts>,
-    several: List<Person, person::HasSeveralBusinesses>,
+    several_offices: List<Person, person::HasSeveralHomeOffices>,
     deductions: In<facts::HasSelfEmployedDeductions>,
     losses: In<facts::HasBusinessLossCarryover>,
     ira: In<facts::PutMoneyInIra>,
@@ -376,8 +377,10 @@ fn unusual_business(
         (cars.only(businesses::HasCarCosts, |yes| yes)).any(businesses::HasUnusualCar, |yes| yes),
         (offices.only(businesses::UsesHomeOffice, |yes| yes))
             .any(businesses::HasUnusualHomeOffice, |yes| yes),
+        // Form 8995 has room for five.
+        all.count().map(|count| count > 5),
         receipts.any(businesses::Receipts, |paid| paid < Money::ZERO),
-        several.any(person::HasSeveralBusinesses, |yes| yes),
+        several_offices.any(person::HasSeveralHomeOffices, |yes| yes),
         deductions.get(),
         losses.get(),
         ira.get(),
@@ -405,6 +408,33 @@ fn business_tips(
 )]
 fn has_several_businesses(own: List<Businesses, businesses::Receipts>) -> Eval<bool> {
     Ok(own.count()? > 1)
+}
+
+// All their offices share one limit of 300 square feet, and they can split it as they like.
+#[rule(
+    fact = person::HasSeveralHomeOffices,
+    scope = Person,
+    years = 2023..,
+    cite = "Instructions for Schedule C (Form 1040), line 30, Electing to use the simplified method",
+)]
+fn has_several_home_offices(
+    several: In<person::HasSeveralBusinesses>,
+    own: List<Businesses, businesses::UsesHomeOffice>,
+) -> Eval<bool> {
+    if !several.get()? {
+        return Ok(false);
+    }
+    Ok(own.only(businesses::UsesHomeOffice, |yes| yes).count()? > 1)
+}
+
+#[rule(
+    fact = person::BusinessGrossIncome,
+    scope = Person,
+    years = 2023..,
+    cite = "26 CFR 1.199A-3(b)(1)(vi); Schedule C (Form 1040), line 7",
+)]
+fn business_gross_income(own: List<Businesses, business::GrossIncome>) -> Eval<Money> {
+    own.sum(business::GrossIncome)
 }
 
 #[rule(
@@ -645,11 +675,15 @@ fn earned_income(wages: In<Wages>, business: In<EarnedBusinessIncome>) -> Eval<M
     cite = "Form 8995, line 2; Instructions for Form 8995, Determining Your Qualified Business Income",
 )]
 fn qualified_business_income(
+    any: In<facts::HasSelfEmployment>,
     business: In<BusinessIncome>,
-    half: In<HalfSelfEmploymentTax>,
+    each: List<Businesses, business::QualifiedIncome>,
 ) -> Eval<Money> {
-    let (business, half) = read_all!(business, half)?;
-    Ok(business - half)
+    if !any.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (_, total) = join(business.get(), each.sum(business::QualifiedIncome))?;
+    Ok(total)
 }
 
 #[rule(
@@ -667,19 +701,25 @@ fn earned_business_income(
     Ok(business - half)
 }
 
-// Nobody has more than one business here, so all of the owner's deduction is for this one.
+// The owner's half of the tax belongs to each of their businesses by what it was paid. Nothing says
+// how to round the shares, so each line is in whole dollars and line 2 adds the lines.
 #[rule(
     fact = business::QualifiedIncome,
     scope = Businesses,
     years = 2023..,
-    cite = "Form 8995, line 1, column (c); Instructions for Form 8995, Determining Your Qualified Business Income",
+    cite = "Form 8995, line 1, column (c); Instructions for Form 8995, Determining Your Qualified Business Income; \
+            26 CFR 1.199A-3(b)(1)(vi)",
 )]
 fn qualified_income(
     profit: In<business::Profit>,
     half: In<person::HalfSelfEmploymentTax>,
+    paid: In<business::GrossIncome>,
+    paid_to_all: In<person::BusinessGrossIncome>,
 ) -> Eval<Money> {
-    let (profit, half) = read_all!(profit, half)?;
-    Ok(profit - half)
+    let (profit, half, paid, paid_to_all) = read_all!(profit, half, paid, paid_to_all)?;
+    // Nobody who was paid nothing owes the tax.
+    let share = Rate::ratio(paid, paid_to_all, 8, Rounding::HalfUp).unwrap_or(Rate::ZERO);
+    Ok(profit - (half * share).round(DOLLAR, Rounding::HalfUp))
 }
 
 #[rule(
@@ -782,6 +822,8 @@ pub const RULES: &[Rule] = &[
     UNUSUAL_BUSINESS,
     BUSINESS_TIPS,
     HAS_SEVERAL_BUSINESSES,
+    HAS_SEVERAL_HOME_OFFICES,
+    BUSINESS_GROSS_INCOME,
     BUSINESS_LOSS,
     SELF_EMPLOYMENT_PROFIT,
     NET_SELF_EMPLOYMENT,

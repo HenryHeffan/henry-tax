@@ -2547,6 +2547,35 @@ fn a_business_fills_in_its_own_forms() {
     );
 }
 
+/// Sam has both businesses. Form 8995 has a row for each, and Schedule SE is only filled in once.
+#[test]
+fn two_businesses_of_one_person_share_schedule_se() {
+    let couple = with_business_details(include_str!(
+        "../../../cases/us-ma-2025-couple-job-and-two-businesses.json"
+    ))
+    .to_string();
+    let all = |form: &str, name: &str| -> Vec<String> {
+        let path = format!("us/2025/{form}");
+        let made = pdf(&couple, form, "return/r1", false, blank(&path)).unwrap();
+        // A second copy has its own prefix.
+        let name = format!("topmostSubform[0].Page1[0].{name}");
+        let fields = shown(&made, "").into_iter();
+        (fields.filter(|(field, _)| field.ends_with(&name)))
+            .map(|(_, text)| text)
+            .collect()
+    };
+    // In order of the field names, so "Copy 2" is first.
+    assert_eq!(all("f1040sc", "f1_46[0]"), ["3207", "9979"]);
+    assert_eq!(all("f1040sse", "f1_5[0]").len(), 1);
+    let sam = "Sam Example-Sample";
+    for (row, first, wanted) in [("i", 3, "9277"), ("ii", 6, "2977")] {
+        let cell = |at: usize| format!("Table[0].Row1{row}[0].f1_{at:02}[0]");
+        assert_eq!(all("f8995", &cell(first)), [sam]);
+        assert_eq!(all("f8995", &cell(first + 1)), ["900-00-0002"]);
+        assert_eq!(all("f8995", &cell(first + 2)), [wanted]);
+    }
+}
+
 #[test]
 fn someone_without_mileage_records_still_gets_their_form() {
     let mut saved = with_business_details(include_str!(

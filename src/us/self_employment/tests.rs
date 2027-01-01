@@ -5,7 +5,9 @@ use crate::facts::businesses::{self, costs};
 use crate::facts::{self, BusinessCostKind, w2s};
 use crate::scenario::Scenario;
 use crate::us::tests::{filer, with_w2};
-use crate::us::{BusinessDeduction, Refund, SelfEmploymentTax, business, person};
+use crate::us::{
+    BusinessDeduction, QualifiedBusinessIncome, Refund, SelfEmploymentTax, business, person,
+};
 
 const YEARS: std::ops::RangeInclusive<u16> = 2023..=2025;
 const ONE: &str = "businesses/b1";
@@ -159,13 +161,8 @@ fn what_we_cannot_handle_stops() {
         assert_eq!(fine.blocked::<Refund>(), Vec::<String>::new(), "{year}");
         let unusual = fine.clone().set_on::<businesses::IsUnusual>(ONE, true);
         let deductions = fine.clone().set::<facts::HasSelfEmployedDeductions>(true);
-        let old_loss = fine.clone().set::<facts::HasBusinessLossCarryover>(true);
-        for stopped in [
-            unusual,
-            deductions,
-            old_loss,
-            with_business(fine, "b2", 5_000),
-        ] {
+        let old_loss = fine.set::<facts::HasBusinessLossCarryover>(true);
+        for stopped in [unusual, deductions, old_loss] {
             let blocked = stopped.blocked::<Refund>();
             assert!(!blocked.is_empty(), "{year}");
             assert!(
@@ -290,5 +287,69 @@ fn only_someone_with_a_home_office_is_asked_about_it() {
         }
         // Only the form asks for the size of the home.
         assert!(!silent.iter().any(|fact| fact.contains("home_square_feet")));
+    }
+}
+
+/// Two ordinary businesses of `p1`, paid these amounts.
+fn with_two(year: u16, first: i64, second: i64) -> Scenario {
+    with_business(with_business(filer(year), "b1", first), "b2", second)
+}
+
+#[test]
+fn two_businesses_are_taxed_together() {
+    for year in YEARS {
+        // Neither would owe the tax alone: 92.35% of each is under $400. Together they are like one.
+        let two = with_two(year, 300, 400);
+        let one = with_business(filer(year), "b1", 700);
+        let tax = two.eval::<SelfEmploymentTax>();
+        assert!(tax.clone().unwrap() > Money::ZERO);
+        assert_eq!(tax, one.eval::<SelfEmploymentTax>());
+        let alone = with_business(filer(year), "b1", 400);
+        assert_eq!(alone.eval::<SelfEmploymentTax>(), Ok(Money::ZERO));
+    }
+}
+
+#[test]
+fn half_of_the_tax_is_split_by_what_each_was_paid() {
+    for year in YEARS {
+        // The second was paid as much as the first, and costs took half of it.
+        let about = "businesses.costs/b2/c1";
+        let two = with_two(year, 40_000, 40_000)
+            .add(about)
+            .set_on::<costs::Kind>(about, BusinessCostKind::Supplies)
+            .set_on::<costs::Amount>(about, Money::dollars(20_000));
+        let half = of_owner::<person::HalfSelfEmploymentTax>(&two);
+        let row = |name| two.eval_on::<business::QualifiedIncome>(name).unwrap();
+        let (first, second) = (row("businesses/b1"), row("businesses/b2"));
+        assert_eq!(first - second, Money::dollars(20_000));
+        // Each share is rounded, so they can be $1 more than the whole.
+        let over = half - (Money::dollars(60_000) - first - second);
+        assert!(over == Money::ZERO || over == Money::dollars(-1), "{over}");
+        assert_eq!(two.eval::<QualifiedBusinessIncome>(), Ok(first + second));
+    }
+}
+
+#[test]
+fn two_home_offices_or_six_businesses_stop() {
+    for year in YEARS {
+        let office = |scenario: Scenario, about| {
+            scenario
+                .set_on::<businesses::UsesHomeOffice>(about, true)
+                .set_on::<businesses::HasUnusualHomeOffice>(about, false)
+                .set_on::<businesses::OfficeSquareFeet>(about, 100)
+        };
+        let one = office(with_two(year, 40_000, 40_000), "businesses/b1");
+        assert_eq!(one.blocked::<Refund>(), Vec::<String>::new());
+        let both = office(one, "businesses/b2");
+        assert_eq!(both.blocked::<Refund>(), stop("unusual_business"));
+
+        let many = |count: u32| {
+            let names = (1..=count).map(|number| format!("b{number}"));
+            names.fold(filer(year), |scenario, name| {
+                with_business(scenario, &name, 15_000)
+            })
+        };
+        assert_eq!(many(5).blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(many(6).blocked::<Refund>(), stop("unusual_business"));
     }
 }
