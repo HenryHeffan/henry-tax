@@ -674,6 +674,12 @@
       "working": "DOR TIR 24-4, section II.A: \"A non-custodial parent may claim the credit with respect to a child dependent that otherwise qualifies for the credit if the child is treated as a qualifying child of the noncustodial parent for the calendar year under Code § 152(e)(1)\", with Form 8332 attached. TIR 24-13, section II, says the same of a child under 13. d1, 8 at the end of 2024 and a federal dependent, is one, so living with the other parent makes no difference. Born 2016-05-13"
     },
     {
+      "fact": "ma.dependent.counts_by_release",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "DOR TIR 24-4, section II.A: a noncustodial parent may claim the credit for a child released under Code § 152(e), and \"shall attach the written declaration required under Code § 152(e)(2)\", which is Form 8332. d1, 8, lived with the other parent, so counts only because that parent signed it"
+    },
+    {
       "fact": "ma.dependent.counts_for_earned_income_credit",
       "of": "dependent/d1",
       "value": false,

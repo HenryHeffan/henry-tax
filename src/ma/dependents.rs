@@ -132,7 +132,9 @@ fn released_child(
     household: In<KeepsHousehold>,
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
-    if !any.get()? {
+    let household = household.get();
+    // Without a household of their own, they can't get it either way.
+    if !any.get()? || household == Ok(false) {
         return Ok(false);
     }
     let young = |born: Date| u32::from(born.year()) >= under_13;
@@ -145,8 +147,7 @@ fn released_child(
             .only(BirthDate, |born| !young(born))
             .any(CannotCareForSelf, |cannot| cannot),
     ])?;
-    // Without a household of their own, they can't get it either way.
-    Ok(unclear && household.get()?)
+    Ok(unclear && household?)
 }
 
 // The home has to be the main one of both the filer and the dependent (TIR 24-4, note 5), so a relative of 65 who
@@ -182,6 +183,19 @@ fn counts_for_family_credit(
     Ok(!at_home || household.get()?)
 }
 
+#[rule(
+    fact = dependent::CountsByRelease,
+    scope = Dependent,
+    years = 2023..,
+    cite = "TIR 24-4, section II.A; TIR 24-13, section II",
+)]
+fn counts_by_release(
+    released: In<us::dependent::ClaimedByRelease>,
+    counts: In<dependent::CountsForFamilyCredit>,
+) -> Eval<bool> {
+    Ok(released.get()? && counts.get()?)
+}
+
 // The law and the instructions for line 46 list "disabled" beside "incapable of taking care of himself or herself".
 // It can only matter for someone who lives in the home, because a child who lives with the other parent has to be
 // incapable of that (TIR 24-13).
@@ -204,7 +218,8 @@ fn unclear_disability(
     >,
     household: In<KeepsHousehold>,
 ) -> Eval<bool> {
-    if !any.get()? {
+    let household = household.get();
+    if !any.get()? || household == Ok(false) {
         return Ok(false);
     }
     // Nobody who gets the credit anyway is asked whether they are disabled.
@@ -212,10 +227,12 @@ fn unclear_disability(
         .only(us::dependent::AtHome, |yes| yes)
         .only(dependent::CountsForFamilyCredit, |counts| !counts)
         .any(us::dependent::CountsAsDisabled, |yes| yes)?;
-    Ok(unclear && household.get()?)
+    Ok(unclear && household?)
 }
 
-// An unmarried filer who paid for most of the whole home paid for most of their own family's part too.
+// We take it that an unmarried filer who paid for most of the whole home paid for most of their own family's part too.
+// What others paid is part of the cost, or paragraph (h)(2)(ii) of the regulation would leave the test without a
+// meaning.
 #[rule(
     fact = KeepsHousehold,
     scope = Return,
@@ -372,6 +389,7 @@ pub const RULES: &[Rule] = &[
     COUNTS_AS_DISABLED,
     RELEASED_CHILD,
     COUNTS_FOR_FAMILY_CREDIT,
+    COUNTS_BY_RELEASE,
     UNCLEAR_DISABILITY,
     KEEPS_HOUSEHOLD,
     FAMILY_CREDIT_PEOPLE,

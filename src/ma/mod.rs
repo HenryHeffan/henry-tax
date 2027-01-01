@@ -159,6 +159,8 @@ facts! {
     ma.dependent, scope = Dependent {
         /// Whether they count for the child and family tax credit.
         counts_for_family_credit: bool,
+        /// Whether they only count because the other parent signed Form 8332.
+        counts_by_release: bool,
         /// Whether they are 13 or older and can't care for themselves.
         counts_as_disabled: bool,
         /// Whether they count for the earned income credit on this return.

@@ -282,6 +282,44 @@ fn only_someone_who_could_get_the_family_credit_is_asked_about_the_household() {
 }
 
 #[test]
+fn form_8332_goes_with_the_return_only_for_a_child_who_counts() {
+    let by_release = |home: &Scenario, on: &str| home.eval_on::<dependent::CountsByRelease>(on);
+    for year in YEARS {
+        assert_eq!(
+            by_release(&released(year, 12, None), "dependent/d1"),
+            Ok(true)
+        );
+        let older = released(year, 13, Some(false));
+        assert_eq!(by_release(&older, "dependent/d1"), Ok(false));
+        let usual = family(year, FilingStatus::HeadOfHousehold, 60_000, 1);
+        assert_eq!(by_release(&usual, "dependent/d0"), Ok(false));
+    }
+}
+
+#[test]
+fn without_a_household_nobody_is_asked_about_disability() {
+    use crate::facts::massachusetts::KeptUpOwnHousehold;
+    for year in YEARS {
+        // Whether they are disabled isn't answered.
+        let home = |keeps| {
+            let none = family(year, FilingStatus::MarriedJoint, 60_000, 0);
+            with_child(
+                none.set::<facts::HasDependents>(true),
+                "d1",
+                born(year - 72, 3, 1),
+            )
+            .set_on::<Relationship>("dependent/d1", Relationship::Parent)
+            .set_on::<child::LivedWithYouMostOfYear>("dependent/d1", true)
+            .set_on::<child::CannotCareForSelf>("dependent/d1", false)
+            .set::<KeptUpOwnHousehold>(keeps)
+        };
+        for keeps in [true, false] {
+            assert_eq!(home(keeps).eval::<found::UnclearDisability>(), Ok(false));
+        }
+    }
+}
+
+#[test]
 fn a_disabled_child_with_the_other_parent_has_to_need_care() {
     for (year, credit) in [(2023, 0), (2024, 440), (2025, 440)] {
         for (cannot, expected) in [(false, 0), (true, credit)] {

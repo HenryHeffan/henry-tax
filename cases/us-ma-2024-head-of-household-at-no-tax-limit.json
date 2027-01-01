@@ -426,6 +426,12 @@
       "working": "2024 Form 1 line 46: born 2010-03-12, 14 at the end of 2024, 13 or older, but can't care for themselves"
     },
     {
+      "fact": "ma.dependent.counts_by_release",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "DOR TIR 24-13, section II: Form 8332 is for a noncustodial parent. d1 lived with them all year and counts without it"
+    },
+    {
       "fact": "ma.dependent.counts_for_earned_income_credit",
       "of": "dependent/d1",
       "value": true,

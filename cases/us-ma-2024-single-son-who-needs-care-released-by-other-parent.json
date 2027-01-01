@@ -654,6 +654,12 @@
       "working": "2024 Form 1 instructions, line 46: \"a noncustodial parent may claim the credit with respect to a child dependent that is age 13 or older and who is physically or mentally incapable of caring for himself or herself\", from 2024. d1, 14 at the end of 2024, is one, so living with the other parent makes no difference. Born 2010-09-27"
     },
     {
+      "fact": "ma.dependent.counts_by_release",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "DOR TIR 24-13, section II: from 2024 a noncustodial parent may also claim the credit for a child of 13 or older who can't care for himself, if the requirements of Code § 152(e)(1) and (2) are met, which include attaching Form 8332. d1, 14, lived with the other parent, so counts only because that parent signed it"
+    },
+    {
       "fact": "ma.family_size",
       "value": 2,
       "working": "2024 Schedule HC line 1c: 1 filing + 1 dependent"

@@ -103,7 +103,7 @@ fn all_income_v2024(income: In<super::Income>) -> Eval<Money> {
 }
 
 // The Department of Revenue lets someone compare the tax of all the states with one limit for all of
-// them, which gives at least as much as a limit for each.
+// them, which gives at least as much as a limit for each, before rounding.
 #[rule(
     fact = AllTaxed,
     scope = Return,
