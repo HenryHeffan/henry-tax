@@ -353,3 +353,18 @@ fn two_home_offices_or_six_businesses_stop() {
         assert_eq!(many(6).blocked::<Refund>(), stop("unusual_business"));
     }
 }
+
+/// Their deduction is what they earned and $400 or $450, and half of the tax comes off first.
+#[test]
+fn someone_who_can_be_claimed_counts_profit_as_earned() {
+    for (year, more) in [(2023, 400), (2024, 450), (2025, 450)] {
+        let claimed =
+            with_business(filer(year), "b1", 6_000).set::<crate::facts::person::CanBeClaimed>(true);
+        let half = of_owner::<person::HalfSelfEmploymentTax>(&claimed);
+        assert!(half > Money::ZERO);
+        assert_eq!(
+            claimed.eval::<crate::us::StandardDeduction>(),
+            Ok(Money::dollars(6_000 + more) - half)
+        );
+    }
+}

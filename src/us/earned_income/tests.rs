@@ -386,6 +386,11 @@ fn someone_who_can_be_claimed_has_none_if_that_person_files() {
             credit(&claimed.clone().set::<facts::ClaimerFiles>(true)),
             Money::ZERO
         );
+        if year == 2025 {
+            // Nothing says to check line 27c for them.
+            let files = claimed.clone().set::<facts::ClaimerFiles>(true);
+            assert_eq!(files.eval::<ForgoesEarnedIncomeCredit>(), Ok(false));
+        }
         let usual = credit(&earning(year, 4_000));
         assert!(usual > Money::ZERO);
         assert_eq!(credit(&claimed.set::<facts::ClaimerFiles>(false)), usual);

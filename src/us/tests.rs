@@ -1197,6 +1197,29 @@ fn the_standard_deduction_of_someone_who_can_be_claimed() {
 }
 
 #[test]
+fn age_blindness_and_a_changed_answer_for_someone_who_can_be_claimed() {
+    for year in 2023..=2025 {
+        let old = |scenario: Scenario| {
+            scenario
+                .set::<person::BirthDate>(Date::new(year - 70, 6, 15).unwrap())
+                .set::<person::Blind>(true)
+        };
+        let usual = worker(year);
+        let extra = old(usual.clone()).eval::<StandardDeduction>().unwrap()
+            - usual.eval::<StandardDeduction>().unwrap();
+        let claimed = with_w2(filer(year), "w1", Money::dollars(5_000), Money::ZERO)
+            .set::<person::CanBeClaimed>(true);
+        assert_eq!(
+            old(claimed.clone()).eval::<StandardDeduction>().unwrap(),
+            claimed.eval::<StandardDeduction>().unwrap() + extra
+        );
+        // Left over from before they said that nobody can.
+        let left = usual.set::<facts::IsClaimed>(true);
+        assert_eq!(left.eval::<crate::us::IsClaimed>(), Ok(false));
+    }
+}
+
+#[test]
 fn a_couple_or_a_parent_who_can_be_claimed_stops() {
     let couple = married(worker(2025)).set_on::<person::CanBeClaimed>("person/p2", true);
     let stop = gap("unhandled.claimed_by_someone");

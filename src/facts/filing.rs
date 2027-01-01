@@ -172,7 +172,7 @@ facts! {
         /// Whether the person who could claim the filer files a return that counts. Only matters if the
         /// filer could get the earned income credit.
         // Form 1040 instructions, line 27, Step 4, question 6.
-        #[ask("Does the person who could claim you have to file a tax return for this year, or are they filing one anyway?", "Say no if they don’t have to file, and either won’t, or only will to get back tax that was withheld or that they paid as estimated tax.")]
+        #[ask("Does anyone who could claim you have to file a tax return for this year, or file one for any reason except to get back tax that they already paid?", "Tax that they already paid means tax that was withheld or that they paid as estimated tax.")]
         claimer_files: bool,
         /// Whether the IRS refused the earned income credit before. Only matters if they could get it.
         #[ask("Has the IRS ever reduced or refused your earned income credit?", "It counts if it happened to you or, if you file jointly, your spouse. Say yes if the IRS barred you from claiming it for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, if you list no children here and the only problem was that a child didn’t count, or if you have since filed Form 8862, got the credit and not been refused again.")]
@@ -268,7 +268,8 @@ facts! {
         #[ask("Were you legally blind at the end of the year?")]
         blind: bool,
         /// Whether someone else can claim them as a dependent, even if nobody does.
-        #[ask("Could someone else, such as a parent, claim you as a dependent, even if they chose not to?")]
+        // Publication 501, Table 5. The income limit was $4,700 in 2023, $5,050 in 2024 and $5,200 in 2025.
+        #[ask("Could someone else, such as a parent, claim you as a dependent, even if they chose not to?", "Say yes even if nobody does. Usually a parent or another close relative could if you lived with them for more than half of the year, didn’t pay more than half of your own living costs, and were under 19, or under 24 and a full-time student during any part of five months. Time away at school counts as living with them, and your age is the one at the end of the year. The age limits don’t apply to someone who is permanently and totally disabled. Someone who paid more than half of your living costs may be able to as well, whatever your age, if your income was under about $5,000.")]
         can_be_claimed: bool,
         /// Whether they have a Social Security number that some credits and deductions need.
         #[ask("Is your Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]

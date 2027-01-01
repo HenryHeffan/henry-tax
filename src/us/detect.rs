@@ -60,7 +60,8 @@ fn claimed_by_someone(people: List<Person, CanBeClaimed>) -> Eval<bool> {
     people.any(CanBeClaimed, |yes| yes)
 }
 
-// Nobody who can be claimed has dependents. A couple can only be claimed if they file to get tax back.
+// Someone who can be claimed can only have dependents if whoever could claim them files just to get tax
+// back. A couple can only be claimed if they do the same. Both are rare enough to stop.
 #[rule(
     fact = UnusualClaimedFiler,
     scope = Return,

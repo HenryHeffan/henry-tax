@@ -115,6 +115,7 @@ fn student_loan_deduction(
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
     claimed: In<IsClaimed>,
+    loans: List<StudentLoans, student_loans::Interest>,
     interest: In<StudentLoanInterest>,
     income: In<TotalIncome>,
     adjustments: In<Adjustments>,
@@ -123,8 +124,12 @@ fn student_loan_deduction(
     ira: In<IraDeduction>,
     half: In<HalfSelfEmploymentTax>,
 ) -> Eval<Money> {
+    // Someone who is claimed has no deduction, even for a loan that we can't handle.
+    if loans.count()? == 0 || claimed.get()? {
+        return Ok(Money::ZERO);
+    }
     let interest = interest.get()?;
-    if interest == Money::ZERO || claimed.get()? {
+    if interest == Money::ZERO {
         return Ok(Money::ZERO);
     }
     let ((start, step, status, _, income), (adjustments, penalty, hsa, ira, half)) = join(

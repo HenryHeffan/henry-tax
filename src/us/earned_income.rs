@@ -348,9 +348,8 @@ fn possible_earned_income_credit(
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 2, \
-            Step 3, questions 1, 2 and 6, and Step 4, questions 3 to 6",
+            Step 3, questions 1, 2 and 6, and Step 4, questions 3 to 5",
 )]
-#[expect(clippy::too_many_arguments, reason = "one for each test")]
 fn barred_from_earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     status: In<FilingStatus>,
@@ -358,8 +357,6 @@ fn barred_from_earned_income_credit(
     numbers: List<Person, SsnValidForWork>,
     home: In<contact::MainHomeInUs>,
     child: In<IsAnothersQualifyingChild>,
-    can_be_claimed: In<found::ClaimedBySomeone>,
-    claimer_files: In<ClaimerFiles>,
 ) -> Eval<bool> {
     if possible.get()? == Money::ZERO {
         return Ok(false);
@@ -373,7 +370,6 @@ fn barred_from_earned_income_credit(
         numbers.any(SsnValidForWork, |valid| !valid),
         all_known([children.get().map(|any| !any), home.get().map(|home| !home)]),
         child,
-        all_known([can_be_claimed.get(), claimer_files.get()]),
     ])
 }
 
@@ -381,15 +377,22 @@ fn barred_from_earned_income_credit(
     fact = EarnedIncomeCredit,
     scope = Return,
     years = 2023..,
-    cite = "Form 1040, line 27 (line 27a in 2025)",
+    cite = "Form 1040, line 27 (line 27a in 2025); Instructions for Form 1040, line 27 (line 27a in 2025), \
+            Step 4, question 6",
 )]
 fn earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     barred: In<BarredFromEarnedIncomeCredit>,
+    can_be_claimed: In<found::ClaimedBySomeone>,
+    claimer_files: In<ClaimerFiles>,
     refused_before: In<unhandled::EarnedIncomeCredit>,
 ) -> Eval<Money> {
     let possible = possible.get()?;
     if possible == Money::ZERO || barred.get()? {
+        return Ok(Money::ZERO);
+    }
+    // Unlike the other tests, the instructions don't say to check line 27c for this one.
+    if can_be_claimed.get()? && claimer_files.get()? {
         return Ok(Money::ZERO);
     }
     refused_before.get()?;

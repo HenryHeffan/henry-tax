@@ -246,6 +246,13 @@ export const SCREENS: readonly Screen[] = [
     list: { name: "car_loans", kind: "", one: "Car loan", add: "Add a car loan" },
   },
   {
+    id: "claimed",
+    title: "Whoever could claim you",
+    intro: "You said that someone else could claim you as a dependent. What they do decides some of what you can get.",
+    onlyIfAsked: true,
+    facts: ["facts.is_claimed", "facts.claimer_files"],
+  },
+  {
     id: "earned-income-credit",
     title: "Earned income credit",
     intro: "Your income is low enough for this credit, which can pay you even if you owe no tax. A few more things decide whether you get it.",
@@ -267,13 +274,6 @@ export const SCREENS: readonly Screen[] = [
     intro: "You saved for retirement and your income is low enough for a credit of up to $1,000 for each of you (the saver’s credit). Your answers here decide how much you get.",
     onlyAbove: "us.savings_credit_rate",
     facts: ["facts.person.was_full_time_student", "facts.person.own_457b_savings", "facts.savings_withdrawals", "facts.filed_jointly_when_withdrawn"],
-  },
-  {
-    id: "claimed",
-    title: "Whoever could claim you",
-    intro: "You said that someone else could claim you as a dependent. What they do decides some of what you can get.",
-    onlyIfAsked: true,
-    facts: ["facts.is_claimed", "facts.claimer_files"],
   },
   {
     id: "payments",

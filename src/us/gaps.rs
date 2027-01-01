@@ -130,7 +130,7 @@ unsupported! {
     applies_if = found::UnusualClaimedFiler,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "When someone else could claim you as a dependent, we can only handle your return if you are single and list no dependents. Usually, someone who can be claimed can’t claim anyone. Check both answers.",
+    reason = "When someone else could claim you as a dependent, we can only handle your return if you are single and have no dependents. Usually, someone who can be claimed can’t claim anyone. If you said that a child lived with you, but it was only a brother, sister or other child whom someone else supports, answer no to that question to go on.",
 }
 
 unsupported! {

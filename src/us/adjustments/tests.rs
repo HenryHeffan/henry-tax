@@ -169,6 +169,12 @@ fn people_who_cannot_deduct_student_loan_interest() {
     };
     assert_eq!(is(true), Ok(Money::ZERO));
     assert_eq!(is(false), Ok(Money::dollars(100)));
+    // It doesn't matter for them that we couldn't handle the loan.
+    let limited = claimed
+        .set_on::<student_loans::Limited>("student_loans/s1", true)
+        .set::<crate::facts::IsClaimed>(true);
+    assert_eq!(limited.eval::<StudentLoanDeduction>(), Ok(Money::ZERO));
+    assert_eq!(limited.blocked::<Refund>(), Vec::<String>::new());
 }
 
 #[test]

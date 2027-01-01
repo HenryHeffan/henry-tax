@@ -39,7 +39,7 @@ fn is_own_savings(code: W2Code) -> bool {
     matches!(code, D | E | F | S | AA | BB | EE)
 }
 
-// A dependent can't have the credit either, but the return stops for them.
+// Nor can a student, or someone who is claimed as a dependent.
 fn too_young(last_year: u32, born: Date) -> bool {
     (u32::from(born.year()), born.month(), born.day()) > (last_year, 1, 1)
 }
@@ -67,7 +67,7 @@ fn ira_savings(
     let (last_year, born) = read_all!(last_year, born)?;
     let (traditional, roth) = read_all!(traditional, roth)?;
     let saved = dollars(traditional + roth);
-    if saved == Money::ZERO || too_young(last_year, born) || student.get()? || claimed.get()? {
+    if saved == Money::ZERO || too_young(last_year, born) || claimed.get()? || student.get()? {
         return Ok(Money::ZERO);
     }
     Ok(saved)
@@ -95,7 +95,7 @@ fn deferrals_for_credit(
         return Ok(Money::ZERO);
     }
     let (last_year, born) = read_all!(last_year, born)?;
-    if too_young(last_year, born) || student.get()? || claimed.get()? {
+    if too_young(last_year, born) || claimed.get()? || student.get()? {
         return Ok(Money::ZERO);
     }
     let own = if unclear == Money::ZERO {
