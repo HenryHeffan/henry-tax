@@ -26,6 +26,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::ReleasedChild,
+    years = 2023..,
+    applies_if = found::ReleasedChild,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Massachusetts isn't clear about whether its family credit covers a child under 13 who lives with their other parent, when you claim them with Form 8332, so we can't work it out.",
+}
+
+unsupported! {
     fact = unhandled::NotResidentAllYear,
     years = 2023..,
     applies_if = found::NotResidentAllYear,
@@ -200,6 +209,7 @@ unsupported! {
 pub const RULES: &[Rule] = &[
     MANY_DEPENDENTS,
     UNCLEAR_DISABILITY,
+    RELEASED_CHILD,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
     BUSINESS,

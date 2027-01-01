@@ -847,9 +847,13 @@ const saysDependents = (description: Description, saved: Saved) => saidYes(descr
 /** The relationships that the tests for a child can’t matter for. */
 export const NEVER_A_CHILD: ReadonlySet<unknown> = new Set(["parent", "parent_in_law", "grandparent"]);
 
-/** Whether the tests for a child apply, as in the engine’s `us.dependent.is_relative`: not from 19, unless they are a student under 24 or disabled. */
-function isChild({ relationship, birth_date, full_time_student, disabled }: Item, year: number): boolean {
+/**
+ * Whether the tests for a child apply, as in the engine’s `us.found.listed_children`: not from 19, unless they are a student under 24 or
+ * disabled, and not if they lived with their other parent, who released them with Form 8332.
+ */
+function isChild({ relationship, birth_date, full_time_student, disabled, ...home }: Item, year: number): boolean {
   if (NEVER_A_CHILD.has(relationship)) return false;
+  if (home.lived_with_you_all_year === false && home.lived_with_you_most_of_year === false && home.other_parent_released === true) return false;
   const turned = year - Number(String(birth_date ?? year).slice(0, 4));
   return turned < 19 || disabled !== false || (turned < 24 && full_time_student === true);
 }

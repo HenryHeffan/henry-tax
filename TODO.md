@@ -41,6 +41,7 @@ Add something when you find it, and remove it in the same change that finishes i
 - With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
 - A head of household who let the other parent claim a child should fill in the "Custodial parent" oval on Form 1. We don't mention it. It changes no amount.
 - The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 may answer it, but we couldn't find it on mass.gov.
+- The sources disagree about whether the family credit covers a child under 13 who lives with the other parent, when someone claims them with Form 8332. Line 46 only asks for a federal dependent, but the law and other parts of the instructions ask for a member of the household. We stop. TIR 24-13 may answer it, but mass.gov refuses us.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.
 
@@ -52,6 +53,7 @@ Add something when you find it, and remove it in the same change that finishes i
 - A care provider in another country can't be entered, because Form IT-216 has boxes for a state and a ZIP code.
 - State tax withheld from interest or dividends still stops the return. The instructions for Form IT-201, lines 72 to 74, list Forms W-2, 1099-R, 1099-G and W-2G, and don't say what to do with these.
 - From 2025, the instructions for Form IT-213 and the law only name children who are citizens or nationals, or who have an ITIN. The state's website only asks for a number. We stop for a child with a Social Security number who is neither.
+- Until 2024, the instructions for Form IT-213 say that a child must have lived with the filer, but also to count each child who qualifies for the federal credit. We stop for a child under 17 whom someone claims with Form 8332. Tax Law section 606(c-1) leans towards counting them.
 - Until 2024, line 2 of Form IT-213 asks whether a federal credit for the children was claimed. We stop when that credit came to $0 and the answer changes New York's credit.
 - In 2025, line 36 of Form IT-201 has room for less than $10,000, so a family with ten or more dependents can't get the form.
 - With more than six children for the child credit, or seven dependents, the person has to fill in Form IT-213-ATT or a separate sheet by hand.

@@ -1205,6 +1205,17 @@ fn the_steps_are_the_ones_that_apply() {
     );
     assert!(has(&retired, "Attach some 1099-Rs"));
     assert!(!has(&retired, "Pay what you owe") && !has(&retired, "Attach your W-2s"));
+    // Only the parent who claims a child with the form has to attach it.
+    let claims = titles(
+        include_str!("../../../cases/us-ny-2023-single-son-of-17-released-on-form-8332.json"),
+        "us",
+    );
+    assert!(has(&claims, "Attach Form 8332"));
+    let lives_there = titles(
+        include_str!("../../../cases/us-ny-2024-head-of-household-daughter-there-8-months.json"),
+        "us",
+    );
+    assert!(!has(&lives_there, "Attach Form 8332"));
 }
 
 /// Each state is in the list of federal addresses once. New York's is the same for everyone.
