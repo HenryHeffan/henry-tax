@@ -6,13 +6,14 @@ use super::numbers::{
 };
 use super::unhandled::{ReleasedChild, UnclearDisability};
 use super::{
-    DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
+    DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, ReleasedAChild, dependent,
+    found, needs,
 };
 use crate::engine::{
-    Dependent, Eval, In, List, Money, Param, Return, Rule, any_known, join, read_all, rule,
+    Date, Dependent, Eval, In, List, Money, Param, Return, Rule, any_known, join, read_all, rule,
 };
-use crate::facts::HasDependents;
 use crate::facts::dependent::{BirthDate, CannotCareForSelf};
+use crate::facts::{FilingStatus, HasDependents};
 use crate::us;
 
 #[rule(
@@ -72,10 +73,14 @@ fn counts_as_disabled_v2023(
     under_13: Param<FirstBirthYearUnder13>,
     born: In<BirthDate>,
     at_home: In<us::dependent::AtHome>,
+    signed: In<us::dependent::ReleasedToOtherParent>,
     cannot: In<CannotCareForSelf>,
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
-    Ok(u32::from(born.get()?.year()) < under_13 && at_home.get()? && cannot.get()?)
+    Ok(u32::from(born.get()?.year()) < under_13
+        && at_home.get()?
+        && !signed.get()?
+        && cannot.get()?)
 }
 
 // From 2024 it also covers such a child of a parent who lives somewhere else.
@@ -90,12 +95,14 @@ fn counts_as_disabled(
     under_13: Param<FirstBirthYearUnder13>,
     born: In<BirthDate>,
     at_home: In<us::dependent::AtHome>,
+    signed: In<us::dependent::ReleasedToOtherParent>,
     released: In<us::dependent::ClaimedByRelease>,
     cannot: In<CannotCareForSelf>,
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
     Ok(u32::from(born.get()?.year()) < under_13
         && any_known([at_home.get(), released.get()])?
+        && !signed.get()?
         && cannot.get()?)
 }
 
@@ -104,7 +111,7 @@ fn counts_as_disabled(
 #[rule(
     fact = found::ReleasedChild,
     scope = Return,
-    years = 2023..,
+    years = 2024..,
     cite = "Form 1 Instructions, line 46, and Child and Family Tax Credit; Massachusetts General Laws, \
             chapter 62, section 6(x)",
 )]
@@ -121,8 +128,51 @@ fn released_child(
         .any(BirthDate, |born| u32::from(born.year()) >= under_13)
 }
 
+// Until 2024 the law also gave the credit for anyone who counts for the federal credit for childcare, as such a
+// child does for the parent they lived with, but the instructions ask for a dependent.
+#[rule(
+    fact = found::ReleasedChild,
+    scope = Return,
+    years = 2023..=2023,
+    cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x), before \
+            chapter 206 of the Acts of 2024, sections 12 and 62; Internal Revenue Code section 21(e)(5)",
+)]
+fn released_child_v2023(
+    under_13: Param<FirstBirthYearUnder13>,
+    any: In<HasDependents>,
+    claimed: List<Dependent, (us::dependent::ClaimedByRelease, BirthDate)>,
+    signed: List<Dependent, (us::dependent::ReleasedToOtherParent, BirthDate)>,
+    older: List<
+        Dependent,
+        (
+            us::dependent::ReleasedToOtherParent,
+            BirthDate,
+            CannotCareForSelf,
+        ),
+    >,
+) -> Eval<bool> {
+    let under_13 = under_13.get()?;
+    if !any.get()? {
+        return Ok(false);
+    }
+    let young = |born: Date| u32::from(born.year()) >= under_13;
+    any_known([
+        claimed
+            .only(us::dependent::ClaimedByRelease, |yes| yes)
+            .any(BirthDate, young),
+        signed
+            .only(us::dependent::ReleasedToOtherParent, |yes| yes)
+            .any(BirthDate, young),
+        older
+            .only(us::dependent::ReleasedToOtherParent, |yes| yes)
+            .only(BirthDate, |born| !young(born))
+            .any(CannotCareForSelf, |cannot| cannot),
+    ])
+}
+
 // A dependent here is a child who lived with the filer for most of the year, of any age if they are disabled, or a
-// relative. `UnclearDisability` stops the return for a relative who lives somewhere else.
+// relative. `UnclearDisability` stops the return for a relative who lives somewhere else. A child whom the other
+// parent claims isn't a dependent.
 #[rule(
     fact = dependent::CountsForFamilyCredit,
     scope = Dependent,
@@ -134,11 +184,12 @@ fn counts_for_family_credit(
     under_13: Param<FirstBirthYearUnder13>,
     before_for_65: Param<BornBeforeFor65>,
     born: In<BirthDate>,
+    signed: In<us::dependent::ReleasedToOtherParent>,
     disabled: In<dependent::CountsAsDisabled>,
 ) -> Eval<bool> {
     let (under_13, before_for_65) = read_all!(under_13, before_for_65)?;
     let year = u32::from(born.get()?.year());
-    Ok(year >= under_13 || year < before_for_65 || disabled.get()?)
+    Ok(!signed.get()? && (year >= under_13 || year < before_for_65 || disabled.get()?))
 }
 
 // The instructions for line 46 give the credit for any dependent who is 65 or disabled, but the ones
@@ -229,14 +280,54 @@ fn counts_for_earned_income_credit(
     Ok(credit.get()? != Money::ZERO && counts.get()?)
 }
 
+// It lists the dependents, and whoever makes the filer a head of household or counts for the earned income credit.
+#[rule(
+    fact = dependent::OnScheduleDi,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Form 1 Instructions, Head of Household, line 43 and Schedule DI",
+)]
+fn on_schedule_di(
+    signed: In<us::dependent::ReleasedToOtherParent>,
+    status: In<FilingStatus>,
+    credit: In<dependent::CountsForEarnedIncomeCredit>,
+) -> Eval<bool> {
+    Ok(!signed.get()? || status.get()? == FilingStatus::HeadOfHousehold || credit.get()?)
+}
+
 #[rule(
     fact = needs::ScheduleDi,
     scope = Return,
     years = 2023..,
     cite = "Form 1 Instructions, Schedule DI",
 )]
-fn needs_schedule_di(people: In<Dependents>) -> Eval<bool> {
-    Ok(people.get()? > 0)
+fn needs_schedule_di(
+    any: In<us::found::ListedDependents>,
+    unusual: In<us::unhandled::Dependents>,
+    all: List<Dependent, dependent::OnScheduleDi>,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    let some = all.any(dependent::OnScheduleDi, |yes| yes);
+    join(unusual.get(), some).map(|(_, some)| some)
+}
+
+#[rule(
+    fact = ReleasedAChild,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, Custodial Parent",
+)]
+fn released_a_child(
+    any: In<us::found::ListedDependents>,
+    status: In<FilingStatus>,
+    all: List<Dependent, us::dependent::ReleasedToOtherParent>,
+) -> Eval<bool> {
+    if !any.get()? || status.get()? != FilingStatus::HeadOfHousehold {
+        return Ok(false);
+    }
+    all.any(us::dependent::ReleasedToOtherParent, |signed| signed)
 }
 
 pub const RULES: &[Rule] = &[
@@ -245,11 +336,14 @@ pub const RULES: &[Rule] = &[
     DEPENDENT_EXEMPTION,
     COUNTS_AS_DISABLED_V2023,
     COUNTS_AS_DISABLED,
+    RELEASED_CHILD_V2023,
     RELEASED_CHILD,
     COUNTS_FOR_FAMILY_CREDIT,
     UNCLEAR_DISABILITY,
     FAMILY_CREDIT_PEOPLE,
     FAMILY_CREDIT,
     COUNTS_FOR_EARNED_INCOME_CREDIT,
+    ON_SCHEDULE_DI,
     NEEDS_SCHEDULE_DI,
+    RELEASED_A_CHILD,
 ];

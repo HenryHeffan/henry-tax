@@ -8,6 +8,7 @@
     {
       "list": "dependents",
       "only_if": "facts.has_dependents",
+      "having": {"amount": "ma.dependent.on_schedule_di"},
       "per_copy": 10,
       "lines": [
         {"label": "First name", "fact": "facts.dependent.first_name", "field": ["fname.0", "fname.1", "fname.2", "fname.3", "fname.4", "fname.5", "fname.6", "fname.7", "fname.8", "fname.9"], "format": "text", "optional": true},

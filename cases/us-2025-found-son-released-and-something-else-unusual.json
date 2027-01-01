@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-2024-found-daughter-released-on-form-8332",
-  "year": 2024,
+  "id": "us-2025-found-son-released-and-something-else-unusual",
+  "year": 2025,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040 instructions (Filing Status, Head of household, Test 2, item 4; Who Qualifies as Your Dependent, Step 1 and Children of divorced or separated parents; EIC Step 1); 2024 Publication 501 (Children of divorced or separated parents; Table 4, note 2)",
-  "worked_by": "case-writer-part-year-children",
-  "note": "A divorced parent whose daughter lived with them for 10 months, but who signed Form 8332 so that her other parent can claim her. Only the other parent can claim her as a dependent and for the child tax credit, so the return stops. By law she can still make this parent a head of household, so this case says nothing about that check. Income is over the earned income credit limit, so the number of months is not needed and is left out.",
+  "source": "2025 Form 1040 instructions (Who Qualifies as Your Dependent, Step 1, and Children of divorced or separated parents; EIC Step 1); 2025 Publication 501 (Children of divorced or separated parents; Residency Test; Support Test (To Be a Qualifying Child))",
+  "worked_by": "case-writer-custodial-parent",
+  "note": "A divorced parent whose son lived with them for more than half of the year, and who signed Form 8332 so that his other parent can claim him. Something else unusual applies too, so the simple rule for a custodial parent may not hold, and the return stops. Whether he can make them a head of household depends on what it is, so this case says nothing about that.",
   "household": {
     "returns": [
       {
@@ -53,7 +53,7 @@
     "people": [
       {
         "id": "p1",
-        "birth_date": "1983-03-06",
+        "birth_date": "1982-06-27",
         "blind": false,
         "can_be_claimed": false,
         "nonresident_alien": false,
@@ -71,12 +71,14 @@
       "items": [
         {
           "id": "d1",
-          "relationship": "daughter",
-          "birth_date": "2012-11-23",
+          "relationship": "son",
+          "birth_date": "2012-08-19",
           "lived_with_you_all_year": false,
           "lived_with_you_most_of_year": true,
           "special": true,
-          "ssn_valid_for_work": true
+          "only_signed_release": false,
+          "ssn_valid_for_work": true,
+          "citizen_or_national": true
         }
       ]
     },
@@ -87,12 +89,12 @@
           "id": "w1",
           "owner": "p1",
           "employer_ein": "00-0000001",
-          "wages": "79815.35",
-          "federal_withheld": "6480.00",
-          "social_security_wages": "79815.35",
-          "social_security_withheld": "4948.55",
-          "medicare_wages": "79815.35",
-          "medicare_withheld": "1157.32",
+          "wages": "83264.70",
+          "federal_withheld": "6910.00",
+          "social_security_wages": "83264.70",
+          "social_security_withheld": "5162.41",
+          "medicare_wages": "83264.70",
+          "medicare_withheld": "1207.34",
           "social_security_tips": null,
           "allocated_tips": null,
           "dependent_care_benefits": null,
@@ -114,8 +116,8 @@
               {
                 "id": "w1s1",
                 "state": "NY",
-                "wages": "79815.35",
-                "withheld": "3655.00"
+                "wages": "83264.70",
+                "withheld": "3880.00"
               }
             ]
           },
@@ -166,37 +168,43 @@
   "expect": [
     {
       "fact": "us.wages",
-      "value": "79815",
-      "working": "Form 1040 line 1a, W-2 box 1: 79,815.35, rounded to 79,815"
+      "value": "83265",
+      "working": "Form 1040 line 1a, W-2 box 1: 83,264.70, rounded to 83,265"
     },
     {
       "fact": "us.agi",
-      "value": "79815",
-      "working": "Form 1040 line 11: 79,815 - 0 adjustments"
+      "value": "83265",
+      "working": "Form 1040 line 11a: 83,265 - 0 adjustments"
     },
     {
       "fact": "us.dependent.right_age",
       "of": "dependent/d1",
       "value": true,
-      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2012-11-23, 12 at the end of 2024, under 19"
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: born 2012-08-19, 13 at the end of 2025, under 19"
     },
     {
       "fact": "us.dependent.student_under_24",
       "of": "dependent/d1",
       "value": false,
-      "working": "Form 1040 instructions (2024), Dependents, Step 1: 12 at the end of 2024, under 19, so being a student makes no difference"
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 13 at the end of 2025, under 19, so being a student makes no difference"
     },
     {
       "fact": "us.dependent.counts_as_disabled",
       "of": "dependent/d1",
       "value": false,
-      "working": "Form 1040 instructions (2024), Dependents, Step 1: 12 at the end of 2024, under 19, so being disabled makes no difference"
+      "working": "Form 1040 instructions (2025), Dependents, Step 1: 13 at the end of 2025, under 19, so being disabled makes no difference"
     },
     {
       "fact": "us.dependent.supported",
       "of": "dependent/d1",
       "value": false,
-      "working": "Form 1040 instructions (2024), Dependents, Children of divorced or separated parents: the parents are divorced, she was in their custody all year, they gave over half of her support, and the custodial parent signed Form 8332. She is treated as the qualifying child of the noncustodial parent, so this parent can't claim her as a dependent"
+      "working": "Form 1040 instructions (2025), Dependents, Step 1, and Children of divorced or separated parents: signing Form 8332 is not the only unusual thing. Another one, such as a child who paid for over half of their own support or parents who didn't live apart, can break a test for a qualifying child or a condition of that rule, so the tests can't be taken as met"
+    },
+    {
+      "fact": "us.dependent.released_to_other_parent",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2025), Dependents, Step 1, and Children of divorced or separated parents: signing Form 8332 is not the only unusual thing. Another one, such as a child who paid for over half of their own support or parents who didn't live apart, can break a test for a qualifying child or a condition of that rule, so he can't be treated as a child whom the rule gives to the other parent"
     },
     {
       "fact": "us.found.listed_dependents",
@@ -206,22 +214,22 @@
     {
       "fact": "us.found.unusual_dependent",
       "value": true,
-      "working": "Form 1040 instructions (2024), Dependents, Children of divorced or separated parents, and Publication 501 (2024), the same heading: with Form 8332 signed, only the noncustodial parent can claim her as a dependent and for the child tax credit, though she lived here for 10 months. The return stops"
+      "working": "Form 1040 instructions (2025), Dependents, Step 1, and Children of divorced or separated parents: signing Form 8332 is not the only unusual thing. Another one, such as a child who paid for over half of their own support or parents who didn't live apart, can break a test for a qualifying child or a condition of that rule. The return stops"
     },
     {
       "fact": "us.found.children_with_low_income",
       "value": false,
-      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 79,815 is not less than 59,899, the limit with 3 or more children for anyone not married filing jointly"
+      "working": "Form 1040 instructions (2025), EIC Step 1 question 1: AGI of 83,265 is not less than 61,555, the limit with 3 or more children for anyone not married filing jointly"
     },
     {
       "fact": "us.found.low_earned_income",
       "value": false,
-      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 79,815 is not less than 18,591 with no children"
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 83,265 is not less than 19,104 with no children"
     },
     {
       "fact": "us.found.child_credits_refused",
       "value": false,
-      "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
+      "working": "Schedule 8812 instructions (2025), Form 8862 may be required: no earlier credit was denied or reduced"
     },
     {
       "fact": "us.found.single_with_children",
@@ -269,14 +277,14 @@
       "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
     },
     {
-      "fact": "us.found.excess_social_security",
-      "value": false,
-      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 4,948.55"
-    },
-    {
       "fact": "us.found.self_employment_tax",
       "value": false,
       "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 5,162.41"
     }
   ]
 }

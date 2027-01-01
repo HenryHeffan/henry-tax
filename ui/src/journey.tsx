@@ -91,7 +91,7 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
       // From 17, their number only matters once the income is known to be low. `goBackToChildren` answers it then.
       // Nobody is asked whether they are a citizen at that age.
       const asked = document.querySelector(`[data-fact="${fact.fact}"][data-of="${to}"]`);
-      if (!asked && ["facts.dependent.ssn_valid_for_work", "facts.dependent.citizen_or_national", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.months_lived_with_you", "facts.dependent.other_parent_released", "facts.dependent.special_released", "facts.dependent.kept_up_their_home", "facts.dependent.cannot_care_for_self"].includes(fact.fact)) continue;
+      if (!asked && ["facts.dependent.ssn_valid_for_work", "facts.dependent.citizen_or_national", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.months_lived_with_you", "facts.dependent.other_parent_released", "facts.dependent.special_released", "facts.dependent.only_signed_release", "facts.dependent.kept_up_their_home", "facts.dependent.cannot_care_for_self"].includes(fact.fact)) continue;
       await waitFor(() => question(fact.fact, to));
     }
     await put(user, question(fact.fact, to), value);

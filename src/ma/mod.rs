@@ -124,6 +124,8 @@ facts! {
         extension_payment: Money,
         /// The earned income credit.
         earned_income_credit: Money,
+        /// Whether a head of household let the other parent claim one of their children.
+        released_a_child: bool,
         /// How many dependents are under 13, or can't care for themselves.
         family_credit_people: u32,
         /// The child and family tax credit.
@@ -151,6 +153,8 @@ facts! {
         counts_as_disabled: bool,
         /// Whether they count for the earned income credit on this return.
         counts_for_earned_income_credit: bool,
+        /// Whether Schedule DI lists them.
+        on_schedule_di: bool,
     }
 }
 
@@ -258,7 +262,7 @@ facts! {
         many_dependents: bool,
         /// Whether a dependent is disabled, but can care for themselves.
         unclear_disability: bool,
-        /// Whether a child under 13 lived with their other parent, who lets the filer claim them.
+        /// Whether a child whom one parent lets the other claim might count for the family credit.
         released_child: bool,
         /// Whether anyone lived outside Massachusetts at any time.
         not_resident_all_year: bool,
@@ -304,7 +308,7 @@ facts! {
         many_dependents: bool,
         /// A disabled dependent who can care for themselves.
         unclear_disability: bool,
-        /// A child under 13 who lived with their other parent, for the family credit.
+        /// A child whom one parent lets the other claim, for the family credit.
         released_child: bool,
         /// Someone who wasn't a resident all year.
         not_resident_all_year: bool,

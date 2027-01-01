@@ -10,7 +10,7 @@ Add something when you find it, and remove it in the same change that finishes i
    - A child who died during the year.
    - A child placed for adoption or foster care during the year who then lived somewhere else for part of it, when income is low enough for the earned income credit. They can truthfully have fewer than 6 months, and Schedule EIC only says what to enter for a birth or death.
    - A child who lived with the filer for half of the year or less, or lived with them outside the US. A parent can claim one whom the other parent released with Form 8332, but not with only a divorce decree from before 2009, and not a child who was 18 or older at the end of the year. That depends on when they stopped being in their parents' custody under state law.
-   - A parent who signed Form 8332. They can still be a head of household and get the earned income credit and the credit for childcare for that child, but the return stops.
+   - A parent who signed Form 8332 for a child who was 18 or older at the end of the year, or who took it back.
    - Childcare benefits from an employer (box 10 of a W-2) when some are taxable, were lost or moved to another year, or are care that the employer gave itself; care for a spouse or for anyone of 13 or older, parents who were students or disabled, someone who worked in the home, a provider who won't give a number, and care paid for in a different year. For care that was prepaid, Publication 503 counts it in the year it was given, but Form 2441 doesn't say how to show it.
    - A grandchild, niece, nephew, brother or sister whose parent lived there too, even if that parent can’t claim them, or when another relative there had as much income.
    - A stepchild of a couple who file jointly when neither spouse is the parent, if a relative there had more income. We take it that one spouse is the parent of a stepchild, and don't ask.
@@ -39,9 +39,8 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Massachusetts
 
 - With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
-- A head of household who let the other parent claim a child should fill in the "Custodial parent" oval on Form 1. We don't mention it. It changes no amount.
 - The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 may answer it, but we couldn't find it on mass.gov.
-- The sources disagree about whether the family credit covers a child under 13 who lives with the other parent, when someone claims them with Form 8332. Line 46 only asks for a federal dependent, but the law and other parts of the instructions ask for a member of the household. We stop. TIR 24-13 may answer it, but mass.gov refuses us.
+- The sources disagree about whether the family credit covers a child under 13 who lives with the other parent, when someone claims them with Form 8332. Line 46 only asks for a federal dependent, but the law and other parts of the instructions ask for a member of the household. We stop. TIR 24-13 may answer it, but mass.gov refuses us. For 2023 we also stop for the parent who signed the form: the instructions ask for a dependent, but until chapter 206 of the Acts of 2024 the law counted anyone who counts for the federal childcare credit.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.
 

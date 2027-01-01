@@ -628,6 +628,12 @@ facts! {
         /// Whether they are the filer's child whom the other parent, who had them for longer, lets the
         /// filer claim with Form 8332.
         claimed_by_release: bool,
+        /// Whether they are the filer's child who lived with the filer for longer, and whom the other parent
+        /// claims because the filer signed Form 8332.
+        released_to_other_parent: bool,
+        /// Whether Form 1040 needs their name beside the filing status, because nobody who is a dependent
+        /// makes the filer a head of household.
+        named_for_status: bool,
         /// Whether the tests for a relative apply to them, not the ones for a child.
         is_relative: bool,
         /// Whether they pass the tests for a relative.
@@ -915,6 +921,9 @@ facts! {
         listed_dependents: bool,
         /// Whether a child is listed, not only relatives.
         listed_children: bool,
+        /// Whether a dependent, not only a child whom the other parent claims, can make the filer a head of
+        /// household, if they paid for the home.
+        head_by_dependent: bool,
         /// Whether the filer kept up a home for someone who makes them a head of household.
         kept_up_a_home: bool,
         /// Whether someone with children might get the earned income credit for them.

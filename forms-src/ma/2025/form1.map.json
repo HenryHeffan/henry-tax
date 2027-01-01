@@ -69,6 +69,7 @@
     {"label": "Veterans, You", "fact": "facts.massachusetts_person.recent_veteran", "person": 1, "field": "taxpayer", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Veterans, Spouse", "fact": "facts.massachusetts_person.recent_veteran", "person": 2, "field": "spouse", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Noncustodial parent", "fact": "facts.massachusetts.has_noncustodial_parent", "field": "noncustodial parent", "format": "check", "when": true, "box": "Yes", "optional": true},
+    {"label": "Custodial parent who released a claim", "fact": "ma.released_a_child", "field": "custodial parent has released claim to exemption for children", "format": "check", "when": true, "box": "Yes"},
     {"label": "Name change, You", "fact": "facts.massachusetts_person.changed_name", "person": 1, "field": "taxpayer name change", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Name change, Spouse", "fact": "facts.massachusetts_person.changed_name", "person": 2, "field": "spouse name change", "format": "check", "when": true, "box": "Yes", "optional": true},
     {"label": "Digital assets", "fact": "facts.massachusetts.got_digital_asset_form", "field": "reporting digital assets (see instructions)", "format": "check", "when": true, "box": "Yes", "optional": true},

@@ -73,7 +73,11 @@ impl FormMap {
         for records in &self.records {
             let first = if records.own_records { 0 } else { last };
             last = placed.records(filer, records, first);
-            taken.push((records.list.as_str(), last));
+            // One with places of its own that needs no more, such as a child's name by the filing status, isn't
+            // part of a list that goes on somewhere else.
+            if !(records.own_records && records.rest_not_needed) {
+                taken.push((records.list.as_str(), last));
+            }
         }
         let by_hand = self.by_hand.iter();
         let by_hand = by_hand.filter(|by_hand| {

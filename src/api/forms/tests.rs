@@ -2137,6 +2137,68 @@ fn a_missing_detail_is_asked_for() {
     );
 }
 
+/// A child whom the other parent claims isn't among the dependents, but other places show them.
+#[test]
+fn a_child_whom_the_other_parent_claims_is_shown_elsewhere() {
+    let named = |case: &str| {
+        let mut saved = with_details(case);
+        let children = saved["household"]["dependents"]["items"].as_array_mut();
+        for (child, name) in children.unwrap().iter_mut().zip(["Robin", "Casey"]) {
+            child["first_name"] = name.into();
+            child["last_name"] = "Sample".into();
+        }
+        saved
+    };
+    let only = include_str!(
+        "../../../cases/us-ma-2024-head-of-household-daughter-claimed-by-other-parent.json"
+    );
+    let names = [
+        "topmostSubform[0].Page1[0].f1_18[0]",
+        "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_20[0]",
+    ];
+    let saved = named(only);
+    assert_eq!(texts(&saved, "us/2024/f1040", &names), ["Robin Sample", ""]);
+    assert_eq!(
+        texts(&saved, "ma/2024/schdi", &["First Name #1"]),
+        ["Robin"]
+    );
+    let box_on = |saved: &Reply, path: &str, field: &str| {
+        let form = path.rsplit('/').next().unwrap();
+        let made = pdf(&saved.to_string(), form, "return/r1", false, blank(path)).unwrap();
+        fields(&made).unwrap()[field].value.clone()
+    };
+    let oval = "custodial parent has released claim to exemption for children";
+    let yes = Some(Put::Check("Yes".into()));
+    assert_eq!(box_on(&saved, "ma/2024/form1", oval), yes);
+
+    // A dependent makes this one a head of household, so the other child's name isn't needed.
+    let two = include_str!(
+        "../../../cases/us-ny-2023-head-of-household-one-child-claimed-by-other-parent.json"
+    );
+    let saved = named(two);
+    let row = |n: usize| match n {
+        1 => "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_19[0]",
+        _ => "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_22[0]",
+    };
+    let found = texts(&saved, "us/2023/f1040", &[names[0], row(1), row(2)]);
+    assert_eq!(found[0], "");
+    assert!(!found[1].is_empty() && found[2].is_empty(), "{found:?}");
+
+    // Form IT-216 asks whether everyone in care is a dependent.
+    let care = include_str!(
+        "../../../cases/us-ny-2025-head-of-household-childcare-son-claimed-by-other-parent.json"
+    );
+    let no = Some(Put::Check("No".into()));
+    let saved = named(care);
+    assert_eq!(box_on(&saved, "ny/2025/it216", "line 4"), no);
+    let name = ["topmostSubform[0].Page1[0].f1_29[0]"];
+    assert_eq!(texts(&saved, "us/2025/f1040", &name), ["Robin Sample"]);
+    let earlier =
+        include_str!("../../../cases/us-ma-2023-found-son-of-10-claimed-by-other-parent.json");
+    let found = texts(&named(earlier), "us/2023/f1040", &names[..1]);
+    assert_eq!(found, ["Robin Sample"]);
+}
+
 #[test]
 fn a_child_has_a_full_name() {
     let case = include_str!("../../../cases/us-2023-couple-three-children.json");

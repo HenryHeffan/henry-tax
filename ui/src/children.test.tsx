@@ -44,6 +44,8 @@ const FAMILIES = [
   "us-ny-2023-single-son-of-17-released-on-form-8332",
   "us-2025-single-daughter-released-low-wages",
   "us-ma-2024-single-son-who-needs-care-released-by-other-parent",
+  "us-ma-2024-head-of-household-daughter-claimed-by-other-parent",
+  "us-ny-2025-head-of-household-childcare-son-claimed-by-other-parent",
 ];
 
 for (const id of FAMILIES) {
