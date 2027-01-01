@@ -2,15 +2,25 @@
   "title": "Schedule OJC",
   "needed_if": "ma.needs.schedule_ojc",
   "lines": [
-    {"label": "Names", "fact": "facts.identity.last_name", "field": "Text1", "format": "names", "optional": true},
-    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Text2", "format": "digits", "exactly": 9, "optional": true},
-    {"label": "State", "fact": "facts.other_state.state", "field": "Text4", "format": "text"},
-    {"label": "Amount of income", "fact": "ma.other_state.income", "field": "Text5", "format": "dollars"},
-    {"label": "Total tax due before credits", "fact": "ma.other_state.tax", "field": "Text6", "format": "dollars"}
+    {"label": "Names", "fact": "facts.identity.last_name", "field": "Text1", "format": "names", "optional": true, "each_copy": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Text2", "format": "digits", "exactly": 9, "optional": true, "each_copy": true}
   ],
+  "records": [{
+    "list": "other_states",
+    "only_if": "facts.had_other_state_tax",
+    "per_copy": 32,
+    "lines": [
+      {"label": "State", "fact": "facts.other_states.state", "field": ["Text4", "Text7", "Text10", "Text13", "Text16", "Text19", "Text22", "Text25", "Text28", "Text31", "Text34", "Text37", "Text40", "Text43", "Text46", "Text49", "Text52", "Text55", "Text58", "Text61", "Text67", "Text70", "Text73", "Text76", "Text79", "Text82", "Text85", "Text88", "Text91", "Text94", "Text97", "Text100"], "format": "text"},
+      {"label": "Amount of income", "fact": "ma.other_state.income", "field": ["Text5", "Text8", "Text11", "Text14", "Text17", "Text20", "Text23", "Text26", "Text29", "Text32", "Text35", "Text38", "Text41", "Text44", "Text47", "Text50", "Text53", "Text56", "Text59", "Text62", "Text68", "Text71", "Text74", "Text77", "Text80", "Text83", "Text86", "Text89", "Text92", "Text95", "Text98", "Text101"], "format": "dollars"},
+      {"label": "Total tax due before credits", "fact": "ma.other_state.tax", "field": ["Text6", "Text9", "Text12", "Text15", "Text18", "Text21", "Text24", "Text27", "Text30", "Text33", "Text36", "Text39", "Text42", "Text45", "Text48", "Text51", "Text54", "Text57", "Text60", "Text63", "Text69", "Text72", "Text75", "Text78", "Text81", "Text84", "Text87", "Text90", "Text93", "Text96", "Text99", "Text102"], "format": "dollars"}
+    ],
+    "unplaced": [
+      {"fact": "ma.other_state.limit", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
+      {"fact": "ma.other_state.credit", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."}
+    ]
+  }],
   "unplaced": [
-    {"fact": "ma.other_state.all_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
-    {"fact": "ma.other_state.tax_on_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
-    {"fact": "ma.other_state.limit", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."}
+    {"fact": "ma.other_states.all_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
+    {"fact": "ma.other_states.tax_on_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."}
   ]
 }

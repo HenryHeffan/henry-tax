@@ -24,6 +24,7 @@ import { ASKED_LATER, IN_ORDER, NEVER_A_CHILD, ON_STATE_FORM, saidYes, type Scre
 const OWNER_QUESTIONS: { readonly [list: string]: string } = {
   care_providers: "Who paid them (either of you, if both did)?",
   businesses: "Whose business is it?",
+  other_states: "Whose pay did it tax (either of you, if both)?",
   students: "Who is the student (either of you, if it is a dependent)?",
 };
 
@@ -101,7 +102,8 @@ export function Forms({ description, saved, onChange, needed, list: wanted }: Sh
       <button type="button" className="secondary" onClick={() => onChange((saved) => addItem(description, saved, list, "household"))}>
         {wanted.add}
       </button>
-      <Complete {...shared} list={list} of="household" value={complete} />
+      {/* They said that there is one, so an empty list is never all of them. */}
+      {(list.list !== "other_states" || items.length > 0) && <Complete {...shared} list={list} of="household" value={complete} />}
     </>
   );
 }
@@ -221,7 +223,7 @@ function byBox(a: string | null, b: string | null): number {
   return rank(a) - rank(b) || (a ?? "").localeCompare(b ?? "", "en", { numeric: true });
 }
 
-const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.relative_with_more_income", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.months_lived_with_you", "facts.dependent.other_parent_released", "facts.dependent.special_released", "facts.dependent.only_signed_release", "facts.dependent.kept_up_their_home", "facts.students.claimed_four_times", "facts.students.half_time_for_degree", "facts.students.finished_four_years", "facts.students.drug_felony", "facts.students.books"]);
+const IF_NEEDED: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.ssn_valid_for_work", "facts.dependent.full_time_student", "facts.dependent.disabled", "facts.dependent.cannot_care_for_self", "facts.dependent.citizen_or_national", "facts.dependent.relative_with_more_income", "facts.dependent.care_costs", "facts.dependent.gross_income", "facts.dependent.over_half_of_support", "facts.dependent.special_relative", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.months_lived_with_you", "facts.dependent.other_parent_released", "facts.dependent.special_released", "facts.dependent.only_signed_release", "facts.dependent.kept_up_their_home", "facts.students.claimed_four_times", "facts.students.half_time_for_degree", "facts.students.finished_four_years", "facts.students.drug_felony", "facts.students.books", "facts.other_states.adjustments"]);
 
 /** What is only asked about a child, and not about a parent or grandparent. */
 const ABOUT_A_CHILD: ReadonlySet<string> = new Set<AnswerFact>(["facts.dependent.lived_with_you_all_year", "facts.dependent.special"]);

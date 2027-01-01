@@ -44,11 +44,7 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": false,
-        "other_state.state": "ME",
-        "other_state.pay": "92306.58",
-        "other_state.tax_before_credits": "4762.00"
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -254,6 +250,19 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p2",
+          "is_unusual": false,
+          "state": "ME",
+          "pay": "92306.58",
+          "tax_before_credits": "4762.00"
+        }
+      ]
     }
   },
   "expect": [
@@ -430,12 +439,12 @@
       "working": "2024 Form 1 line 29: AGI of 191,654 is over 28,700, so there is no credit"
     },
     {
-      "fact": "ma.other_state.is_taxed",
+      "fact": "ma.other_states.is_taxed",
       "value": true,
       "working": "2024 Form 1 instructions, line 30: Maine taxed income that is on this return, and a return was filed there"
     },
     {
-      "fact": "ma.other_state.is_unusual",
+      "fact": "ma.other_states.is_unusual",
       "value": false,
       "working": "Only one state charged tax: New Hampshire has none on pay. Pay only, no city or county, no Canadian province, residents of Massachusetts only, and filed jointly in both"
     },
@@ -452,27 +461,30 @@
       "working": "W-2 box 16 for ME, 92,306.58, is the same as box 1, not more"
     },
     {
-      "fact": "ma.other_state.all_income",
+      "fact": "ma.other_states.all_income",
       "value": "190842",
       "working": "2024 Form 1 line 30 worksheet line 2: 190,842 (Form 1 line 10, which includes the 118 from a Massachusetts bank but not the 812 on line 20). From 2024 there is no bank interest exemption to add back"
     },
     {
       "fact": "ma.other_state.income",
+      "of": "other_states/o1",
       "value": "92307",
       "working": "2024 Form 1 line 30 worksheet line 1, and Schedule OJC: the 5.0% income in line 10 that Maine taxed, 92,306.58, rounded to 92,307. The New Hampshire pay isn't subject to income tax there, so it stays out"
     },
     {
       "fact": "ma.other_state.tax",
+      "of": "other_states/o1",
       "value": "4762",
       "working": "2024 Form 1 line 30 worksheet line 8, and Schedule OJC: Maine tax on that income before credits and payments, 4,762.00, not the 4,610.35 withheld"
     },
     {
-      "fact": "ma.other_state.tax_on_income",
+      "fact": "ma.other_states.tax_on_income",
       "value": "8902",
       "working": "2024 Form 1 line 30 worksheet line 4: 178,042 (line 19) x 0.05 = 8,902.10, 8,902; line 5: 0; line 6: 8,902. The tax on the other interest, on line 20, isn't in it"
     },
     {
       "fact": "ma.other_state.limit",
+      "of": "other_states/o1",
       "value": "4306",
       "working": "2024 Form 1 line 30 worksheet line 2: 190,842 (line 10); line 3: 92,307 / 190,842 = 0.48368, not greater than 1; line 7: 8,902 x 0.48368 = 4,305.74, rounded to 4,306. It is 4,306 too with line 6 in cents, or with line 3 rounded to four places"
     },

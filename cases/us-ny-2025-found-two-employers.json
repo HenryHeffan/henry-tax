@@ -41,8 +41,7 @@
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
         "someone_died": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": true
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -228,6 +227,16 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": true
+        }
+      ]
     }
   },
   "expect": [

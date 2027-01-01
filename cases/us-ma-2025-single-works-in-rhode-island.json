@@ -43,11 +43,7 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": false,
-        "other_state.state": "RI",
-        "other_state.pay": "34617.85",
-        "other_state.tax_before_credits": "1433.03"
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -218,6 +214,19 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "RI",
+          "pay": "34617.85",
+          "tax_before_credits": "1433.03"
+        }
+      ]
     }
   },
   "expect": [
@@ -388,12 +397,12 @@
       "working": "2025 Form 1 line 29: AGI of 65,986 is over 14,000, so there is no credit"
     },
     {
-      "fact": "ma.other_state.is_taxed",
+      "fact": "ma.other_states.is_taxed",
       "value": true,
       "working": "2025 Form 1 instructions, line 30: Rhode Island taxed income that is on this return, and a return was filed there"
     },
     {
-      "fact": "ma.other_state.is_unusual",
+      "fact": "ma.other_states.is_unusual",
       "value": false,
       "working": "One state, pay only, no city or county, no Canadian province, and a resident of Massachusetts only"
     },
@@ -410,27 +419,30 @@
       "working": "W-2 box 16 for RI, 34,617.85, is the same as box 1, not more"
     },
     {
-      "fact": "ma.other_state.all_income",
+      "fact": "ma.other_states.all_income",
       "value": "65822",
       "working": "2025 Form 1 line 30 worksheet line 2: 65,822 (Form 1 line 10). From 2024 there is no bank interest exemption to add back"
     },
     {
       "fact": "ma.other_state.income",
+      "of": "other_states/o1",
       "value": "34618",
       "working": "2025 Form 1 line 30 worksheet line 1, and Schedule OJC: the 5.0% income in line 10 that Rhode Island taxed, 34,617.85, rounded to 34,618"
     },
     {
       "fact": "ma.other_state.tax",
+      "of": "other_states/o1",
       "value": "1433",
       "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: tax before credits and payments, 983.00, plus the payments under the Rhode Island Temporary Disability Insurance Act, 450.03, which line 8 says to include: 1,433.03, rounded to 1,433"
     },
     {
-      "fact": "ma.other_state.tax_on_income",
+      "fact": "ma.other_states.tax_on_income",
       "value": "2816",
       "working": "2025 Form 1 line 30 worksheet line 4: 56,317 (line 19) x 0.05 = 2,815.85, 2,816; line 5: 0; line 6: 2,816"
     },
     {
       "fact": "ma.other_state.limit",
+      "of": "other_states/o1",
       "value": "1481",
       "working": "2025 Form 1 line 30 worksheet line 2: 65,822 (line 10); line 3: 34,618 / 65,822 = 0.52593, not greater than 1; line 7: 2,816 x 0.52593 = 1,481.03, rounded to 1,481. It is 1,481 too with line 6 in cents, or with line 3 rounded to four places"
     },

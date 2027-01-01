@@ -953,6 +953,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-tips-at-maximum-overtime-over-limits": "f1040 f1040s1a f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
         "2025-couple-childcare-one-over-150000": "f1040 f1040s3 f2441 f1040s8 it201 it213 it216 it2"
         "2025-city-single-job-in-new-jersey": "f1040 it201 it112r it2"
+        "2025-single-taxed-by-three-states": "f1040 f1040s1 it201 it112r it2"
         "2025-single-parent-city-childcare-and-tax-elimination": "f1040 f1040s3 f2441 f1040sei f1040s8 it201 it213 it215 it216 it270 it2"
     }
 }
@@ -2735,10 +2736,114 @@ fn a_home_office_goes_on_both_schedules() {
     );
 }
 
+/// Form IT-2's instructions say not to fill in more records for "more than one other state for the same
+/// wages". Pennsylvania took tax and Florida didn't.
+#[test]
+fn a_w2_with_two_other_states_shows_the_one_that_took_tax() {
+    let case = include_str!("../../../cases/us-ny-2025-single-taxed-by-three-states.json");
+    let mut with: Reply = serde_json::from_str(&saved(case)).unwrap();
+    for florida_first in [false, true] {
+        if florida_first {
+            let rows = &mut with["household"]["w2s"]["items"][2]["states"]["items"];
+            rows.as_array_mut().unwrap().reverse();
+        }
+        let saved = with.to_string();
+        let status = status(&saved, "it2");
+        assert_eq!(status["ready"], true, "{status}");
+        let pdf = pdf(&saved, "it2", "return/r1", false, blank("ny/2025/it2")).unwrap();
+        let second = shown(&pdf, "Copy 2.");
+        let has = |name: &str, value: &str| {
+            let wanted = (name.to_owned(), value.to_owned());
+            second.contains(&wanted)
+        };
+        assert!(has("Box_15b", "PA") && has("Box_16b", "14206") && has("Box_17b", "436"));
+        assert!(
+            has("Box_16a", "22309") && has("Box_17a", "871"),
+            "{second:?}"
+        );
+        assert!(!second.iter().any(|(name, _)| name.starts_with("2_")));
+    }
+    // If both took tax, the form can't show one of them, and doesn't leave it out quietly.
+    let rows = &mut with["household"]["w2s"]["items"][2]["states"]["items"];
+    for row in rows.as_array_mut().unwrap() {
+        row["withheld"] = "5.00".into();
+    }
+    let status = status(&with.to_string(), "it2");
+    assert_eq!(status["ready"], false);
+    let problems = status["problems"].to_string();
+    assert!(problems.contains("more of these than the form has rows"));
+}
+
+/// Line 29's instructions: fill in a form for each state, and put the total of the others' line 28 on
+/// one of them, which goes on to line 34. The amounts are from the blind-worked case.
+#[test]
+fn new_york_gets_a_form_for_each_state_and_the_total_on_the_first() {
+    let case = include_str!("../../../cases/us-ny-2025-single-taxed-by-three-states.json");
+    let saved = saved(case);
+    let status = status(&saved, "it112r");
+    assert_eq!(status["ready"], true, "{status}");
+    let pdf = pdf(
+        &saved,
+        "it112r",
+        "return/r1",
+        false,
+        blank("ny/2025/it112r"),
+    )
+    .unwrap();
+    for (copy, state, tax, limit, credit) in [
+        ("", "NJ", "1185", "1515", "1185"),
+        ("Copy 2.", "CT", "1371", "1331", "1331"),
+        ("Copy 3.", "PA", "436", "676", "436"),
+    ] {
+        let all = shown(&pdf, copy);
+        let on = |field: &str| {
+            let name = field.to_owned();
+            let found = all.iter().find(|(known, _)| *known == name);
+            found.map(|(_, value)| value.as_str())
+        };
+        assert_eq!(on("line 23R"), Some(state), "{all:?}");
+        assert_eq!(on("24 dollarsR"), Some(tax));
+        assert_eq!(on("27 dollarsR"), Some(limit));
+        assert_eq!(on("28 dollarsR"), Some(credit));
+        // What is about the whole return is the same on each.
+        assert!(on("18a dollarsR").is_some() && on("25 dollarsR") == Some("3870"));
+        let first = copy.is_empty();
+        assert_eq!(on("29 dollarsR"), first.then_some("1767"));
+        assert_eq!(on("30 dollarsR"), first.then_some("2952"));
+        assert_eq!(on("34 dollarsR"), first.then_some("2952"));
+    }
+    assert!(shown(&pdf, "Copy 4.").is_empty());
+}
+
 /// The fields have no names of their own in 2023. These were seen in the first row when it was drawn.
 #[test]
 fn schedule_ojc_names_the_other_state() {
     let case = include_str!("../../../cases/us-ma-2023-single-works-in-maine-bank-interest.json");
     let expected = [("Text4", "ME"), ("Text5", "44228"), ("Text6", "2043")];
     check(case, "ma/2023/schojc", &expected);
+}
+
+/// One row for each state, from the top.
+#[test]
+fn schedule_ojc_has_a_row_for_each_state() {
+    let case = include_str!("../../../cases/us-ma-2025-single-taxed-by-three-states.json");
+    let saved = saved(case);
+    let pdf = pdf(
+        &saved,
+        "schojc",
+        "return/r1",
+        false,
+        blank("ma/2025/schojc"),
+    )
+    .unwrap();
+    for (row, state, tax) in [("1", "ME", "875"), ("2", "CT", "733"), ("3", "NY", "597")] {
+        let all = shown(&pdf, &format!("row {row}. "));
+        let has = |start: &str, value: &str| {
+            let mut found = all.iter().filter(|(name, _)| name.starts_with(start));
+            found.any(|(_, known)| known == value)
+        };
+        assert!(has("Two-letter", state) && has("Total", tax), "{all:?}");
+        assert!(all.iter().any(|(name, _)| name.starts_with("Amount")));
+    }
+    assert!(shown(&pdf, "row 4. ").is_empty());
 }

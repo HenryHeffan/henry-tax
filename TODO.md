@@ -53,9 +53,14 @@ Most useful first, by our own guess at how many people in New York and Massachus
    - Income under the poverty line, which only counts in some cases, and dependents who must file a return of their own.
 3. **Sales that need Form 8949,** and digital assets. Item 5 above has the details.
 4. **Other filing statuses:** married filing separately, recently widowed, and married people who lived apart.
-5. **More than one state.** Someone who lives in New York or Massachusetts all year and works in one other state gets the credit for its tax on their pay, after they tell us what that state charged. We don't prepare its return for nonresidents. These still stop, or are left:
+5. **More than one state.** Someone who lives in New York or Massachusetts all year gets the credit for what any number of other states charged on their pay, after they tell us what each one charged. We don't prepare returns for nonresidents yet. “Several states at once” in `docs/spec.md` says how they should fit in. New York's Form IT-203 should be the first. These still stop, or are left:
    - Moving during the year.
-   - Tax from more than one other state, from a city or county in one, or from a province of Canada (Form IT-112-C).
+   - Two states that taxed the same pay, such as where the work was done and where the employer is. We ask about it. We also stop when the entries add up to more than all wages, when a W-2 shows tax taken by several states on more pay than box 1, or when a state is listed twice. Otherwise we rely on the answer.
+   - One W-2 on which two other states took tax. Form IT-2 has room for one, and its instructions only say to leave out the others for the same wages. The return works, but that form can't be made.
+   - In Massachusetts, several states where one's tax is over its limit and another's is under. The instructions for line 30 don't say whether each state has its own limit or all of them share one. Every other mix gives the same credit either way. The page “Learn about the income tax paid to another jurisdiction credit” on mass.gov may answer it, but mass.gov refuses us.
+   - Living in any other state. Someone who lives in Georgia and worked in New York and Connecticut needs Georgia's return, and two for nonresidents.
+   - A student whose legal home may be where their parents live. We only ask where they lived all year.
+   - Tax from a city or county in one, or from a province of Canada (Form IT-112-C).
    - Tax on anything but pay, such as rent, a business, or a 1099 that shows another state.
    - Pay that the other state taxes and home doesn't, such as money put into some retirement plans. We ask, and also stop when box 16 of a W-2 is more than box 1, which may be common. The instructions say to leave out the tax on that, but not how to split it.
    - In Massachusetts, a W-2 from both states with pension contributions in box 14. Massachusetts taxes those too, but we ask for pay by box 1, so the credit's limit can come out a little low.
@@ -63,7 +68,7 @@ Most useful first, by our own guess at how many people in New York and Massachus
    - Days worked from home for a job in another state that taxes them. We don't know yet when New York and Massachusetts give a credit for that.
    - Someone whom two states count as a resident.
    - Someone who owes their home state no tax anyway. They are still asked about the other state's tax, and can be stopped, though neither matters.
-   - In Massachusetts, the worksheet doesn't say whether to round the fraction on line 3. We only round the result, so it can differ by $1 or so.
+   - In Massachusetts, the worksheet doesn't say whether to round the fraction on line 3. We only round the result, so it can differ by $1 or so. With several states, each limit is rounded, which can add $1 more.
 6. **Rental income, and Schedules K-1.**
 7. **Smaller ones:** teacher expenses, credits for home energy and electric cars, gambling, Forms 8606 and 5329, other codes on a 1099-R, capital gain distributions, and someone who died during the year.
 

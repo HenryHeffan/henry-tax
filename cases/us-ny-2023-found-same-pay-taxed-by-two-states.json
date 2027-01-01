@@ -1,0 +1,404 @@
+{
+  "format": 1,
+  "id": "us-ny-2023-found-same-pay-taxed-by-two-states",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Form IT-112-R; its instructions, read in the 2024 and 2025 editions (general instructions; Residents, Column B; lines 28 to 30), which agree; 2023 Form IT-201 and its instructions (lines 33 to 41, rate schedule); 2023 Form 1040, its instructions and Tax Table",
+  "worked_by": "case-writer-several-states",
+  "note": "Lives in New York outside the city and works for an employer in Connecticut, partly from an office in New Jersey. Connecticut taxed all of the pay, and New Jersey taxed the pay for the days there, so both taxed the same pay. Together they taxed more than all wages on the federal return. We don't work out how New York's limit applies then, so the New York return stops.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_other_state_tax": true
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1982-09-05",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "new_york_person.has_city_living_quarters": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "91406.83",
+          "federal_withheld": "12207.35",
+          "social_security_wages": "91406.83",
+          "social_security_withheld": "5667.22",
+          "medicare_wages": "91406.83",
+          "medicare_withheld": "1325.40",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "91406.83",
+                "withheld": "318.44"
+              },
+              {
+                "id": "w1s2",
+                "state": "CT",
+                "wages": "91406.83",
+                "withheld": "4388.17"
+              },
+              {
+                "id": "w1s3",
+                "state": "NJ",
+                "wages": "38250.19",
+                "withheld": "1391.62"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "CT",
+          "pay": "91406.83",
+          "tax": "4471.28",
+          "already_paid": "4388.17"
+        },
+        {
+          "id": "o2",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "NJ",
+          "pay": "38250.19",
+          "tax": "1422.57",
+          "already_paid": "1391.62"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "91407",
+      "working": "Form 1040 line 1a, W-2 box 1: 91,406.83, rounded to 91,407"
+    },
+    {
+      "fact": "us.agi",
+      "value": "91407",
+      "working": "Form 1040 line 11: 91,407, with no other income and no adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "13850",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: single, 13,850"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "77557",
+      "working": "Form 1040 line 15: 91,407 - 13,850"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "12374",
+      "working": "2023 Tax Table (Form 1040 instructions). Table row 77,550 to 77,600, single column: 12,374"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "12374",
+      "working": "Form 1040 line 24: 12,374, with no credits and no other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "12207",
+      "working": "Form 1040 line 25a, W-2 box 2: 12,207.35, rounded to 12,207"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "12207",
+      "working": "Form 1040 line 33: 12,207"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 12,207 are not more than tax of 12,374, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "167",
+      "working": "Form 1040 line 37: 12,374 - 12,207. The federal return doesn't stop"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "91407",
+      "working": "IT-201 line 33: 91,407 + 0 additions - 0 subtractions"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "83407",
+      "working": "IT-201 lines 35 to 38: 91,407 - 8,000 (single) - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "4436",
+      "working": "IT-201 line 39: New York AGI is not more than 107,650 and line 38 is 65,000 or more, so the 2023 rate schedule, single: 4,271 + 6% x (83,407 - 80,650) = 4,436.42, rounded to 4,436"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, household credit table 1 (single): federal AGI of 91,407 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.other_states.is_taxed",
+      "value": true,
+      "working": "Connecticut and New Jersey charged income tax on the pay (IT-201 instructions, line 41)"
+    },
+    {
+      "fact": "ny.other_states.overlap",
+      "value": true,
+      "working": "Connecticut taxed 91,407 and New Jersey 38,250, together 129,657, more than all wages on the federal return, 91,407. So at least 38,250 of pay was taxed by both"
+    },
+    {
+      "fact": "ny.other_states.is_unusual",
+      "value": true,
+      "working": "Connecticut taxed 91,407 and New Jersey 38,250, together 129,657, more than all wages on the federal return, 91,407. So at least 38,250 of pay was taxed by both. Form IT-112-R takes one state at a time, and line 28 doesn't let the credit bring the tax below what would be due without the income taxed elsewhere. Its instructions don't say how two states share that limit when they taxed the same income"
+    },
+    {
+      "fact": "ny.w2.more_taxed_elsewhere",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 box 16 for CT, 91,406.83, is the same as box 1, and for NJ, 38,250.19, is less. Neither alone is more"
+    },
+    {
+      "fact": "ny.w2.taxed_twice",
+      "of": "w2s/w1",
+      "value": true,
+      "working": "W-2 boxes 15 to 17, other states with tax in box 17: CT 91,406.83 + NJ 38,250.19 = 129,657.02 in box 16, more than box 1, 91,406.83"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "of": "other_states/o1",
+      "value": "91407",
+      "working": "Form IT-112-R line 1 column B: the pay that Connecticut taxed, 91,406.83, rounded to 91,407"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "of": "other_states/o2",
+      "value": "38250",
+      "working": "Form IT-112-R line 1 column B: the pay that New Jersey taxed, 38,250.19, rounded to 38,250"
+    },
+    {
+      "fact": "ny.unhandled.other_state",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.other_state"
+        }
+      ],
+      "working": "Connecticut taxed 91,407 and New Jersey 38,250, together 129,657, more than all wages on the federal return, 91,407. So at least 38,250 of pay was taxed by both. Form IT-112-R takes one state at a time, and line 28 doesn't let the credit bring the tax below what would be due without the income taxed elsewhere. Its instructions don't say how two states share that limit when they taxed the same income. The return stops"
+    },
+    {
+      "fact": "ny.refund",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.other_state"
+        }
+      ],
+      "working": "IT-201 line 78 depends on line 41, the resident credit, which can't be worked out"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "unsupported": [
+        {
+          "fact": "ny.unhandled.other_state"
+        }
+      ],
+      "working": "IT-201 line 80 depends on line 41, the resident credit, which can't be worked out"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "W-2 box 14 is blank"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2023), EIC Step 1: AGI of 91,407 is not less than 17,640 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2023): only one employer, and 5,667.22 is under 9,932.40"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Nobody was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Nobody lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody had living quarters in New York City (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": true,
+      "working": "Connecticut taxed 91,407 and New Jersey 38,250, together 129,657, more than all wages on the federal return, 91,407. So at least 38,250 of pay was taxed by both. Form IT-112-R takes one state at a time, and line 28 doesn't let the credit bring the tax below what would be due without the income taxed elsewhere. Its instructions don't say how two states share that limit when they taxed the same income"
+    }
+  ]
+}

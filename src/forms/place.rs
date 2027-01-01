@@ -473,7 +473,21 @@ impl Placed {
             };
             let label = format!("{}, {}", name(first), line.label);
             let (only, except) = (line.only.as_ref(), line.except.as_ref());
-            let rows = self.picked(filer, item, &line.fact, only, except);
+            let mut rows = self.picked(filer, item, &line.fact, only, except);
+            if let Some(with) = &line.only_one_with
+                && rows.len() > 1
+            {
+                let mut some = Vec::new();
+                for (at, row) in rows.iter().enumerate() {
+                    let value = self.about(filer, with, row.clone());
+                    if value.is_some_and(|value| !is_zero(&value)) {
+                        some.push(at);
+                    }
+                }
+                if some.len() <= 1 {
+                    rows = vec![rows.swap_remove(some.first().copied().unwrap_or(0))];
+                }
+            }
             let size = fields.first().map_or(1, Vec::len).max(1);
             if line.goes_on {
                 taken = taken.max(rows.len().div_ceil(size));
@@ -495,6 +509,9 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
+            if line.first_copy && place(first).0 > 0 {
+                continue;
+            }
             // The second is only looked at if the first has something. Without it, nobody may be asked.
             let mut others = line.blank_unless.iter().chain(&line.and_unless);
             if others.any(|other| {

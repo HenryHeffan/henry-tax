@@ -94,6 +94,8 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
       if (!asked && ["facts.dependent.ssn_valid_for_work", "facts.dependent.citizen_or_national", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.months_lived_with_you", "facts.dependent.other_parent_released", "facts.dependent.special_released", "facts.dependent.only_signed_release", "facts.dependent.kept_up_their_home", "facts.dependent.cannot_care_for_self"].includes(fact.fact)) continue;
       await waitFor(() => question(fact.fact, to));
     }
+    // Only asked if the federal return has adjustments, which the engine has to work out first.
+    if (fact.fact === "facts.other_states.adjustments") await waitFor(() => question(fact.fact, to));
     await put(user, question(fact.fact, to), value);
   }
   for (const inner of description.lists.filter((inner) => inner.inside === list)) {

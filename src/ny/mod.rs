@@ -23,7 +23,7 @@ mod retirement;
 mod state;
 
 use crate::engine::{Dependent, Module, Money, Person, Rate, Return, facts};
-use crate::facts::{RetirementForms, W2s, retirement_forms, w2s};
+use crate::facts::{OtherStates, RetirementForms, W2s, retirement_forms, w2s};
 
 facts! {
     ny, scope = Return {
@@ -275,35 +275,47 @@ facts! {
 }
 
 facts! {
-    // How the credit for tax that another state charged on pay is worked out.
-    ny.other_state, scope = Return {
+    // How the credit for tax that other states charged on pay is worked out.
+    ny.other_states, scope = Return {
         /// Whether another state charged tax on pay.
         is_taxed: bool,
         /// Whether the credit for that needs more than we can work out.
         is_unusual: bool,
+        /// Whether two of them taxed the same pay, or are the same state.
+        overlap: bool,
+        /// What New York adds to all federal income, less what it takes off.
+        changes: Money,
+        /// New York tax after the household credit.
+        tax_before_credit: Money,
+        /// The credits for every state together.
+        total: Money,
+    }
+}
+
+facts! {
+    // The credit for one of them.
+    ny.other_state, scope = OtherStates {
         /// The pay that it taxed.
         pay: Money,
         /// The federal adjustments to income that it allowed.
         adjustments: Money,
         /// The income that it taxed, after those.
         income: Money,
-        /// What New York adds to all federal income, less what it takes off.
-        changes: Money,
-        /// The tax that the other state charged.
+        /// The tax that it charged.
         tax: Money,
         /// What was paid toward it before its return was filed.
         already_paid: Money,
-        /// New York tax after the household credit.
-        tax_before_credit: Money,
-        /// The income that the other state taxed, as a share of all income.
+        /// The income that it taxed, as a share of all income.
         share: Rate,
         /// That share of New York tax, which is the most that the credit can be.
         limit: Money,
-        /// The other state's tax, up to the limit.
+        /// Its tax, up to the limit.
         up_to_limit: Money,
-        /// What the other state pays back.
+        /// The credits for all of the other states.
+        from_the_rest: Money,
+        /// What it pays back.
         overpaid: Money,
-        /// What was still due to the other state.
+        /// What was still due to it.
         balance_due: Money,
     }
 }
@@ -335,6 +347,8 @@ facts! {
         wages: Money,
         /// Whether other states taxed more pay on a W-2 than the federal return does.
         more_taxed_elsewhere: bool,
+        /// Whether the other states that took tax from a W-2 taxed more pay together than that.
+        taxed_twice: bool,
     }
 }
 
@@ -482,6 +496,7 @@ pub const MODULE: Module = Module {
         person::FACTS,
         city::FACTS,
         city_tax_elimination::FACTS,
+        other_states::FACTS,
         other_state::FACTS,
         needs::FACTS,
         w2::FACTS,

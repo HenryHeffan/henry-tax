@@ -4,7 +4,7 @@ use super::numbers::{CityEarnedIncomeCredit, EarnedIncomeCreditRate};
 use super::unhandled::OtherState;
 use super::{
     Agi, EarnedIncomeCredit, EarnedIncomeCreditBeforeHouseholdCredit, HouseholdCredit,
-    HouseholdCreditAlreadyUsed, IncomeTax, TaxAfterResidentCredit, city, other_state,
+    HouseholdCreditAlreadyUsed, IncomeTax, TaxAfterResidentCredit, city, other_states,
 };
 use crate::engine::{
     Eval, In, Money, Param, Rate, Return, RoundTo, Rounding, Rule, read_all, rule,
@@ -33,7 +33,7 @@ fn before_household_credit(
 )]
 fn tax_after_resident_credit(
     tax: In<IncomeTax>,
-    other_state: In<other_state::UpToLimit>,
+    other_state: In<other_states::Total>,
     unusual: In<OtherState>,
 ) -> Eval<Money> {
     let (tax, other_state, _) = read_all!(tax, other_state, unusual)?;

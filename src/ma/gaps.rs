@@ -49,7 +49,7 @@ unsupported! {
     applies_if = found::OtherState,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can only work out the credit for tax paid to another state in simple cases: one state, which taxed only pay that Massachusetts also taxes, and no more of it than box 1 of your W-2s shows. We can't do it for a 1099 from another state yet.",
+    reason = "We can only work out the credit for tax paid to another state in simple cases: states that each taxed different pay, which Massachusetts also taxes, and no more of it than box 1 of your W-2s shows. With several states, we also stop if one charged less than the most that its credit can be and another charged more, because the instructions don’t say how to combine them. We can't do it for a 1099 from another state yet.",
 }
 
 unsupported! {

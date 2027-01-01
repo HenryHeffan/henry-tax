@@ -41,12 +41,7 @@
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
         "someone_died": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": false,
-        "other_state.state": "NJ",
-        "other_state.pay": "84106.12",
-        "other_state.tax": "3201.00",
-        "other_state.already_paid": "3418.72"
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -158,6 +153,20 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "NJ",
+          "pay": "84106.12",
+          "tax": "3201.00",
+          "already_paid": "3418.72"
+        }
+      ]
     }
   },
   "expect": [
@@ -227,7 +236,7 @@
       "working": "IT-201 line 40, household credit table 1 (single): federal AGI of 84,106 is over 28,000, no credit"
     },
     {
-      "fact": "ny.other_state.is_taxed",
+      "fact": "ny.other_states.is_taxed",
       "value": true,
       "working": "New Jersey charged income tax on the pay (IT-201 instructions, line 41)"
     },

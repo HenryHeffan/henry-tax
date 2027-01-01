@@ -23,7 +23,7 @@ mod tax;
 
 use crate::engine::{Dependent, Module, Money, Person, Return, facts};
 use crate::facts::{
-    Businesses, DividendForms, InterestForms, UnemploymentForms, W2s, retirement_forms,
+    Businesses, DividendForms, InterestForms, OtherStates, UnemploymentForms, W2s, retirement_forms,
 };
 
 facts! {
@@ -210,6 +210,8 @@ facts! {
     ma.w2, scope = W2s {
         /// Whether other states taxed more pay on a W-2 than the federal return does.
         more_taxed_elsewhere: bool,
+        /// Whether the other states that took tax from a W-2 taxed more pay together than that.
+        taxed_twice: bool,
         /// Whether its Massachusetts wages are something other than its federal wages and what was
         /// paid into a public pension.
         unclear_wages: bool,
@@ -260,23 +262,36 @@ facts! {
 }
 
 facts! {
-    // How the credit for tax that another state charged on pay is worked out.
-    ma.other_state, scope = Return {
+    // How the credit for tax that other states charged on pay is worked out.
+    ma.other_states, scope = Return {
         /// Whether another state charged tax on pay.
         is_taxed: bool,
         /// Whether the credit for that needs more than we can work out.
         is_unusual: bool,
-        /// The pay that it taxed.
-        income: Money,
-        /// The tax that the other state charged, before credits.
-        tax: Money,
+        /// Whether two of them taxed the same pay, or are the same state.
+        overlap: bool,
+        /// Whether the credit depends on whether each state has a limit of its own, which the
+        /// instructions don't settle.
+        limits_differ: bool,
         /// All wages and other income of that kind, with bank interest that isn't taxed.
         all_income: Money,
         /// Massachusetts tax on wages and other income of that kind, after the limited income credit.
         tax_on_income: Money,
-        /// The part of it for the income that the other state taxed, which is the most that the
+    }
+}
+
+facts! {
+    // The credit for one of them.
+    ma.other_state, scope = OtherStates {
+        /// The pay that it taxed.
+        income: Money,
+        /// The tax that it charged, before credits.
+        tax: Money,
+        /// The part of Massachusetts tax for the income that it taxed, which is the most that the
         /// credit can be.
         limit: Money,
+        /// Its tax, up to the limit.
+        credit: Money,
     }
 }
 
@@ -408,6 +423,7 @@ pub const MODULE: Module = Module {
         unemployment_form::FACTS,
         interest_form::FACTS,
         dividend_form::FACTS,
+        other_states::FACTS,
         other_state::FACTS,
         needs::FACTS,
         found::FACTS,

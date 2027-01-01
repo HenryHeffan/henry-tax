@@ -3,7 +3,7 @@
 use super::insurance::{HAS_PRIVATE_INSURANCE, INSURER};
 use super::numbers::{BornBeforeFor65, BornBeforeForAdults, FamilyLeaveLimit, SurtaxThreshold};
 use super::payments::WAGES_WITHHELD;
-use super::{TaxableIncome, TaxedGains, found, other_state, person, w2};
+use super::{TaxableIncome, TaxedGains, found, other_states, person, w2};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, any_known, join, outcomes, read_all, rule,
 };
@@ -32,7 +32,7 @@ fn filled(amount: Money) -> bool {
     cite = "Form 1 Instructions, line 30",
 )]
 fn other_state(
-    pay: In<other_state::IsUnusual>,
+    pay: In<other_states::IsUnusual>,
     retirement: List<retirement_forms::States, retirement_forms::states::State>,
     unemployment: List<UnemploymentForms, unemployment_forms::State>,
     interest: List<InterestForms, (interest_forms::StateWithheld, interest_forms::WithheldState)>,
