@@ -269,3 +269,32 @@ fn relatives_are_never_on_schedule_eic() {
         assert_eq!(on_it(ON), Ok(false));
     }
 }
+
+#[test]
+fn a_relative_makes_the_name_of_a_released_child_unnecessary() {
+    for year in YEARS {
+        let base = || {
+            let home = alone(
+                year,
+                FilingStatus::HeadOfHousehold,
+                90_000,
+                Relationship::Parent,
+            )
+            .set::<facts::PaidOverHalfOfHome>(true);
+            signed(with_child(home, "d1", born(year - 9, 1, 1)), "dependent/d1")
+        };
+        let apart = |kept_up| {
+            base()
+                .set_on::<child::LivedWithYouMostOfYear>(ON, false)
+                .set_on::<child::KeptUpTheirHome>(ON, kept_up)
+        };
+        for (family, by_dependent) in [(base(), true), (apart(true), true), (apart(false), false)] {
+            nothing_left(&family);
+            assert_eq!(family.eval::<HeadByDependent>(), Ok(by_dependent));
+            assert_eq!(
+                family.eval_on::<dependent::NamedForStatus>("dependent/d1"),
+                Ok(!by_dependent)
+            );
+        }
+    }
+}

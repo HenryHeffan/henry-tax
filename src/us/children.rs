@@ -188,13 +188,14 @@ fn claimed_by_release(
     most: In<LivedWithYouMostOfYear>,
     status: In<FilingStatus>,
     born: In<BirthDate>,
+    age: In<dependent::RightAge>,
     released: In<OtherParentReleased>,
     special: In<SpecialReleased>,
 ) -> Eval<bool> {
     let parent = is_parent(relationship, status)?;
     // The age comes first, because a grown child is a relative, who isn't asked about the whole year.
     let under_18 = under_18.get()?;
-    let young = u32::from(born.get()?.year()) >= under_18;
+    let young = u32::from(born.get()?.year()) >= under_18 && age.get()?;
     if !parent || !young || lived_there(all_year, most)? || !released.get()? {
         return Ok(false);
     }
@@ -219,11 +220,12 @@ fn released_to_other_parent(
     most: In<LivedWithYouMostOfYear>,
     status: In<FilingStatus>,
     born: In<BirthDate>,
+    age: In<dependent::RightAge>,
     special: In<Special>,
     signed: In<OnlySignedRelease>,
 ) -> Eval<bool> {
     let under_18 = under_18.get()?;
-    let young = u32::from(born.get()?.year()) >= under_18;
+    let young = u32::from(born.get()?.year()) >= under_18 && age.get()?;
     Ok(young
         && is_parent(relationship, status)?
         && lived_there(all_year, most)?

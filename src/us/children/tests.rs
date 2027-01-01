@@ -777,3 +777,51 @@ fn a_parent_who_signed_gets_the_same_earned_income_credit() {
         assert_eq!(signs.eval::<RefundedChildTaxCredit>(), Ok(Money::ZERO));
     }
 }
+
+#[test]
+fn who_can_sign_for_a_stepchild() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        // Alone, a stepparent isn't the parent.
+        let alone = signed(head(year), on)
+            .set_on::<Relationship>(on, Relationship::Stepson)
+            .set_on::<child::RelativeWithMoreIncome>(on, false);
+        stops(&alone, "dependents");
+        let couple = signed(family(year, 150_000, 1), "dependent/d0")
+            .set_on::<Relationship>("dependent/d0", Relationship::Stepson);
+        assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(couple.eval::<ChildCredits>(), Ok(Money::ZERO));
+    }
+}
+
+#[test]
+fn a_child_has_to_be_born_and_at_home_to_be_released() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let unborn = signed(head(year), on).set_on::<child::BirthDate>(on, born(year + 1, 2, 1));
+        stops(&unborn, "dependents");
+        let away = released(single_parent(year, FilingStatus::Single), on)
+            .set::<facts::HasUnlistedChild>(false)
+            .set_on::<child::BirthDate>(on, born(year + 1, 2, 1));
+        stops(&away, "dependents");
+        let elsewhere = signed(part_of_year(head(year), on, false), on);
+        // Nobody at home makes them a head of household either.
+        assert_eq!(
+            elsewhere.blocked::<Refund>(),
+            [
+                "unsupported us.unhandled.dependents of return/r1",
+                "unsupported us.unhandled.other_status of return/r1"
+            ]
+        );
+    }
+}
+
+#[test]
+fn a_signed_child_is_not_one_of_more_than_four() {
+    for year in YEARS {
+        for (children, over) in [(5, false), (6, true)] {
+            let family = signed(family(year, 150_000, children), "dependent/d0");
+            assert_eq!(family.eval::<OverFourDependents>(), Ok(over));
+        }
+    }
+}

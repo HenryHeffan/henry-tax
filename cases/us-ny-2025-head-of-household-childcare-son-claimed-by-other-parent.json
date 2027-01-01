@@ -851,11 +851,6 @@
       "working": "Form IT-213-I (2025), General information, qualifying child: their child; \"lived with you for more than half the year\", 10 months; 6 on December 31, 2025, under 17; did not provide over half of their own support; a citizen or national. Nothing there asks for a dependent, and the note of 2023 and 2024 about a child claimed by the noncustodial parent is gone. Qualifying child of more than one person: if the parents don't file together, the child is the qualifying child of \"the parent that the child lived with for the longest amount of time\""
     },
     {
-      "fact": "ny.found.released_child",
-      "value": false,
-      "working": "Form IT-213-I (2025), General information: d1 lived with them for more than half the year and passes every other test, so there is nothing unclear"
-    },
-    {
       "fact": "ny.dependent.is_under_4",
       "of": "dependent/d1",
       "value": false,

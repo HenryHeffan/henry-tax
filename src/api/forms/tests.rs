@@ -2189,7 +2189,14 @@ fn a_child_whom_the_other_parent_claims_is_shown_elsewhere() {
         "../../../cases/us-ny-2025-head-of-household-childcare-son-claimed-by-other-parent.json"
     );
     let no = Some(Put::Check("No".into()));
-    assert_eq!(box_on(&named(care), "ny/2025/it216", "line 4"), no);
+    let saved = named(care);
+    assert_eq!(box_on(&saved, "ny/2025/it216", "line 4"), no);
+    let name = ["topmostSubform[0].Page1[0].f1_29[0]"];
+    assert_eq!(texts(&saved, "us/2025/f1040", &name), ["Robin Sample"]);
+    let earlier =
+        include_str!("../../../cases/us-ma-2023-found-son-of-10-claimed-by-other-parent.json");
+    let found = texts(&named(earlier), "us/2023/f1040", &names[..1]);
+    assert_eq!(found, ["Robin Sample"]);
 }
 
 #[test]

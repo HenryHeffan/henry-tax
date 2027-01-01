@@ -451,3 +451,23 @@ fn a_parent_who_signed_form_8332_gets_the_child_credit_from_2025() {
         assert_eq!(family.eval::<Dependents>(), Ok(0));
     }
 }
+
+#[test]
+fn everyone_in_care_has_to_be_a_dependent_for_a_yes() {
+    let on = "dependent/d1";
+    for year in 2023..=2025 {
+        let both = with_child(
+            family(year, FilingStatus::HeadOfHousehold, 90_000, 1),
+            "d1",
+            born(year - 5, 1, 1),
+        );
+        assert_eq!(both.eval::<AllInCareAreDependents>(), Ok(true));
+        let signed = both
+            .set_on::<child::Special>(on, true)
+            .set_on::<child::OnlySignedRelease>(on, true);
+        assert_eq!(signed.eval::<AllInCareAreDependents>(), Ok(false));
+        // One who is too old for it doesn't matter.
+        let older = signed.set_on::<child::BirthDate>(on, born(year - 15, 1, 1));
+        assert_eq!(older.eval::<AllInCareAreDependents>(), Ok(true));
+    }
+}

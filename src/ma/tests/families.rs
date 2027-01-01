@@ -302,3 +302,16 @@ fn signed_teen(year: u16) -> Scenario {
         .set_on::<child::Special>(on, true)
         .set_on::<child::OnlySignedRelease>(on, true)
 }
+
+#[test]
+fn a_single_parent_lists_a_released_child_for_the_earned_income_credit() {
+    let on = "dependent/d0";
+    for (wages, listed) in [(15_000, true), (90_000, false)] {
+        let single = family(2024, FilingStatus::Single, wages, 1)
+            .set::<facts::IsAnothersQualifyingChild>(false)
+            .set::<facts::LostEarnedIncomeCredit>(false)
+            .set_on::<child::Special>(on, true)
+            .set_on::<child::OnlySignedRelease>(on, true);
+        assert_eq!(single.eval::<needs::ScheduleDi>(), Ok(listed));
+    }
+}
