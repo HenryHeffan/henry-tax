@@ -188,7 +188,7 @@ facts! {
         #[ask("Does any of these apply to your Social Security benefits?", "Some of them were for an earlier year, some were paid for a disability caused by a terrorist attack, or you or your spouse put money into a traditional IRA for this year while either of you had a retirement plan at work.")]
         has_unusual_benefits: bool,
         /// Whether anyone had health insurance from a Marketplace.
-        #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?")]
+        #[ask("Did anyone have health insurance through HealthCare.gov or a state Marketplace?", "Count a child you claim who was on their other parent’s plan.")]
         had_marketplace_insurance: bool,
         /// Whether other federal taxes might be due.
         #[ask("Might you owe any other federal tax?", "Examples are tax for a household employee, for taking too little from a retirement account when you had to take some, for putting too much into one, or repaying a credit.")]

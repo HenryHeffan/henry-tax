@@ -317,11 +317,56 @@ fn a_couple_can_have_a_child_who_was_away() {
     }
 }
 
+fn released_by(scenario: Scenario, on: &str) -> Scenario {
+    part_of_year(scenario, on, false).set_on::<child::OtherParentReleased>(on, true)
+}
+
 /// A child who lived with their other parent, who signed Form 8332.
 fn released(scenario: Scenario, on: &str) -> Scenario {
-    part_of_year(scenario, on, false)
-        .set_on::<child::OtherParentReleased>(on, true)
-        .set_on::<child::SpecialReleased>(on, false)
+    released_by(scenario, on).set_on::<child::SpecialReleased>(on, false)
+}
+
+#[test]
+fn a_released_child_of_18_or_older_stops() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let aged = |birth| {
+            released(single_parent(year, FilingStatus::Single), on)
+                .set::<facts::HasUnlistedChild>(false)
+                .set_on::<child::BirthDate>(on, birth)
+                .set_on::<child::FullTimeStudent>(on, true)
+        };
+        let under = aged(born(year - 17, 1, 1));
+        assert_eq!(under.eval_on::<dependent::ClaimedByRelease>(on), Ok(true));
+        // Even the day before, and whether they are a student or not.
+        for birth in [
+            born(year - 18, 12, 31),
+            born(year - 18, 1, 1),
+            born(year - 20, 6, 1),
+        ] {
+            assert_eq!(
+                aged(birth).eval_on::<dependent::ClaimedByRelease>(on),
+                Ok(false)
+            );
+            stops(&aged(birth), "dependents");
+        }
+    }
+}
+
+#[test]
+fn a_child_at_home_counts_beside_one_who_was_released() {
+    for (year, credits) in [(2023, 4_000), (2024, 4_000), (2025, 4_400)] {
+        let home = single_parent(year, FilingStatus::HeadOfHousehold)
+            .set::<facts::HasUnlistedChild>(false)
+            .set::<facts::PaidOverHalfOfHome>(true)
+            .set::<facts::MarriedOrRecentlyWidowed>(false);
+        let both = released(with_child(home, "d2", born(year - 7, 1, 1)), "dependent/d2");
+        assert_eq!(both.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(both.eval::<KeptUpAHome>(), Ok(true));
+        assert_eq!(both.eval::<ChildCredits>(), Ok(Money::dollars(credits)));
+        let low = both.set_on::<w2s::Wages>("w2s/w1", Money::dollars(20_000));
+        assert_eq!(low.eval::<EarnedIncomeCreditChildren>(), Ok(1));
+    }
 }
 
 #[test]
@@ -352,7 +397,14 @@ fn a_parent_can_claim_a_child_whom_the_other_parent_released() {
             &claimed.clone().set_on::<child::SpecialReleased>(on, true),
             "dependents",
         );
-        // At 17 they only give the smaller credit, and at 19 they have to be a student or disabled.
+        let unsure = released_by(single(), on);
+        assert_eq!(
+            unsure.blocked::<UnusualDependent>(),
+            ["facts.dependent.special_released of dependent/d1"]
+        );
+        // Without a number that is valid for work, or at 17, they only give the smaller credit.
+        let number = claimed.clone().set_on::<child::SsnValidForWork>(on, false);
+        assert_eq!(number.eval::<ChildCredits>(), Ok(Money::dollars(500)));
         let older = claimed
             .clone()
             .set_on::<child::BirthDate>(on, born(year - 17, 12, 31));

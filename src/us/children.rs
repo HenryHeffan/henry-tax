@@ -15,9 +15,9 @@ use super::numbers::SelfEmploymentDeductionRate;
 use super::numbers::{
     ChildCount, ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit,
     CreditForOtherDependents, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
-    FirstBirthYearUnder17, FirstBirthYearUnder19, FirstBirthYearUnder24, LastBirthYear,
-    RefundableChildTaxCredit, RefundableChildTaxCreditIncomeFloor, RefundableChildTaxCreditRate,
-    RelativeIncomeLimit,
+    FirstBirthYearUnder17, FirstBirthYearUnder18, FirstBirthYearUnder19, FirstBirthYearUnder24,
+    LastBirthYear, RefundableChildTaxCredit, RefundableChildTaxCreditIncomeFloor,
+    RefundableChildTaxCreditRate, RelativeIncomeLimit,
 };
 use super::{
     AdditionalMedicareTaxOnSelfEmployment, AdditionalMedicareTaxOnWages,
@@ -159,18 +159,23 @@ fn supported(
 
 // They only get the child tax credit or the credit for other dependents, and the dependent. They can't be a
 // head of household, or get the earned income credit or the credit for childcare, for this child.
+//
+// Someone who is emancipated under state law, usually at 18, lives with neither parent, so it stops applying
+// if that was for half of the year or more. We don't know each state's law, so we stop for anyone of 18.
 #[rule(
     fact = dependent::ClaimedByRelease,
     scope = Dependent,
     years = 2023..,
     cite = "Publication 501, Children of divorced or separated parents (or parents who live apart)",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each condition")]
 fn claimed_by_release(
+    under_18: Param<FirstBirthYearUnder18>,
     relationship: In<Relationship>,
     all_year: In<LivedWithYouAllYear>,
     most: In<LivedWithYouMostOfYear>,
     status: In<FilingStatus>,
-    age: In<dependent::RightAge>,
+    born: In<BirthDate>,
     released: In<OtherParentReleased>,
     special: In<SpecialReleased>,
 ) -> Eval<bool> {
@@ -182,7 +187,9 @@ fn claimed_by_release(
         _ => false,
     };
     // The age comes first, because a grown child is a relative, who isn't asked about the whole year.
-    if !parent || !age.get()? || lived_there(all_year, most)? || !released.get()? {
+    let under_18 = under_18.get()?;
+    let young = u32::from(born.get()?.year()) >= under_18;
+    if !parent || !young || lived_there(all_year, most)? || !released.get()? {
         return Ok(false);
     }
     special.get().map(|special| !special)
