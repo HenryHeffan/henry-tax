@@ -150,7 +150,9 @@ impl Filing {
                 let mut amounts = (below.into_iter())
                     .filter_map(|item| FactRef::about(info, item))
                     .filter_map(|fact| filer.evaluation.result(&fact).ok());
-                return Ok(amounts.any(|amount| amount != Value::Money(Money::ZERO)));
+                return Ok(amounts.any(|amount| {
+                    !matches!(amount, Value::Money(Money::ZERO) | Value::Bool(false))
+                }));
             }
             let mut scopes = filer.ruleset.lists().iter().map(|list| list.scope);
             let scope = scopes

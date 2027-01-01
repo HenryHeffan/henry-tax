@@ -42,9 +42,13 @@ fn family(year: u16, wages: i64, children: u16) -> Scenario {
 
 /// The child wasn't there all year.
 fn part_of_year(scenario: Scenario, on: &str, most: bool) -> Scenario {
-    scenario
+    let scenario = scenario
         .set_on::<child::LivedWithYouAllYear>(on, false)
-        .set_on::<child::LivedWithYouMostOfYear>(on, most)
+        .set_on::<child::LivedWithYouMostOfYear>(on, most);
+    if most {
+        return scenario;
+    }
+    scenario.set_on::<child::OtherParentReleased>(on, false)
 }
 
 fn stops(scenario: &Scenario, name: &str) {
@@ -310,6 +314,78 @@ fn a_couple_can_have_a_child_who_was_away() {
         // Their income is too high for the months to matter.
         assert_eq!(most.blocked::<Refund>(), Vec::<String>::new());
         assert_eq!(most.eval::<Refund>(), all.eval::<Refund>());
+    }
+}
+
+/// A child who lived with their other parent, who signed Form 8332.
+fn released(scenario: Scenario, on: &str) -> Scenario {
+    part_of_year(scenario, on, false)
+        .set_on::<child::OtherParentReleased>(on, true)
+        .set_on::<child::SpecialReleased>(on, false)
+}
+
+#[test]
+fn a_parent_can_claim_a_child_whom_the_other_parent_released() {
+    let on = "dependent/d1";
+    for (year, credit) in [(2023, 2_000), (2024, 2_000), (2025, 2_200)] {
+        let single =
+            || single_parent(year, FilingStatus::Single).set::<facts::HasUnlistedChild>(false);
+        let away = single()
+            .set_on::<child::LivedWithYouAllYear>(on, false)
+            .set_on::<child::LivedWithYouMostOfYear>(on, false);
+        assert_eq!(
+            away.blocked::<UnusualDependent>(),
+            ["facts.dependent.other_parent_released of dependent/d1"]
+        );
+        let claimed = released(single(), on);
+        assert_eq!(claimed.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(claimed.eval::<ChildCredits>(), Ok(Money::dollars(credit)));
+        assert_eq!(claimed.eval::<KeptUpAHome>(), Ok(false));
+        assert_eq!(claimed.eval::<ListedChildren>(), Ok(false));
+        stops(
+            &claimed
+                .clone()
+                .set_on::<child::OtherParentReleased>(on, false),
+            "dependents",
+        );
+        stops(
+            &claimed.clone().set_on::<child::SpecialReleased>(on, true),
+            "dependents",
+        );
+        // At 17 they only give the smaller credit, and at 19 they have to be a student or disabled.
+        let older = claimed
+            .clone()
+            .set_on::<child::BirthDate>(on, born(year - 17, 12, 31));
+        assert_eq!(older.eval::<ChildCredits>(), Ok(Money::dollars(500)));
+        // Only a parent can. A stepparent can on a joint return, where the spouse is the parent.
+        for kind in [
+            Relationship::Grandchild,
+            Relationship::Stepson,
+            Relationship::FosterChild,
+        ] {
+            let other = claimed.clone().set_on::<Relationship>(on, kind);
+            assert_eq!(other.eval::<UnusualDependent>(), Ok(true));
+        }
+        let couple = released(family(year, 150_000, 1), "dependent/d0")
+            .set_on::<Relationship>("dependent/d0", Relationship::Stepson);
+        assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(couple.eval::<ChildCredits>(), Ok(Money::dollars(credit)));
+    }
+}
+
+#[test]
+fn a_released_child_gives_no_earned_income_credit_or_head_of_household() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let head = released(single_parent(year, FilingStatus::HeadOfHousehold), on)
+            .set::<facts::HasUnlistedChild>(false)
+            .set::<facts::PaidOverHalfOfHome>(true)
+            .set::<facts::MarriedOrRecentlyWidowed>(false);
+        stops(&head, "other_status");
+        let low = released(single_parent(year, FilingStatus::Single), on)
+            .set::<facts::HasUnlistedChild>(false)
+            .set_on::<w2s::Wages>("w2s/w1", Money::dollars(12_000));
+        assert_eq!(low.eval::<EarnedIncomeCreditChildren>(), Ok(0));
     }
 }
 

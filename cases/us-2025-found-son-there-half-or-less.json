@@ -75,6 +75,7 @@
           "birth_date": "2014-07-08",
           "lived_with_you_all_year": false,
           "lived_with_you_most_of_year": false,
+          "other_parent_released": false,
           "special": false,
           "ssn_valid_for_work": true,
           "citizen_or_national": true

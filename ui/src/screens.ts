@@ -539,6 +539,8 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.lived_with_you_all_year",
   "facts.dependent.lived_with_you_most_of_year",
   "facts.dependent.months_lived_with_you",
+  "facts.dependent.other_parent_released",
+  "facts.dependent.special_released",
   "facts.dependent.special",
   "facts.dependent.relative_with_more_income",
   "facts.dependent.ssn_valid_for_work",

@@ -358,6 +358,9 @@ facts! {
         /// Whether a child is young enough for the child credit, but isn't a US citizen or national.
         /// From 2025.
         noncitizen_child: bool,
+        /// Whether a child who is young enough for the child credit didn't live with the filer, whom the
+        /// other parent lets claim them. Until 2024.
+        released_child: bool,
         /// Whether it would change the child credit if a federal credit that came to nothing counts
         /// as claimed. Until 2024.
         unclear_federal_claim: bool,
@@ -399,6 +402,8 @@ facts! {
         build_america_interest: bool,
         /// A child who may be of the wrong nationality for the child credit. From 2025.
         noncitizen_child: bool,
+        /// A child who lived with the other parent, for the child credit. Until 2024.
+        released_child: bool,
         /// A federal credit for children that came to nothing. Until 2024.
         unclear_federal_claim: bool,
         /// Someone who wasn't a state resident all year.

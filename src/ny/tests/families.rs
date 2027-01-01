@@ -404,3 +404,30 @@ fn federal_stops_for_families_stop_this_return_too() {
         }
     }
 }
+
+#[test]
+fn a_child_who_lives_with_the_other_parent_is_unclear_until_2024() {
+    let on = "dependent/d1";
+    for year in 2023..=2025 {
+        let claimed = |age: u16| {
+            with_child(
+                parent(year, FilingStatus::Single, 90_000),
+                "d1",
+                born(year - age, 1, 1),
+            )
+            .set::<facts::HasUnlistedChild>(false)
+            .set_on::<child::LivedWithYouAllYear>(on, false)
+            .set_on::<child::LivedWithYouMostOfYear>(on, false)
+            .set_on::<child::OtherParentReleased>(on, true)
+            .set_on::<child::SpecialReleased>(on, false)
+        };
+        if year == 2025 {
+            assert_eq!(dollars::<ChildCredit>(&claimed(5)), Money::ZERO);
+        } else {
+            let gap = "unsupported ny.unhandled.released_child of return/r1".to_owned();
+            assert_eq!(claimed(5).blocked::<ChildCredit>(), [gap]);
+            // Too old for the credit, so nothing is unclear.
+            assert_eq!(dollars::<ChildCredit>(&claimed(17)), Money::ZERO);
+        }
+    }
+}
