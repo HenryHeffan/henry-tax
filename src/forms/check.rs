@@ -227,7 +227,7 @@ impl Records {
             }
             let in_rows = matches!(line.field, Place::RowsInRecords(_));
             let for_rows = line.goes_on || line.only.is_some() || line.except.is_some();
-            if (for_rows && !in_rows) || (line.again && in_rows) {
+            if (for_rows && !in_rows) || ((line.again || line.first_copy) && in_rows) {
                 problem("mixes what is for rows and what isn't");
             }
         }

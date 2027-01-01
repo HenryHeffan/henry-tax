@@ -43,11 +43,7 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": false,
-        "other_state.state": "ME",
-        "other_state.pay": "44228.40",
-        "other_state.tax_before_credits": "2043.00"
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -177,6 +173,19 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "ME",
+          "pay": "44228.40",
+          "tax_before_credits": "2043.00"
+        }
+      ]
     }
   },
   "expect": [
@@ -352,12 +361,12 @@
       "working": "2023 Form 1 line 29: AGI of 64,042 is over 14,000, so there is no credit"
     },
     {
-      "fact": "ma.other_state.is_taxed",
+      "fact": "ma.other_states.is_taxed",
       "value": true,
       "working": "2023 Form 1 instructions, line 30: Maine taxed income that is on this return, and a return was filed there"
     },
     {
-      "fact": "ma.other_state.is_unusual",
+      "fact": "ma.other_states.is_unusual",
       "value": false,
       "working": "One state, pay only, no city or county, no Canadian province, and a resident of Massachusetts only"
     },
@@ -369,26 +378,29 @@
     },
     {
       "fact": "ma.other_state.income",
+      "of": "other_states/o1",
       "value": "44228",
       "working": "2023 Form 1 line 30 worksheet line 1, and Schedule OJC: the 5.0% income in line 10 that Maine taxed, 44,228.40, rounded to 44,228"
     },
     {
-      "fact": "ma.other_state.all_income",
+      "fact": "ma.other_states.all_income",
       "value": "64042",
       "working": "2023 Form 1 line 30 worksheet line 2: \"the total of Form 1, line 10 and the total Massachusetts bank interest or the interest exemption amount, whichever is smaller, from Form 1, line 5a or line 5b\": 63,942 + the smaller of 623 and 100"
     },
     {
       "fact": "ma.other_state.tax",
+      "of": "other_states/o1",
       "value": "2043",
       "working": "2023 Form 1 line 30 worksheet line 8, and Schedule OJC: Maine tax on that income before credits and payments, 2,043.00, not the 2,101.55 withheld"
     },
     {
-      "fact": "ma.other_state.tax_on_income",
+      "fact": "ma.other_states.tax_on_income",
       "value": "2877",
       "working": "2023 Form 1 line 30 worksheet line 4: 57,542 (line 19) x 0.05 = 2,877.10, 2,877; line 5: 0; line 6: 2,877"
     },
     {
       "fact": "ma.other_state.limit",
+      "of": "other_states/o1",
       "value": "1987",
       "working": "2023 Form 1 line 30 worksheet line 3: 44,228 / 64,042 = 0.69061, not greater than 1; line 7: 2,877 x 0.69061 = 1,986.88, rounded to 1,987. It is 1,987 too with line 6 in cents, or with line 3 rounded to four places"
     },

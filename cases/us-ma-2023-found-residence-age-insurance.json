@@ -38,14 +38,13 @@
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
         "someone_died": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": true,
         "massachusetts.rent": "0.00",
         "massachusetts.has_other_deductions": false,
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.got_digital_asset_form": false,
-        "had_digital_assets": false
+        "had_digital_assets": false,
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -202,6 +201,16 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p2",
+          "is_unusual": true
+        }
+      ]
     }
   },
   "expect": [

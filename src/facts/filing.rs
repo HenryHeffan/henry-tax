@@ -163,6 +163,10 @@ facts! {
         /// Whether the IRS refused a credit for a child before. Only matters if they could get one.
         #[ask("Has the IRS ever reduced or refused a credit you claimed for a child or other dependent?", "It counts if it happened to you or, if you file jointly, your spouse, for the child tax credit or the credit for other dependents. Say yes if the IRS barred you from claiming them for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_child_credits: bool,
+        /// Whether another state charged tax on pay. Only matters if a W-2 shows another state.
+        // Instructions for Form IT-112-R, line 24; Form 1 Instructions, line 30.
+        #[ask("Did any other state charge you income tax on your pay this year?", "One of your W-2s shows another state. If you file jointly, count your spouse’s pay too. Find out what each other state charges before you go on, usually by working out its return for nonresidents, which we can’t do for you yet. Say no if none of them has a tax on pay, or if their returns come to no tax after credits. Tax taken from your pay doesn’t count by itself, because you may get it all back by filing there. If you live in Massachusetts, also say yes if Temporary Disability Insurance (TDI) for Rhode Island was taken from your pay.")]
+        had_other_state_tax: bool,
         /// Whether someone else does claim the filer, not only whether they could. Only matters if they
         /// could, and the filer may get something that only this rules out.
         // Form 1040 instructions, student loan interest and Schedule 3, line 3; Form 8880, Who Can Take

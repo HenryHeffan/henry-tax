@@ -21,8 +21,8 @@
     {"label": "16", "fact": "ny.earned_income_credit", "field": "16 dollars15", "format": "dollars"},
     {"label": "27", "fact": "ny.city.earned_income_credit", "field": "27 dollars15", "format": "dollars", "blank_if_zero": true},
     {"label": "Worksheet B, line 1", "fact": "ny.income_tax", "field": "Worksheet B 1 dollars15", "format": "dollars"},
-    {"label": "Worksheet B, line 2", "fact": "ny.other_state.up_to_limit", "field": "Worksheet B 2 dollars15", "format": "dollars", "blank_if_zero": true},
-    {"label": "Worksheet B, line 4", "fact": "ny.other_state.up_to_limit", "field": "Worksheet B 4 dollars15", "format": "dollars", "blank_if_zero": true},
+    {"label": "Worksheet B, line 2", "fact": "ny.other_states.total", "field": "Worksheet B 2 dollars15", "format": "dollars", "blank_if_zero": true},
+    {"label": "Worksheet B, line 4", "fact": "ny.other_states.total", "field": "Worksheet B 4 dollars15", "format": "dollars", "blank_if_zero": true},
     {"label": "Worksheet B, line 5", "fact": "ny.tax_after_resident_credit", "field": "Worksheet B 5 dollars15", "format": "dollars"}
   ],
   "records": [

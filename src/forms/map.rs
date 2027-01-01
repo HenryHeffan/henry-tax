@@ -170,6 +170,9 @@ pub struct Line {
     /// For a record: write it again on each record that the item goes on in.
     #[serde(default)]
     pub again: bool,
+    /// For a record: only on the first copy of the form, for a total that one copy has.
+    #[serde(default)]
+    pub first_copy: bool,
 }
 
 /// Names of fields in the PDF.

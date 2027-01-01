@@ -52,13 +52,7 @@
         "contact.main_home_in_us": true,
         "is_anothers_qualifying_child": false,
         "lost_earned_income_credit": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": false,
-        "other_state.state": "NJ",
-        "other_state.pay": "20638.42",
-        "other_state.adjustments": "0.00",
-        "other_state.tax": "254.00",
-        "other_state.already_paid": "211.86"
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -180,6 +174,21 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "NJ",
+          "pay": "20638.42",
+          "adjustments": "0.00",
+          "tax": "254.00",
+          "already_paid": "211.86"
+        }
+      ]
     }
   },
   "expect": [
@@ -334,12 +343,12 @@
       "working": "IT-201 line 40, household credit table 2 (head of household, 2 people counted): federal AGI of 18,323 is over 7,000 but not over 20,000, column 2: 75"
     },
     {
-      "fact": "ny.other_state.is_taxed",
+      "fact": "ny.other_states.is_taxed",
       "value": true,
       "working": "New Jersey charged income tax on pay that New York taxes too (IT-201 instructions, line 41)"
     },
     {
-      "fact": "ny.other_state.is_unusual",
+      "fact": "ny.other_states.is_unusual",
       "value": false,
       "working": "One state, pay only, no local tax, no Canadian province, and a resident of New York only"
     },
@@ -351,46 +360,53 @@
     },
     {
       "fact": "ny.other_state.pay",
+      "of": "other_states/o1",
       "value": "20638",
       "working": "Form IT-112-R line 1 column B: all of the pay, 20,638.42, rounded to 20,638"
     },
     {
       "fact": "ny.other_state.adjustments",
+      "of": "other_states/o1",
       "value": "0",
       "working": "Form IT-112-R line 17 column B: New Jersey allowed none of the student loan interest, 0.00"
     },
     {
       "fact": "ny.other_state.income",
+      "of": "other_states/o1",
       "value": "20638",
       "working": "Form IT-112-R column B: line 16: 20,638; line 18: 20,638 - 0; line 20: the line 18 amount; line 22: 20,638"
     },
     {
-      "fact": "ny.other_state.changes",
+      "fact": "ny.other_states.changes",
       "value": "0",
       "working": "Form IT-112-R line 19 column A: IT-201 lines 20 to 23, 0, less line 32, 0"
     },
     {
       "fact": "ny.other_state.tax",
+      "of": "other_states/o1",
       "value": "254",
       "working": "Form IT-112-R line 24: tax on the New Jersey return after credits, 254.00 (instructions, line 24)"
     },
     {
-      "fact": "ny.other_state.tax_before_credit",
+      "fact": "ny.other_states.tax_before_credit",
       "value": "170",
       "working": "Form IT-112-R line 25, worksheet: a 245 (IT-201 line 39) - b 75 (line 40). Also line 33: 245 (line 31) - 75 (line 32, the household credit, which is applied first)"
     },
     {
       "fact": "ny.other_state.share",
+      "of": "other_states/o1",
       "value": "1.1263",
       "working": "Form IT-112-R line 26: 20,638 / 18,323 (line 22 column A: 20,638 - 2,315) = 1.12634, rounded to the fourth decimal place. The instructions for line 26 say that it can be more than 1.0000"
     },
     {
       "fact": "ny.other_state.limit",
+      "of": "other_states/o1",
       "value": "191",
       "working": "Form IT-112-R line 27: 170 x 1.1263 = 191.47, rounded to 191"
     },
     {
       "fact": "ny.other_state.up_to_limit",
+      "of": "other_states/o1",
       "value": "191",
       "working": "Form IT-112-R line 28: the smaller of 254 (line 24) and 191 (line 27); line 30: 191 + 0. Without the New Jersey pay there would be no New York tax, so the line 28 instructions don't reduce it"
     },
@@ -401,16 +417,19 @@
     },
     {
       "fact": "ny.other_state.already_paid",
+      "of": "other_states/o1",
       "value": "212",
       "working": "Form IT-112-R line 35: New Jersey tax withheld, W-2 box 17, 211.86, rounded to 212, with no estimated tax"
     },
     {
       "fact": "ny.other_state.overpaid",
+      "of": "other_states/o1",
       "value": "0",
       "working": "Form IT-112-R line 36: less was withheld than the tax, so there was no overpayment"
     },
     {
       "fact": "ny.other_state.balance_due",
+      "of": "other_states/o1",
       "value": "42",
       "working": "Form IT-112-R line 37: 254 - 212"
     },

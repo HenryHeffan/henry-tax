@@ -1,16 +1,17 @@
-//! Tax that a state other than home charged on pay. Each state with a credit for it asks the same.
+//! Tax that other states charged on pay. Every state with a credit for it asks the same.
 
 use super::State;
-use crate::engine::{Money, Return, facts};
+use crate::engine::{EntityId, Money, list};
 
-facts! {
-    facts.other_state, scope = Return {
-        /// Whether another state charged tax on pay. Only matters if a W-2 shows another state.
-        // Instructions for Form IT-112-R, line 24; Form 1 Instructions, line 30.
-        #[ask("Did another state charge you income tax on your pay this year?", "One of your W-2s shows another state. If you file jointly, count your spouse’s pay too. Find out what that state charges before you go on, usually by working out its return for nonresidents, which we can’t do for you. Say no if it has no tax on pay, or if its return comes to no tax after credits. Tax taken from your pay doesn’t count by itself, because you may get it all back by filing there. If you live in Massachusetts, also say yes if Temporary Disability Insurance (TDI) for Rhode Island was taken from your pay.")]
-        charged_tax: bool,
+list! {
+    /// One state, other than home, that charged tax on pay.
+    #[ask("Have you listed every state that charged you income tax on your pay, other than your home state?")]
+    facts.other_states, belongs_to = owner {
+        /// Whose pay it was. Either spouse, if both did.
+        #[ask("Whose pay did it tax (either of you, if both)?")]
+        owner: EntityId,
         /// Which state that was.
-        #[ask("Which state was that?")]
+        #[ask("Which state was it?")]
         state: State,
         /// The pay that it taxed, as the federal return counts pay.
         // Instructions for Form IT-112-R, lines 1 through 18, column B.
@@ -35,7 +36,7 @@ facts! {
         /// Whether the credit needs more than the simplest part of its form.
         // Instructions for Form IT-112-R, general instructions, Taxpayers with dual residency status, and
         // lines 1 through 24.
-        #[ask("Does any of these apply to tax you paid elsewhere?", "More than one state charged you income tax. You live in New York, and a city or county in another state charged you too. You paid income tax to a province of Canada. The other state taxed something from there besides pay, such as rent or a business. (Listing all of your income to work out your share doesn’t count.) It taxed part of your pay that isn’t in box 1 of your W-2, such as money put into a 403(b) plan. It counted you as a resident. It taxed you for days when you worked in your home state.")]
+        #[ask("Does any of these apply to the tax you paid there?", "You live in New York, and a city or county in that state charged you too. You also paid income tax to a province of Canada. That state taxed something from there besides pay, such as rent or a business. (Listing all of your income to work out your share doesn’t count.) It taxed part of your pay that isn’t in box 1 of your W-2, such as money put into a 403(b) plan. It counted you as a resident. It taxed you for days when you worked in your home state.")]
         is_unusual: bool,
     }
 }

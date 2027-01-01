@@ -42,13 +42,7 @@
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
         "someone_died": false,
-        "other_state.charged_tax": true,
-        "other_state.is_unusual": false,
-        "other_state.state": "CT",
-        "other_state.pay": "69874.52",
-        "other_state.adjustments": "983.60",
-        "other_state.tax": "3309.00",
-        "other_state.already_paid": "3104.28"
+        "had_other_state_tax": true
       }
     ],
     "people": [
@@ -212,6 +206,21 @@
     "deductions": {
       "complete": true,
       "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p2",
+          "is_unusual": false,
+          "state": "CT",
+          "pay": "69874.52",
+          "adjustments": "983.60",
+          "tax": "3309.00",
+          "already_paid": "3104.28"
+        }
+      ]
     }
   },
   "expect": [
@@ -321,12 +330,12 @@
       "working": "IT-201 line 40, household credit table 2: federal AGI of 129,267 is over 32,000, no credit"
     },
     {
-      "fact": "ny.other_state.is_taxed",
+      "fact": "ny.other_states.is_taxed",
       "value": true,
       "working": "Connecticut charged income tax on pay that New York taxes too (IT-201 instructions, line 41)"
     },
     {
-      "fact": "ny.other_state.is_unusual",
+      "fact": "ny.other_states.is_unusual",
       "value": false,
       "working": "One state, pay only, no local tax, no Canadian province, and both are residents of New York only and filed jointly in both states"
     },
@@ -344,46 +353,53 @@
     },
     {
       "fact": "ny.other_state.pay",
+      "of": "other_states/o1",
       "value": "69875",
       "working": "Form IT-112-R line 1 column B: all of the second job, 69,874.52, rounded to 69,875"
     },
     {
       "fact": "ny.other_state.adjustments",
+      "of": "other_states/o1",
       "value": "984",
       "working": "Form IT-112-R line 17 column B: \"enter any federal adjustments to income allowed by the other taxing jurisdiction\" (instructions, Residents, Column B). Connecticut allowed 983.60 of the 1,846, rounded to 984"
     },
     {
       "fact": "ny.other_state.income",
+      "of": "other_states/o1",
       "value": "68891",
       "working": "Form IT-112-R column B: line 16: 69,875; line 18: 69,875 - 984 = 68,891; line 20: the line 18 amount; line 22: 68,891"
     },
     {
-      "fact": "ny.other_state.changes",
+      "fact": "ny.other_states.changes",
       "value": "0",
       "working": "Form IT-112-R line 19 column A: IT-201 lines 20 to 23, 0, less line 32, 0"
     },
     {
       "fact": "ny.other_state.tax",
+      "of": "other_states/o1",
       "value": "3309",
       "working": "Form IT-112-R line 24: tax on the Connecticut return after credits, 3,309.00 (instructions, line 24)"
     },
     {
-      "fact": "ny.other_state.tax_before_credit",
+      "fact": "ny.other_states.tax_before_credit",
       "value": "6038",
       "working": "Form IT-112-R line 25, worksheet: a 6,038 (IT-201 line 39) - b 0 (line 40). Also line 33: 6,038 (line 31) - 0 (line 32)"
     },
     {
       "fact": "ny.other_state.share",
+      "of": "other_states/o1",
       "value": "0.5329",
       "working": "Form IT-112-R line 26: 68,891 / 129,267 (line 22 column A, both spouses' pay, 131,113, less 1,846) = 0.53294, rounded to the fourth decimal place"
     },
     {
       "fact": "ny.other_state.limit",
+      "of": "other_states/o1",
       "value": "3218",
       "working": "Form IT-112-R line 27: 6,038 x 0.5329 = 3,217.65, rounded to 3,218"
     },
     {
       "fact": "ny.other_state.up_to_limit",
+      "of": "other_states/o1",
       "value": "3218",
       "working": "Form IT-112-R line 28: the smaller of 3,309 (line 24) and 3,218 (line 27); line 30: 3,218 + 0. The line 28 instructions also say that tax can't fall below what would be due without the Connecticut income: 129,267 - 68,891 - 16,050 = 44,326, about 2,105. 6,038 - 3,218 = 2,820 is more, so that changes nothing"
     },
@@ -394,16 +410,19 @@
     },
     {
       "fact": "ny.other_state.already_paid",
+      "of": "other_states/o1",
       "value": "3104",
       "working": "Form IT-112-R line 35: Connecticut tax withheld, W-2 box 17, 3,104.28, rounded to 3,104, with no estimated tax"
     },
     {
       "fact": "ny.other_state.overpaid",
+      "of": "other_states/o1",
       "value": "0",
       "working": "Form IT-112-R line 36: less was withheld than the tax, so there was no overpayment"
     },
     {
       "fact": "ny.other_state.balance_due",
+      "of": "other_states/o1",
       "value": "205",
       "working": "Form IT-112-R line 37: 3,309 - 3,104"
     },

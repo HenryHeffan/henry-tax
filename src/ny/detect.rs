@@ -7,7 +7,7 @@ use super::found::{
 };
 use super::numbers::{CityResidentDays, MobilityTaxLimit};
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
-use super::{DaysInCity, HasCityLivingQuarters, other_state, person};
+use super::{DaysInCity, HasCityLivingQuarters, other_states, person};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
     read_all, rule,
@@ -103,7 +103,7 @@ fn yonkers(
     cite = "Instructions for Form IT-201, line 41",
 )]
 fn other_state(
-    pay: In<other_state::IsUnusual>,
+    pay: In<other_states::IsUnusual>,
     retirement: List<retirement_forms::States, retirement_forms::states::State>,
     unemployment: List<UnemploymentForms, unemployment_forms::State>,
 ) -> Eval<bool> {
