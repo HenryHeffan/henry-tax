@@ -179,7 +179,7 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
   const notAsked: string[] = [];
   const answered = new Set<string>();
   for (const [index, now] of SCREENS.entries()) {
-    const { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, onEach, details } = now;
+    const { title, facts = [], list, tick, forms, state, onlyIf, onlyAbove, onlyIfAsked, onEach, details } = now;
     // No case has these, because they only go on the forms and change no result.
     if (details) continue;
     const about = description.lists.find((found) => found.list === list?.name);
@@ -190,8 +190,8 @@ export async function fillIn(user: UserEvent, wanted: Case, resident: State | nu
     if (onlyIf && !asList(onlyIf).some(saidYes)) continue;
     await settled();
     if (onlyAbove) await goBackToChildren(user, description, household);
-    // This screen only appears once a result says so. Until then nothing on it is asked.
-    const hidden = onlyAbove !== undefined && !within(screen.getByRole("navigation")).queryByRole("button", { name: title });
+    // This screen only appears once a result, or a question on it that matters, says so. Until then nothing on it is asked.
+    const hidden = (onlyAbove !== undefined || onlyIfAsked === true) && !within(screen.getByRole("navigation")).queryByRole("button", { name: title });
     if (!hidden) await go(user, title);
     const answerFacts = async () => {
       for (const name of facts) {
