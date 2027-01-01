@@ -187,7 +187,14 @@ export function App() {
     await store.save(copy);
     await openYear(copy.year);
   };
-  const needed = new Set(evaluated?.reply.needed.map(({ fact, of }) => placeOf(fact, of)));
+  // The same goes for each person: one child who was away doesn't bring up where a relative lived.
+  const people = (saved.household.dependents as Items | undefined)?.items ?? [];
+  const unasked = new Set(
+    saved.year < 2025 && isJoint && !residentOf("MA")
+      ? people.filter((item) => item.lived_with_you_all_year !== false).map(({ id }) => placeOf("facts.dependent.lived_with_you_most_of_year", `dependent/${id}`))
+      : [],
+  );
+  const needed = new Set(evaluated?.reply.needed.map(({ fact, of }) => placeOf(fact, of)).filter((place) => !unasked.has(place)));
   const busy = problems.length === 0 && evaluated?.of !== saved;
   const next = screens[at + 1];
   // Each kind of paper form sits under the screen where it was chosen.

@@ -7,7 +7,9 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Dependents, beyond the first version.** For married couples and unmarried people, their own children, grandchildren, nieces, nephews, brothers and sisters who lived with them for more than half of the year work on the federal, Massachusetts and New York returns. Parents, parents-in-law, grandparents, and grown children, grandchildren, nieces, nephews, brothers and sisters with little income count as relatives they support. These still stop:
-   - A child who lived with the filer for half of the year or less, or whom the other parent claims with Form 8332, for either parent.
+   - A child who died during the year.
+   - A child placed for adoption or foster care during the year who then lived somewhere else for part of it, when income is low enough for the earned income credit. They can truthfully have fewer than 6 months, and Schedule EIC only says what to enter for a birth or death.
+   - A child who lived with the filer for half of the year or less, or lived with them outside the US, or whom the other parent claims with Form 8332, for either parent.
    - Childcare benefits from an employer (box 10 of a W-2) when some are taxable, were lost or moved to another year, or are care that the employer gave itself; care for a spouse or for anyone of 13 or older, parents who were students or disabled, someone who worked in the home, a provider who won't give a number, and care paid for in a different year. For care that was prepaid, Publication 503 counts it in the year it was given, but Form 2441 doesn't say how to show it.
    - A grandchild, niece, nephew, brother or sister whose parent lived there too, even if that parent can’t claim them, or when another relative there had as much income.
    - A stepchild of a couple who file jointly when neither spouse is the parent, if a relative there had more income. We take it that one spouse is the parent of a stepchild, and don't ask.

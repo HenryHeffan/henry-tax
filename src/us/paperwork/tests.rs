@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::Fact;
+use crate::engine::{Date, Fact};
 use crate::facts::retirement_forms::Taxable;
 use crate::facts::{self, person};
 use crate::scenario::Scenario;
@@ -202,8 +202,10 @@ fn a_roth_ira_is_an_ira_whatever_its_box_says() {
 fn schedule_eic_shows_how_long_a_child_was_there() {
     let on = "dependent/d1";
     for year in 2023..=2025 {
+        let born = |year| Date::new(year, 1, 1).unwrap();
         let child = worker(year)
             .add(on)
+            .set_on::<child::BirthDate>(on, born(year - 1))
             .set_on::<child::LivedWithYouAllYear>(on, true);
         assert_eq!(child.eval_on::<dependent::MonthsAtHome>(on), Ok(12));
         let away = child.set_on::<child::LivedWithYouAllYear>(on, false);
@@ -213,5 +215,8 @@ fn schedule_eic_shows_how_long_a_child_was_there() {
             let answered = away.clone().set_on::<child::MonthsLivedWithYou>(on, months);
             assert_eq!(answered.eval_on::<dependent::MonthsAtHome>(on), Ok(shown));
         }
+        // A baby who was there for most of their life has 12, and nobody asks.
+        let baby = away.set_on::<child::BirthDate>(on, born(year));
+        assert_eq!(baby.eval_on::<dependent::MonthsAtHome>(on), Ok(12));
     }
 }

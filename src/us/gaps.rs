@@ -85,7 +85,7 @@ unsupported! {
     applies_if = found::UnusualDependent,
     otherwise = false,
     effect = Unclear,
-    reason = "So far we handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you for more than half of the year, who are under 19, students under 24, or disabled, and whom nobody else can claim. We can’t handle one whose parent lived with you too, unless that parent is filing this return with you, or when another relative who lived with you had as much income as you. We also handle parents, grandparents, parents-in-law, and grown children, grandchildren, nieces, nephews, brothers and sisters, if you paid for more than half of their support and they had little income. Someone who doesn't pass these tests may not be a dependent, so take them off the list if that is right. Something about a child or another person you told us about doesn't fit that, so the return could be wrong.",
+    reason = "So far we handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you for more than half of the year, who are under 19, students under 24, or disabled, and whom nobody else can claim. We can’t handle one whose parent lived with you too, unless that parent is filing this return with you, or when another relative who lived with you had as much income as you. We also handle parents, grandparents, parents-in-law, and grown children, grandchildren, nieces, nephews, brothers and sisters, if you paid for more than half of their support and they had little income. Someone who doesn't pass these tests may not be a dependent, so take them off the list if that is right. But if the other parent of your child signed Form 8332 so that you can claim them, you can, and we can’t do that yet. Something about a child or another person you told us about doesn't fit that, so the return could be wrong.",
 }
 
 unsupported! {
@@ -104,6 +104,15 @@ unsupported! {
     otherwise = false,
     effect = Unclear,
     reason = "Nobody can claim a credit for a child if a parent on the return got their number after it was due. We can't leave the credits out yet.",
+}
+
+unsupported! {
+    fact = unhandled::MonthsAtHome,
+    years = 2023..,
+    applies_if = found::TooFewMonths,
+    otherwise = false,
+    effect = MayUnderpay,
+    reason = "You said that a child lived with you for more than half of the year, but entered fewer than 6 months. Change whichever is wrong. A child who was there for half of the year or less doesn’t count for these credits, even if nobody else had them for longer.",
 }
 
 unsupported! {
@@ -586,6 +595,7 @@ pub const RULES: &[Rule] = &[
     DEPENDENTS,
     SINGLE_WITH_CHILDREN,
     LATE_NUMBER,
+    MONTHS_AT_HOME,
     CHILD_CREDITS,
     CLAIMED_BY_SOMEONE,
     SOMEONE_DIED,

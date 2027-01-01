@@ -635,6 +635,12 @@
       "working": "Schedule EIC (2023) line 6: lived with them all year, 12"
     },
     {
+      "fact": "us.dependent.too_few_months",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Publication 501 (2023), Residency Test: lived with them all year, so no number of months was given that could be too few"
+    },
+    {
       "fact": "us.dependent.right_age",
       "of": "dependent/d2",
       "value": true,
@@ -701,6 +707,12 @@
       "working": "Schedule EIC (2023) line 6: “If the child lived with you for more than half of 2023 but less than 7 months, enter 7”"
     },
     {
+      "fact": "us.dependent.too_few_months",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Publication 501 (2023), Residency Test, and Schedule EIC (2023) line 6: 7 is what line 6 says to enter for more than half of the year but less than 7 months. It is not under 6, so it agrees with \"more than half of the year\""
+    },
+    {
       "fact": "us.found.unusual_care",
       "value": false,
       "working": "Form 2441 instructions (2023), Qualifying Person(s) and lines 1, 4, 5 and 9b: care only for their own child under 13, nobody a student or disabled, no 2022 costs paid in 2023, and no household employee. A child who lived there for more than half of the year is a qualifying person"
@@ -724,6 +736,11 @@
       "fact": "us.found.unusual_dependent",
       "value": false,
       "working": "Form 1040 instructions (2023), Who Qualifies as Your Dependent, Steps 1 and 2, and Publication 501 (2023), Residency Test: a qualifying child must have lived with them for more than half of the year. d1 was there all year and d2 for more than half of it. Both are young enough, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.too_few_months",
+      "value": false,
+      "working": "Publication 501 (2023), Residency Test: d1 was there all year, and 7 months is entered for d2, so no child has under 6 months"
     },
     {
       "fact": "us.found.child_credits_refused",

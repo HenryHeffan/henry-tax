@@ -651,6 +651,8 @@ facts! {
         birth_year: u32,
         /// The months they lived with the filer in the US.
         months_at_home: u32,
+        /// Whether those months are too few for more than half of the year, which the filer said it was.
+        too_few_months: bool,
     }
 }
 
@@ -904,6 +906,8 @@ facts! {
         child_with_investment_income: bool,
         /// Whether a dependent is someone we can't handle.
         unusual_dependent: bool,
+        /// Whether a child was there for fewer months than more than half of the year takes.
+        too_few_months: bool,
         /// Whether anyone is listed as a dependent.
         listed_dependents: bool,
         /// Whether a child is listed, not only relatives.
@@ -984,6 +988,8 @@ facts! {
         single_with_children: bool,
         /// Someone whose own number came too late for the credits for children.
         late_number: bool,
+        /// Two answers about how long a child was there that can't both be right.
+        months_at_home: bool,
         /// Credits for children that the IRS refused before.
         child_credits: bool,
         /// Someone whom another person can claim.

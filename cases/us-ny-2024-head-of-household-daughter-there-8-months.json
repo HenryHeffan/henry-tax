@@ -506,6 +506,12 @@
       "working": "Schedule EIC (2024) line 6: lived with them for 8 months of 2024, so 8. The 7 is only for more than half of the year but less than 7 months, and the 12 only for a child born or who died in the year"
     },
     {
+      "fact": "us.dependent.too_few_months",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Publication 501 (2024), Residency Test: 8 months is not under 6, so it agrees with \"more than half of the year\""
+    },
+    {
       "fact": "us.over_four_dependents",
       "value": false,
       "working": "Form 1040 instructions (2024), Dependents, Step 1: the box is checked with more than four dependents. There is 1"
@@ -524,6 +530,11 @@
       "fact": "us.found.unusual_dependent",
       "value": false,
       "working": "Form 1040 instructions (2024), Who Qualifies as Your Dependent, Steps 1 and 2, and Publication 501 (2024), Residency Test: a qualifying child must have lived with them for more than half of the year, not all of it. 8 months is more than half. She is young enough, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.too_few_months",
+      "value": false,
+      "working": "Publication 501 (2024), Residency Test: the only child was there for 8 months, so no child has under 6 months"
     },
     {
       "fact": "us.found.child_credits_refused",
