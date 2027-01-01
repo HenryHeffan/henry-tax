@@ -145,7 +145,7 @@ facts! {
         /// still be a head of household, or get the earned income credit. Only matters if no child is
         /// listed or income is low.
         // Head of Household, Test 2, items 2 to 4, and line 27, Step 3, in the instructions for Form 1040.
-        #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332, someone else is claiming them, or they paid for more than half of their own living costs. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
+        #[ask("Did a child of yours, or a grandchild, niece, nephew, brother or sister, live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332, someone else is claiming them, or they paid for more than half of their own living costs. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled. Leave out a grandchild, niece, nephew, brother or sister whose parent lived with you too.")]
         has_unlisted_child: bool,
         /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
         /// dependent.

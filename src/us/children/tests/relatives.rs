@@ -71,7 +71,14 @@ fn the_tests_for_a_relative() {
 #[test]
 fn age_decides_between_a_child_and_a_relative() {
     for year in YEARS {
-        for kind in [Relationship::Son, Relationship::Brother] {
+        for kind in [
+            Relationship::Son,
+            Relationship::Brother,
+            Relationship::Sister,
+            Relationship::Grandchild,
+            Relationship::Niece,
+            Relationship::Nephew,
+        ] {
             // 19 on the last day of the year, and not a student or disabled.
             let grown = couple(year, kind, born(year - 19, 12, 31))
                 .set_on::<child::FullTimeStudent>(ON, false)
@@ -83,13 +90,21 @@ fn age_decides_between_a_child_and_a_relative() {
                 couple(year, kind, born(year - 24, 12, 31)).set_on::<child::Disabled>(ON, false);
             nothing_left(&older);
         }
-        // A young, student or disabled brother could be a qualifying child.
+        // A young, student or disabled brother is a child instead, so what a child needs is asked.
         let brother = |birth| couple(year, Relationship::Brother, birth);
-        stops(&brother(born(year - 18, 1, 1)), "dependents");
-        let student = brother(born(year - 23, 1, 1)).set_on::<child::FullTimeStudent>(ON, true);
-        stops(&student, "dependents");
-        let disabled = brother(born(year - 40, 1, 1)).set_on::<child::Disabled>(ON, true);
-        stops(&disabled, "dependents");
+        let as_a_child = |scenario: Scenario| {
+            assert_eq!(
+                scenario.blocked::<UnusualDependent>(),
+                [
+                    "facts.dependent.lived_with_you_all_year of dependent/r1",
+                    "facts.dependent.relative_with_more_income of dependent/r1",
+                    "facts.dependent.special of dependent/r1"
+                ]
+            );
+        };
+        as_a_child(brother(born(year - 18, 1, 1)));
+        as_a_child(brother(born(year - 23, 1, 1)).set_on::<child::FullTimeStudent>(ON, true));
+        as_a_child(brother(born(year - 40, 1, 1)).set_on::<child::Disabled>(ON, true));
     }
 }
 

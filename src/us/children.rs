@@ -1,7 +1,8 @@
 //! The child tax credit, the credit for other dependents and the part that can be refunded, in the
 //! order of Schedule 8812.
 //!
-//! Someone's own child who lived with them all year is supported, and so are some relatives.
+//! A child, grandchild, niece, nephew, brother or sister who lived with them all year is supported, and so
+//! are some relatives.
 //! `UnusualDependent` finds the rest, and the return stops.
 
 use std::num::NonZeroU32;
@@ -38,7 +39,8 @@ use crate::engine::{
 };
 use crate::facts::dependent::{
     BirthDate, Disabled, FullTimeStudent, GrossIncome, KeptUpTheirHome, LivedWithYouAllYear,
-    LivedWithYouMostOfYear, OverHalfOfSupport, Special, SpecialRelative, SsnValidForWork,
+    LivedWithYouMostOfYear, OverHalfOfSupport, RelativeWithMoreIncome, Special, SpecialRelative,
+    SsnValidForWork,
 };
 use crate::facts::{self, FilingStatus, HasDependents, Relationship, W2s, person, w2s};
 
@@ -108,22 +110,31 @@ fn right_age(
     Ok(year >= under_19 || student.get()? || disabled.get()?)
 }
 
+// A parent comes before anyone else, and `Special` finds one. If no parent can claim a child, the person with
+// the highest income can.
 #[rule(
     fact = dependent::Supported,
     scope = Dependent,
     years = 2023..,
-    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 1 to 3",
+    cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 1 to 3, and Qualifying \
+            child of more than one person",
 )]
 fn supported(
     relationship: In<Relationship>,
     all_year: In<LivedWithYouAllYear>,
     special: In<Special>,
+    relative: In<RelativeWithMoreIncome>,
     age: In<dependent::RightAge>,
 ) -> Eval<bool> {
+    use Relationship::{
+        Brother, Daughter, FosterChild, Grandchild, Grandparent, Nephew, Niece, Other, Parent,
+        ParentInLaw, Sister, Son, Stepdaughter, Stepson,
+    };
     all_known([
-        relationship.get().map(|kind| {
-            use Relationship::{Daughter, FosterChild, Son, Stepdaughter, Stepson};
-            matches!(kind, Son | Daughter | Stepson | Stepdaughter | FosterChild)
+        relationship.get().and_then(|kind| match kind {
+            Son | Daughter | Stepson | Stepdaughter | FosterChild => Ok(true),
+            Grandchild | Niece | Nephew | Brother | Sister => relative.get().map(|other| !other),
+            Parent | ParentInLaw | Grandparent | Other => Ok(false),
         }),
         all_year.get(),
         special.get().map(|special| !special),
@@ -131,8 +142,7 @@ fn supported(
     ])
 }
 
-// A brother or sister who is young, a student or disabled could be a qualifying child instead, so they
-// stop the return.
+// Anyone in the family who is young, a student or disabled is a child instead.
 #[rule(
     fact = dependent::IsRelative,
     scope = Dependent,
@@ -146,13 +156,14 @@ fn is_relative(
     age: In<dependent::RightAge>,
 ) -> Eval<bool> {
     use Relationship::{
-        Brother, Daughter, FosterChild, Grandparent, Other, Parent, ParentInLaw, Sister, Son,
-        Stepdaughter, Stepson,
+        Brother, Daughter, FosterChild, Grandchild, Grandparent, Nephew, Niece, Other, Parent,
+        ParentInLaw, Sister, Son, Stepdaughter, Stepson,
     };
     match relationship.get()? {
         Parent | ParentInLaw | Grandparent => Ok(true),
         Other => Ok(false),
-        Son | Daughter | Stepson | Stepdaughter | FosterChild | Brother | Sister => {
+        Son | Daughter | Stepson | Stepdaughter | FosterChild | Grandchild | Niece | Nephew
+        | Brother | Sister => {
             let under_19 = under_19.get()?;
             Ok(u32::from(born.get()?.year()) < under_19 && !age.get()?)
         }
