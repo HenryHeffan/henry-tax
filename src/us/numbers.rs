@@ -139,6 +139,10 @@ params! {
         education_credit_range: Money by FilingStatus,
         /// The standard deduction for someone under 65, not blind and not a dependent.
         basic_standard_deduction: Money by FilingStatus,
+        /// The least of it for someone who can be claimed as a dependent.
+        dependent_deduction_least: Money,
+        /// What is added to what they earned, if that gives more.
+        dependent_deduction_more: Money,
         /// What age and blindness each add to it, for each person.
         extra_standard_deduction: Money by FilingStatus,
         /// The rate on each slice of taxable income.

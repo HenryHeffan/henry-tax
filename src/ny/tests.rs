@@ -632,7 +632,9 @@ fn what_stops_the_federal_return_stops_this_one() {
             Money::dollars(1),
         ),
         city_worker(2025).set::<FilingStatus>(FilingStatus::HeadOfHousehold),
-        city_worker(2025).set::<facts::person::CanBeClaimed>(true),
+        city_worker(2025)
+            .set::<facts::person::CanBeClaimed>(true)
+            .set::<facts::HasDependents>(true),
         city_worker(2025).set::<facts::person::NonresidentAlien>(true),
         city_worker(2025).set::<facts::person::HadChurchPay>(true),
         // The IRS refused the earned income credit before.
@@ -682,3 +684,23 @@ fn nothing_is_assumed() {
 }
 
 mod families;
+
+#[test]
+fn someone_who_can_be_claimed_has_a_smaller_deduction_and_no_credits() {
+    for year in YEARS {
+        let claimed = city_worker(year).set::<facts::person::CanBeClaimed>(true);
+        assert_eq!(
+            claimed.eval::<StandardDeduction>(),
+            Ok(Money::dollars(3_100))
+        );
+        assert_eq!(claimed.eval::<HouseholdCredit>(), Ok(Money::ZERO));
+        assert_eq!(claimed.eval::<city::HouseholdCredit>(), Ok(Money::ZERO));
+        assert_eq!(claimed.eval::<city::SchoolCredit>(), Ok(Money::ZERO));
+        assert_eq!(
+            claimed.eval::<city::SchoolCreditRateReduction>(),
+            Ok(Money::ZERO)
+        );
+        assert!(city_worker(year).eval::<city::SchoolCredit>().unwrap() > Money::ZERO);
+        assert!(claimed.blocked::<Refund>().is_empty());
+    }
+}

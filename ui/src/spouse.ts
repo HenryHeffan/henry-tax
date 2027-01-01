@@ -11,7 +11,7 @@ export const SPOUSE_QUESTIONS: Readonly<Record<AboutPerson, string>> = {
   "facts.person.home_state": "Which state was your spouse’s permanent home all year?",
   "facts.person.birth_date": "When was your spouse born?",
   "facts.person.blind": "Was your spouse legally blind at the end of the year?",
-  "facts.person.can_be_claimed": "Could someone else, such as a parent, claim your spouse as a dependent, even if they chose not to?",
+  "facts.person.can_be_claimed": "Could someone else, such as a parent, claim your spouse as a dependent, even if they chose not to? Say yes even if nobody does. Someone who files jointly usually can’t be claimed, unless the joint return is only to get back tax that was already paid.",
   "facts.person.ssn_valid_for_work": "Is your spouse’s Social Security number valid for work? It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.",
   "facts.person.ira_contributions": "How much did your spouse put into traditional IRAs for this year? Include money that went in after the year ended, by the April due date, if they told the IRA that it was for this year. Leave out money for the year before, money they took back in time, Roth IRAs, and money moved from another plan. Enter 0 if they put in nothing.",
   "facts.person.roth_ira_contributions": "How much did your spouse put into Roth IRAs for this year? One yearly limit covers both kinds. Leave out money that they converted, moved from another account, or took back in time. Enter 0 if they put in nothing.",

@@ -206,3 +206,24 @@ fn it_only_matters_who_took_money_out_if_less_than_the_most_is_left() {
         assert_eq!(couple.blocked::<Refund>().is_empty(), !asked, "{withdrawn}");
     }
 }
+
+#[test]
+fn someone_who_is_claimed_has_none() {
+    for year in YEARS {
+        let claimed =
+            plain(single(year, W2Code::D, 100_000)).set::<crate::facts::person::CanBeClaimed>(true);
+        assert_eq!(
+            claimed.blocked::<Refund>(),
+            ["facts.is_claimed of return/r1"]
+        );
+        let is = |yes| {
+            claimed
+                .clone()
+                .set::<facts::IsClaimed>(yes)
+                .eval::<SavingsCredit>()
+                .unwrap()
+        };
+        assert_eq!(is(true), Money::ZERO);
+        assert!(is(false) > Money::ZERO);
+    }
+}

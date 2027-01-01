@@ -22,7 +22,8 @@ use crate::engine::{
 use crate::facts::FilingStatus;
 use crate::facts::new_york_person::CityResidence;
 use crate::us;
-use crate::us::unhandled::{ClaimedBySomeone, OtherStatus};
+use crate::us::found::ClaimedBySomeone;
+use crate::us::unhandled::OtherStatus;
 
 #[rule(
     fact = Resident,
@@ -125,12 +126,12 @@ fn household_credit(
     claimed: In<ClaimedBySomeone>,
     bonds: In<BondsInHouseholdCredit>,
 ) -> Eval<Money> {
-    if !resident.get()? {
+    if !resident.get()? || claimed.get()? {
         return Ok(Money::ZERO);
     }
     let (single, joint, each) = read_all!(single, joint, each)?;
     let (status, family, federal_agi, ..) =
-        read_all!(status, family, federal_agi, other_status, claimed, bonds)?;
+        read_all!(status, family, federal_agi, other_status, bonds)?;
     Ok(for_household(
         status,
         family,
@@ -179,11 +180,10 @@ fn school_credit(
     iras: In<us::IraDistributions>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
-    if !resident.get()? {
+    if !resident.get()? || claimed.get()? {
         return Ok(Money::ZERO);
     }
-    let (amount, limit, status, agi, iras, _) =
-        read_all!(amount, limit, status, agi, iras, claimed)?;
+    let (amount, limit, status, agi, iras) = read_all!(amount, limit, status, agi, iras)?;
     let income = agi - iras;
     Ok(if income > limit {
         Money::ZERO
@@ -209,11 +209,11 @@ fn school_credit_rate_reduction(
     taxable: In<TaxableIncome>,
     claimed: In<ClaimedBySomeone>,
 ) -> Eval<Money> {
-    if !resident.get()? {
+    if !resident.get()? || claimed.get()? {
         return Ok(Money::ZERO);
     }
-    let ((rates, limit, status, taxable, _), (agi, iras)) = join(
-        read_all!(rates, limit, status, taxable, claimed),
+    let ((rates, limit, status, taxable), (agi, iras)) = join(
+        read_all!(rates, limit, status, taxable),
         read_all!(agi, iras),
     )?;
     let income = agi - iras;

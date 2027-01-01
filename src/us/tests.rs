@@ -459,10 +459,6 @@ fn answers_that_stop_the_return() {
         "unhandled.someone_died",
     );
     stops(
-        |s| s.set::<person::CanBeClaimed>(true),
-        "unhandled.claimed_by_someone",
-    );
-    stops(
         |s| s.set::<person::NonresidentAlien>(true),
         "unhandled.nonresident",
     );
@@ -1152,4 +1148,84 @@ fn nothing_is_assumed() {
         unlisted.blocked::<Refund>(),
         ["facts.w2s.complete of household"]
     );
+}
+
+/// The printed worksheet, for someone who earned this much.
+#[test]
+fn the_standard_deduction_of_someone_who_can_be_claimed() {
+    for (year, least, more, full) in [
+        (2023, 1_250, 400, 13_850),
+        (2024, 1_300, 450, 14_600),
+        (2025, 1_350, 450, 15_750),
+    ] {
+        let claimed = |wages| {
+            with_w2(filer(year), "w1", Money::dollars(wages), Money::ZERO)
+                .set::<person::CanBeClaimed>(true)
+        };
+        let most = full - more;
+        for (wages, expected) in [
+            (0, least),
+            (least - more - 1, least),
+            (least - more, least),
+            (least - more + 1, least + 1),
+            (5_000, 5_000 + more),
+            (most - 1, full - 1),
+            (most, full),
+            (most + 1, full),
+        ] {
+            let deduction = claimed(wages).eval::<StandardDeduction>();
+            assert_eq!(deduction, Ok(Money::dollars(expected)), "{year}: {wages}");
+        }
+        // Being blind adds the same as for anyone else.
+        let blind = claimed(5_000).set::<person::Blind>(true);
+        let sighted = claimed(5_000).eval::<StandardDeduction>().unwrap();
+        let extra = filer(year)
+            .set::<person::Blind>(true)
+            .eval::<StandardDeduction>()
+            .unwrap()
+            - Money::dollars(full);
+        assert!(extra > Money::ZERO);
+        assert_eq!(blind.eval::<StandardDeduction>(), Ok(sighted + extra));
+        // Interest isn't earned.
+        let interest = with_interest(claimed(0), "i1", Money::dollars(900), Money::ZERO);
+        assert_eq!(
+            interest.eval::<StandardDeduction>(),
+            Ok(Money::dollars(least))
+        );
+        assert_eq!(claimed(20_000).blocked::<Refund>(), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn age_blindness_and_a_changed_answer_for_someone_who_can_be_claimed() {
+    for year in 2023..=2025 {
+        let old = |scenario: Scenario| {
+            scenario
+                .set::<person::BirthDate>(Date::new(year - 70, 6, 15).unwrap())
+                .set::<person::Blind>(true)
+        };
+        let usual = worker(year);
+        let extra = old(usual.clone()).eval::<StandardDeduction>().unwrap()
+            - usual.eval::<StandardDeduction>().unwrap();
+        let claimed = with_w2(filer(year), "w1", Money::dollars(5_000), Money::ZERO)
+            .set::<person::CanBeClaimed>(true);
+        assert_eq!(
+            old(claimed.clone()).eval::<StandardDeduction>().unwrap(),
+            claimed.eval::<StandardDeduction>().unwrap() + extra
+        );
+        // Left over from before they said that nobody can.
+        let left = usual.set::<facts::IsClaimed>(true);
+        assert_eq!(left.eval::<crate::us::IsClaimed>(), Ok(false));
+    }
+}
+
+#[test]
+fn a_couple_or_a_parent_who_can_be_claimed_stops() {
+    let couple = married(worker(2025)).set_on::<person::CanBeClaimed>("person/p2", true);
+    let stop = gap("unhandled.claimed_by_someone");
+    assert_eq!(couple.blocked::<Refund>(), std::slice::from_ref(&stop));
+    let parent = worker(2025)
+        .set::<person::CanBeClaimed>(true)
+        .set::<facts::HasDependents>(true);
+    assert!(parent.blocked::<Refund>().contains(&stop));
 }

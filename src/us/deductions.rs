@@ -1,9 +1,9 @@
 //! Deductions and taxable income.
 
-use super::BusinessDeductionBeforeLimit;
 use super::numbers::{
-    BasicStandardDeduction, BornBeforeFor65, BusinessDeductionRate, ExtraStandardDeduction,
-    SeniorDeductionAmount, SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
+    BasicStandardDeduction, BornBeforeFor65, BusinessDeductionRate, DependentDeductionLeast,
+    DependentDeductionMore, ExtraStandardDeduction, SeniorDeductionAmount,
+    SeniorDeductionPhaseOutRate, SeniorDeductionPhaseOutStart,
 };
 use super::unhandled::BusinessOverLimit;
 use super::unhandled::{
@@ -17,6 +17,7 @@ use super::{
     SeniorDeductionLimit, SeniorDeductionReduction, StandardDeduction, TaxableIncome,
     TemporaryDeductions, TotalDeductions, born_before_january_2, person,
 };
+use super::{BusinessDeductionBeforeLimit, EarnedIncome, found};
 use super::{QualifiedBusinessDeduction, QualifiedBusinessIncome};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, join, read_all, rule,
@@ -40,12 +41,16 @@ fn is_65(year: Param<BornBeforeFor65>, born: In<BirthDate>) -> Eval<bool> {
     fact = StandardDeduction,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, line 12 (line 12e in 2025)",
+    cite = "Instructions for Form 1040, line 12 (line 12e in 2025), and Standard Deduction Worksheet for Dependents",
 )]
 #[expect(clippy::too_many_arguments, reason = "most only stop the return")]
 fn standard_deduction(
     amount: Param<BasicStandardDeduction>,
     extra: Param<ExtraStandardDeduction>,
+    least: Param<DependentDeductionLeast>,
+    more: Param<DependentDeductionMore>,
+    earned: In<EarnedIncome>,
+    can_be_claimed: In<found::ClaimedBySomeone>,
     status: In<FilingStatus>,
     older: List<Person, person::Is65>,
     blind: List<Person, Blind>,
@@ -64,7 +69,12 @@ fn standard_deduction(
     let ((boxes, _), (amount, extra, status)) =
         join(join(boxes, gaps), read_all!(amount, extra, status))?;
     let extra: Money = std::iter::repeat_n(extra(status), boxes).sum();
-    Ok(amount(status) + extra)
+    let mut basic = amount(status);
+    if can_be_claimed.get()? {
+        let (least, more, earned) = read_all!(least, more, earned)?;
+        basic = basic.min(least.max(earned + more));
+    }
+    Ok(basic + extra)
 }
 
 // The income here is AGI, because the return stops for income earned abroad.

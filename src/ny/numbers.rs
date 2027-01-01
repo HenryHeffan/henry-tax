@@ -9,6 +9,8 @@ params! {
         mobility_tax_limit: Money,
         /// The standard deduction for someone who can't be claimed as a dependent.
         basic_standard_deduction: Money by FilingStatus,
+        /// The standard deduction for a single person who can be.
+        dependent_standard_deduction: Money,
         /// The exemption for each dependent.
         dependent_exemption: Money,
         /// The state's printed rate schedule.

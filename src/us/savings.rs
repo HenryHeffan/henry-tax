@@ -12,9 +12,9 @@ use super::numbers::{
     SavingsCreditMiddleRateLimit, SavingsCreditMost,
 };
 use super::{
-    Agi, CareCredit, EducationCredits, ForeignTaxCredit, SavingsCredit, SavingsCreditBeforeLimit,
-    SavingsCreditRate, SavingsThatCount, SavingsWithdrawals, TaxBeforeCredits, TaxForSavingsCredit,
-    found, needs, person, unhandled,
+    Agi, CareCredit, EducationCredits, ForeignTaxCredit, IsClaimed, SavingsCredit,
+    SavingsCreditBeforeLimit, SavingsCreditRate, SavingsThatCount, SavingsWithdrawals,
+    TaxBeforeCredits, TaxForSavingsCredit, found, needs, person, unhandled,
 };
 use crate::engine::{
     Date, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, read_all,
@@ -39,7 +39,7 @@ fn is_own_savings(code: W2Code) -> bool {
     matches!(code, D | E | F | S | AA | BB | EE)
 }
 
-// A dependent can't have the credit either, but the return stops for them.
+// Nor can a student, or someone who is claimed as a dependent.
 fn too_young(last_year: u32, born: Date) -> bool {
     (u32::from(born.year()), born.month(), born.day()) > (last_year, 1, 1)
 }
@@ -59,6 +59,7 @@ fn ira_savings(
     roth: In<RothIraContributions>,
     born: In<BirthDate>,
     student: In<WasFullTimeStudent>,
+    claimed: In<IsClaimed>,
 ) -> Eval<Money> {
     if !any.get()? {
         return Ok(Money::ZERO);
@@ -66,7 +67,7 @@ fn ira_savings(
     let (last_year, born) = read_all!(last_year, born)?;
     let (traditional, roth) = read_all!(traditional, roth)?;
     let saved = dollars(traditional + roth);
-    if saved == Money::ZERO || too_young(last_year, born) || student.get()? {
+    if saved == Money::ZERO || too_young(last_year, born) || claimed.get()? || student.get()? {
         return Ok(Money::ZERO);
     }
     Ok(saved)
@@ -86,6 +87,7 @@ fn deferrals_for_credit(
     own: In<Own457bSavings>,
     born: In<BirthDate>,
     student: In<WasFullTimeStudent>,
+    claimed: In<IsClaimed>,
 ) -> Eval<Money> {
     let known = known.only(Code, is_own_savings).sum(Amount)?;
     let unclear = unclear.only(Code, |code| code == W2Code::G).sum(Amount)?;
@@ -93,7 +95,7 @@ fn deferrals_for_credit(
         return Ok(Money::ZERO);
     }
     let (last_year, born) = read_all!(last_year, born)?;
-    if too_young(last_year, born) || student.get()? {
+    if too_young(last_year, born) || claimed.get()? || student.get()? {
         return Ok(Money::ZERO);
     }
     let own = if unclear == Money::ZERO {

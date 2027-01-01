@@ -3,10 +3,10 @@
 use std::num::NonZeroU32;
 
 use super::numbers::{
-    BasicStandardDeduction, HouseholdCreditEach, HouseholdCreditJoint, HouseholdCreditSingle,
-    RecaptureBase, RecaptureBenefit, RecaptureFirstLimit, RecaptureFirstRate, RecapturePhaseIn,
-    RecaptureStart, RecaptureThreshold, TaxRates, TaxTableLimit, TaxTableRates, TopRate,
-    TopRateThreshold,
+    BasicStandardDeduction, DependentStandardDeduction, HouseholdCreditEach, HouseholdCreditJoint,
+    HouseholdCreditSingle, RecaptureBase, RecaptureBenefit, RecaptureFirstLimit,
+    RecaptureFirstRate, RecapturePhaseIn, RecaptureStart, RecaptureThreshold, TaxRates,
+    TaxTableLimit, TaxTableRates, TopRate, TopRateThreshold,
 };
 use super::unhandled::{AddedBack, BondsInHouseholdCredit, NotResidentAllYear, OtherState};
 use super::{
@@ -133,12 +133,17 @@ fn agi(
 )]
 fn standard_deduction(
     amount: Param<BasicStandardDeduction>,
+    if_claimed: Param<DependentStandardDeduction>,
+    can_be_claimed: In<us::found::ClaimedBySomeone>,
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
     claimed: In<ClaimedBySomeone>,
     nonresident: In<Nonresident>,
 ) -> Eval<Money> {
     let (amount, status, ..) = read_all!(amount, status, other_status, claimed, nonresident)?;
+    if can_be_claimed.get()? {
+        return if_claimed.get();
+    }
     Ok(amount(status))
 }
 
@@ -321,12 +326,15 @@ fn household_credit(
     family: In<FamilySize>,
     federal_agi: In<us::Agi>,
     other_status: In<OtherStatus>,
-    claimed: In<ClaimedBySomeone>,
+    can_be_claimed: In<us::found::ClaimedBySomeone>,
     bonds: In<BondsInHouseholdCredit>,
 ) -> Eval<Money> {
+    if can_be_claimed.get()? {
+        return Ok(Money::ZERO);
+    }
     let (single, joint, each) = read_all!(single, joint, each)?;
     let (status, family, federal_agi, ..) =
-        read_all!(status, family, federal_agi, other_status, claimed, bonds)?;
+        read_all!(status, family, federal_agi, other_status, bonds)?;
     Ok(for_household(
         status,
         family,

@@ -43,9 +43,9 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Common situations that stop the whole return
 
-Most useful first, by our own guess at how common each one is. The first is next.
+Most useful first, by our own guess at how common each one is. The second is next.
 
-1. **Someone whom another person can claim,** such as a student with a part-time job.
+1. **Someone whom another person can claim, the rest.** A single filer without dependents works. We stop for couples, for someone who has dependents because whoever could claim them only files to get tax back, and for money put into an HSA. We also stop when it makes no difference: for someone on a parent’s Marketplace insurance, which goes on the parent’s return, and in Massachusetts for the Senior Circuit Breaker Credit, which nobody’s dependent can have.
 2. **Health insurance from the Marketplace** (Form 8962).
 3. **Sales that need Form 8949,** and digital assets. Item 5 above has the details.
 4. **Other filing statuses:** married filing separately, recently widowed, and married people who lived apart.
@@ -88,6 +88,7 @@ Most useful first, by our own guess at how common each one is. The first is next
 - On Form 1040 for 2023 and 2024, someone who can't get the earned income credit because of their number, or because they are someone else's qualifying child, should write "No" beside line 27. It changes no tax.
 - When no child has a valid number, Schedule EIC lists up to three of them. Its instructions only ask for the first.
 - A parent whose Social Security number or ITIN came after the return was due can't get the credits for children. The return stops, but it could leave them out instead.
+- Neither Form 8863 nor its instructions say whether someone under 24 checks the box on line 7 when they only claim the lifetime learning credit. We leave it blank. It changes no tax.
 - Form 1040 has room for four dependents. The person has to write a page for the rest by hand.
 - The earned income credit after the IRS has refused it before, which may need Form 8862.
 - The breakdown pages for government bond income (Form IT-201 line 28, Schedule B line 6a) can leave out a part that rounds to zero.

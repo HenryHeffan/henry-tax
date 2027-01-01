@@ -3,9 +3,9 @@
   "id": "us-ny-2024-found-young-investor",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040 instructions (EIC), 2024 Form W-2, Form 1099-INT, 2024 Form IT-201 instructions",
-  "worked_by": "case-writer-1",
-  "note": "A 23-year-old who can be claimed, moved during the year and has interest with foreign tax paid.",
+  "source": "2024 Form 1040 instructions (Statutory Employees; line 12, Standard Deduction Worksheet for Dependents; EIC), 2024 Form W-2, Form 1099-INT, 2024 Form IT-201 and IT-203 instructions",
+  "worked_by": "case-writer-1, revised by case-writer-claimed",
+  "note": "A 23-year-old whose parent claims them, which is no longer a reason to stop. The return still stops for the statutory employee box, interest with foreign tax paid, a move during the year, and state tax withheld on interest. The federal standard deduction is left out: a statutory employee's pay goes on Schedule C, so the earned income in the worksheet depends on costs that nobody has given. Whether Form 8615 applies is left out too: the return stops before interest is totalled, and the form also depends on whether their pay was more than half of their support, which nobody has said.",
   "household": {
     "returns": [
       {
@@ -40,7 +40,8 @@
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
-        "someone_died": false
+        "someone_died": false,
+        "is_claimed": true
       }
     ],
     "people": [
@@ -169,7 +170,17 @@
     {
       "fact": "us.found.claimed_by_someone",
       "value": true,
-      "working": "Someone else can claim them"
+      "working": "Someone else can claim them as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_claimed_filer",
+      "value": false,
+      "working": "Single, with no dependents of their own"
+    },
+    {
+      "fact": "us.is_claimed",
+      "value": true,
+      "working": "Their parent claims them as a dependent this year"
     },
     {
       "fact": "us.found.nonresident",
@@ -204,7 +215,7 @@
     {
       "fact": "us.found.low_earned_income",
       "value": false,
-      "working": "Form 1040 instructions, EIC Step 4 (no child): not born before January 2, 2000"
+      "working": "Form 1040 instructions (2024), EIC Step 4 question 2 (no child): born 2001-01-02, which is not before January 2, 2000"
     },
     {
       "fact": "us.found.excess_social_security",
@@ -240,6 +251,11 @@
       "fact": "ny.found.withheld_on_1099s",
       "value": true,
       "working": "Form 1099-INT box 17 has 15.00"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "3100",
+      "working": "New York State standard deduction table, the same in the 2024 IT-201 instructions (line 34) and IT-203 instructions (line 33): single, item C marked Yes, 3,100"
     }
   ]
 }

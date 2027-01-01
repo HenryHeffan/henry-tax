@@ -2,6 +2,7 @@
 
 You can help without writing code, and you don't have to be a tax expert. You do need to read the official instructions for what you change.
 
+- [Good ways to help](#good-ways-to-help)
 - [Report a problem](#report-a-problem)
 - [Set up](#set-up)
 - [Make a change](#make-a-change)
@@ -14,6 +15,14 @@ You can help without writing code, and you don't have to be a tax expert. You do
 2. **Never use real tax data.** Every name, number and document in the repository is invented.
 3. **Never change an expected answer to make a test pass.** Go back to the source, and say which one is wrong.
 4. **Don't copy code from other tax programs.** Several have licenses that conflict with ours.
+
+## Good ways to help
+
+- **Add a state.** Only Massachusetts and New York work so far. [A state](#a-state) has the steps.
+- **Work out test cases without looking at the code.** Use only the official forms and instructions, and the cases already in `cases/` for the format. Your answers then check the rules instead of repeating their mistakes. [A test case](#a-test-case) has the steps.
+- **Try the app on your own returns from earlier years.** Compare the result with what you filed. If they differ, find out which one the official instructions support. If the app is wrong, add a test case that shows the problem.
+
+**Never commit your own return, or a saved file from the app.** Make up a household that has the same problem: change every name, date and amount, and leave out whatever doesn't matter. Then check that the app still gets it wrong, and work out the right answers from the instructions.
 
 ## Report a problem
 

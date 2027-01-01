@@ -156,6 +156,8 @@ facts! {
         total_adjustments: Money,
         /// Adjusted gross income.
         agi: Money,
+        /// Whether someone else claims the filer, not only whether they could.
+        is_claimed: bool,
         /// The standard deduction.
         standard_deduction: Money,
         /// State and local income tax paid during the year, whichever year it was for.
@@ -885,6 +887,8 @@ facts! {
         other_status: bool,
         /// Whether someone else can claim anyone on the return.
         claimed_by_someone: bool,
+        /// Whether that is so for a return that isn't one single person's without dependents.
+        unusual_claimed_filer: bool,
         /// Whether anyone on the return was a nonresident alien at any time.
         nonresident: bool,
         /// Whether anyone may owe self-employment tax on pay from an employer.

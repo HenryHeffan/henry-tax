@@ -19,14 +19,16 @@ use super::{
     EarnedIncomeCreditChildren, EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages,
     EarnedIncomeCreditIncomeLimit, ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit,
     OrdinaryDividends, PossibleEarnedIncomeCredit, TaxableInterest, born_before_january_2,
-    dependent, unhandled,
+    dependent, found, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding,
     Rule, all_known, any_known, join, read_all, rule,
 };
 use crate::facts::person::{BirthDate, SsnValidForWork};
-use crate::facts::{FilingStatus, IsAnothersQualifyingChild, contact, dependent as child};
+use crate::facts::{
+    ClaimerFiles, FilingStatus, IsAnothersQualifyingChild, contact, dependent as child,
+};
 
 // The credit has no test of whether the child supports themselves, but `Supported` does. It doesn't
 // lose anyone the credit, because a child who fails it stops the return, listed or not.
@@ -375,15 +377,22 @@ fn barred_from_earned_income_credit(
     fact = EarnedIncomeCredit,
     scope = Return,
     years = 2023..,
-    cite = "Form 1040, line 27 (line 27a in 2025)",
+    cite = "Form 1040, line 27 (line 27a in 2025); Instructions for Form 1040, line 27 (line 27a in 2025), \
+            Step 4, question 6",
 )]
 fn earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     barred: In<BarredFromEarnedIncomeCredit>,
+    can_be_claimed: In<found::ClaimedBySomeone>,
+    claimer_files: In<ClaimerFiles>,
     refused_before: In<unhandled::EarnedIncomeCredit>,
 ) -> Eval<Money> {
     let possible = possible.get()?;
     if possible == Money::ZERO || barred.get()? {
+        return Ok(Money::ZERO);
+    }
+    // Unlike the other tests, the instructions don't say to check line 27c for this one.
+    if can_be_claimed.get()? && claimer_files.get()? {
         return Ok(Money::ZERO);
     }
     refused_before.get()?;
