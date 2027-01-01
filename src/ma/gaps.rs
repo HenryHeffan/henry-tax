@@ -58,7 +58,7 @@ unsupported! {
     applies_if = facts::massachusetts::HasUnusualBusiness,
     otherwise = false,
     effect = Unclear,
-    reason = "Massachusetts has its own rules for something in this business, and we can't work them out yet. Your federal return isn't affected.",
+    reason = "Massachusetts has its own rules for something in this business, and we can't work them out yet.",
 }
 
 unsupported! {

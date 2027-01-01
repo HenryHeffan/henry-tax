@@ -29,7 +29,9 @@ Add something when you find it, and remove it in the same change that finishes i
    - Deductions for one's own health insurance or retirement plan, and IRA contributions in the same year.
    - Income over the limit for Form 8995, which needs Form 8995-A.
    - Profit of exactly $433. Net earnings are then $399.88, which is under $400 but rounds to it, and the IRS doesn't say which counts.
-   - In Massachusetts, a business with costs of research or developing software, contributions to Paid Family and Medical Leave, interest or dividends, the energy exemption, an abandoned building or marijuana. In New York, the tax for commuter transport (MCTMT) once net earnings are over $50,000.
+   - A marijuana business, whose costs federal law doesn't let it deduct. Before 2025, costs of research or of developing software: a small business can only deduct them with a statement (Rev. Proc. 2025-28, section 3.03).
+   - In Massachusetts, a business with costs of research or of developing software in any year, contributions to Paid Family and Medical Leave, interest or dividends, or the deduction for an abandoned building. It also stops for the energy exemption, which only needs an oval and the number of employees.
+   - In New York, the tax for commuter transport (MCTMT) once net earnings are over $50,000.
 
    We don't mention the optional method on Schedule SE, which can raise the earned income credit when profit is low.
 5. **Selling investments, the rest.** We only take a broker's totals when the cost was reported to the IRS and nothing needs adjusting. We stop for anything that needs Form 8949, such as wash sales, a cost that wasn't reported, collectibles and digital assets, for state tax withheld by a broker, and for opportunity funds. Massachusetts stops for any sale. We don't work out the loss that is left for next year.

@@ -46,8 +46,9 @@ facts! {
         /// can’t handle. Only matters for someone who works for themselves.
         // Form 1 Instructions, line 49 and Schedule C: Small Business Energy Exemption, Interest and
         // Dividend Income, and lines 26 and 30. IRS Rev. Proc. 2025-28, for software, costs left from
-        // earlier years, and small businesses that use the rule of 2025 from 2022 on.
-        #[ask("Does any of these apply to your own business?", "Say yes if you or your spouse: paid into Massachusetts Paid Family and Medical Leave for it, or had that taken out by a client; counted interest or dividends in what it was paid; claimed the small business exemption from sales tax on energy or heating fuel; renovated an abandoned building; grow or sell marijuana; or deducted costs of research, or of developing a product or software, even from an earlier year. Paying for software that someone else makes isn’t developing it.")]
+        // earlier years, and small businesses that use the rule of 2025 from 2022 on. Notice
+        // 2023-63, section 6.04, for contractors.
+        #[ask("Does any of these apply to your own business?", "Say yes if you or your spouse: paid into Massachusetts Paid Family and Medical Leave for it, or had that taken out by a client; counted interest or dividends in what it was paid; claimed the small business exemption from sales tax on energy or heating fuel; want the state’s 10% deduction for renovating a building that it designated as abandoned; or deducted costs of research, even from an earlier year, or of creating or improving your own product, app or software, even if you paid someone else to develop it. Ready-made software and subscriptions don’t count, and neither does work for clients who own the result and pay you whether or not it succeeds.")]
         has_unusual_business: bool,
         /// Last year’s refund that was applied to this year. Only matters if anything was paid directly.
         #[ask("How much of last year’s Massachusetts refund did you apply to this year’s tax, instead of getting it?", "Enter 0 if none.")]

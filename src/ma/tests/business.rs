@@ -132,3 +132,19 @@ fn only_someone_with_a_business_is_asked_about_it() {
         );
     }
 }
+
+#[test]
+fn profit_counts_for_no_tax_status_and_the_limited_income_credit() {
+    for year in YEARS {
+        let profit = |amount| with_business(resident(filer(year)), amount);
+        assert_eq!(dollars::<Agi>(&profit(8_000)), whole(8_000));
+        assert_eq!(profit(8_000).eval::<NoTaxStatus>(), Ok(true));
+        assert_eq!(dollars::<LimitedIncomeCredit>(&profit(8_000)), Money::ZERO);
+        // Tax is at most 10% of income over $8,000, which is ten cents here. At $14,000 that is $600, more
+        // than the tax after exemptions, so there is no credit.
+        assert_eq!(profit(8_001).eval::<NoTaxStatus>(), Ok(false));
+        assert!(dollars::<LimitedIncomeCredit>(&profit(8_001)) > Money::ZERO);
+        assert!(dollars::<IncomeTax>(&profit(14_000)) < whole(600));
+        assert_eq!(dollars::<LimitedIncomeCredit>(&profit(14_000)), Money::ZERO);
+    }
+}

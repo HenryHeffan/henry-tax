@@ -24,7 +24,8 @@ fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
 }
 
-// The tax on a business counts like what is taken out of pay. Each spouse has their own limit. What one of them doesn't use can't go to the other.
+// The tax on a business counts like what is taken out of pay. Each spouse has their own limit, and
+// what one of them doesn't use can't go to the other.
 #[rule(
     fact = person::RetirementContributions,
     scope = Person,
