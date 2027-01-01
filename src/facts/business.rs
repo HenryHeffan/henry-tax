@@ -51,7 +51,7 @@ list! {
         receipts: Money,
         /// Whether the business has something that we can't handle.
         // Schedule C (Form 1040), lines 2, 4, 6, 9, 13, 26, 30, F and G; Instructions for Schedule SE.
-        #[ask("Does any of these apply to this business?", "Say yes if you: run it with your spouse or anyone else; made things or bought them to sell; gave refunds to customers; had employees; used equipment that has to be written off over several years; want to deduct part of your home; paid costs before the business opened; count income when it is earned and not when it is paid; had losses in earlier years that you couldn’t use; had tax withheld on a 1099; or drive long distances under federal limits on hours, which changes how meals count. Also say yes if you don’t work in it regularly, or if it is farming, fishing, work as a notary or as a member of the clergy, renting out property, care for someone in your home that Medicaid pays for, or a marijuana business of any kind. Before 2025, also say yes if you deduct costs of research, or of creating or improving your own product, app or software, even if you paid someone else to develop it. Ready-made software and subscriptions don’t count, and neither does work for clients who own the result and pay you whether or not it succeeds.")]
+        #[ask("Does any of these apply to this business?", "Say yes if you: run it with your spouse or anyone else; made things or bought them to sell; gave refunds to customers; had employees; used equipment that has to be written off over several years; paid costs before the business opened; count income when it is earned and not when it is paid; had losses in earlier years that you couldn’t use; had tax withheld on a 1099; or drive long distances under federal limits on hours, which changes how meals count. Also say yes if you don’t work in it regularly, or if it is farming, fishing, work as a notary or as a member of the clergy, renting out property, care for someone in your home that Medicaid pays for, or a marijuana business of any kind. Before 2025, also say yes if you deduct costs of research, or of creating or improving your own product, app or software, even if you paid someone else to develop it. Ready-made software and subscriptions don’t count, and neither does work for clients who own the result and pay you whether or not it succeeds.")]
         // Marijuana: IRC section 280E, as in the Massachusetts Form 1 Instructions, Schedule C, line 26. Research
         // before 2025: IRS Rev. Proc. 2025-28, section 3.03, and Notice 2023-63, section 6.04, for contractors.
         is_unusual: bool,
@@ -94,6 +94,22 @@ list! {
         /// Whether those records are written. Only matters if there are any.
         #[ask("Is that evidence written down?", "Records on a phone or computer count.")]
         mileage_records_are_written: bool,
+        /// Whether to deduct part of the home.
+        // Publication 587, Qualifying for a Deduction; Instructions for Schedule C (Form 1040), line 30.
+        #[ask("Do you want to deduct a part of your home that you use for this business?", "You can if you use that part regularly, and for nothing but the business, and it is one of these: your main place of business; the only fixed place where you do most of its paperwork; where you meet clients; or a separate building. We use the simplified method: $5 for each square foot, up to 300. It is instead of the real costs, such as rent or utilities.")]
+        uses_home_office: bool,
+        /// Whether the simplified method needs a worksheet that we don't have, or isn't wanted.
+        // Instructions for Schedule C (Form 1040), line 30, and the Simplified Method Worksheet.
+        #[ask("Does any of these apply to that part of your home?", "Say yes if you: want to deduct its real costs instead (Form 8829); used it for only part of the year, or its size changed; used more than one home for the business; earned some of the business’s money at another place of business; share the space with someone who deducts it for their own business, even your spouse; use it for daycare, or to store what you sell; or are filing this return after it was due, counting any extra time you asked for. The simplified method is only for a return filed on time.")]
+        has_unusual_home_office: bool,
+        /// The size of that part.
+        // Schedule C (Form 1040), line 30(b).
+        #[ask("How many square feet of your home do you use only for this business?", "Multiply its length by its width in feet. Enter all of it, even if it is over 300.")]
+        office_square_feet: u32,
+        /// The size of the whole home. The form asks, and Massachusetts for someone who rents.
+        // Schedule C (Form 1040), line 30(a).
+        #[ask("How many square feet is your whole home?", "Your lease, property tax bill or a listing may say.")]
+        home_square_feet: u32,
         /// What the business cost to run, by kind.
         #[ask("Have you listed every cost of this business?")]
         costs: {
@@ -105,7 +121,7 @@ list! {
             #[ask("What was it?", "A few words, such as “software” or “bank fees”.")]
             what: String,
             /// How much it was.
-            #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. Leave out anything personal, and what you spent on a car.")]
+            #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. Leave out anything personal, what you spent on a car, and the rent, utilities and other costs of your home.")]
             amount: Money,
         },
     }

@@ -198,6 +198,8 @@ facts! {
         commissions_and_labor: Money,
         /// Rent for equipment and everything else.
         all_rent: Money,
+        /// The part of the rent for a home that is for an office in it.
+        office_rent: Money,
     }
 }
 
@@ -294,6 +296,8 @@ facts! {
         bond_dividends_over_total: bool,
         /// Whether someone turned 65 on the day after the year.
         unclear_age: bool,
+        /// Whether it matters that a part of a rented home is an office.
+        unclear_rent: bool,
         /// Whether anyone was under 18 at any time.
         young_filer: bool,
         /// Whether anyone was without the right health insurance at any time.
@@ -340,6 +344,8 @@ facts! {
         bond_fund_dividends: bool,
         /// Someone who turned 65 on the day after the year.
         unclear_age: bool,
+        /// Rent for a home with an office in it.
+        unclear_rent: bool,
         /// Someone who was under 18.
         young_filer: bool,
         /// The penalty for having no health insurance.

@@ -30,11 +30,14 @@ test("questions about a business are only for people who have one, and follow fr
   await go(user, "Your own work");
   await user.click(screen.getByRole("button", { name: "Add a business" }));
   await waitFor(() => expect(asked("receipts")).toBeTruthy());
-  for (const name of ["business_miles", "car_first_used", "sends_1099s", "costs.what"]) expect(asked(name)).toBeNull();
+  for (const name of ["business_miles", "car_first_used", "sends_1099s", "costs.what", "office_square_feet"]) expect(asked(name)).toBeNull();
 
   await put(user, question("facts.businesses.has_car_costs", "businesses/b1"), true);
   await waitFor(() => expect(asked("business_miles")).toBeTruthy());
   expect(asked("mileage_records_are_written")).toBeNull();
+
+  await put(user, question("facts.businesses.uses_home_office", "businesses/b1"), true);
+  for (const name of ["has_unusual_home_office", "office_square_feet", "home_square_feet"]) await waitFor(() => expect(asked(name)).toBeTruthy());
 
   await user.click(screen.getByRole("button", { name: "Add a cost" }));
   await put(user, asked("costs.kind") as HTMLElement, "SomethingElse");

@@ -108,6 +108,15 @@ unsupported! {
 }
 
 unsupported! {
+    fact = unhandled::UnclearRent,
+    years = 2023..,
+    applies_if = found::UnclearRent,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Massachusetts doesn't say whether rent for a home counts in full when part of the home is an office that you deduct. We stop when that could change your deduction for rent.",
+}
+
+unsupported! {
     fact = unhandled::UnclearAge,
     years = 2023..,
     applies_if = found::UnclearAge,
@@ -230,6 +239,7 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_RETIREMENT,
     TAX_EXEMPT_INTEREST,
     BOND_FUND_DIVIDENDS,
+    UNCLEAR_RENT,
     UNCLEAR_AGE,
     YOUNG_FILER,
     NOT_INSURED_ALL_YEAR,

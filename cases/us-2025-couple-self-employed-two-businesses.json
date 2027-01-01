@@ -92,6 +92,7 @@
           "receipts": "66340.25",
           "is_unusual": false,
           "has_car_costs": true,
+          "uses_home_office": false,
           "business_miles": 3150,
           "commuting_miles": 0,
           "other_miles": 8420,
@@ -124,6 +125,7 @@
           "receipts": "31870.50",
           "is_unusual": false,
           "has_car_costs": false,
+          "uses_home_office": false,
           "costs": {
             "complete": true,
             "items": [

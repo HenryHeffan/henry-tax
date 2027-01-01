@@ -74,6 +74,7 @@
           "receipts": "43780.90",
           "is_unusual": false,
           "has_car_costs": true,
+          "uses_home_office": false,
           "business_miles": 4321,
           "commuting_miles": 1180,
           "other_miles": 6904,

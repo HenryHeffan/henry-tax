@@ -4,7 +4,7 @@ use super::numbers::{
     BlindExemption as BlindAmount, BornBeforeFor65, PersonalExemption as PersonalAmount,
     RentDeductionLimit, RentShare, RetirementContributionLimit, SeniorExemption as SeniorAmount,
 };
-use super::unhandled::{GaveOtherThings, OtherDeductions as Unhandled, UnclearAge};
+use super::unhandled::{GaveOtherThings, OtherDeductions as Unhandled, UnclearAge, UnclearRent};
 use super::{
     BlindExemption, BlindPeople, CharitableGifts, DependentExemption, ExemptionsOnGains,
     ExemptionsOnInterest, Income, IncomeAfterDeductions, IncomeAfterExemptions,
@@ -72,9 +72,10 @@ fn rent_deduction(
     share: Param<RentShare>,
     limit: Param<RentDeductionLimit>,
     rent: In<Rent>,
+    unclear: In<UnclearRent>,
     other_status: In<OtherStatus>,
 ) -> Eval<Money> {
-    let (share, limit, rent, _) = read_all!(share, limit, rent, other_status)?;
+    let (share, limit, rent, _, _) = read_all!(share, limit, rent, unclear, other_status)?;
     let half = (rent * share).round(RoundTo::Dollar, Rounding::HalfUp);
     Ok(half.min(limit))
 }

@@ -44,6 +44,9 @@ const AFTER: { readonly [fact: string]: readonly [name: string, answer: Value] }
   "facts.businesses.has_another_car": ["has_car_costs", true],
   "facts.businesses.has_mileage_records": ["has_car_costs", true],
   "facts.businesses.mileage_records_are_written": ["has_mileage_records", true],
+  "facts.businesses.has_unusual_home_office": ["uses_home_office", true],
+  "facts.businesses.office_square_feet": ["uses_home_office", true],
+  "facts.businesses.home_square_feet": ["uses_home_office", true],
   "facts.businesses.sends_1099s": ["must_send_1099s", true],
   "facts.businesses.costs.what": ["kind", "SomethingElse"],
 };

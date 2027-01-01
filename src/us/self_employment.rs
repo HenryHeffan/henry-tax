@@ -1,9 +1,9 @@
 //! Income from working for yourself: Schedule C and Schedule SE.
 
 use super::numbers::{
-    Form8995Limit, MealsRate, MileageRate, SelfEmploymentDeductionRate, SelfEmploymentIncomeRate,
-    SelfEmploymentLeast, SelfEmploymentMedicareRate, SelfEmploymentSocialSecurityRate,
-    SocialSecurityWageLimit,
+    Form8995Limit, HomeOfficeMostArea, HomeOfficeRate, MealsRate, MileageRate,
+    SelfEmploymentDeductionRate, SelfEmploymentIncomeRate, SelfEmploymentLeast,
+    SelfEmploymentMedicareRate, SelfEmploymentSocialSecurityRate, SocialSecurityWageLimit,
 };
 use super::unhandled::{BusinessLoss, UnclearSelfEmployment, UnusualBusiness};
 use super::{
@@ -294,14 +294,53 @@ fn total_costs(
 }
 
 #[rule(
+    fact = business::TentativeProfit,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Schedule C (Form 1040), line 29",
+)]
+fn tentative_profit(
+    income: In<business::GrossIncome>,
+    costs: In<business::TotalCosts>,
+) -> Eval<Money> {
+    let (income, costs) = read_all!(income, costs)?;
+    Ok(income - costs)
+}
+
+// It can't make a loss, and what is over the limit isn't kept for another year. Nobody without an
+// office is asked about its size.
+#[rule(
+    fact = business::HomeOffice,
+    scope = Businesses,
+    years = 2023..,
+    cite = "Instructions for Schedule C (Form 1040), line 30, Simplified Method Worksheet",
+)]
+fn home_office(
+    rate: Param<HomeOfficeRate>,
+    most: Param<HomeOfficeMostArea>,
+    has: In<businesses::UsesHomeOffice>,
+    area: In<businesses::OfficeSquareFeet>,
+    profit: In<business::TentativeProfit>,
+) -> Eval<Money> {
+    if !has.get()? {
+        return Ok(Money::ZERO);
+    }
+    let (rate, most, area, profit) = read_all!(rate, most, area, profit)?;
+    Ok(rate.times(area.min(most)).min(profit).max(Money::ZERO))
+}
+
+#[rule(
     fact = business::Profit,
     scope = Businesses,
     years = 2023..,
-    cite = "Schedule C (Form 1040), lines 29 and 31",
+    cite = "Schedule C (Form 1040), line 31",
 )]
-fn profit(income: In<business::GrossIncome>, costs: In<business::TotalCosts>) -> Eval<Money> {
-    let (income, costs) = read_all!(income, costs)?;
-    Ok(income - costs)
+fn profit(
+    tentative: In<business::TentativeProfit>,
+    office: In<business::HomeOffice>,
+) -> Eval<Money> {
+    let (tentative, office) = read_all!(tentative, office)?;
+    Ok(tentative - office)
 }
 
 // Each of these needs a form or a worksheet that we don't have. An IRA is here because its limit
@@ -322,6 +361,7 @@ fn unusual_business(
     any: In<facts::HasSelfEmployment>,
     unusual: List<Businesses, businesses::IsUnusual>,
     cars: List<Businesses, (businesses::HasCarCosts, businesses::HasUnusualCar)>,
+    offices: List<Businesses, (businesses::UsesHomeOffice, businesses::HasUnusualHomeOffice)>,
     receipts: List<Businesses, businesses::Receipts>,
     several: List<Person, person::HasSeveralBusinesses>,
     deductions: In<facts::HasSelfEmployedDeductions>,
@@ -334,6 +374,8 @@ fn unusual_business(
     any_known([
         unusual.any(businesses::IsUnusual, |yes| yes),
         (cars.only(businesses::HasCarCosts, |yes| yes)).any(businesses::HasUnusualCar, |yes| yes),
+        (offices.only(businesses::UsesHomeOffice, |yes| yes))
+            .any(businesses::HasUnusualHomeOffice, |yes| yes),
         receipts.any(businesses::Receipts, |paid| paid < Money::ZERO),
         several.any(person::HasSeveralBusinesses, |yes| yes),
         deductions.get(),
@@ -734,6 +776,8 @@ pub const RULES: &[Rule] = &[
     INTEREST,
     OTHER_COSTS,
     TOTAL_COSTS,
+    TENTATIVE_PROFIT,
+    HOME_OFFICE,
     PROFIT,
     UNUSUAL_BUSINESS,
     BUSINESS_TIPS,

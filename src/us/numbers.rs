@@ -29,6 +29,10 @@ params! {
         mileage_rate: Rate,
         /// The part of the cost of business meals that can be deducted.
         meals_rate: Rate,
+        /// What each square foot of a home office counts for, by the simplified method.
+        home_office_rate: Money,
+        /// The most square feet that count.
+        home_office_most_area: u32,
         /// The part of a business profit that Social Security and Medicare tax is on.
         self_employment_income_rate: Rate,
         /// Below this, nobody owes that tax.
