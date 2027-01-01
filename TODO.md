@@ -46,7 +46,11 @@ Add something when you find it, and remove it in the same change that finishes i
 Most useful first, by our own guess at how common each one is. The second is next.
 
 1. **Someone whom another person can claim, the rest.** A single filer without dependents works. We stop for couples, for someone who has dependents because whoever could claim them only files to get tax back, and for money put into an HSA. We also stop when it makes no difference: for someone on a parent’s Marketplace insurance, which goes on the parent’s return, and in Massachusetts for the Senior Circuit Breaker Credit, which nobody’s dependent can have.
-2. **Health insurance from the Marketplace** (Form 8962).
+2. **Health insurance from the Marketplace** (Form 8962). In progress. The first version takes the twelve months on each Form 1095-A for people who are all on this return, and works out either the credit or what must be paid back. It should stop for:
+   - A policy shared with someone on another return, such as after a divorce (Part IV), and the other calculation for the year of a marriage (Part V).
+   - A Form 1095-A whose column B is missing or may be wrong, because nothing was paid in advance or a change wasn't reported. Publication 974 has the rules.
+   - Someone with a business, whose deduction for health insurance and credit depend on each other, and money from an employer for insurance (QSEHRA or an individual coverage HRA).
+   - Income under the poverty line, which only counts in some cases, and dependents who must file a return of their own.
 3. **Sales that need Form 8949,** and digital assets. Item 5 above has the details.
 4. **Other filing statuses:** married filing separately, recently widowed, and married people who lived apart.
 5. **More than one state:** moving during the year, or living in one and working in another.
