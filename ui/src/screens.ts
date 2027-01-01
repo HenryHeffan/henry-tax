@@ -56,7 +56,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "children",
     title: "Your dependents",
-    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children who lived with you all year, and parents, grandparents, brothers, sisters and grown children with little income whom you support. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves.",
+    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you all year, and parents, grandparents and grown relatives with little income whom you support. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves. Add a young grandchild, niece, nephew, brother or sister too, unless their parent lived with you.",
     formsNeed: true,
     onlyIf: "facts.has_dependents",
     list: { name: "dependent", kind: "", one: "Person", add: "Add a person" },
@@ -538,6 +538,7 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.relationship",
   "facts.dependent.lived_with_you_all_year",
   "facts.dependent.special",
+  "facts.dependent.relative_with_more_income",
   "facts.dependent.ssn_valid_for_work",
   "facts.dependent.full_time_student",
   "facts.dependent.disabled",
@@ -793,7 +794,10 @@ const CODES: Pick<
     grandparent: "Grandparent",
     brother: "Brother or half brother",
     sister: "Sister or half sister",
-    other: "Someone else, such as a grandchild, niece, nephew, stepparent, foster parent or friend",
+    grandchild: "Grandchild",
+    niece: "Niece",
+    nephew: "Nephew",
+    other: "Someone else, such as a stepparent, stepbrother, aunt, uncle, foster parent or friend",
   },
   "facts.refund.account_kind": { personal_checking: "My personal checking account", personal_savings: "My personal savings account", paper_check: "A check by mail" },
   "facts.w2s.localities.place": {

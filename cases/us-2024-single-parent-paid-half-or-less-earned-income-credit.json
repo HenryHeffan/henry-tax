@@ -75,6 +75,7 @@
         {
           "id": "d1",
           "relationship": "stepson",
+          "relative_with_more_income": false,
           "birth_date": "2018-08-08",
           "lived_with_you_all_year": true,
           "special": false,

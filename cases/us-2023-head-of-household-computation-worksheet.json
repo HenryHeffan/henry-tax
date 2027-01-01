@@ -72,6 +72,7 @@
         {
           "id": "d1",
           "relationship": "foster_child",
+          "relative_with_more_income": false,
           "birth_date": "2015-02-17",
           "lived_with_you_all_year": true,
           "special": false,

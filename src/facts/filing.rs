@@ -100,7 +100,7 @@ facts! {
         /// What the care given in the year cost, with what an employer's plan paid. Only matters with
         /// benefits in box 10 of a W-2.
         // Form 2441, line 16.
-        #[ask("What did all the childcare this year cost, including what your employer’s plan paid?", "Box 10 of a W-2 has childcare benefits, such as money from a dependent care FSA, so we need the full cost. Count care for your children under 13 that was given this year so that you could work, whoever paid for it and whenever they did. Leave out kindergarten and later grades, overnight camp, summer school and tutoring; meals, clothes and outings that were charged separately; anything you list as a medical cost; what a government agency paid; and anything paid to your spouse, the child’s parent, your dependent, or a child of yours who was under 19 at the end of the year.")]
+        #[ask("What did all the childcare this year cost, including what your employer’s plan paid?", "Box 10 of a W-2 has childcare benefits, such as money from a dependent care FSA, so we need the full cost. Count care for the children on your list of dependents, while they were under 13, that was given this year so that you could work, whoever paid for it and whenever they did. Leave out kindergarten and later grades, overnight camp, summer school and tutoring; meals, clothes and outings that were charged separately; anything you list as a medical cost; what a government agency paid; and anything paid to your spouse, the child’s parent, your dependent, or a child of yours who was under 19 at the end of the year.")]
         care_costs_incurred: Money,
         /// Whether the benefits need more than the simplest part of the form.
         // Instructions for Form 2441, line 1, columns (a) and (b), and lines 12 to 14 and 21.
@@ -145,7 +145,7 @@ facts! {
         /// still be a head of household, or get the earned income credit. Only matters if no child is
         /// listed or income is low.
         // Head of Household, Test 2, items 2 to 4, and line 27, Step 3, in the instructions for Form 1040.
-        #[ask("Did a child of yours live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332, someone else is claiming them, or they paid for more than half of their own living costs. Leave out a child of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled.")]
+        #[ask("Did a child of yours, or a grandchild, niece, nephew, brother or sister, live with you for more than half of the year, even though you haven’t listed them?", "Say yes even if they aren’t your dependent, for example because you signed Form 8332, someone else is claiming them, or more than half of their living costs were paid with their own money. Count stepchildren, foster children, stepbrothers, stepsisters, and the children and grandchildren of anyone named here. Leave out anyone of 19 or older, unless they were a full-time student under 24, or permanently and totally disabled. Leave out a child who isn’t your own if their parent lived with you too.")]
         has_unlisted_child: bool,
         /// Whether the filer paid for most of their home. Only matters if they are unmarried and have a
         /// dependent.

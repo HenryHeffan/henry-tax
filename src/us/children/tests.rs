@@ -109,6 +109,125 @@ fn older_children_must_be_students_or_disabled() {
     }
 }
 
+/// Those who can be a qualifying child of someone who isn't their parent.
+const KIN: [Relationship; 6] = [
+    Relationship::FosterChild,
+    Relationship::Grandchild,
+    Relationship::Niece,
+    Relationship::Nephew,
+    Relationship::Brother,
+    Relationship::Sister,
+];
+
+#[test]
+fn young_relatives_count_like_children() {
+    let on = "dependent/d0";
+    for year in YEARS {
+        let own = family(year, 150_000, 1);
+        // Nobody asks about other relatives of someone's own child.
+        assert_eq!(own.blocked::<Refund>(), Vec::<String>::new());
+        for kind in KIN {
+            let young = family(year, 150_000, 1).set_on::<Relationship>(on, kind);
+            assert_eq!(
+                young.blocked::<Refund>(),
+                ["facts.dependent.relative_with_more_income of dependent/d0"]
+            );
+            let answered = |more| {
+                young
+                    .clone()
+                    .set_on::<child::RelativeWithMoreIncome>(on, more)
+            };
+            assert_eq!(answered(false).blocked::<Refund>(), Vec::<String>::new());
+            assert_eq!(answered(false).eval::<Refund>(), own.eval::<Refund>());
+            assert_eq!(answered(false).eval::<ChildrenForTaxCredit>(), Ok(1));
+            stops(&answered(true), "dependents");
+            for change in [
+                answered(false).set_on::<child::LivedWithYouAllYear>(on, false),
+                answered(false).set_on::<child::Special>(on, true),
+            ] {
+                stops(&change, "dependents");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_stepparent_who_files_alone_is_not_the_parent() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        for kind in [Relationship::Stepson, Relationship::Stepdaughter] {
+            let couple = family(year, 150_000, 1).set_on::<Relationship>("dependent/d0", kind);
+            assert_eq!(couple.blocked::<Refund>(), Vec::<String>::new());
+            let alone = single_parent(year, FilingStatus::HeadOfHousehold)
+                .set_on::<Relationship>(on, kind)
+                .set::<facts::PaidOverHalfOfHome>(true)
+                .set::<facts::MarriedOrRecentlyWidowed>(false);
+            assert_eq!(
+                alone.blocked::<Refund>(),
+                ["facts.dependent.relative_with_more_income of dependent/d1"]
+            );
+            let answered = |more| {
+                alone
+                    .clone()
+                    .set_on::<child::RelativeWithMoreIncome>(on, more)
+            };
+            assert_eq!(answered(false).blocked::<Refund>(), Vec::<String>::new());
+            assert_eq!(answered(true).eval::<UnusualDependent>(), Ok(true));
+        }
+    }
+}
+
+#[test]
+fn older_students_and_disabled_relatives_can_be_children() {
+    let on = "dependent/d0";
+    for year in YEARS {
+        for kind in KIN {
+            let aged = |birth, student, disabled| {
+                family(year, 150_000, 1)
+                    .set_on::<Relationship>(on, kind)
+                    .set_on::<child::RelativeWithMoreIncome>(on, false)
+                    .set_on::<child::BirthDate>(on, birth)
+                    .set_on::<child::FullTimeStudent>(on, student)
+                    .set_on::<child::Disabled>(on, disabled)
+            };
+            for child in [
+                aged(born(year - 18, 1, 1), false, false),
+                aged(born(year - 23, 1, 1), true, false),
+                aged(born(year - 24, 12, 31), true, true),
+                aged(born(year - 40, 1, 1), false, true),
+            ] {
+                assert_eq!(child.blocked::<Refund>(), Vec::<String>::new());
+                assert_eq!(child.eval::<OtherDependents>(), Ok(1));
+            }
+            // Too old, so their income and support are asked about instead.
+            let grown = aged(born(year - 24, 12, 31), true, false);
+            assert_eq!(grown.blocked::<UnusualDependent>().len(), 3);
+        }
+    }
+}
+
+#[test]
+fn a_child_who_is_not_their_own_makes_a_head_of_household() {
+    let on = "dependent/d1";
+    for (year, kind) in YEARS
+        .into_iter()
+        .flat_map(|year| KIN.map(|kind| (year, kind)))
+    {
+        let head = single_parent(year, FilingStatus::HeadOfHousehold)
+            .set_on::<Relationship>(on, kind)
+            .set_on::<child::RelativeWithMoreIncome>(on, false)
+            .set::<facts::PaidOverHalfOfHome>(true)
+            .set::<facts::MarriedOrRecentlyWidowed>(false);
+        assert_eq!(head.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(head.eval::<KeptUpAHome>(), Ok(true));
+        let alone = single_parent(year, FilingStatus::Single)
+            .set_on::<Relationship>(on, kind)
+            .set_on::<child::RelativeWithMoreIncome>(on, false)
+            .set::<facts::PaidOverHalfOfHome>(true);
+        stops(&alone, "single_with_children");
+    }
+}
+
 #[test]
 fn what_stops_a_family() {
     for year in YEARS {

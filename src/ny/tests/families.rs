@@ -21,7 +21,7 @@ fn with_young_child(scenario: Scenario, name: &str) -> Scenario {
     let about = &format!("dependent/{name}");
     scenario
         .add(about)
-        .set_on::<Relationship>(about, Relationship::Stepdaughter)
+        .set_on::<Relationship>(about, Relationship::Daughter)
         .set_on::<child::LivedWithYouAllYear>(about, true)
         .set_on::<child::Special>(about, false)
         .set_on::<child::SsnValidForWork>(about, true)

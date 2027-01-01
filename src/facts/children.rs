@@ -1,8 +1,8 @@
 //! The children on a return.
 //!
 //! These come from Steps 1 to 4 of "Who Qualifies as Your Dependent" in the instructions for Form
-//! 1040. Someone's own child who lived with them all year is supported, and so are some relatives (Step
-//! 4). One question for each kind finds everything else that could change the answer.
+//! 1040. A child, grandchild, niece, nephew, brother or sister who lived with them all year is supported,
+//! and so are some relatives (Step 4). One question for each kind finds everything else that could change the answer.
 
 use crate::engine::{Date, Dependent, Fact, Household, ListInfo, Money, Scope, choice, facts};
 
@@ -24,10 +24,10 @@ pub const DEPENDENTS: &[ListInfo] = &[ListInfo {
 
 choice! {
     /// How they are related to the people on the return. An adopted child is a son or daughter.
-    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child or relative instead. A foster child counts as one only if an agency or a court placed them with you. A stepparent, foster parent or step-grandparent is someone else.")]
+    #[ask("How is this person related to you?", "An adopted child is your son or daughter, and so is a child placed with you to be adopted. If you file jointly, they can be your spouse’s child or relative instead. A foster child counts as one only if an agency or a court placed them with you. A stepchild’s child is your grandchild. A niece or nephew is the child of your brother, sister, half brother or half sister. A stepparent, foster parent, step-grandparent, stepbrother, stepsister or great-grandchild is someone else.")]
     facts.dependent.relationship, scope = Dependent {
         Son, Daughter, Stepson, Stepdaughter, FosterChild, Parent, ParentInLaw, Grandparent, Brother,
-        Sister, Other,
+        Sister, Grandchild, Niece, Nephew, Other,
     }
 }
 
@@ -48,11 +48,18 @@ facts! {
         /// Whether they lived with the filer all year.
         // Temporary absences count as time at home. A child who was born, or was placed for adoption
         // or foster care, during the year only has to live there from then on.
-        #[ask("Did this child live with you in the US all year?", "Count time away at school, on vacation, in the hospital or in military service as time at home. If they were born, adopted or placed with you this year, say yes if they lived with you from then on.")]
+        #[ask("Did this child live with you in the US all year?", "Count time away at school, on vacation, in the hospital or in military service as time at home. If they were born this year, or placed with you this year by an agency or a court or to be adopted, say yes if they lived with you from then on. If they moved in during the year for any other reason, say no.")]
         lived_with_you_all_year: bool,
         /// Whether anything unusual could change who may claim them, or for what.
-        #[ask("Does any of these apply to this child?", "They paid for more than half of their own living costs, were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse, or weren’t a US citizen, US national or US resident. Or their other parent isn’t on this return and lived with you, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
+        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse (unless they were permanently and totally disabled), or weren’t a US citizen, US national or US resident. Or a parent who isn’t filing this return with you lived with you, or had them for more than half of the year, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
         special: bool,
+        /// Whether someone else has the better claim to a child. Doesn't matter for someone's own son or
+        /// daughter, or for a stepchild on a joint return.
+        // Publication 501, Tiebreaker rules: when no parent can claim a child, the person with the highest
+        // AGI can. A stepparent or foster parent isn't a parent there. `special` finds a parent who lived
+        // there. A proposed regulation, 1.152-2(g)(2) (82 FR 6370), counts all the income on a joint return.
+        #[ask("Did another relative of this child live with you for more than half of the year, and have as much income as you or more?", "For example their grandparent, stepparent, aunt, uncle or grown brother or sister. Compare adjusted gross income, which is on Form 1040. For anyone who files jointly, you or them, count both spouses’ income together. Your spouse isn’t another relative if you file jointly.")]
+        relative_with_more_income: bool,
         /// What was paid to look after them. Only matters for someone who was under 13 for part of the
         /// year, on a return that says it paid for care.
         // Form 2441, line 2, column (d); Publication 503, Work-Related Expense Test.

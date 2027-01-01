@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-2024-found-grandchild",
+  "id": "us-2024-found-grandchild-relative-with-more-income",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040 instructions (Who Qualifies as Your Dependent, Step 1; EIC Step 1)",
-  "worked_by": "case-writer-children",
-  "note": "A grandchild can be a qualifying child, but only their own children are handled, so the return stops.",
+  "source": "2024 Form 1040 instructions (Who Qualifies as Your Dependent, Step 1; Qualifying child of more than one person; EIC Step 1); 2024 Publication 501 (Qualifying Child of More Than One Person, Tiebreaker rules)",
+  "worked_by": "case-writer-qualifying-children",
+  "note": "A grandchild passes the tests for a qualifying child, but another relative who lived there had as much income or more, so may have the better claim. The return stops.",
   "household": {
     "returns": [
       {
@@ -52,7 +52,7 @@
     "people": [
       {
         "id": "p1",
-        "birth_date": "1962-02-02",
+        "birth_date": "1961-04-18",
         "blind": false,
         "can_be_claimed": false,
         "nonresident_alien": false,
@@ -66,7 +66,7 @@
       },
       {
         "id": "p2",
-        "birth_date": "1963-09-16",
+        "birth_date": "1963-08-27",
         "blind": false,
         "can_be_claimed": false,
         "nonresident_alien": false,
@@ -84,10 +84,11 @@
       "items": [
         {
           "id": "d1",
-          "relationship": "other",
-          "birth_date": "2016-05-05",
+          "relationship": "grandchild",
+          "birth_date": "2017-03-26",
           "lived_with_you_all_year": true,
           "special": false,
+          "relative_with_more_income": true,
           "ssn_valid_for_work": true
         }
       ]
@@ -99,12 +100,12 @@
           "id": "w1",
           "owner": "p1",
           "employer_ein": "00-0000001",
-          "wages": "82000.00",
-          "federal_withheld": "6000.00",
-          "social_security_wages": "82000.00",
-          "social_security_withheld": "5084.00",
-          "medicare_wages": "82000.00",
-          "medicare_withheld": "1189.00",
+          "wages": "84150.00",
+          "federal_withheld": "6200.00",
+          "social_security_wages": "84150.00",
+          "social_security_withheld": "5217.30",
+          "medicare_wages": "84150.00",
+          "medicare_withheld": "1220.18",
           "social_security_tips": null,
           "allocated_tips": null,
           "dependent_care_benefits": null,
@@ -126,8 +127,8 @@
               {
                 "id": "w1s1",
                 "state": "NY",
-                "wages": "82000.00",
-                "withheld": "4000.00"
+                "wages": "84150.00",
+                "withheld": "4100.00"
               }
             ]
           },
@@ -178,34 +179,62 @@
   "expect": [
     {
       "fact": "us.wages",
-      "value": "82000",
-      "working": "Form 1040 line 1a, W-2 box 1: 82,000.00"
+      "value": "84150",
+      "working": "Form 1040 line 1a, W-2 box 1: 84,150.00"
     },
     {
       "fact": "us.agi",
-      "value": "82000",
-      "working": "Form 1040 line 11: 82,000 - 0 adjustments"
+      "value": "84150",
+      "working": "Form 1040 line 11: 84,150 - 0 adjustments"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2017-03-26, 7 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 7 at the end of 2024, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 7 at the end of 2024, under 19, so being disabled makes no difference"
     },
     {
       "fact": "us.dependent.supported",
       "of": "dependent/d1",
       "value": false,
-      "working": "A grandchild, not their own child"
+      "working": "Publication 501 (2024), Qualifying Child of More Than One Person, Tiebreaker rules: another relative who lived with the child for more than half of the year had as much AGI or more, so the couple may not be the ones who can claim them"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "d1 is listed, whether or not they turn out to be a dependent"
     },
     {
       "fact": "us.found.unusual_dependent",
       "value": true,
-      "working": "Form 1040 instructions (2024), Dependents, Step 1: a grandchild can be a qualifying child, but only sons, daughters, stepchildren and foster children are handled. The return stops"
+      "working": "Form 1040 instructions (2024), Dependents, Step 1, caution about a child who could be someone else's qualifying child, and Publication 501 (2024), Tiebreaker rules: no parent can claim the child, so the child is treated as the qualifying child of the person with the highest AGI, who may be the other relative. The return stops"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 84,150 is not less than 66,819, the limit with 3 or more children, married filing jointly"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 84,150 is not less than 25,511 with no children"
     },
     {
       "fact": "us.found.child_credits_refused",
       "value": false,
       "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
-    },
-    {
-      "fact": "us.found.children_with_low_income",
-      "value": false,
-      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 82,000 is not less than 66,819, the limit with 3 or more children, married filing jointly"
     },
     {
       "fact": "us.found.single_with_children",
@@ -258,14 +287,9 @@
       "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
     },
     {
-      "fact": "us.found.low_earned_income",
-      "value": false,
-      "working": "Form 1040 instructions, EIC Step 1: AGI of 82,000 is not less than 25,511 with no children"
-    },
-    {
       "fact": "us.found.excess_social_security",
       "value": false,
-      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 5,084.00"
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 5,217.30"
     },
     {
       "fact": "us.found.self_employment_tax",
