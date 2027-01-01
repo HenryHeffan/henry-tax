@@ -478,6 +478,52 @@ fn states_that_taxed_the_same_pay_or_are_listed_twice_stop_the_return() {
     assert!(with(State::CT, 30_000).blocked::<Refund>().is_empty());
     assert_eq!(with(State::CT, 30_001).blocked::<Refund>(), stopped);
     assert_eq!(with(State::NJ, 10_000).blocked::<Refund>(), stopped);
+    // Other pay can hide that two states taxed the same. Then the W-2 shows it, if both took tax.
+    for (withheld, twice) in [(0, false), (1, true)] {
+        let scenario = with_w2(city_worker(2025), "w2", Money::dollars(50_000), Money::ZERO);
+        let scenario = taxed_in(scenario, "s2", State::NJ, 50_000, 700);
+        let scenario = taxed_in(scenario, "s3", State::CT, 50_000, 700)
+            .set_on::<states::Withheld>("w2s.states/w1/s3", Money::dollars(withheld));
+        assert_eq!(scenario.eval_on::<w2::TaxedTwice>("w2s/w1"), Ok(twice));
+        assert_eq!(scenario.eval::<other_states::Overlap>(), Ok(twice));
+    }
+}
+
+#[test]
+fn cents_in_each_states_pay_are_added_before_rounding() {
+    let pay = |cents: i64| Money::cents(3_000_000 + cents);
+    let with = |second| {
+        let one = taxed_in(city_worker(2025), "s2", State::NJ, 30_000, 700);
+        taxed_in(one, "s3", State::CT, 30_000, 700)
+            .set_on::<elsewhere::Pay>("other_states/s2", pay(25))
+            .set_on::<elsewhere::Pay>("other_states/s3", pay(second))
+            .eval::<other_states::Overlap>()
+    };
+    // Box 1 is 60,000.
+    assert_eq!(with(24), Ok(false));
+    assert_eq!(with(25), Ok(true));
+}
+
+#[test]
+fn adjustments_are_asked_before_the_list_is_finished() {
+    let entry = "other_states/s2";
+    let worker = with_state(city_worker(2025), "s2", State::NJ, Money::ZERO)
+        .set::<us::TotalAdjustments>(Money::dollars(1_000))
+        .set::<HadOtherStateTax>(true)
+        .add(entry)
+        .set_on::<elsewhere::Owner>(entry, EntityId::new("p1").unwrap());
+    let asked = worker.blocked::<ResidentCredit>();
+    let adjustments = "facts.other_states.adjustments of other_states/s2".to_owned();
+    assert!(asked.contains(&adjustments), "{asked:?}");
+}
+
+#[test]
+fn a_yes_without_any_state_listed_stops_the_return() {
+    let worker = with_state(city_worker(2025), "s2", State::NJ, Money::ZERO)
+        .set_on::<states::Wages>("w2s.states/w1/s2", Money::dollars(30_000))
+        .set::<HadOtherStateTax>(true)
+        .set::<elsewhere::Complete>(true);
+    assert_eq!(worker.blocked::<Refund>(), [gap("unhandled.other_state")]);
 }
 
 #[test]

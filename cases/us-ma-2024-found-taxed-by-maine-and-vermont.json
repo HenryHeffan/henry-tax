@@ -526,6 +526,24 @@
       "working": "No state but Massachusetts on this W-2"
     },
     {
+      "fact": "ma.w2.taxed_twice",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: ME, 38,417.61 in box 16, is the only other state with tax in box 17. It is not more than box 1, 47,318.26"
+    },
+    {
+      "fact": "ma.w2.taxed_twice",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: VT, 39,838.73 in box 16, is the only other state with tax in box 17. It is the same as box 1, not more"
+    },
+    {
+      "fact": "ma.w2.taxed_twice",
+      "of": "w2s/w3",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: no state but Massachusetts"
+    },
+    {
       "fact": "ma.other_states.all_income",
       "value": "168596",
       "working": "2024 Form 1 line 30 worksheet line 2, the same for both states: 168,596 (Form 1 line 10, which includes the 164 from a Massachusetts bank but not the 541 on line 20)"

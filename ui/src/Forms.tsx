@@ -102,7 +102,8 @@ export function Forms({ description, saved, onChange, needed, list: wanted }: Sh
       <button type="button" className="secondary" onClick={() => onChange((saved) => addItem(description, saved, list, "household"))}>
         {wanted.add}
       </button>
-      <Complete {...shared} list={list} of="household" value={complete} />
+      {/* They said that there is one, so an empty list is never all of them. */}
+      {(list.list !== "other_states" || items.length > 0) && <Complete {...shared} list={list} of="household" value={complete} />}
     </>
   );
 }

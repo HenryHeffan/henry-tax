@@ -145,8 +145,8 @@ fn other_jurisdiction_credit(
     if !taxed.get()? || no_tax.get()? {
         return Ok(Money::ZERO);
     }
-    unhandled.get()?;
-    credits.sum(Credit)
+    // Both are read, so that everything still missing is asked at once.
+    join(credits.sum(Credit), unhandled.get()).map(|(credit, _)| credit)
 }
 
 #[rule(
@@ -184,6 +184,30 @@ fn more_taxed_elsewhere(
     Ok(by_state.into_values().any(|there| there > federal))
 }
 
+// Box 17 shows which states took tax, so a state without an income tax can have a row with all of the
+// pay. Not every state that charges tax takes it from pay, so another question asks about this too.
+#[rule(
+    fact = w2::TaxedTwice,
+    scope = W2s,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 30 worksheet, line 8",
+)]
+fn taxed_twice(
+    federal: In<w2s::Wages>,
+    rows: List<w2s::States, states::State>,
+    taxed: List<w2s::States, (states::State, states::Withheld, states::Wages)>,
+) -> Eval<bool> {
+    if !rows.any(states::State, elsewhere)? {
+        return Ok(false);
+    }
+    let taxed = taxed
+        .only(states::State, elsewhere)
+        .only(states::Withheld, |withheld| withheld != Money::ZERO)
+        .sum(states::Wages);
+    let (federal, taxed) = join(federal.get(), taxed)?;
+    Ok(taxed > federal)
+}
+
 #[rule(
     fact = IsUnusual,
     scope = Return,
@@ -194,6 +218,7 @@ fn is_unusual(
     taxed: In<IsTaxed>,
     unusual: List<OtherStates, answers::IsUnusual>,
     states: List<OtherStates, answers::State>,
+    listed: List<OtherStates, answers::State>,
     overlap: In<Overlap>,
     limits_differ: In<LimitsDiffer>,
     forms: List<W2s, w2::MoreTaxedElsewhere>,
@@ -204,6 +229,8 @@ fn is_unusual(
     any_known([
         unusual.any(answers::IsUnusual, |yes| yes),
         states.any(answers::State, |state| !elsewhere(state)),
+        // They said that another state charged tax, so an empty list is a mistake.
+        listed.count().map(|count| count == 0),
         overlap.get(),
         limits_differ.get(),
         forms.any(w2::MoreTaxedElsewhere, |more| more),
@@ -221,20 +248,23 @@ fn is_unusual(
 fn overlap(
     states: List<OtherStates, answers::State>,
     listed: List<OtherStates, (answers::State, answers::Pay)>,
-    pay: List<OtherStates, Income>,
     wages: In<Wages>,
+    forms: List<W2s, w2::TaxedTwice>,
 ) -> Eval<bool> {
     let by_state = listed.by(answers::State).sum(answers::Pay);
+    let pay = (by_state.clone()).map(|by_state| by_state.into_values().sum::<Money>());
     any_known([
         join(states.count(), by_state).map(|(count, by_state)| by_state.len() < count),
-        join(pay.sum(Income), wages.get()).map(|(pay, wages)| pay > wages),
+        // Cents are added first, as they are for all wages.
+        join(pay, wages.get()).map(|(pay, wages)| dollars(pay) > wages),
+        forms.any(w2::TaxedTwice, |twice| twice),
     ])
 }
 
 // The law limits the tax on each item of income, and the schedule has a row for each state. But the
 // introduction to line 30 compares the tax of all jurisdictions with the tax on all of the income that
 // they taxed. That only gives another credit if one state's tax is over its limit and another's is
-// under.
+// under, apart from $1 or so that rounding one limit instead of several can make.
 #[rule(
     fact = LimitsDiffer,
     scope = Return,
@@ -262,6 +292,7 @@ pub const RULES: &[Rule] = &[
     OTHER_JURISDICTION_CREDIT,
     NEEDS_SCHEDULE_OJC,
     MORE_TAXED_ELSEWHERE,
+    TAXED_TWICE,
     IS_UNUSUAL,
     OVERLAP,
     LIMITS_DIFFER,

@@ -27,7 +27,7 @@ list! {
         tax: Money,
         /// The tax on its return before credits, which Massachusetts asks for instead.
         // Form 1 Instructions, line 30 worksheet, line 8; Schedule OJC.
-        #[ask("How much income tax did that state charge on your pay from there, before credits?", "Massachusetts goes by this amount. Many states first work out the tax on all of your income, then charge nonresidents only a share of it. Use that share, even if the return takes off the rest as a credit for nonresidents. On New York’s Form IT-203 it is on line 45. Don’t take off any other credits, tax taken from your pay or payments. Leave out tax for a city or county, sales or use tax, penalties and interest. If you file jointly here but you each filed there, add both. If the state is Rhode Island, add the Temporary Disability Insurance (TDI) taken from your pay.")]
+        #[ask("How much income tax did that state charge on your pay from there, before credits?", "Massachusetts goes by this amount. Many states first work out the tax on all of your income, then charge nonresidents only a share of it. Use that share, even if the return takes off the rest as a credit for nonresidents. On New York’s Form IT-203 it is on line 46, if lines 39, 41 and 43 are blank. If not, multiply line 38 by the decimal on line 45. Don’t take off any other credits, tax taken from your pay or payments. Leave out tax for a city or county, sales or use tax, penalties and interest. If you file jointly here but you each filed there, add both. If the state is Rhode Island, add the Temporary Disability Insurance (TDI) taken from your pay.")]
         tax_before_credits: Money,
         /// What was paid toward it before its return was filed.
         // Instructions for Form IT-112-R, line 35.
@@ -36,7 +36,7 @@ list! {
         /// Whether the credit needs more than the simplest part of its form.
         // Instructions for Form IT-112-R, general instructions, Taxpayers with dual residency status, and
         // lines 1 through 24.
-        #[ask("Does any of these apply to the tax you paid there?", "You live in New York, and a city or county in that state charged you too. You also paid income tax to a province of Canada. That state taxed something from there besides pay, such as rent or a business. (Listing all of your income to work out your share doesn’t count.) It taxed part of your pay that isn’t in box 1 of your W-2, such as money put into a 403(b) plan. It counted you as a resident. It taxed you for days when you worked in your home state.")]
+        #[ask("Does any of these apply to the tax you paid there?", "You live in New York, and a city or county in that state charged you too. You also paid income tax to a province of Canada. Another state on your list taxed some of the same pay. That state taxed something from there besides pay, such as rent or a business. (Listing all of your income to work out your share doesn’t count.) It taxed part of your pay that isn’t in box 1 of your W-2, such as money put into a 403(b) plan. It counted you as a resident. It taxed you for days when you worked in your home state.")]
         is_unusual: bool,
     }
 }

@@ -477,10 +477,16 @@ impl Placed {
             if let Some(with) = &line.only_one_with
                 && rows.len() > 1
             {
-                let first = rows.iter().position(|row| {
-                    (self.about(filer, with, row.clone())).is_some_and(|value| !is_zero(&value))
-                });
-                rows = vec![rows.swap_remove(first.unwrap_or(0))];
+                let mut some = Vec::new();
+                for (at, row) in rows.iter().enumerate() {
+                    let value = self.about(filer, with, row.clone());
+                    if value.is_some_and(|value| !is_zero(&value)) {
+                        some.push(at);
+                    }
+                }
+                if some.len() <= 1 {
+                    rows = vec![rows.swap_remove(some.first().copied().unwrap_or(0))];
+                }
             }
             let size = fields.first().map_or(1, Vec::len).max(1);
             if line.goes_on {

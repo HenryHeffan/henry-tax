@@ -440,6 +440,24 @@
       "working": "W-2 box 16 for PA, 14,205.51, and for FL, 8,103.93, are each not more than box 1, 22,309.44"
     },
     {
+      "fact": "ny.w2.taxed_twice",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: NJ, 31,846.57 in box 16, is the only other state with tax in box 17. It is the same as box 1, not more"
+    },
+    {
+      "fact": "ny.w2.taxed_twice",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: CT, 28,417.63 in box 16, is the only other state with tax in box 17. It is the same as box 1, not more"
+    },
+    {
+      "fact": "ny.w2.taxed_twice",
+      "of": "w2s/w3",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: PA, 14,205.51 in box 16, is the only other state with tax in box 17, because box 17 for FL is blank. It is not more than box 1, 22,309.44"
+    },
+    {
       "fact": "ny.other_states.changes",
       "value": "0",
       "working": "Form IT-112-R line 19 column A, the same on all three forms: IT-201 lines 20 to 23, 0, less line 32, 0"

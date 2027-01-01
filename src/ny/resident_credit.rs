@@ -197,8 +197,7 @@ fn resident_credit(
     if !taxed.get()? {
         return Ok(Money::ZERO);
     }
-    unhandled.get()?;
-    let (credit, tax) = read_all!(credit, tax)?;
+    let (credit, tax, _) = read_all!(credit, tax, unhandled)?;
     Ok(credit.min(tax))
 }
 
@@ -259,6 +258,30 @@ fn more_taxed_elsewhere(
     Ok(by_state.into_values().any(|there| there > federal))
 }
 
+// Box 17 shows which states took tax, so a state without an income tax can have a row with all of the
+// pay. Not every state that charges tax takes it from pay, so another question asks about this too.
+#[rule(
+    fact = w2::TaxedTwice,
+    scope = W2s,
+    years = 2023..,
+    cite = "Instructions for Form IT-112-R, lines 1 through 18 and line 24",
+)]
+fn taxed_twice(
+    federal: In<w2s::Wages>,
+    rows: List<w2s::States, states::State>,
+    taxed: List<w2s::States, (states::State, states::Withheld, states::Wages)>,
+) -> Eval<bool> {
+    if !rows.any(states::State, elsewhere)? {
+        return Ok(false);
+    }
+    let taxed = taxed
+        .only(states::State, elsewhere)
+        .only(states::Withheld, |withheld| withheld != Money::ZERO)
+        .sum(states::Wages);
+    let (federal, taxed) = join(federal.get(), taxed)?;
+    Ok(taxed > federal)
+}
+
 #[rule(
     fact = IsUnusual,
     scope = Return,
@@ -269,6 +292,7 @@ fn is_unusual(
     taxed: In<IsTaxed>,
     unusual: List<OtherStates, answers::IsUnusual>,
     states: List<OtherStates, answers::State>,
+    listed: List<OtherStates, answers::State>,
     overlap: In<Overlap>,
     forms: List<W2s, w2::MoreTaxedElsewhere>,
 ) -> Eval<bool> {
@@ -278,6 +302,8 @@ fn is_unusual(
     any_known([
         unusual.any(answers::IsUnusual, |yes| yes),
         states.any(answers::State, |state| !elsewhere(state)),
+        // They said that another state charged tax, so an empty list is a mistake.
+        listed.count().map(|count| count == 0),
         overlap.get(),
         forms.any(w2::MoreTaxedElsewhere, |more| more),
     ])
@@ -294,13 +320,16 @@ fn is_unusual(
 fn overlap(
     states: List<OtherStates, answers::State>,
     listed: List<OtherStates, (answers::State, answers::Pay)>,
-    pay: List<OtherStates, Pay>,
     wages: In<us::Wages>,
+    forms: List<W2s, w2::TaxedTwice>,
 ) -> Eval<bool> {
     let by_state = listed.by(answers::State).sum(answers::Pay);
+    let pay = (by_state.clone()).map(|by_state| by_state.into_values().sum::<Money>());
     any_known([
         join(states.count(), by_state).map(|(count, by_state)| by_state.len() < count),
-        join(pay.sum(Pay), wages.get()).map(|(pay, wages)| pay > wages),
+        // Cents are added first, as they are for all wages.
+        join(pay, wages.get()).map(|(pay, wages)| dollars(pay) > wages),
+        forms.any(w2::TaxedTwice, |twice| twice),
     ])
 }
 
@@ -323,6 +352,7 @@ pub const RULES: &[Rule] = &[
     BALANCE_DUE,
     NEEDS_IT112R,
     MORE_TAXED_ELSEWHERE,
+    TAXED_TWICE,
     IS_UNUSUAL,
     OVERLAP,
 ];

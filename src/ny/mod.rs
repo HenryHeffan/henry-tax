@@ -347,6 +347,8 @@ facts! {
         wages: Money,
         /// Whether other states taxed more pay on a W-2 than the federal return does.
         more_taxed_elsewhere: bool,
+        /// Whether the other states that took tax from a W-2 taxed more pay together than that.
+        taxed_twice: bool,
     }
 }
 

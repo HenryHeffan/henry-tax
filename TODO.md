@@ -55,7 +55,8 @@ Most useful first, by our own guess at how many people in New York and Massachus
 4. **Other filing statuses:** married filing separately, recently widowed, and married people who lived apart.
 5. **More than one state.** Someone who lives in New York or Massachusetts all year gets the credit for what any number of other states charged on their pay, after they tell us what each one charged. We don't prepare returns for nonresidents yet. “Several states at once” in `docs/spec.md` says how they should fit in. New York's Form IT-203 should be the first. These still stop, or are left:
    - Moving during the year.
-   - Two states that taxed the same pay, such as where the work was done and where the employer is. We stop when the entries add up to more than all wages, or name a state twice. Less overlap than that isn't noticed.
+   - Two states that taxed the same pay, such as where the work was done and where the employer is. We ask about it. We also stop when the entries add up to more than all wages, when a W-2 shows tax taken by several states on more pay than box 1, or when a state is listed twice. Otherwise we rely on the answer.
+   - One W-2 on which two other states took tax. Form IT-2 has room for one, and its instructions only say to leave out the others for the same wages. The return works, but that form can't be made.
    - In Massachusetts, several states where one's tax is over its limit and another's is under. The instructions for line 30 don't say whether each state has its own limit or all of them share one. Every other mix gives the same credit either way. The page “Learn about the income tax paid to another jurisdiction credit” on mass.gov may answer it, but mass.gov refuses us.
    - Living in any other state. Someone who lives in Georgia and worked in New York and Connecticut needs Georgia's return, and two for nonresidents.
    - A student whose legal home may be where their parents live. We only ask where they lived all year.

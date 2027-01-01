@@ -710,6 +710,16 @@ fn each_state_has_a_credit_of_its_own() {
             100,
         );
         assert_eq!(twice.blocked::<Refund>(), [gap("other_state")]);
+        // Other pay can hide that two states taxed the same. Then the W-2 shows it.
+        let more = with_w2(commuter(year), "w2", whole(50_000), Money::ZERO);
+        let more = taxed_in(more, "s2", State::RI, 50_000, 100);
+        let hidden = taxed_in(more, "s3", State::CT, 50_000, 100);
+        assert_eq!(hidden.eval_on::<w2::TaxedTwice>("w2s/w1"), Ok(true));
+        assert_eq!(hidden.eval::<other_states::Overlap>(), Ok(true));
+        let empty = with_state(commuter(year), "w1/s2", State::RI, 10_000, Money::ZERO)
+            .set::<HadOtherStateTax>(true)
+            .set::<elsewhere::Complete>(true);
+        assert_eq!(empty.blocked::<Refund>(), [gap("other_state")]);
     }
 }
 

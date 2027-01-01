@@ -2763,6 +2763,15 @@ fn a_w2_with_two_other_states_shows_the_one_that_took_tax() {
         );
         assert!(!second.iter().any(|(name, _)| name.starts_with("2_")));
     }
+    // If both took tax, the form can't show one of them, and doesn't leave it out quietly.
+    let rows = &mut with["household"]["w2s"]["items"][2]["states"]["items"];
+    for row in rows.as_array_mut().unwrap() {
+        row["withheld"] = "5.00".into();
+    }
+    let status = status(&with.to_string(), "it2");
+    assert_eq!(status["ready"], false);
+    let problems = status["problems"].to_string();
+    assert!(problems.contains("more of these than the form has rows"));
 }
 
 /// Line 29's instructions: fill in a form for each state, and put the total of the others' line 28 on

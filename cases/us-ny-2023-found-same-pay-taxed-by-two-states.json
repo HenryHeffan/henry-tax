@@ -271,6 +271,12 @@
       "working": "W-2 box 16 for CT, 91,406.83, is the same as box 1, and for NJ, 38,250.19, is less. Neither alone is more"
     },
     {
+      "fact": "ny.w2.taxed_twice",
+      "of": "w2s/w1",
+      "value": true,
+      "working": "W-2 boxes 15 to 17, other states with tax in box 17: CT 91,406.83 + NJ 38,250.19 = 129,657.02 in box 16, more than box 1, 91,406.83"
+    },
+    {
       "fact": "ny.other_state.pay",
       "of": "other_states/o1",
       "value": "91407",

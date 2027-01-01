@@ -441,6 +441,24 @@
       "working": "W-2 box 16 for CT, 15,347.46, and for NY, 12,796.51, are each not more than box 1, 28,143.97"
     },
     {
+      "fact": "ma.w2.taxed_twice",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: no state but Massachusetts"
+    },
+    {
+      "fact": "ma.w2.taxed_twice",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "W-2 boxes 15 to 17: ME, 19,204.82 in box 16, is the only other state with tax in box 17. It is the same as box 1, not more"
+    },
+    {
+      "fact": "ma.w2.taxed_twice",
+      "of": "w2s/w3",
+      "value": false,
+      "working": "W-2 boxes 15 to 17, other states with tax in box 17: CT 15,347.46 + NY 12,796.51 = 28,143.97 in box 16, the same as box 1, not more"
+    },
+    {
       "fact": "ma.other_states.all_income",
       "value": "71967",
       "working": "2025 Form 1 line 30 worksheet line 2, the same for every state: 71,967 (Form 1 line 10)"
