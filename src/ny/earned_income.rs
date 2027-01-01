@@ -1,9 +1,10 @@
 //! The state and city earned income credits, which are parts of the federal one (Form IT-215).
 
 use super::numbers::{CityEarnedIncomeCredit, EarnedIncomeCreditRate};
+use super::unhandled::OtherState;
 use super::{
     Agi, EarnedIncomeCredit, EarnedIncomeCreditBeforeHouseholdCredit, HouseholdCredit,
-    HouseholdCreditAlreadyUsed, IncomeTax, city,
+    HouseholdCreditAlreadyUsed, IncomeTax, TaxAfterResidentCredit, city, other_state,
 };
 use crate::engine::{
     Eval, In, Money, Param, Rate, Return, RoundTo, Rounding, Rule, read_all, rule,
@@ -24,15 +25,29 @@ fn before_household_credit(
     Ok((federal * rate).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// What Worksheet B would take off the tax stops the return.
+#[rule(
+    fact = TaxAfterResidentCredit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-215, Worksheet B; Instructions for Form IT-215, Worksheet B, line 2",
+)]
+fn tax_after_resident_credit(
+    tax: In<IncomeTax>,
+    other_state: In<other_state::UpToLimit>,
+    unusual: In<OtherState>,
+) -> Eval<Money> {
+    let (tax, other_state, _) = read_all!(tax, other_state, unusual)?;
+    Ok((tax - other_state).max(Money::ZERO))
+}
+
 #[rule(
     fact = HouseholdCreditAlreadyUsed,
     scope = Return,
     years = 2023..,
-    cite = "Form IT-215, lines 13 to 15, and Worksheet B",
+    cite = "Form IT-215, lines 13 to 15",
 )]
 fn household_credit_already_used(
-    tax: In<IncomeTax>,
+    tax: In<TaxAfterResidentCredit>,
     household: In<HouseholdCredit>,
 ) -> Eval<Money> {
     let (tax, household) = read_all!(tax, household)?;
@@ -82,6 +97,7 @@ fn city_earned_income_credit(
 }
 
 pub const RULES: &[Rule] = &[
+    TAX_AFTER_RESIDENT_CREDIT,
     BEFORE_HOUSEHOLD_CREDIT,
     HOUSEHOLD_CREDIT_ALREADY_USED,
     EARNED_INCOME_CREDIT,

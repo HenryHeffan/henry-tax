@@ -15,13 +15,15 @@
     {"label": "9", "fact": "us.agi", "field": "9 dollars15", "format": "dollars", "loss": "minus"},
     {"label": "10", "fact": "us.earned_income_credit", "field": "10 dollars15", "format": "dollars"},
     {"label": "12", "fact": "ny.earned_income_credit_before_household_credit", "field": "12 dollars15", "format": "dollars"},
-    {"label": "13", "fact": "ny.income_tax", "field": "13 dollars15", "format": "dollars"},
+    {"label": "13", "fact": "ny.tax_after_resident_credit", "field": "13 dollars15", "format": "dollars"},
     {"label": "14", "fact": "ny.household_credit", "field": "14 dollars15", "format": "dollars"},
     {"label": "15", "fact": "ny.household_credit_already_used", "field": "15 dollars15", "format": "dollars"},
     {"label": "16", "fact": "ny.earned_income_credit", "field": "16 dollars15", "format": "dollars"},
     {"label": "27", "fact": "ny.city.earned_income_credit", "field": "27 dollars15", "format": "dollars", "blank_if_zero": true},
     {"label": "Worksheet B, line 1", "fact": "ny.income_tax", "field": "Worksheet B 1 dollars15", "format": "dollars"},
-    {"label": "Worksheet B, line 5", "fact": "ny.income_tax", "field": "Worksheet B 5 dollars15", "format": "dollars"}
+    {"label": "Worksheet B, line 2", "fact": "ny.other_state.up_to_limit", "field": "Worksheet B 2 dollars15", "format": "dollars", "blank_if_zero": true},
+    {"label": "Worksheet B, line 4", "fact": "ny.other_state.up_to_limit", "field": "Worksheet B 4 dollars15", "format": "dollars", "blank_if_zero": true},
+    {"label": "Worksheet B, line 5", "fact": "ny.tax_after_resident_credit", "field": "Worksheet B 5 dollars15", "format": "dollars"}
   ],
   "records": [
     {

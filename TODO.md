@@ -43,7 +43,7 @@ Add something when you find it, and remove it in the same change that finishes i
 
 ## Common situations that stop the whole return
 
-Most useful first, by our own guess at how common each one is. The second is next.
+Most useful first, by our own guess at how many people in New York and Massachusetts each one would help. The second is next.
 
 1. **Someone whom another person can claim, the rest.** A single filer without dependents works. We stop for couples, for someone who has dependents because whoever could claim them only files to get tax back, and for money put into an HSA. We also stop when it makes no difference: for someone on a parent’s Marketplace insurance, which goes on the parent’s return, and in Massachusetts for the Senior Circuit Breaker Credit, which nobody’s dependent can have.
 2. **Health insurance from the Marketplace** (Form 8962). In progress. The first version takes the twelve months on each Form 1095-A for people who are all on this return, and works out either the credit or what must be paid back. It should stop for:
@@ -53,7 +53,14 @@ Most useful first, by our own guess at how common each one is. The second is nex
    - Income under the poverty line, which only counts in some cases, and dependents who must file a return of their own.
 3. **Sales that need Form 8949,** and digital assets. Item 5 above has the details.
 4. **Other filing statuses:** married filing separately, recently widowed, and married people who lived apart.
-5. **More than one state:** moving during the year, or living in one and working in another.
+5. **More than one state.** Someone who lives in New York or Massachusetts all year and works in one other state gets the credit for its tax on their pay, after they tell us what that state charged. We don't prepare its return for nonresidents. These still stop, or are left:
+   - Moving during the year.
+   - Tax from more than one other state, from a city or county in one, or from a province of Canada (Form IT-112-C).
+   - Tax on anything but pay, such as rent, a business, or a 1099 that shows another state.
+   - Pay that the other state taxes and home doesn't, when box 16 of a W-2 is more than box 1. New Jersey taxes money put into a 403(b) or a flexible spending account. The instructions say to leave out the tax on that, but not how to split it.
+   - Days worked from home for a job in another state that taxes them. We don't know yet when New York and Massachusetts give a credit for that.
+   - Someone whom two states count as a resident.
+   - In Massachusetts, the worksheet doesn't say whether to round the fraction on line 3. We only round the result, so it can differ by $1 or so.
 6. **Rental income, and Schedules K-1.**
 7. **Smaller ones:** teacher expenses, credits for home energy and electric cars, gambling, Forms 8606 and 5329, other codes on a 1099-R, capital gain distributions, and someone who died during the year.
 

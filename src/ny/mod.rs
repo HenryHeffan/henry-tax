@@ -18,6 +18,7 @@ mod local;
 mod numbers;
 mod paperwork;
 mod payments;
+mod resident_credit;
 mod retirement;
 mod state;
 
@@ -98,6 +99,8 @@ facts! {
         recaptured_benefit: Money,
         /// The household credit.
         household_credit: Money,
+        /// The credit for tax that another state charged.
+        resident_credit: Money,
         /// Credits that can only lower the tax to zero.
         total_credits: Money,
         /// New York State income tax, after credits.
@@ -116,6 +119,8 @@ facts! {
         estimated_payments: Money,
         /// The state's part of the federal earned income credit.
         earned_income_credit_before_household_credit: Money,
+        /// Tax after the credit for tax that another state charged, for the earned income credit.
+        tax_after_resident_credit: Money,
         /// How much of the household credit has already lowered the tax.
         household_credit_already_used: Money,
         /// The state earned income credit.
@@ -270,8 +275,44 @@ facts! {
 }
 
 facts! {
+    // How the credit for tax that another state charged on pay is worked out.
+    ny.other_state, scope = Return {
+        /// Whether another state charged tax on pay.
+        is_taxed: bool,
+        /// Whether the credit for that needs more than we can work out.
+        is_unusual: bool,
+        /// The pay that it taxed.
+        pay: Money,
+        /// The federal adjustments to income that it allowed.
+        adjustments: Money,
+        /// The income that it taxed, after those.
+        income: Money,
+        /// What New York adds to all federal income, less what it takes off.
+        changes: Money,
+        /// The tax that the other state charged.
+        tax: Money,
+        /// What was paid toward it before its return was filed.
+        already_paid: Money,
+        /// New York tax after the household credit.
+        tax_before_credit: Money,
+        /// The income that the other state taxed, as a share of all income.
+        share: Rate,
+        /// That share of New York tax, which is the most that the credit can be.
+        limit: Money,
+        /// The other state's tax, up to the limit.
+        up_to_limit: Money,
+        /// What the other state pays back.
+        overpaid: Money,
+        /// What was still due to the other state.
+        balance_due: Money,
+    }
+}
+
+facts! {
     // Which other forms the return has.
     ny.needs, scope = Return {
+        /// The claim for the credit for tax that another state charged.
+        it112r: bool,
         /// The claim for the child credit.
         it213: bool,
         /// The claim for the credits for childcare.
@@ -292,6 +333,8 @@ facts! {
     ny.w2, scope = W2s {
         /// Federal wages on a W-2, in whole dollars.
         wages: Money,
+        /// Whether other states taxed more pay on a W-2 than the federal return does.
+        more_taxed_elsewhere: bool,
     }
 }
 
@@ -376,7 +419,7 @@ facts! {
         mixed_city_residence: bool,
         /// Whether a Yonkers tax might apply.
         yonkers: bool,
-        /// Whether a W-2 is from another state.
+        /// Whether a form is from another state, and the credit for its tax isn't simple.
         other_state: bool,
         /// Whether a W-2 has an amount that New York adds back to income.
         added_back: bool,
@@ -439,6 +482,7 @@ pub const MODULE: Module = Module {
         person::FACTS,
         city::FACTS,
         city_tax_elimination::FACTS,
+        other_state::FACTS,
         needs::FACTS,
         w2::FACTS,
         w2_coded::FACTS,
@@ -458,6 +502,7 @@ pub const MODULE: Module = Module {
         earned_income::RULES,
         payments::RULES,
         paperwork::RULES,
+        resident_credit::RULES,
         copies::RULES,
         retirement::RULES,
         detect::RULES,

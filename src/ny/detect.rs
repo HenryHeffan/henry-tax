@@ -7,14 +7,14 @@ use super::found::{
 };
 use super::numbers::{CityResidentDays, MobilityTaxLimit};
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
-use super::{DaysInCity, HasCityLivingQuarters, person};
+use super::{DaysInCity, HasCityLivingQuarters, other_state, person};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
     read_all, rule,
 };
 use crate::facts::new_york_person::{CityResidence, HadYonkersTies, SelfEmployedNearCity};
 use crate::facts::person::HomeState;
-use crate::facts::w2s::{localities, other, states};
+use crate::facts::w2s::{localities, other};
 use crate::facts::{
     self, Box14Kind, DividendForms, InterestForms, RetirementForms, State, TaxPlace,
     UnemploymentForms, dividend_forms, interest_forms, retirement_forms, unemployment_forms, w2s,
@@ -94,7 +94,8 @@ fn yonkers(
     ])
 }
 
-// Tax paid to another state can be a credit here.
+// Tax paid to another state can be a credit here. `resident_credit` has the one for pay,
+// when it is simple.
 #[rule(
     fact = OtherState,
     scope = Return,
@@ -102,13 +103,13 @@ fn yonkers(
     cite = "Instructions for Form IT-201, line 41",
 )]
 fn other_state(
-    wages: List<w2s::States, states::State>,
+    pay: In<other_state::IsUnusual>,
     retirement: List<retirement_forms::States, retirement_forms::states::State>,
     unemployment: List<UnemploymentForms, unemployment_forms::State>,
 ) -> Eval<bool> {
     let elsewhere = |state| state != State::NY;
     any_known([
-        wages.any(states::State, elsewhere),
+        pay.get(),
         retirement.any(retirement_forms::states::State, elsewhere),
         unemployment.any(unemployment_forms::State, elsewhere),
     ])

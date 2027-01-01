@@ -1,0 +1,15 @@
+{
+  "title": "Schedule OJC",
+  "needed_if": "ma.needs.schedule_ojc",
+  "lines": [
+    {"label": "Names", "fact": "facts.identity.last_name", "field": "Text1", "format": "names", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Text2", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "State", "fact": "facts.other_state.state", "field": "Text4", "format": "text"},
+    {"label": "Amount of income", "fact": "ma.other_state.income", "field": "Text5", "format": "dollars"},
+    {"label": "Total tax due before credits", "fact": "ma.other_state.tax", "field": "Text6", "format": "dollars"}
+  ],
+  "unplaced": [
+    {"fact": "ma.other_state.tax_on_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
+    {"fact": "ma.other_state.limit", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."}
+  ]
+}

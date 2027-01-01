@@ -69,6 +69,7 @@
     {"label": "38", "fact": "ny.taxable_income", "field": "Line38", "format": "dollars", "blank_if_zero": true},
     {"label": "39", "fact": "ny.income_tax", "field": "Line39", "format": "dollars"},
     {"label": "40", "fact": "ny.household_credit", "field": "Line40", "format": "dollars", "blank_if_zero": true},
+    {"label": "41", "fact": "ny.resident_credit", "field": "Line41", "format": "dollars", "blank_if_zero": true},
     {"label": "43", "fact": "ny.total_credits", "field": "Line43", "format": "dollars", "blank_if_zero": true},
     {"label": "44", "fact": "ny.tax_after_credits", "field": "Line44", "format": "dollars", "blank_if_zero": true},
     {"label": "46", "fact": "ny.total_state_tax", "field": "Line46", "format": "dollars"},

@@ -1,7 +1,8 @@
 //! Tests of the Massachusetts rules together. Every person and form here is invented.
 
 use super::*;
-use crate::engine::{Date, EntityId, Fact};
+use crate::engine::{Date, EntityId, Fact, RoundTo, Rounding};
+use crate::facts::other_state as other_state_answers;
 use crate::facts::w2s::{other, states};
 use crate::facts::{
     self, Box14Kind, DeductionKind, FilingStatus, HealthInsurance, MassachusettsSource,
@@ -639,6 +640,73 @@ fn payments_made_directly() {
     assert_eq!(dollars::<Refund>(&owes), Money::ZERO);
 }
 
+/// Adds pay that Rhode Island taxed, which is part of the wages on the same W-2.
+fn taxed_elsewhere(scenario: Scenario, pay: i64, tax: i64) -> Scenario {
+    with_state(scenario, "w1/s2", State::RI, pay, whole(300))
+        .set::<other_state_answers::ChargedTax>(true)
+        .set::<other_state_answers::State>(State::RI)
+        .set::<other_state_answers::IsUnusual>(false)
+        .set::<other_state_answers::Pay>(whole(pay))
+        .set::<other_state_answers::TaxBeforeCredits>(whole(tax))
+}
+
+#[test]
+fn tax_charged_by_another_state_is_a_credit() {
+    for year in YEARS {
+        let base = commuter(year);
+        let before = dollars::<TaxAfterCredits>(&base);
+        let taxed = dollars::<IncomeAfterExemptions>(&base);
+        let all = dollars::<Income>(&base);
+        let at = |tax| taxed_elsewhere(commuter(year), 20_000, tax);
+        // 5% of the part of income after exemptions that 20,000 is of all income.
+        let limit = taxed
+            .share(whole(5), whole(100), RoundTo::Cent, Rounding::HalfUp)
+            .unwrap()
+            .share(whole(20_000), all, RoundTo::Dollar, Rounding::HalfUp)
+            .unwrap();
+        assert!(limit > whole(500));
+        for (tax, credit) in [
+            (Money::ZERO, Money::ZERO),
+            (limit - whole(1), limit - whole(1)),
+            (limit, limit),
+            (limit + whole(1), limit),
+        ] {
+            let scenario = taxed_elsewhere(commuter(year), 20_000, 0)
+                .set::<other_state_answers::TaxBeforeCredits>(tax);
+            assert_eq!(dollars::<OtherJurisdictionCredit>(&scenario), credit);
+            assert_eq!(dollars::<TaxAfterCredits>(&scenario), before - credit);
+            assert_eq!(
+                scenario.eval::<needs::ScheduleOjc>(),
+                Ok(credit != Money::ZERO)
+            );
+        }
+        let stopped = [gap("other_state")];
+        assert!(at(100).blocked::<Refund>().is_empty());
+        for scenario in [
+            at(100).set::<other_state_answers::State>(State::MA),
+            at(100).set::<other_state_answers::Pay>(whole(60_001)),
+            at(100).set_on::<states::Wages>("w2s.states/w1/s2", whole(60_001)),
+        ] {
+            assert_eq!(scenario.blocked::<Refund>(), stopped);
+        }
+    }
+}
+
+#[test]
+fn a_state_without_an_income_tax_changes_nothing() {
+    let scenario = with_state(commuter(2025), "w1/s2", State::NH, 0, Money::ZERO);
+    assert_eq!(
+        scenario.blocked::<Refund>(),
+        ["facts.other_state.charged_tax of return/r1"]
+    );
+    let none = scenario.set::<other_state_answers::ChargedTax>(false);
+    assert_eq!(
+        dollars::<TotalTax>(&none),
+        dollars::<TotalTax>(&commuter(2025))
+    );
+    assert!(commuter(2025).blocked::<Refund>().is_empty());
+}
+
 #[test]
 fn what_we_cannot_handle_stops_the_return() {
     for year in YEARS {
@@ -665,7 +733,7 @@ fn what_we_cannot_handle_stops_the_return() {
         );
         stops(&base().set::<massachusetts::OwesUseTax>(true), "use_tax");
         stops(
-            &with_state(base(), "w1/s2", State::NH, 0, Money::ZERO),
+            &taxed_elsewhere(base(), 10_000, 400).set::<other_state_answers::IsUnusual>(true),
             "other_state",
         );
         let interest = "interest_forms/i1";

@@ -12,8 +12,8 @@ use super::unhandled::{AddedBack, BondsInHouseholdCredit, NotResidentAllYear, Ot
 use super::{
     Agi, BondFundDividends, Deduction, DependentExemption, FamilySize, GovernmentPensions,
     HouseholdCredit, IncomeAfterDeduction, IncomeTax, IncomeWithAdditions, OtherChanges,
-    PensionExclusion, RecapturedBenefit, StandardDeduction, TaxAfterCredits, TaxableIncome,
-    TotalCredits, TotalSubtractions, UsBondIncome, UsBondInterest, found, unhandled,
+    PensionExclusion, RecapturedBenefit, ResidentCredit, StandardDeduction, TaxAfterCredits,
+    TaxableIncome, TotalCredits, TotalSubtractions, UsBondIncome, UsBondInterest, found, unhandled,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, Schedule,
@@ -351,9 +351,13 @@ fn household_credit(
     years = 2023..,
     cite = "Form IT-201, line 43",
 )]
-fn total_credits(household: In<HouseholdCredit>, other_state: In<OtherState>) -> Eval<Money> {
-    let (household, _) = read_all!(household, other_state)?;
-    Ok(household)
+fn total_credits(
+    household: In<HouseholdCredit>,
+    resident: In<ResidentCredit>,
+    other_state: In<OtherState>,
+) -> Eval<Money> {
+    let (household, resident, _) = read_all!(household, resident, other_state)?;
+    Ok(household + resident)
 }
 
 #[rule(

@@ -3,7 +3,7 @@
 use super::insurance::{HAS_PRIVATE_INSURANCE, INSURER};
 use super::numbers::{BornBeforeFor65, BornBeforeForAdults, FamilyLeaveLimit, SurtaxThreshold};
 use super::payments::WAGES_WITHHELD;
-use super::{TaxableIncome, TaxedGains, found, person, w2};
+use super::{TaxableIncome, TaxedGains, found, other_state, person, w2};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, any_known, join, outcomes, read_all, rule,
 };
@@ -23,7 +23,8 @@ fn filled(amount: Money) -> bool {
     amount != Money::ZERO
 }
 
-// Tax paid to another state can be a credit here. No place in Massachusetts has an income tax.
+// Tax paid to another state can be a credit here. `other_jurisdictions` has the one for
+// pay, when it is simple. No place in Massachusetts has an income tax.
 #[rule(
     fact = found::OtherState,
     scope = Return,
@@ -31,7 +32,7 @@ fn filled(amount: Money) -> bool {
     cite = "Form 1 Instructions, line 30",
 )]
 fn other_state(
-    wages: List<w2s::States, states::State>,
+    pay: In<other_state::IsUnusual>,
     retirement: List<retirement_forms::States, retirement_forms::states::State>,
     unemployment: List<UnemploymentForms, unemployment_forms::State>,
     interest: List<InterestForms, (interest_forms::StateWithheld, interest_forms::WithheldState)>,
@@ -40,7 +41,7 @@ fn other_state(
 ) -> Eval<bool> {
     let elsewhere = |state| state != State::MA;
     any_known([
-        wages.any(states::State, elsewhere),
+        pay.get(),
         retirement.any(retirement_forms::states::State, elsewhere),
         unemployment.any(unemployment_forms::State, elsewhere),
         // Nobody is asked about the state of a form without any tax withheld.
