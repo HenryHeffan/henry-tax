@@ -2,10 +2,10 @@
 
 use super::numbers::TaxRate;
 use super::other_state::{Credit, Income, Limit, Tax};
-use super::other_states::{AllIncome, IsTaxed, IsUnusual, Overlap, TaxOnIncome};
+use super::other_states::{AllIncome, IsTaxed, IsUnusual, LimitsDiffer, Overlap, TaxOnIncome};
 use super::{
     BankInterest, IncomeAfterExemptions, LimitedIncomeCredit, NoTaxStatus, OtherJurisdictionCredit,
-    TaxedBankInterest, Wages, needs, w2,
+    TaxedBankInterest, Wages, needs, unhandled, w2,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known, join, read_all, rule,
@@ -117,8 +117,8 @@ fn limit(tax: In<TaxOnIncome>, there: In<Income>, all: In<AllIncome>) -> Eval<Mo
         .unwrap_or(Money::ZERO))
 }
 
-// The law has a limit for each item of income that any other state taxes, and the schedule has a row
-// for each state. So each state has its own.
+// Each state has its own limit here. `LimitsDiffer` stops when one limit for all of them would give
+// another credit.
 #[rule(
     fact = Credit,
     scope = OtherStates,
@@ -140,10 +140,12 @@ fn other_jurisdiction_credit(
     taxed: In<IsTaxed>,
     no_tax: In<NoTaxStatus>,
     credits: List<OtherStates, Credit>,
+    unhandled: In<unhandled::OtherState>,
 ) -> Eval<Money> {
     if !taxed.get()? || no_tax.get()? {
         return Ok(Money::ZERO);
     }
+    unhandled.get()?;
     credits.sum(Credit)
 }
 
@@ -193,6 +195,7 @@ fn is_unusual(
     unusual: List<OtherStates, answers::IsUnusual>,
     states: List<OtherStates, answers::State>,
     overlap: In<Overlap>,
+    limits_differ: In<LimitsDiffer>,
     forms: List<W2s, w2::MoreTaxedElsewhere>,
 ) -> Eval<bool> {
     if !taxed.get()? {
@@ -202,6 +205,7 @@ fn is_unusual(
         unusual.any(answers::IsUnusual, |yes| yes),
         states.any(answers::State, |state| !elsewhere(state)),
         overlap.get(),
+        limits_differ.get(),
         forms.any(w2::MoreTaxedElsewhere, |more| more),
     ])
 }
@@ -227,6 +231,25 @@ fn overlap(
     ])
 }
 
+// The law limits the tax on each item of income, and the schedule has a row for each state. But the
+// introduction to line 30 compares the tax of all jurisdictions with the tax on all of the income that
+// they taxed. That only gives another credit if one state's tax is over its limit and another's is
+// under.
+#[rule(
+    fact = LimitsDiffer,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 30; M.G.L. c. 62, section 6(a)",
+)]
+fn limits_differ(
+    taxes: List<OtherStates, Tax>,
+    limits: List<OtherStates, Limit>,
+    credits: List<OtherStates, Credit>,
+) -> Eval<bool> {
+    let (taxes, limits) = join(taxes.sum(Tax), limits.sum(Limit))?;
+    Ok(credits.sum(Credit)? != taxes.min(limits))
+}
+
 pub const RULES: &[Rule] = &[
     IS_TAXED,
     INCOME,
@@ -241,4 +264,5 @@ pub const RULES: &[Rule] = &[
     MORE_TAXED_ELSEWHERE,
     IS_UNUSUAL,
     OVERLAP,
+    LIMITS_DIFFER,
 ];

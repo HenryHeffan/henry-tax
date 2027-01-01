@@ -36,7 +36,7 @@ The project covers full-year US residents filing Form 1040 with common income, d
 | Deductions | Standard, itemized, 2025 temporary deductions, common adjustments | Casualty losses, complex depreciation |
 | Credits | Child tax credit, earned income, dependent care, education, saver’s | Foreign tax, energy, adoption |
 | States | Massachusetts, New York with New York City, Georgia | Other income tax states and other local taxes |
-| Residency | Full-year residents, with credit for tax paid to another state | Part-year residents and nonresident federal returns |
+| Residency | Full-year residents, with credit for tax paid to any number of other states | State returns for nonresidents and part-year residents ([design](#several-states-at-once)), nonresident federal returns |
 | Filing | Filled PDFs with mailing instructions | Electronic filing, amended returns |
 
 ### Releases
@@ -534,8 +534,30 @@ As of 2023, 31 states and DC started from federal AGI, five from federal taxable
 - **No configurable “generic state”.** It would fill up with special cases.
 - **States tied to older federal law** re-run the federal rules with a changed ruleset. The result has its own name and never replaces `us.agi`.
 - **Tax paid to another state** is an ordinary link: the home state’s credit reads the other state’s finished tax. If two states would each wait on the other, one is declared unsupported until handled.
+- **Any number of states.** Nothing may assume that there is one state besides home. See [Several states at once](#several-states-at-once).
 - **Shared facts move up.** A fact needed by one state lives with that state. When a second state needs it, move it to the shared `facts` namespace.
 - **Different definitions stay different.** If two states define “resident” differently, collect days present and permanent home, and let each state decide.
+
+### Several states at once
+
+One person can have pay taxed by four states and live in a fifth. A student who works summers and internships away from home is an example. So a household has one federal return and any number of state returns, and each state return has a **role**: resident, nonresident, or later part-year resident.
+
+What works now, for residents of New York and Massachusetts:
+
+- `facts.other_states` has one entry for each state that charged tax on pay, with what its own return says. The user works out those returns somewhere else and copies the amounts.
+- New York gives each entry a credit with a limit of its own. Massachusetts doesn’t say whether several states share one limit, so we stop if that would change the credit.
+- A state without an income tax needs no entry.
+
+When we can prepare a state’s return for nonresidents:
+
+1. **Nonresident returns come first.** They read federal facts and their own state’s facts, never another state’s or the home state’s credit. That keeps the order free of circles.
+2. **The home state reads the finished tax** in place of the typed amount. State namespaces can’t read each other, so a small neutral namespace, `between`, has one fact for the tax that each entry’s state charged. Its rule takes the finished tax if we prepare that return, and the typed answer if we don’t. Only the integrator adds it to `xtask/src/boundaries.rs`.
+3. **Both kinds can be on one household.** Someone can have a state that we prepare and one that we don’t. Saved answers keep their meaning when a state moves from the second kind to the first.
+4. **Each state defines what it taxes.** Which pay came from a state is asked once for each job, with days worked there if the pay is split. Each state then applies its own rules to that, such as for work from home.
+5. **States that agree not to tax each other’s residents,** or that give the credit on the nonresident’s return instead of the home state’s, are checked and declared for each pair. A pair that we haven’t checked is unsupported.
+6. **Home is asked about, not assumed.** A student’s legal home may still be where their parents live. Ask for the permanent home and the days spent in each state, and let each state decide. If two states both count someone as a resident, stop.
+
+New York’s Form IT-203 is a good first nonresident return, because we already have its resident return, and many people who live in other states work there.
 
 ### Unsupported situations
 

@@ -268,6 +268,9 @@ facts! {
         is_unusual: bool,
         /// Whether two of them taxed the same pay, or are the same state.
         overlap: bool,
+        /// Whether the credit depends on whether each state has a limit of its own, which the
+        /// instructions don't settle.
+        limits_differ: bool,
         /// All wages and other income of that kind, with bank interest that isn't taxed.
         all_income: Money,
         /// Massachusetts tax on wages and other income of that kind, after the limited income credit.

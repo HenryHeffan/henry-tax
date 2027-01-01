@@ -170,6 +170,9 @@ pub struct Line {
     /// For a record: write it again on each record that the item goes on in.
     #[serde(default)]
     pub again: bool,
+    /// For the rows in a record: only one of them, because the form says that it needs no more. The
+    /// first with something in this other fact about the row, or the first if none has.
+    pub only_one_with: Option<String>,
     /// For a record: only on the first copy of the form, for a total that one copy has.
     #[serde(default)]
     pub first_copy: bool,

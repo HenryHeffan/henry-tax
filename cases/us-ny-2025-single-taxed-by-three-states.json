@@ -1,0 +1,826 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-single-taxed-by-three-states",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form IT-112-R and its instructions (general instructions; Residents, Columns A and B; lines 19, 20, 24 to 30, 31 to 37); 2025 Form IT-201 and its instructions (lines 28 to 80, rate schedule, household credit table 1, line 41); 2025 Form 1040, its instructions (Schedule 1, line 21, Student Loan Interest Deduction Worksheet) and Tax Table",
+  "worked_by": "case-writer-several-states",
+  "note": "Lives in New York outside the city, and had three jobs in one year: one in New Jersey, one in Connecticut, and one that sent them to Pennsylvania and Florida. Three states taxed a part of the pay. New Jersey's and Pennsylvania's taxes are less than New York's limit for them, so all of each is credited. Connecticut's tax is more than its limit, so the limit is. Florida has no income tax, so it isn't listed. Each state has its own Form IT-112-R, and one of them adds up the three. Only Connecticut took off some of the student loan interest.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_other_state_tax": true
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1991-06-23",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "new_york_person.has_city_living_quarters": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "31846.57",
+          "federal_withheld": "3120.44",
+          "social_security_wages": "31846.57",
+          "social_security_withheld": "1974.49",
+          "medicare_wages": "31846.57",
+          "medicare_withheld": "461.78",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NJ",
+                "wages": "31846.57",
+                "withheld": "1240.91"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p1",
+          "employer_ein": "00-0000002",
+          "wages": "28417.63",
+          "federal_withheld": "2871.06",
+          "social_security_wages": "28417.63",
+          "social_security_withheld": "1761.89",
+          "medicare_wages": "28417.63",
+          "medicare_withheld": "412.06",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "CT",
+                "wages": "28417.63",
+                "withheld": "1188.12"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w3",
+          "owner": "p1",
+          "employer_ein": "00-0000003",
+          "wages": "22309.44",
+          "federal_withheld": "3418.27",
+          "social_security_wages": "22309.44",
+          "social_security_withheld": "1383.19",
+          "medicare_wages": "22309.44",
+          "medicare_withheld": "323.49",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w3s1",
+                "state": "NY",
+                "wages": "22309.44",
+                "withheld": "870.68"
+              },
+              {
+                "id": "w3s2",
+                "state": "PA",
+                "wages": "14205.51",
+                "withheld": "436.11"
+              },
+              {
+                "id": "w3s3",
+                "state": "FL",
+                "wages": "8103.93",
+                "withheld": null
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "96.43",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": [
+        {
+          "id": "l1",
+          "owner": "p1",
+          "lender": "Invented Loan Servicer",
+          "interest": "1318.49",
+          "limited": false,
+          "paid_by_others": false
+        }
+      ]
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "NJ",
+          "pay": "31846.57",
+          "adjustments": "0.00",
+          "tax": "1184.56",
+          "already_paid": "1240.91"
+        },
+        {
+          "id": "o2",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "CT",
+          "pay": "28417.63",
+          "adjustments": "452.87",
+          "tax": "1371.49",
+          "already_paid": "1188.12"
+        },
+        {
+          "id": "o3",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "PA",
+          "pay": "14205.51",
+          "adjustments": "0.00",
+          "tax": "436.11",
+          "already_paid": "436.11"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "82574",
+      "working": "Form 1040 line 1a, W-2 box 1: 31,846.57 + 28,417.63 + 22,309.44 = 82,573.64, rounded to 82,574"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "96",
+      "working": "Form 1040 line 2b, Form 1099-INT box 1: 96.43, rounded to 96"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "82670",
+      "working": "Form 1040 line 9: 82,574 + 96"
+    },
+    {
+      "fact": "us.student_loan_interest",
+      "value": "1318",
+      "working": "Student Loan Interest Deduction Worksheet line 1, Form 1098-E box 1: 1,318.49, rounded to 1,318, not more than 2,500"
+    },
+    {
+      "fact": "us.student_loan_deduction",
+      "value": "1318",
+      "working": "Student Loan Interest Deduction Worksheet line 4: 82,670; line 5: 85,000, not more, so line 8 is 0 and line 9 is 1,318"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "1318",
+      "working": "Schedule 1 line 26: 1,318 (line 21)"
+    },
+    {
+      "fact": "us.agi",
+      "value": "81352",
+      "working": "Form 1040 line 11a: 82,670 - 1,318"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "65602",
+      "working": "Form 1040 line 15: 81,352 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "9352",
+      "working": "2025 Tax Table (Form 1040 instructions). Table row 65,600 to 65,650, single column: 9,352"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "9352",
+      "working": "Form 1040 line 24: 9,352, with no credits and no other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "9410",
+      "working": "Form 1040 line 25a, W-2 box 2: 3,120.44 + 2,871.06 + 3,418.27 = 9,409.77, rounded to 9,410"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "9410",
+      "working": "Form 1040 line 33: 9,410"
+    },
+    {
+      "fact": "us.refund",
+      "value": "58",
+      "working": "Form 1040 line 34: 9,410 - 9,352"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 9,352 is not more than payments of 9,410, so 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "81352",
+      "working": "IT-201 line 33: 81,352 (line 19) + 0 additions - 0 subtractions. A resident counts all pay, wherever it was earned"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "73352",
+      "working": "IT-201 lines 35 to 38: 81,352 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3870",
+      "working": "IT-201 line 39: New York AGI is not more than 107,650 and line 38 is 65,000 or more, so the 2025 rate schedule, single: 600 + 5.5% x (73,352 - 13,900) = 3,869.86, rounded to 3,870"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 81,352 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, household credit table 1 (single): federal AGI of 81,352 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.other_states.is_taxed",
+      "value": true,
+      "working": "New Jersey, Connecticut and Pennsylvania each charged income tax on pay that New York taxes too (IT-201 instructions, line 41)"
+    },
+    {
+      "fact": "ny.other_states.overlap",
+      "value": false,
+      "working": "Three different states, and together they taxed 31,847 + 28,418 + 14,206 = 74,471, which is not more than all wages, 82,574. No pay was taxed twice outside New York"
+    },
+    {
+      "fact": "ny.other_states.is_unusual",
+      "value": false,
+      "working": "Each state taxed pay only, with no local tax and no Canadian province, each taxed other pay, and the person is a resident of New York only. Form IT-112-R instructions, general instructions: use a separate form for each"
+    },
+    {
+      "fact": "ny.w2.more_taxed_elsewhere",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 box 16 for NJ, 31,846.57, is the same as box 1, not more"
+    },
+    {
+      "fact": "ny.w2.more_taxed_elsewhere",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "W-2 box 16 for CT, 28,417.63, is the same as box 1, not more"
+    },
+    {
+      "fact": "ny.w2.more_taxed_elsewhere",
+      "of": "w2s/w3",
+      "value": false,
+      "working": "W-2 box 16 for PA, 14,205.51, and for FL, 8,103.93, are each not more than box 1, 22,309.44"
+    },
+    {
+      "fact": "ny.other_states.changes",
+      "value": "0",
+      "working": "Form IT-112-R line 19 column A, the same on all three forms: IT-201 lines 20 to 23, 0, less line 32, 0"
+    },
+    {
+      "fact": "ny.other_states.tax_before_credit",
+      "value": "3870",
+      "working": "Form IT-112-R line 25, worksheet, the same on all three forms: a 3,870 (IT-201 line 39) - b 0 (line 40). Also line 33: 3,870 (line 31) - 0 (line 32)"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "of": "other_states/o1",
+      "value": "31847",
+      "working": "Form IT-112-R line 1 column B: the pay that New Jersey taxed, 31,846.57, rounded to 31,847"
+    },
+    {
+      "fact": "ny.other_state.adjustments",
+      "of": "other_states/o1",
+      "value": "0",
+      "working": "Form IT-112-R line 17 column B: \"enter any federal adjustments to income allowed by the other taxing jurisdiction\" (instructions, Residents, Column B). New Jersey took off none"
+    },
+    {
+      "fact": "ny.other_state.income",
+      "of": "other_states/o1",
+      "value": "31847",
+      "working": "Form IT-112-R column B: line 16: 31,847; lines 18, 20 and 22: 31,847 - 0. The bank interest is left out (instructions, lines 1 through 18)"
+    },
+    {
+      "fact": "ny.other_state.tax",
+      "of": "other_states/o1",
+      "value": "1185",
+      "working": "Form IT-112-R lines 24a and 24: tax on the New Jersey return after credits, 1,184.56, rounded to 1,185 (instructions, line 24)"
+    },
+    {
+      "fact": "ny.other_state.share",
+      "of": "other_states/o1",
+      "value": "0.3915",
+      "working": "Form IT-112-R line 26: 31,847 / 81,352 (line 22 column A) = 0.39147, rounded to the fourth decimal place"
+    },
+    {
+      "fact": "ny.other_state.limit",
+      "of": "other_states/o1",
+      "value": "1515",
+      "working": "Form IT-112-R line 27: 3,870 x 0.3915 = 1,515.11, rounded to 1,515"
+    },
+    {
+      "fact": "ny.other_state.up_to_limit",
+      "of": "other_states/o1",
+      "value": "1185",
+      "working": "Form IT-112-R line 28: the smaller of 1,185 (line 24) and 1,515 (line 27)"
+    },
+    {
+      "fact": "ny.other_state.from_the_rest",
+      "of": "other_states/o1",
+      "value": "1767",
+      "working": "Form IT-112-R line 29: line 28 of the other two forms, 1,331 + 436. This is the one form on which the instructions have lines 29 to 34 filled"
+    },
+    {
+      "fact": "ny.other_state.already_paid",
+      "of": "other_states/o1",
+      "value": "1241",
+      "working": "Form IT-112-R line 35: New Jersey tax withheld, W-2 box 17, 1,240.91, rounded to 1,241, with no estimated tax"
+    },
+    {
+      "fact": "ny.other_state.overpaid",
+      "of": "other_states/o1",
+      "value": "56",
+      "working": "Form IT-112-R line 36: 1,241 - 1,185"
+    },
+    {
+      "fact": "ny.other_state.balance_due",
+      "of": "other_states/o1",
+      "value": "0",
+      "working": "Form IT-112-R line 37: no less was withheld than the tax, so nothing was due"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "of": "other_states/o2",
+      "value": "28418",
+      "working": "Form IT-112-R line 1 column B: the pay that Connecticut taxed, 28,417.63, rounded to 28,418"
+    },
+    {
+      "fact": "ny.other_state.adjustments",
+      "of": "other_states/o2",
+      "value": "453",
+      "working": "Form IT-112-R line 17 column B: \"enter any federal adjustments to income allowed by the other taxing jurisdiction\" (instructions, Residents, Column B). Connecticut allowed 452.87 of the 1,318, rounded to 453"
+    },
+    {
+      "fact": "ny.other_state.income",
+      "of": "other_states/o2",
+      "value": "27965",
+      "working": "Form IT-112-R column B: line 16: 28,418; lines 18, 20 and 22: 28,418 - 453. The bank interest is left out (instructions, lines 1 through 18)"
+    },
+    {
+      "fact": "ny.other_state.tax",
+      "of": "other_states/o2",
+      "value": "1371",
+      "working": "Form IT-112-R lines 24a and 24: tax on the Connecticut return after credits, 1,371.49, rounded to 1,371 (instructions, line 24)"
+    },
+    {
+      "fact": "ny.other_state.share",
+      "of": "other_states/o2",
+      "value": "0.3438",
+      "working": "Form IT-112-R line 26: 27,965 / 81,352 (line 22 column A) = 0.34375, rounded to the fourth decimal place"
+    },
+    {
+      "fact": "ny.other_state.limit",
+      "of": "other_states/o2",
+      "value": "1331",
+      "working": "Form IT-112-R line 27: 3,870 x 0.3438 = 1,330.51, rounded to 1,331"
+    },
+    {
+      "fact": "ny.other_state.up_to_limit",
+      "of": "other_states/o2",
+      "value": "1331",
+      "working": "Form IT-112-R line 28: the smaller of 1,371 (line 24) and 1,331 (line 27)"
+    },
+    {
+      "fact": "ny.other_state.from_the_rest",
+      "of": "other_states/o2",
+      "value": "1621",
+      "working": "Form IT-112-R line 29: line 28 of the other two forms, 1,185 + 436. The instructions have this line filled on only one of the forms, so it matters only if this is that form"
+    },
+    {
+      "fact": "ny.other_state.already_paid",
+      "of": "other_states/o2",
+      "value": "1188",
+      "working": "Form IT-112-R line 35: Connecticut tax withheld, W-2 box 17, 1,188.12, rounded to 1,188, with no estimated tax"
+    },
+    {
+      "fact": "ny.other_state.overpaid",
+      "of": "other_states/o2",
+      "value": "0",
+      "working": "Form IT-112-R line 36: not more was withheld than the tax, so there was no overpayment"
+    },
+    {
+      "fact": "ny.other_state.balance_due",
+      "of": "other_states/o2",
+      "value": "183",
+      "working": "Form IT-112-R line 37: 1,371 - 1,188"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "of": "other_states/o3",
+      "value": "14206",
+      "working": "Form IT-112-R line 1 column B: the pay that Pennsylvania taxed, 14,205.51, rounded to 14,206"
+    },
+    {
+      "fact": "ny.other_state.adjustments",
+      "of": "other_states/o3",
+      "value": "0",
+      "working": "Form IT-112-R line 17 column B: \"enter any federal adjustments to income allowed by the other taxing jurisdiction\" (instructions, Residents, Column B). Pennsylvania took off none"
+    },
+    {
+      "fact": "ny.other_state.income",
+      "of": "other_states/o3",
+      "value": "14206",
+      "working": "Form IT-112-R column B: line 16: 14,206; lines 18, 20 and 22: 14,206 - 0. The bank interest is left out (instructions, lines 1 through 18)"
+    },
+    {
+      "fact": "ny.other_state.tax",
+      "of": "other_states/o3",
+      "value": "436",
+      "working": "Form IT-112-R lines 24a and 24: tax on the Pennsylvania return after credits, 436.11, rounded to 436 (instructions, line 24)"
+    },
+    {
+      "fact": "ny.other_state.share",
+      "of": "other_states/o3",
+      "value": "0.1746",
+      "working": "Form IT-112-R line 26: 14,206 / 81,352 (line 22 column A) = 0.17462, rounded to the fourth decimal place"
+    },
+    {
+      "fact": "ny.other_state.limit",
+      "of": "other_states/o3",
+      "value": "676",
+      "working": "Form IT-112-R line 27: 3,870 x 0.1746 = 675.70, rounded to 676"
+    },
+    {
+      "fact": "ny.other_state.up_to_limit",
+      "of": "other_states/o3",
+      "value": "436",
+      "working": "Form IT-112-R line 28: the smaller of 436 (line 24) and 676 (line 27)"
+    },
+    {
+      "fact": "ny.other_state.from_the_rest",
+      "of": "other_states/o3",
+      "value": "2516",
+      "working": "Form IT-112-R line 29: line 28 of the other two forms, 1,185 + 1,331. The instructions have this line filled on only one of the forms, so it matters only if this is that form"
+    },
+    {
+      "fact": "ny.other_state.already_paid",
+      "of": "other_states/o3",
+      "value": "436",
+      "working": "Form IT-112-R line 35: Pennsylvania tax withheld, W-2 box 17, 436.11, rounded to 436, with no estimated tax"
+    },
+    {
+      "fact": "ny.other_state.overpaid",
+      "of": "other_states/o3",
+      "value": "0",
+      "working": "Form IT-112-R line 36: not more was withheld than the tax, so there was no overpayment"
+    },
+    {
+      "fact": "ny.other_state.balance_due",
+      "of": "other_states/o3",
+      "value": "0",
+      "working": "Form IT-112-R line 37: no less was withheld than the tax, so nothing was due"
+    },
+    {
+      "fact": "ny.other_states.total",
+      "value": "2952",
+      "working": "Form IT-112-R line 30, on the one form that shows the others' total: 1,185 (line 28) + 1,767 (line 29). The line 28 instructions also say that tax can't fall below what would be due without the income taxed elsewhere: 81,352 - 31,847 - 27,965 - 14,206 - 8,000 is below 0, so no tax. 3,870 - 2,952 = 918 is more, so that changes nothing"
+    },
+    {
+      "fact": "ny.resident_credit",
+      "value": "2952",
+      "working": "Form IT-112-R line 34, to IT-201 line 41: the smaller of 2,952 (line 30) and 3,870 (line 33)"
+    },
+    {
+      "fact": "ny.needs.it112r",
+      "value": true,
+      "working": "IT-201 instructions, line 41: a resident credit is claimed, so Form IT-112-R is submitted, here one for each of three states"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "2952",
+      "working": "IT-201 line 43: 0 (line 40) + 2,952 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "918",
+      "working": "IT-201 lines 44 and 46: 3,870 - 2,952"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "918",
+      "working": "IT-201 line 61: 918 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "871",
+      "working": "IT-201 line 72, W-2 box 17 for NY only: 870.68, rounded to 871. What the other states withheld isn't New York tax"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "871",
+      "working": "IT-201 line 76: 871 (line 72)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "0",
+      "working": "IT-201 lines 77 and 78: payments of 871 are not more than tax of 918, so 0"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "47",
+      "working": "IT-201 line 80: 918 - 871"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Never lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "W-2 box 14 is blank"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 81,352 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): three employers, but W-2 box 4 comes to 1,974.49 + 1,761.89 + 1,383.19 = 5,119.57, not over 10,918.20"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Nobody was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Nobody lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody had living quarters in New York City (IT-201 instructions, Item E)"
+    },
+    {
+      "fact": "us.found.limited_student_loan",
+      "value": false,
+      "working": "Schedule 1 instructions, line 21: a qualified student loan for the person's own education, and no interest was paid from a 529 plan"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "The W-2s show four other states. Florida charged no income tax, and each of the rest is the plain case that one Form IT-112-R covers: tax on pay only, a resident of New York alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. Nothing here is left unhandled"
+    }
+  ]
+}

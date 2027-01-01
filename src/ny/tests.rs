@@ -482,8 +482,9 @@ fn states_that_taxed_the_same_pay_or_are_listed_twice_stop_the_return() {
 
 #[test]
 fn every_state_that_charged_tax_must_be_listed() {
-    let worker =
-        with_state(city_worker(2025), "s2", State::NJ, Money::ZERO).set::<HadOtherStateTax>(true);
+    let worker = with_state(city_worker(2025), "s2", State::NJ, Money::ZERO)
+        .set_on::<states::Wages>("w2s.states/w1/s2", Money::dollars(30_000))
+        .set::<HadOtherStateTax>(true);
     assert_eq!(
         worker.blocked::<ResidentCredit>(),
         ["facts.other_states.complete of household"]

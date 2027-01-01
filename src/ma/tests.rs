@@ -668,11 +668,31 @@ fn each_state_has_a_credit_of_its_own() {
         let one = taxed_in(commuter(year), "s2", State::RI, 10_000, 50_000);
         let first = limit(&one, "other_states/s2");
         assert_eq!(dollars::<OtherJurisdictionCredit>(&one), first);
-        // Connecticut leaves room under its limit, which can't go to Rhode Island.
-        let two = taxed_in(one, "s3", State::CT, 20_000, 100);
-        assert!(limit(&two, "other_states/s3") > whole(100));
-        assert_eq!(dollars::<OtherJurisdictionCredit>(&two), first + whole(100));
+        // Both are over their limits, so one limit for both would give the same.
+        let two = taxed_in(one.clone(), "s3", State::CT, 20_000, 50_000);
+        let second = limit(&two, "other_states/s3");
+        assert!(second > whole(100));
+        assert_eq!(dollars::<OtherJurisdictionCredit>(&two), first + second);
         assert!(two.blocked::<Refund>().is_empty());
+        // Connecticut leaves room under its limit, and Rhode Island is over by more or less than that.
+        let short = |tax| {
+            let entry = "other_states/s3";
+            two.clone()
+                .set_on::<elsewhere::TaxBeforeCredits>(entry, tax)
+                .blocked::<Refund>()
+        };
+        assert!(short(second).is_empty());
+        assert_eq!(short(second - whole(1)), [gap("other_state")]);
+        // Both are under their limits.
+        let under = taxed_in(
+            taxed_in(commuter(year), "s2", State::RI, 10_000, 100),
+            "s3",
+            State::CT,
+            20_000,
+            100,
+        );
+        assert_eq!(dollars::<OtherJurisdictionCredit>(&under), whole(200));
+        assert!(under.blocked::<Refund>().is_empty());
         // Box 1 is 60,000, so these two can't have taxed different pay.
         let same = taxed_in(
             taxed_in(commuter(year), "s2", State::RI, 30_000, 100),

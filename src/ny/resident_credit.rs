@@ -5,7 +5,7 @@ use super::other_state::{
     UpToLimit,
 };
 use super::other_states::{Changes, IsTaxed, IsUnusual, Overlap, TaxBeforeCredit, Total};
-use super::{Agi, HouseholdCredit, IncomeTax, ResidentCredit, needs, w2};
+use super::{Agi, HouseholdCredit, IncomeTax, ResidentCredit, needs, unhandled, w2};
 use crate::engine::{
     Eval, In, List, Money, Rate, Return, RoundTo, Rounding, Rule, any_known, join, read_all, rule,
 };
@@ -188,7 +188,16 @@ fn from_the_rest(total: In<Total>, this: In<UpToLimit>) -> Eval<Money> {
     years = 2023..,
     cite = "Form IT-112-R, line 34; Form IT-201, line 41",
 )]
-fn resident_credit(credit: In<Total>, tax: In<TaxBeforeCredit>) -> Eval<Money> {
+fn resident_credit(
+    taxed: In<IsTaxed>,
+    credit: In<Total>,
+    tax: In<TaxBeforeCredit>,
+    unhandled: In<unhandled::OtherState>,
+) -> Eval<Money> {
+    if !taxed.get()? {
+        return Ok(Money::ZERO);
+    }
+    unhandled.get()?;
     let (credit, tax) = read_all!(credit, tax)?;
     Ok(credit.min(tax))
 }

@@ -1,0 +1,735 @@
+{
+  "format": 1,
+  "id": "us-ma-2025-single-taxed-by-three-states",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions (lines 2a, 3, 10 to 22, 27, 28; line 30, Taxes Due Any Other State, with the Form 1, Line 30 Worksheet; lines 32 to 55); M.G.L. c. 62, s. 6(a); 2025 Schedule OJC; 2025 Form 1040, its instructions and Tax Table",
+  "worked_by": "case-writer-several-states",
+  "note": "A Massachusetts resident who changed jobs twice: from Massachusetts to Maine, then to an employer that sent them to Connecticut and New York. Maine's tax before credits is exactly the worksheet's limit for it, and the other two are over theirs. So the credit is 2,157 whether each state is compared with its own limit or all three are compared together, and the doubt about that doesn't matter here.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false,
+        "had_other_state_tax": true
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1989-08-16",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Private",
+        "massachusetts_person.insurer": "Invented Health Plan",
+        "massachusetts_person.subscriber_number": "INV8510",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "24618.37",
+          "federal_withheld": "2204.18",
+          "social_security_wages": "24618.37",
+          "social_security_withheld": "1526.34",
+          "medicare_wages": "24618.37",
+          "medicare_withheld": "356.97",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "24618.37",
+                "withheld": "1187.64"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w2",
+          "owner": "p1",
+          "employer_ein": "00-0000002",
+          "wages": "19204.82",
+          "federal_withheld": "1846.05",
+          "social_security_wages": "19204.82",
+          "social_security_withheld": "1190.70",
+          "medicare_wages": "19204.82",
+          "medicare_withheld": "278.47",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w2s1",
+                "state": "ME",
+                "wages": "19204.82",
+                "withheld": "958.13"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        },
+        {
+          "id": "w3",
+          "owner": "p1",
+          "employer_ein": "00-0000003",
+          "wages": "28143.97",
+          "federal_withheld": "3190.66",
+          "social_security_wages": "28143.97",
+          "social_security_withheld": "1744.93",
+          "medicare_wages": "28143.97",
+          "medicare_withheld": "408.09",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w3s1",
+                "state": "CT",
+                "wages": "15347.46",
+                "withheld": "702.15"
+              },
+              {
+                "id": "w3s2",
+                "state": "NY",
+                "wages": "12796.51",
+                "withheld": "640.28"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    },
+    "other_states": {
+      "complete": true,
+      "items": [
+        {
+          "id": "o1",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "ME",
+          "pay": "19204.82",
+          "tax_before_credits": "874.61"
+        },
+        {
+          "id": "o2",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "CT",
+          "pay": "15347.46",
+          "tax_before_credits": "733.28"
+        },
+        {
+          "id": "o3",
+          "owner": "p1",
+          "is_unusual": false,
+          "state": "NY",
+          "pay": "12796.51",
+          "tax_before_credits": "597.44"
+        }
+      ]
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "71967",
+      "working": "Form 1040 line 1a, W-2 box 1: 24,618.37 + 19,204.82 + 28,143.97 = 71,967.16, rounded to 71,967"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "71967",
+      "working": "Form 1040 line 9: 71,967"
+    },
+    {
+      "fact": "us.agi",
+      "value": "71967",
+      "working": "Form 1040 line 11a: 71,967 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "56217",
+      "working": "Form 1040 line 15: 71,967 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "7284",
+      "working": "2025 Tax Table (Form 1040 instructions). Table row 56,200 to 56,250, single column: 7,284"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "7284",
+      "working": "Form 1040 line 24: 7,284, with no credits and no other taxes"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "7241",
+      "working": "Form 1040 line 25a, W-2 box 2: 2,204.18 + 1,846.05 + 3,190.66 = 7,240.89, rounded to 7,241"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "7241",
+      "working": "Form 1040 line 33: 7,241"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 7,241 are not more than tax of 7,284, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "43",
+      "working": "Form 1040 line 37: 7,284 - 7,241"
+    },
+    {
+      "fact": "ma.wages",
+      "value": "71967",
+      "working": "2025 Form 1 line 3: wages from all Forms W-2, the same as Form 1040 line 1z: 71,967. A resident counts the pay from every state"
+    },
+    {
+      "fact": "ma.income",
+      "value": "71967",
+      "working": "2025 Form 1 line 10: 71,967 (line 3)"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2025 Form 1 line 11a: 1,526.34 + 356.97 + 1,190.70 + 278.47 + 1,744.93 + 408.09 = 5,505.50; not more than 2,000"
+    },
+    {
+      "fact": "ma.rent_deduction",
+      "value": "0",
+      "working": "2025 Form 1 line 14: 0"
+    },
+    {
+      "fact": "ma.other_deductions",
+      "value": "0",
+      "working": "2025 Schedule Y line 19: none"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "2000",
+      "working": "2025 Form 1 line 16: 2,000 (line 11)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "69967",
+      "working": "2025 Form 1 line 17: 71,967 - 2,000"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "4400",
+      "working": "2025 Form 1 line 2a: single, 4,400"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "4400",
+      "working": "2025 Form 1 lines 2g and 18: 4,400"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "65567",
+      "working": "2025 Form 1 line 19: 69,967 - 4,400"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "65567",
+      "working": "2025 Form 1 line 21: 65,567 + 0 (line 20)"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "3278",
+      "working": "2025 Form 1 line 22: 65,567 is more than 24,000, so 65,567 x 0.05 = 3,278.35, rounded to 3,278"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "71967",
+      "working": "2025 Form 1 line 27, Massachusetts AGI worksheet: 71,967 (line 10)"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2025 Form 1 line 27, No Tax Status: 71,967 is not 8,000 or less (single)"
+    },
+    {
+      "fact": "ma.tax_before_credits",
+      "value": "3278",
+      "working": "2025 Form 1 line 28: 3,278 (line 22)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
+      "value": "0",
+      "working": "2025 Form 1 line 29: AGI of 71,967 is over 14,000, so there is no credit"
+    },
+    {
+      "fact": "ma.other_states.is_taxed",
+      "value": true,
+      "working": "2025 Form 1 instructions, line 30: Maine, Connecticut and New York each taxed income that is on this return, and a return was filed in each"
+    },
+    {
+      "fact": "ma.other_states.overlap",
+      "value": false,
+      "working": "Three different states, and together they taxed 19,205 + 15,347 + 12,797 = 47,349, which is not more than all wages, 71,967"
+    },
+    {
+      "fact": "ma.other_states.limits_differ",
+      "value": false,
+      "working": "One comparison for each state gives 875 + 699 + 583 = 2,157. One comparison for all three together gives the smaller of 875 + 733 + 597 = 2,205 and 875 + 699 + 583 = 2,157, so 2,157 too, because no state taxed less than its limit"
+    },
+    {
+      "fact": "ma.other_states.is_unusual",
+      "value": false,
+      "working": "Each state taxed pay only, with no city or county and no Canadian province, each taxed other pay, a resident of Massachusetts only, and the credit is the same however the states are compared"
+    },
+    {
+      "fact": "ma.w2.more_taxed_elsewhere",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "No state but Massachusetts on this W-2"
+    },
+    {
+      "fact": "ma.w2.more_taxed_elsewhere",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "W-2 box 16 for ME, 19,204.82, is the same as box 1, not more"
+    },
+    {
+      "fact": "ma.w2.more_taxed_elsewhere",
+      "of": "w2s/w3",
+      "value": false,
+      "working": "W-2 box 16 for CT, 15,347.46, and for NY, 12,796.51, are each not more than box 1, 28,143.97"
+    },
+    {
+      "fact": "ma.other_states.all_income",
+      "value": "71967",
+      "working": "2025 Form 1 line 30 worksheet line 2, the same for every state: 71,967 (Form 1 line 10)"
+    },
+    {
+      "fact": "ma.other_states.tax_on_income",
+      "value": "3278",
+      "working": "2025 Form 1 line 30 worksheet line 4: 65,567 (line 19) x 0.05 = 3,278.35, 3,278; line 5: 0; line 6: 3,278, the same for every state"
+    },
+    {
+      "fact": "ma.other_state.income",
+      "of": "other_states/o1",
+      "value": "19205",
+      "working": "2025 Form 1 line 30 worksheet line 1, and Schedule OJC: the 5.0% income in line 10 that Maine taxed, 19,204.82, rounded to 19,205"
+    },
+    {
+      "fact": "ma.other_state.tax",
+      "of": "other_states/o1",
+      "value": "875",
+      "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: Maine tax on that income before credits and payments, 874.61, rounded to 875"
+    },
+    {
+      "fact": "ma.other_state.limit",
+      "of": "other_states/o1",
+      "value": "875",
+      "working": "2025 Form 1 line 30 worksheet line 3: 19,205 / 71,967 = 0.26686, not greater than 1; line 7: 3,278 x 0.26686 = 874.77, rounded to 875. It is 875 too with line 6 in cents, or with line 3 rounded to four places"
+    },
+    {
+      "fact": "ma.other_state.credit",
+      "of": "other_states/o1",
+      "value": "875",
+      "working": "2025 Form 1 line 30 worksheet line 9, for Maine: 875 (line 7) and 875 (line 8) are the same"
+    },
+    {
+      "fact": "ma.other_state.income",
+      "of": "other_states/o2",
+      "value": "15347",
+      "working": "2025 Form 1 line 30 worksheet line 1, and Schedule OJC: the 5.0% income in line 10 that Connecticut taxed, 15,347.46, rounded to 15,347"
+    },
+    {
+      "fact": "ma.other_state.tax",
+      "of": "other_states/o2",
+      "value": "733",
+      "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: Connecticut tax on that income before credits and payments, 733.28, rounded to 733"
+    },
+    {
+      "fact": "ma.other_state.limit",
+      "of": "other_states/o2",
+      "value": "699",
+      "working": "2025 Form 1 line 30 worksheet line 3: 15,347 / 71,967 = 0.21325, not greater than 1; line 7: 3,278 x 0.21325 = 699.03, rounded to 699. It is 699 too with line 6 in cents, or with line 3 rounded to four places"
+    },
+    {
+      "fact": "ma.other_state.credit",
+      "of": "other_states/o2",
+      "value": "699",
+      "working": "2025 Form 1 line 30 worksheet line 9, for Connecticut: the smaller of 699 (line 7) and 733 (line 8)"
+    },
+    {
+      "fact": "ma.other_state.income",
+      "of": "other_states/o3",
+      "value": "12797",
+      "working": "2025 Form 1 line 30 worksheet line 1, and Schedule OJC: the 5.0% income in line 10 that New York taxed, 12,796.51, rounded to 12,797"
+    },
+    {
+      "fact": "ma.other_state.tax",
+      "of": "other_states/o3",
+      "value": "597",
+      "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: New York tax on that income before credits and payments, 597.44, rounded to 597"
+    },
+    {
+      "fact": "ma.other_state.limit",
+      "of": "other_states/o3",
+      "value": "583",
+      "working": "2025 Form 1 line 30 worksheet line 3: 12,797 / 71,967 = 0.17782, not greater than 1; line 7: 3,278 x 0.17782 = 582.89, rounded to 583. It is 583 too with line 6 in cents, or with line 3 rounded to four places"
+    },
+    {
+      "fact": "ma.other_state.credit",
+      "of": "other_states/o3",
+      "value": "583",
+      "working": "2025 Form 1 line 30 worksheet line 9, for New York: the smaller of 583 (line 7) and 597 (line 8)"
+    },
+    {
+      "fact": "ma.other_jurisdiction_credit",
+      "value": "2157",
+      "working": "2025 Form 1 line 30: 875 (Maine) + 699 (Connecticut) + 583 (New York). One worksheet for all three gives 2,157 too: 47,349 / 71,967 = 0.65793; 3,278 x 0.65793 = 2,156.69, against taxes of 2,205"
+    },
+    {
+      "fact": "ma.needs.schedule_ojc",
+      "value": true,
+      "working": "2025 Form 1 instructions, line 30: Schedule OJC is completed and enclosed when the credit is taken, with each state's postal code"
+    },
+    {
+      "fact": "ma.tax_after_credits",
+      "value": "1121",
+      "working": "2025 Form 1 line 32: 3,278 - 0 (line 29) - 2,157 (line 30)"
+    },
+    {
+      "fact": "ma.total_tax",
+      "value": "1121",
+      "working": "2025 Form 1 line 37: 1,121, with no use tax, penalty or gifts"
+    },
+    {
+      "fact": "ma.wages_withheld",
+      "value": "1188",
+      "working": "2025 Form 1 line 38a, W-2 box 17 for MA only: 1,187.64, rounded to 1,188. What the other states withheld isn't Massachusetts tax"
+    },
+    {
+      "fact": "ma.total_withheld",
+      "value": "1188",
+      "working": "2025 Form 1 line 38: 1,188"
+    },
+    {
+      "fact": "ma.earned_income_credit",
+      "value": "0",
+      "working": "2025 Form 1 line 43: the federal earned income credit doesn't apply"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "1188",
+      "working": "2025 Form 1 line 51: 1,188 (line 38)"
+    },
+    {
+      "fact": "ma.refund",
+      "value": "67",
+      "working": "2025 Form 1 lines 52 and 54: 1,188 - 1,121"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2025 Form 1 line 55: tax of 1,121 is not more than payments of 1,188, so 0"
+    },
+    {
+      "fact": "ma.family_size",
+      "value": 1,
+      "working": "2025 Schedule HC line 1c: one person, no dependents"
+    },
+    {
+      "fact": "ma.person.full_year_resident",
+      "of": "person/p1",
+      "value": true,
+      "working": "A Massachusetts resident for the whole year"
+    },
+    {
+      "fact": "ma.w2.unclear_wages",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 3: box 16 for MA is the same as box 1"
+    },
+    {
+      "fact": "ma.w2.unclear_wages",
+      "of": "w2s/w2",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 3: no Massachusetts amount that disagrees; box 1 is 19,204.82"
+    },
+    {
+      "fact": "ma.w2.unclear_wages",
+      "of": "w2s/w3",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 3: no Massachusetts amount that disagrees; box 1 is 28,143.97"
+    },
+    {
+      "fact": "ma.needs.schedule_y",
+      "value": false,
+      "working": "2025 Form 1 line 15: no other deductions"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "W-2 box 14 is blank"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 71,967 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): three employers, but W-2 box 4 comes to 1,526.34 + 1,190.70 + 1,744.93 = 4,461.97, not over 10,918.20"
+    },
+    {
+      "fact": "ma.found.not_resident_all_year",
+      "value": false,
+      "working": "2025 Form 1 instructions, who must file: everybody was a Massachusetts resident all year"
+    },
+    {
+      "fact": "ma.found.other_state",
+      "value": false,
+      "working": "The W-2s show three other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, a resident of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. However the states are compared, the credit is 2,157. Nothing here is left unhandled"
+    },
+    {
+      "fact": "ma.found.unclear_wages",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 3: box 16 for MA, where there is one, is the same as box 1 on every W-2"
+    },
+    {
+      "fact": "ma.found.unclear_retirement",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 4 and Schedule X line 2: there is no retirement money"
+    },
+    {
+      "fact": "ma.found.tax_exempt_interest",
+      "value": false,
+      "working": "2025 Schedule B line 1: Form 1040 line 2a is 0"
+    },
+    {
+      "fact": "ma.found.bond_fund_dividends",
+      "value": false,
+      "working": "2025 Schedule B instructions, line 6a: no dividends"
+    },
+    {
+      "fact": "ma.found.unclear_age",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 2c: nobody was born on January 1, 1961"
+    },
+    {
+      "fact": "ma.found.young_filer",
+      "value": false,
+      "working": "2025 Schedule HC instructions, Turning 18: nobody was under 18 in 2025"
+    },
+    {
+      "fact": "ma.found.not_insured_all_year",
+      "value": false,
+      "working": "2025 Schedule HC line 3: everybody had full-year minimum creditable coverage"
+    },
+    {
+      "fact": "ma.found.mixed_insurance",
+      "value": false,
+      "working": "2025 Schedule HC line 4: nobody had more than one kind of insurance"
+    },
+    {
+      "fact": "ma.found.overpaid_family_leave",
+      "value": false,
+      "working": "2025 Form 1 instructions, line 49: nothing was withheld for Massachusetts family and medical leave"
+    },
+    {
+      "fact": "ma.found.gave_other_things",
+      "value": false,
+      "working": "2025 Schedule Y instructions, line 9c: nothing was given to charity"
+    },
+    {
+      "fact": "ma.found.surtax",
+      "value": false,
+      "working": "2025 Schedule 4% Surtax: taxable income of 65,567 is far below its threshold"
+    },
+    {
+      "fact": "ma.found.senior_credit",
+      "value": false,
+      "working": "2025 Schedule CB instructions: nobody is 65 or older"
+    },
+    {
+      "fact": "ma.unhandled.other_state",
+      "value": false,
+      "working": "The W-2s show three other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, a resident of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. However the states are compared, the credit is 2,157. Nothing here is left unhandled"
+    }
+  ]
+}
