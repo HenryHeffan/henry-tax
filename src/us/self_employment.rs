@@ -227,7 +227,7 @@ fn other_costs(costs: List<businesses::Costs, (costs::Kind, costs::Amount)>) -> 
     cost_of(costs, BusinessCostKind::SomethingElse)
 }
 
-// Equipment, a home office and employees stop the return, so no other line has anything.
+// Equipment and employees stop the return, so no other line has anything. A home office comes off later.
 #[rule(
     fact = business::TotalCosts,
     scope = Businesses,
@@ -349,8 +349,8 @@ fn profit(
     fact = found::UnusualBusiness,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Schedule C (Form 1040); Instructions for Schedule SE (Form 1040), \
-            More Than One Business; Instructions for Form 8995, line 3; Publication 590-A, \
+    cite = "Instructions for Schedule C (Form 1040); Form 8995, line 1; \
+            Instructions for Form 8995, line 3; Publication 590-A, \
             What Is Compensation",
 )]
 #[expect(
@@ -718,8 +718,8 @@ fn qualified_income(
 ) -> Eval<Money> {
     let (profit, half, paid, paid_to_all) = read_all!(profit, half, paid, paid_to_all)?;
     // Nobody who was paid nothing owes the tax.
-    let share = Rate::ratio(paid, paid_to_all, 8, Rounding::HalfUp).unwrap_or(Rate::ZERO);
-    Ok(profit - (half * share).round(DOLLAR, Rounding::HalfUp))
+    let share = half.share(paid, paid_to_all, DOLLAR, Rounding::HalfUp);
+    Ok(profit - share.unwrap_or(Money::ZERO))
 }
 
 #[rule(

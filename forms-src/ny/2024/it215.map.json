@@ -43,5 +43,5 @@
     },
     {"list": "businesses", "only_if": "facts.has_self_employment", "own_records": true, "per_copy": 1, "rest_not_needed": true, "lines": [{"label": "8, EIN", "fact": "facts.identity.social_security_number", "field": ["8 ein15"], "format": "digits", "exactly": 9, "whose": true, "optional": true}]}
   ],
-  "by_hand": [{"label": "8, EIN", "what": "If your business has an employer identification number (EIN), write it in place of your Social Security number", "if_records_over": 0, "list": "businesses"}]
+  "by_hand": [{"label": "8, EIN", "what": "Write the employer identification number (EIN) of the main business on this return in place of the Social Security number. If it has none, check that the number is its owner’s", "if_records_over": 0, "list": "businesses"}]
 }
