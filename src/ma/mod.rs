@@ -134,7 +134,9 @@ facts! {
         earned_income_credit: Money,
         /// Whether a head of household let the other parent claim one of their children.
         released_a_child: bool,
-        /// How many dependents are under 13, or can't care for themselves.
+        /// Whether they paid for most of the home of their own family.
+        keeps_household: bool,
+        /// How many dependents count for the family credit.
         family_credit_people: u32,
         /// The child and family tax credit.
         family_credit: Money,

@@ -658,11 +658,6 @@
       "working": "2024 Form 1 instructions, Schedule DI: needed for dependent exemptions on line 2b and the credit on line 46"
     },
     {
-      "fact": "ma.found.released_child",
-      "value": false,
-      "working": "2024 Form 1 instructions, line 46: no parent signed Form 8332, so there is nothing unclear"
-    },
-    {
       "fact": "ma.found.many_dependents",
       "value": false,
       "working": "2024 Schedule DI has room for 10 dependents, and there is 1"

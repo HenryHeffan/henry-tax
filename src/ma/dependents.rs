@@ -6,14 +6,15 @@ use super::numbers::{
 };
 use super::unhandled::{DependentDied, ReleasedChild, UnclearDisability};
 use super::{
-    DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, ReleasedAChild, dependent,
-    found, needs,
+    DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, KeepsHousehold,
+    ReleasedAChild, dependent, found, needs,
 };
 use crate::engine::{
     Date, Dependent, Eval, In, List, Money, Param, Return, Rule, any_known, join, read_all, rule,
 };
 use crate::facts::dependent::{BirthDate, CannotCareForSelf};
-use crate::facts::{FilingStatus, HasDependents};
+use crate::facts::massachusetts::KeptUpOwnHousehold;
+use crate::facts::{FilingStatus, HasDependents, PaidOverHalfOfHome};
 use crate::us;
 
 #[rule(
@@ -128,13 +129,14 @@ fn released_child(
             CannotCareForSelf,
         ),
     >,
+    household: In<KeepsHousehold>,
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
     if !any.get()? {
         return Ok(false);
     }
     let young = |born: Date| u32::from(born.year()) >= under_13;
-    any_known([
+    let unclear = any_known([
         signed
             .only(us::dependent::ReleasedToOtherParent, |yes| yes)
             .any(BirthDate, young),
@@ -142,12 +144,14 @@ fn released_child(
             .only(us::dependent::ReleasedToOtherParent, |yes| yes)
             .only(BirthDate, |born| !young(born))
             .any(CannotCareForSelf, |cannot| cannot),
-    ])
+    ])?;
+    // Without a household of their own, they can't get it either way.
+    Ok(unclear && household.get()?)
 }
 
 // The home has to be the main one of both the filer and the dependent (TIR 24-4, note 5), so a relative of 65 who
 // lives somewhere else doesn't count. A child of a parent who lives somewhere else does, if that parent claims them
-// with Form 8332. A child whom the other parent claims isn't a dependent.
+// with Form 8332, and then the filer's household doesn't matter. A child whom the other parent claims isn't a dependent.
 #[rule(
     fact = dependent::CountsForFamilyCredit,
     scope = Dependent,
@@ -162,16 +166,20 @@ fn counts_for_family_credit(
     signed: In<us::dependent::ReleasedToOtherParent>,
     at_home: In<us::dependent::AtHome>,
     disabled: In<dependent::CountsAsDisabled>,
+    household: In<KeepsHousehold>,
 ) -> Eval<bool> {
     let (under_13, before_for_65) = read_all!(under_13, before_for_65)?;
     let year = u32::from(born.get()?.year());
     if signed.get()? {
         return Ok(false);
     }
-    if year >= under_13 {
-        return Ok(true);
+    let young = year >= under_13;
+    let at_home = at_home.get()?;
+    if !young && !(year < before_for_65 && at_home) && !disabled.get()? {
+        return Ok(false);
     }
-    Ok((year < before_for_65 && at_home.get()?) || disabled.get()?)
+    // Nobody is asked about the household unless it matters.
+    Ok(!at_home || household.get()?)
 }
 
 // The law and the instructions for line 46 list "disabled" beside "incapable of taking care of himself or herself".
@@ -194,14 +202,35 @@ fn unclear_disability(
             us::dependent::CountsAsDisabled,
         ),
     >,
+    household: In<KeepsHousehold>,
 ) -> Eval<bool> {
     if !any.get()? {
         return Ok(false);
     }
     // Nobody who gets the credit anyway is asked whether they are disabled.
-    all.only(us::dependent::AtHome, |yes| yes)
+    let unclear = all
+        .only(us::dependent::AtHome, |yes| yes)
         .only(dependent::CountsForFamilyCredit, |counts| !counts)
-        .any(us::dependent::CountsAsDisabled, |yes| yes)
+        .any(us::dependent::CountsAsDisabled, |yes| yes)?;
+    Ok(unclear && household.get()?)
+}
+
+// An unmarried filer who paid for most of the whole home paid for most of their own family's part too.
+#[rule(
+    fact = KeepsHousehold,
+    scope = Return,
+    years = 2023..,
+    cite = "Massachusetts General Laws, chapter 62, section 6(x); TIR 24-4, note 5; 26 CFR 1.21-1(h)",
+)]
+fn keeps_household(
+    status: In<FilingStatus>,
+    whole_home: In<PaidOverHalfOfHome>,
+    own_part: In<KeptUpOwnHousehold>,
+) -> Eval<bool> {
+    if status.get()? != FilingStatus::MarriedJoint && whole_home.get()? {
+        return Ok(true);
+    }
+    own_part.get()
 }
 
 // It looks at each child even before the dependents are settled, so that all the questions about a
@@ -209,34 +238,8 @@ fn unclear_disability(
 #[rule(
     fact = FamilyCreditPeople,
     scope = Return,
-    years = 2023..=2023,
+    years = 2023..,
     cite = "Form 1 Instructions, line 46",
-)]
-fn family_credit_people_v2023(
-    any: In<HasDependents>,
-    dependents: In<Dependents>,
-    unclear: In<UnclearDisability>,
-    released: In<ReleasedChild>,
-    all: List<Dependent, dependent::CountsForFamilyCredit>,
-) -> Eval<u32> {
-    if !any.get()? {
-        return Ok(0);
-    }
-    let count = all
-        .only(dependent::CountsForFamilyCredit, |yes| yes)
-        .count();
-    let settled = join(dependents.get(), join(unclear.get(), released.get()));
-    let (_, count) = join(settled, count)?;
-    Ok(u32::try_from(count).unwrap_or(u32::MAX))
-}
-
-// From 2024 a child whom the other parent claims can't count, because section 21(e)(5) of the Internal Revenue Code
-// no longer does here.
-#[rule(
-    fact = FamilyCreditPeople,
-    scope = Return,
-    years = 2024..,
-    cite = "Form 1 Instructions, line 46; TIR 24-13, section II",
 )]
 fn family_credit_people(
     any: In<HasDependents>,
@@ -254,11 +257,35 @@ fn family_credit_people(
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
+// A parent who signed Form 8332 might still get the credit for 2023.
 #[rule(
     fact = FamilyCredit,
     scope = Return,
-    years = 2023..,
+    years = 2023..=2023,
     cite = "Form 1 Instructions, line 46",
+)]
+fn family_credit_v2023(
+    each: Param<CreditEach>,
+    people: In<FamilyCreditPeople>,
+    released: In<ReleasedChild>,
+    died: In<DependentDied>,
+) -> Eval<Money> {
+    let each = each.get()?;
+    let (people, _) = join(people.get(), released.get())?;
+    // Nobody without the credit is asked.
+    if people == 0 {
+        return Ok(Money::ZERO);
+    }
+    died.get()?;
+    Ok(each.times(people))
+}
+
+// From 2024 that parent can't, because section 21(e)(5) of the Internal Revenue Code no longer counts here.
+#[rule(
+    fact = FamilyCredit,
+    scope = Return,
+    years = 2024..,
+    cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x)",
 )]
 fn family_credit(
     each: Param<CreditEach>,
@@ -266,7 +293,6 @@ fn family_credit(
     died: In<DependentDied>,
 ) -> Eval<Money> {
     let (each, people) = read_all!(each, people)?;
-    // Nobody without the credit is asked.
     if people == 0 {
         return Ok(Money::ZERO);
     }
@@ -347,8 +373,9 @@ pub const RULES: &[Rule] = &[
     RELEASED_CHILD,
     COUNTS_FOR_FAMILY_CREDIT,
     UNCLEAR_DISABILITY,
-    FAMILY_CREDIT_PEOPLE_V2023,
+    KEEPS_HOUSEHOLD,
     FAMILY_CREDIT_PEOPLE,
+    FAMILY_CREDIT_V2023,
     FAMILY_CREDIT,
     COUNTS_FOR_EARNED_INCOME_CREDIT,
     ON_SCHEDULE_DI,

@@ -730,11 +730,6 @@
       "working": "2024 Form 1 instructions, Schedule DI: needed for the credit on line 43, with d1 as a qualifying child. Head of Household: \"Be sure to include such qualifying person on Schedule DI\""
     },
     {
-      "fact": "ma.found.released_child",
-      "value": false,
-      "working": "2024 Form 1 instructions, line 46, and G.L. c. 62, section 6(x), agree that a child under 13 whom the other parent claims gives no credit to this parent, so there is nothing unclear"
-    },
-    {
       "fact": "ma.found.many_dependents",
       "value": false,
       "working": "2024 Schedule DI has room for 10 people, and there is 1"

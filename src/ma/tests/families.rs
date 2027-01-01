@@ -238,6 +238,50 @@ fn a_child_under_13_counts_for_the_parent_who_claims_them_with_form_8332() {
 }
 
 #[test]
+fn the_family_credit_takes_most_of_the_cost_of_ones_own_household() {
+    use crate::facts::massachusetts::KeptUpOwnHousehold;
+    for (year, each) in [(2023, 310), (2024, 440), (2025, 440)] {
+        for (status, whole_home, own_part, credit) in [
+            (FilingStatus::HeadOfHousehold, true, false, each),
+            (FilingStatus::Single, false, true, each),
+            (FilingStatus::Single, false, false, 0),
+            (FilingStatus::MarriedJoint, true, true, each),
+            (FilingStatus::MarriedJoint, true, false, 0),
+        ] {
+            let home = family(year, status, 60_000, 1)
+                .set::<facts::PaidOverHalfOfHome>(whole_home)
+                .set::<KeptUpOwnHousehold>(own_part);
+            let found = home.eval::<FamilyCredit>();
+            assert_eq!(found, Ok(Money::dollars(credit)), "{status:?}");
+        }
+        // It doesn't matter for a child who lives with the other parent, or when nobody counts.
+        let away = released(year, 12, None).set::<KeptUpOwnHousehold>(false);
+        assert_eq!(away.eval::<FamilyCredit>(), Ok(Money::dollars(each)));
+    }
+}
+
+#[test]
+fn only_someone_who_could_get_the_family_credit_is_asked_about_the_household() {
+    let question = "facts.massachusetts.kept_up_own_household of return/r1".to_owned();
+    for year in YEARS {
+        // Nothing that only Massachusetts asks is answered here.
+        let unanswered = |age| {
+            let pair = married(with_w2(filer(year), "w1", whole(60_000), Money::ZERO))
+                .set::<facts::HasDependents>(true)
+                .set::<facts::HasUnlistedChild>(false)
+                .set::<facts::HadLateNumber>(false)
+                .set::<dependents::Complete>(true);
+            with_child(pair, "d1", born(year - age, 3, 1))
+                .set_on::<child::FullTimeStudent>("dependent/d1", false)
+                .set_on::<child::CannotCareForSelf>("dependent/d1", false)
+                .blocked::<FamilyCreditPeople>()
+        };
+        assert!(unanswered(5).contains(&question), "{:?}", unanswered(5));
+        assert!(!unanswered(15).contains(&question), "{:?}", unanswered(15));
+    }
+}
+
+#[test]
 fn a_disabled_child_with_the_other_parent_has_to_need_care() {
     for (year, credit) in [(2023, 0), (2024, 440), (2025, 440)] {
         for (cannot, expected) in [(false, 0), (true, credit)] {

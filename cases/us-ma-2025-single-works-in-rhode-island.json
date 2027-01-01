@@ -441,8 +441,17 @@
       "working": "2025 Form 1 line 30 worksheet line 4: 56,317 (line 19) x 0.05 = 2,815.85, 2,816; line 5: 0; line 6: 2,816"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o1",
+      "fact": "ma.other_states.income",
+      "value": "34618",
+      "working": "2025 Form 1 line 30 worksheet line 1: 34,618, from the only state that taxed pay, Rhode Island"
+    },
+    {
+      "fact": "ma.other_states.tax",
+      "value": "1433",
+      "working": "2025 Form 1 line 30 worksheet line 8: 1,433, from the only state that taxed pay, Rhode Island"
+    },
+    {
+      "fact": "ma.other_states.limit",
       "value": "1481",
       "working": "2025 Form 1 line 30 worksheet line 2: 65,822 (line 10); line 3: 34,618 / 65,822 = 0.52593, not greater than 1; line 7: 2,816 x 0.52593 = 1,481.03, rounded to 1,481. It is 1,481 too with line 6 in cents, or with line 3 rounded to four places"
     },

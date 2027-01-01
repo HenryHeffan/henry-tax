@@ -41,6 +41,12 @@ facts! {
         /// spouses.
         #[ask("Do you have a minor child who doesn’t live with you?", "It counts if your spouse does and you file jointly. Don’t count a child if your parental rights were ended.")]
         has_noncustodial_parent: bool,
+        /// Whether they paid for most of the home of their own family, even if they share it with another one.
+        /// Only matters for someone who would get the family credit, and who didn’t pay for most of the
+        /// whole home.
+        // Massachusetts General Laws, chapter 62, section 6(x); 26 CFR 1.21-1(h).
+        #[ask("Did you pay more than half of what it cost to house and feed yourself and the dependents who live with you?", "Include what your spouse paid if you file jointly. If you share the home with another family, such as your parents, count only your own family’s part of the rent or mortgage interest, property tax, insurance on the home, repairs, utilities and food eaten at home. What others paid for that part doesn’t count as paid by you.")]
+        kept_up_own_household: bool,
         /// Whether a dependent died during the year. Only matters for someone who would get the family credit.
         // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals.
         #[ask("Did anyone you list as a dependent die this year?", "We’re sorry to ask. Massachusetts isn’t clear about its family credit when that happened.")]

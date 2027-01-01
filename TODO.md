@@ -74,6 +74,7 @@ Most useful first, by our own guess at how many people in New York and Massachus
 
 - With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
 - The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 lists “disabled” beside “incapable of taking care of himself or herself” without saying what it means, but the page about the credit on mass.gov says that they are the same.
+- For the family credit, someone must pay for most of their own household, and families who share a home count as separate ones (26 CFR 1.21-1(h)(4)). The example there is two unrelated families. We take it that a parent and child who live with the child's grandparents are one too, but no source says so.
 - For 2023, we stop for the family credit of a parent who signed Form 8332. The instructions and TIR 24-4 ask for a dependent, but until chapter 206 of the Acts of 2024 the law counted anyone who counts for the federal childcare credit.
 - We stop when a dependent died during the year and someone would get the family credit. mass.gov says that it is for who is in the household at the end of the year, but line 46 and the law don't say so.
 - The 4% surtax on high incomes.

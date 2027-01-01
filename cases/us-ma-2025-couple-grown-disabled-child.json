@@ -3,7 +3,7 @@
   "id": "us-ma-2025-couple-grown-disabled-child",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 5, 10 to 22, line 27 (Massachusetts AGI worksheet, No Tax Status), line 29 (Limited Income Credit worksheet), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit), Schedule DI and the income tax table; 2025 Schedule HC instructions, line 1c; mass.gov, Massachusetts Child and Family Tax Credit (updated March 11, 2026), Qualifying Individuals; 2025 Form 1040, its instructions (standard deduction, Tax Table) and 2025 Schedule 8812",
+  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 5, 10 to 22, line 27 (Massachusetts AGI worksheet, No Tax Status), line 29 (Limited Income Credit worksheet), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit), Schedule DI and the income tax table; 2025 Schedule HC instructions, line 1c; mass.gov, Massachusetts Child and Family Tax Credit (updated March 11, 2026), Qualifying Individuals; 2025 Form 1040, its instructions (standard deduction, Tax Table) and 2025 Schedule 8812; G.L. c. 62, section 6(x); DOR TIR 24-4, footnote 5; 26 CFR 1.21-1(h)(1) and (4)",
   "worked_by": "case-writer-ma-families",
   "note": "A couple with ordinary income. A permanently and totally disabled child of 21 who can't care for themselves counts for the family credit. A child who turned 13 on December 31 doesn't, and one who turns 13 the next day does. They still owe tax.",
   "household": {
@@ -51,6 +51,7 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.dependent_died": false,
+        "massachusetts.kept_up_own_household": true,
         "massachusetts.got_digital_asset_form": false
       }
     ],
@@ -453,6 +454,11 @@
       "fact": "ma.earned_income_credit",
       "value": "0",
       "working": "2025 Form 1 line 43: there is no federal earned income credit, so 0"
+    },
+    {
+      "fact": "ma.keeps_household",
+      "value": true,
+      "working": "G.L. c. 62, section 6(x), and DOR TIR 24-4, footnote 5: a taxpayer maintains a household only if they live in it and pay over half of its cost (26 CFR 1.21-1(h)(1)). The couple paid more than half of what it cost to house and feed the family"
     },
     {
       "fact": "ma.family_credit_people",

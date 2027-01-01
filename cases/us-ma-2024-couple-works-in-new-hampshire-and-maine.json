@@ -483,8 +483,17 @@
       "working": "2024 Form 1 line 30 worksheet line 4: 178,042 (line 19) x 0.05 = 8,902.10, 8,902; line 5: 0; line 6: 8,902. The tax on the other interest, on line 20, isn't in it"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o1",
+      "fact": "ma.other_states.income",
+      "value": "92307",
+      "working": "2024 Form 1 line 30 worksheet line 1: 92,307, from the only state that taxed pay, Maine"
+    },
+    {
+      "fact": "ma.other_states.tax",
+      "value": "4762",
+      "working": "2024 Form 1 line 30 worksheet line 8: 4,762, from the only state that taxed pay, Maine"
+    },
+    {
+      "fact": "ma.other_states.limit",
       "value": "4306",
       "working": "2024 Form 1 line 30 worksheet line 2: 190,842 (line 10); line 3: 92,307 / 190,842 = 0.48368, not greater than 1; line 7: 8,902 x 0.48368 = 4,305.74, rounded to 4,306. It is 4,306 too with line 6 in cents, or with line 3 rounded to four places"
     },

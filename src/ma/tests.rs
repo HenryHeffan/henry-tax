@@ -26,6 +26,7 @@ fn resident(scenario: Scenario) -> Scenario {
         .set::<massachusetts::HasOtherCredits>(false)
         .set::<massachusetts::OwesUseTax>(false)
         .set::<massachusetts::DependentDied>(false)
+        .set::<massachusetts::KeptUpOwnHousehold>(true)
         .set::<facts::person::HomeState>(facts::HomeState::MA)
         .set::<massachusetts_person::HealthInsurance>(HealthInsurance::MassHealth)
 }

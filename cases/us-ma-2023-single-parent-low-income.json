@@ -3,9 +3,9 @@
   "id": "us-ma-2023-single-parent-low-income",
   "year": 2023,
   "evidence": "blind-worked",
-  "source": "2023 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 5, 10 to 22, line 27 (Massachusetts AGI worksheet, No Tax Status), line 29 (Limited Income Credit worksheet), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit), Schedule DI and the income tax table; 2023 Schedule HC line 1c; mass.gov, Massachusetts Child and Family Tax Credit (updated March 11, 2026), Qualifying Individuals; 2023 Form 1040, its instructions (Earned Income Credit, Worksheet A and the EIC Table; standard deduction, Tax Table) and 2023 Schedule 8812",
+  "source": "2023 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 5, 10 to 22, line 27 (Massachusetts AGI worksheet, No Tax Status), line 29 (Limited Income Credit worksheet), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit), Schedule DI and the income tax table; 2023 Schedule HC line 1c; mass.gov, Massachusetts Child and Family Tax Credit (updated March 11, 2026), Qualifying Individuals; 2023 Form 1040, its instructions (Earned Income Credit, Worksheet A and the EIC Table; standard deduction, Tax Table) and 2023 Schedule 8812; G.L. c. 62, section 6(x); DOR TIR 24-4, footnote 5; 26 CFR 1.21-1(h)(1) and (4)",
   "worked_by": "case-writer-ma-families",
-  "note": "An unmarried parent who paid half or less of the cost of the home, so files as single. The no-tax limit for single is 8,000 however many dependents there are, so they have some tax. The Limited Income Credit takes off part of it. As a head of household they would have had none. Both refundable credits still count.",
+  "note": "An unmarried parent who shares a home with others and paid half or less of the cost of the whole home, so files as single, but paid more than half of what it cost to house and feed themselves and their daughter. The no-tax limit for single is 8,000 however many dependents there are, so they have some tax. The Limited Income Credit takes off part of it. As a head of household they would have had none. Both refundable credits count: each family in a shared home has a household of its own, and this parent keeps up theirs.",
   "household": {
     "returns": [
       {
@@ -53,6 +53,7 @@
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
         "massachusetts.dependent_died": false,
+        "massachusetts.kept_up_own_household": true,
         "massachusetts.got_digital_asset_form": false
       }
     ],
@@ -357,9 +358,14 @@
       "working": "2023 Form 1 line 43: 2,899 (line 43b) x 0.40 = 1,159.6"
     },
     {
+      "fact": "ma.keeps_household",
+      "value": true,
+      "working": "G.L. c. 62, section 6(x), and DOR TIR 24-4, footnote 5: a taxpayer maintains a household only if they live in it and pay over half of its cost (26 CFR 1.21-1(h)(1)). They paid half or less of the whole home, but \"if two or more families occupy living quarters in common, each of the families is treated as maintaining a separate household\" (26 CFR 1.21-1(h)(4)), and they paid more than half of the cost of their own"
+    },
+    {
       "fact": "ma.family_credit_people",
       "value": 1,
-      "working": "2023 Form 1 line 46a: d1: 9 at the end of 2023, under 13, counts"
+      "working": "2023 Form 1 line 46a: d1: 9 at the end of 2023, under 13, in the household they keep up, counts"
     },
     {
       "fact": "ma.family_credit",
@@ -411,7 +417,7 @@
       "fact": "ma.dependent.counts_for_family_credit",
       "of": "dependent/d1",
       "value": true,
-      "working": "2023 Form 1 line 46: born 2014-08-11, 9 at the end of 2023, under 13"
+      "working": "2023 Form 1 line 46: born 2014-08-11, 9 at the end of 2023, under 13, and a member of the household they keep up"
     },
     {
       "fact": "ma.dependent.counts_for_earned_income_credit",

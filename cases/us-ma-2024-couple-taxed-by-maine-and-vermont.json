@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-ma-2024-found-taxed-by-maine-and-vermont",
+  "id": "us-ma-2024-couple-taxed-by-maine-and-vermont",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1 (Massachusetts Resident Income Tax Return) and its instructions (lines 2a, 3, 5, 10 to 22, 27, 28; line 30, Taxes Due Any Other State, with the Form 1, Line 30 Worksheet; lines 32 to 54); M.G.L. c. 62, s. 6(a); 2024 Schedule OJC; 2024 Schedule B; 2024 Form 1040, its instructions and Tax Computation Worksheet",
+  "source": "2024 Form 1 (Massachusetts Resident Income Tax Return) and its instructions (lines 2a, 3, 5, 10 to 22, 27, 28; line 30, Taxes Due Any Other State, with the Form 1, Line 30 Worksheet; lines 32 to 54); M.G.L. c. 62, s. 6(a); DOR Directive 93-2; 2024 Schedule OJC; 2024 Schedule B; 2024 Form 1040, its instructions and Tax Computation Worksheet",
   "worked_by": "case-writer-several-states",
-  "note": "A Massachusetts couple. One worked some days in Maine for the first employer, then changed to a job in Vermont. The other works in Massachusetts. Maine's tax before credits is more than the worksheet's limit for it, and Vermont's is less. One comparison for each state gives a credit of 3,407, and one comparison of both states together gives 3,616. The instructions for line 30 and M.G.L. c. 62, s. 6(a) don't settle which is right, so the Massachusetts return stops. The lines for each state are worked as one comparison for each.",
+  "note": "A Massachusetts couple. One worked some days in Maine for the first employer, then changed to a job in Vermont. The other works in Massachusetts. Maine's tax before credits is more than Massachusetts's tax on the same pay, and Vermont's is less. DOR Directive 93-2, whose example is the same kind of case, allows one computation for both states together and gives the filer the higher credit. That is 3,616. One worksheet for each state would give only 1,775 + 1,632 = 3,407.",
   "household": {
     "returns": [
       {
@@ -498,14 +498,9 @@
       "working": "Two different states, and together they taxed 38,418 + 39,839 = 78,257, which is not more than all wages, 168,432. Each taxed the pay of another job"
     },
     {
-      "fact": "ma.other_states.limits_differ",
-      "value": true,
-      "working": "One comparison for each state gives 1,775 + 1,632 = 3,407. One comparison for both together gives the smaller of 2,055 + 1,632 = 3,687 and 1,775 + 1,841 = 3,616, so 3,616. They differ"
-    },
-    {
       "fact": "ma.other_states.is_unusual",
-      "value": true,
-      "working": "Each state taxed pay only and no pay twice, but the credit depends on how the instructions are read. One comparison for each state gives 1,775 + 1,632 = 3,407. One comparison for both together gives the smaller of 2,055 + 1,632 = 3,687 and 1,775 + 1,841 = 3,616, so 3,616. They differ. Form 1 instructions, line 30: the worksheet takes the tax of \"another jurisdiction\", but the text before it says the credit is the smaller of the taxes due to \"other jurisdictions\" or the Massachusetts tax on the income taxed there. M.G.L. c. 62, s. 6(a)(iii) has no example with two states either"
+      "value": false,
+      "working": "Each state taxed pay only, with no city or county and no Canadian province, each taxed other pay, residents of Massachusetts only, and filed jointly in both"
     },
     {
       "fact": "ma.w2.more_taxed_elsewhere",
@@ -546,12 +541,12 @@
     {
       "fact": "ma.other_states.all_income",
       "value": "168596",
-      "working": "2024 Form 1 line 30 worksheet line 2, the same for both states: 168,596 (Form 1 line 10, which includes the 164 from a Massachusetts bank but not the 541 on line 20)"
+      "working": "2024 Form 1 line 30 worksheet line 2: 168,596 (Form 1 line 10, which includes the 164 from a Massachusetts bank but not the 541 on line 20)"
     },
     {
       "fact": "ma.other_states.tax_on_income",
       "value": "7790",
-      "working": "2024 Form 1 line 30 worksheet line 4: 155,796 (line 19) x 0.05 = 7,789.80, 7,790; line 5: 0; line 6: 7,790, the same for both states"
+      "working": "2024 Form 1 line 30 worksheet line 4: 155,796 (line 19) x 0.05 = 7,789.80, 7,790; line 5: 0; line 6: 7,790. The tax on the other interest, on line 20, isn't in it"
     },
     {
       "fact": "ma.other_state.income",
@@ -566,18 +561,6 @@
       "working": "2024 Form 1 line 30 worksheet line 8, and Schedule OJC: Maine tax on that income before credits and payments, 2,055.37, rounded to 2,055"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o1",
-      "value": "1775",
-      "working": "2024 Form 1 line 30 worksheet line 3: 38,418 / 168,596 = 0.22787, not greater than 1; line 7: 7,790 x 0.22787 = 1,775.11, rounded to 1,775. It is 1,775 too with line 6 in cents, or with line 3 rounded to four places"
-    },
-    {
-      "fact": "ma.other_state.credit",
-      "of": "other_states/o1",
-      "value": "1775",
-      "working": "2024 Form 1 line 30 worksheet line 9, for Maine: the smaller of 1,775 (line 7) and 2,055 (line 8). The worksheet takes \"income tax in another jurisdiction\" and \"tax due to another jurisdiction\", one at a time, Schedule OJC has a row for each state, and M.G.L. c. 62, s. 6(a)(iii) compares \"such taxes\" with the tax on \"such item\" of income"
-    },
-    {
       "fact": "ma.other_state.income",
       "of": "other_states/o2",
       "value": "39839",
@@ -590,43 +573,39 @@
       "working": "2024 Form 1 line 30 worksheet line 8, and Schedule OJC: Vermont tax on that income before credits and payments, 1,632.49, rounded to 1,632"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o2",
-      "value": "1841",
-      "working": "2024 Form 1 line 30 worksheet line 3: 39,839 / 168,596 = 0.23630, not greater than 1; line 7: 7,790 x 0.23630 = 1,840.78, rounded to 1,841. It is 1,841 too with line 6 in cents, or with line 3 rounded to four places"
+      "fact": "ma.other_states.income",
+      "value": "78257",
+      "working": "2024 Form 1 line 30 worksheet line 1, one worksheet for both states (Directive 93-2): 38,418 + 39,839"
     },
     {
-      "fact": "ma.other_state.credit",
-      "of": "other_states/o2",
-      "value": "1632",
-      "working": "2024 Form 1 line 30 worksheet line 9, for Vermont: the smaller of 1,841 (line 7) and 1,632 (line 8)"
+      "fact": "ma.other_states.tax",
+      "value": "3687",
+      "working": "2024 Form 1 line 30 worksheet line 8, for both states: 2,055 + 1,632"
+    },
+    {
+      "fact": "ma.other_states.limit",
+      "value": "3616",
+      "working": "2024 Form 1 line 30 worksheet line 3: 78,257 / 168,596 = 0.46417, not greater than 1; line 7: 7,790 x 0.46417 = 3,615.88, rounded to 3,616. It is 3,616 too with line 6 in cents, or with line 3 rounded to four places"
     },
     {
       "fact": "ma.other_jurisdiction_credit",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.other_state"
-        }
-      ],
-      "working": "2024 Form 1 line 30: 3,407 or 3,616, depending on how the instructions are read"
+      "value": "3616",
+      "working": "2024 Form 1 line 30, worksheet line 9: the smaller of 3,616 (line 7) and 3,687 (line 8). Directive 93-2: the credit may be computed \"on an aggregate basis\", and with one state's rate above the Massachusetts rate and another's below it, the taxpayer \"would be entitled to the higher credit under the aggregate computation\""
+    },
+    {
+      "fact": "ma.needs.schedule_ojc",
+      "value": true,
+      "working": "2024 Form 1 instructions, line 30: Schedule OJC is completed and enclosed when the credit is taken, with each state's postal code"
     },
     {
       "fact": "ma.tax_after_credits",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.other_state"
-        }
-      ],
-      "working": "2024 Form 1 line 32 depends on line 30, which is not known"
+      "value": "4201",
+      "working": "2024 Form 1 line 32: 7,817 - 0 (line 29) - 3,616 (line 30)"
     },
     {
       "fact": "ma.total_tax",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.other_state"
-        }
-      ],
-      "working": "2024 Form 1 line 37 depends on line 30, which is not known"
+      "value": "4201",
+      "working": "2024 Form 1 line 37: 4,201, with no use tax, penalty or gifts"
     },
     {
       "fact": "ma.wages_withheld",
@@ -650,21 +629,13 @@
     },
     {
       "fact": "ma.refund",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.other_state"
-        }
-      ],
-      "working": "2024 Form 1 line 53 depends on line 30, which is not known"
+      "value": "313",
+      "working": "2024 Form 1 lines 51 and 53: 4,514 - 4,201"
     },
     {
       "fact": "ma.amount_owed",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.other_state"
-        }
-      ],
-      "working": "2024 Form 1 line 54 depends on line 30, which is not known"
+      "value": "0",
+      "working": "2024 Form 1 line 54: tax of 4,201 is not more than payments of 4,514, so 0"
     },
     {
       "fact": "ma.family_size",
@@ -768,8 +739,8 @@
     },
     {
       "fact": "ma.found.other_state",
-      "value": true,
-      "working": "One comparison for each state gives 1,775 + 1,632 = 3,407. One comparison for both together gives the smaller of 2,055 + 1,632 = 3,687 and 1,775 + 1,841 = 3,616, so 3,616. They differ. Form 1 instructions, line 30: the worksheet takes the tax of \"another jurisdiction\", but the text before it says the credit is the smaller of the taxes due to \"other jurisdictions\" or the Massachusetts tax on the income taxed there. M.G.L. c. 62, s. 6(a)(iii) has no example with two states either"
+      "value": false,
+      "working": "The W-2s show two other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, residents of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. Directive 93-2 allows one computation for both, so one state's tax being under its own limit leaves no doubt. Nothing here is left unhandled"
     },
     {
       "fact": "ma.found.unclear_wages",
@@ -833,12 +804,8 @@
     },
     {
       "fact": "ma.unhandled.other_state",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.other_state"
-        }
-      ],
-      "working": "One comparison for each state gives 1,775 + 1,632 = 3,407. One comparison for both together gives the smaller of 2,055 + 1,632 = 3,687 and 1,775 + 1,841 = 3,616, so 3,616. They differ. Form 1 instructions, line 30: the worksheet takes the tax of \"another jurisdiction\", but the text before it says the credit is the smaller of the taxes due to \"other jurisdictions\" or the Massachusetts tax on the income taxed there. M.G.L. c. 62, s. 6(a)(iii) has no example with two states either. The return stops"
+      "value": false,
+      "working": "The W-2s show two other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, residents of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. Directive 93-2 allows one computation for both, so one state's tax being under its own limit leaves no doubt. Nothing here is left unhandled"
     }
   ]
 }

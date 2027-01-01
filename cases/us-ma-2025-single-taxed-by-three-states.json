@@ -3,9 +3,9 @@
   "id": "us-ma-2025-single-taxed-by-three-states",
   "year": 2025,
   "evidence": "blind-worked",
-  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions (lines 2a, 3, 10 to 22, 27, 28; line 30, Taxes Due Any Other State, with the Form 1, Line 30 Worksheet; lines 32 to 55); M.G.L. c. 62, s. 6(a); 2025 Schedule OJC; 2025 Form 1040, its instructions and Tax Table",
+  "source": "2025 Form 1 (Massachusetts Resident Income Tax Return) and its instructions (lines 2a, 3, 10 to 22, 27, 28; line 30, Taxes Due Any Other State, with the Form 1, Line 30 Worksheet; lines 32 to 55); M.G.L. c. 62, s. 6(a); DOR Directive 93-2; 2025 Schedule OJC; 2025 Form 1040, its instructions and Tax Table",
   "worked_by": "case-writer-several-states",
-  "note": "A Massachusetts resident who changed jobs twice: from Massachusetts to Maine, then to an employer that sent them to Connecticut and New York. Maine's tax before credits is exactly the worksheet's limit for it, and the other two are over theirs. So the credit is 2,157 whether each state is compared with its own limit or all three are compared together, and the doubt about that doesn't matter here.",
+  "note": "A Massachusetts resident who changed jobs twice: from Massachusetts to Maine, then to an employer that sent them to Connecticut and New York. The three states' pay and taxes go on one worksheet together, as DOR Directive 93-2 allows. Their taxes come to more than the worksheet's limit, so the limit, 2,157, is the credit. One worksheet for each state would give the same here, because no state taxed less than its own limit: 875 + 699 + 583.",
   "household": {
     "returns": [
       {
@@ -413,14 +413,9 @@
       "working": "Three different states, and together they taxed 19,205 + 15,347 + 12,797 = 47,349, which is not more than all wages, 71,967"
     },
     {
-      "fact": "ma.other_states.limits_differ",
-      "value": false,
-      "working": "One comparison for each state gives 875 + 699 + 583 = 2,157. One comparison for all three together gives the smaller of 875 + 733 + 597 = 2,205 and 875 + 699 + 583 = 2,157, so 2,157 too, because no state taxed less than its limit"
-    },
-    {
       "fact": "ma.other_states.is_unusual",
       "value": false,
-      "working": "Each state taxed pay only, with no city or county and no Canadian province, each taxed other pay, a resident of Massachusetts only, and the credit is the same however the states are compared"
+      "working": "Each state taxed pay only, with no city or county and no Canadian province, each taxed other pay, and a resident of Massachusetts only"
     },
     {
       "fact": "ma.w2.more_taxed_elsewhere",
@@ -461,12 +456,12 @@
     {
       "fact": "ma.other_states.all_income",
       "value": "71967",
-      "working": "2025 Form 1 line 30 worksheet line 2, the same for every state: 71,967 (Form 1 line 10)"
+      "working": "2025 Form 1 line 30 worksheet line 2: 71,967 (Form 1 line 10)"
     },
     {
       "fact": "ma.other_states.tax_on_income",
       "value": "3278",
-      "working": "2025 Form 1 line 30 worksheet line 4: 65,567 (line 19) x 0.05 = 3,278.35, 3,278; line 5: 0; line 6: 3,278, the same for every state"
+      "working": "2025 Form 1 line 30 worksheet line 4: 65,567 (line 19) x 0.05 = 3,278.35, 3,278; line 5: 0; line 6: 3,278"
     },
     {
       "fact": "ma.other_state.income",
@@ -481,18 +476,6 @@
       "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: Maine tax on that income before credits and payments, 874.61, rounded to 875"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o1",
-      "value": "875",
-      "working": "2025 Form 1 line 30 worksheet line 3: 19,205 / 71,967 = 0.26686, not greater than 1; line 7: 3,278 x 0.26686 = 874.77, rounded to 875. It is 875 too with line 6 in cents, or with line 3 rounded to four places"
-    },
-    {
-      "fact": "ma.other_state.credit",
-      "of": "other_states/o1",
-      "value": "875",
-      "working": "2025 Form 1 line 30 worksheet line 9, for Maine: 875 (line 7) and 875 (line 8) are the same"
-    },
-    {
       "fact": "ma.other_state.income",
       "of": "other_states/o2",
       "value": "15347",
@@ -503,18 +486,6 @@
       "of": "other_states/o2",
       "value": "733",
       "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: Connecticut tax on that income before credits and payments, 733.28, rounded to 733"
-    },
-    {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o2",
-      "value": "699",
-      "working": "2025 Form 1 line 30 worksheet line 3: 15,347 / 71,967 = 0.21325, not greater than 1; line 7: 3,278 x 0.21325 = 699.03, rounded to 699. It is 699 too with line 6 in cents, or with line 3 rounded to four places"
-    },
-    {
-      "fact": "ma.other_state.credit",
-      "of": "other_states/o2",
-      "value": "699",
-      "working": "2025 Form 1 line 30 worksheet line 9, for Connecticut: the smaller of 699 (line 7) and 733 (line 8)"
     },
     {
       "fact": "ma.other_state.income",
@@ -529,21 +500,24 @@
       "working": "2025 Form 1 line 30 worksheet line 8, and Schedule OJC: New York tax on that income before credits and payments, 597.44, rounded to 597"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o3",
-      "value": "583",
-      "working": "2025 Form 1 line 30 worksheet line 3: 12,797 / 71,967 = 0.17782, not greater than 1; line 7: 3,278 x 0.17782 = 582.89, rounded to 583. It is 583 too with line 6 in cents, or with line 3 rounded to four places"
+      "fact": "ma.other_states.income",
+      "value": "47349",
+      "working": "2025 Form 1 line 30 worksheet line 1, one worksheet for all three states (Directive 93-2): 19,205 + 15,347 + 12,797"
     },
     {
-      "fact": "ma.other_state.credit",
-      "of": "other_states/o3",
-      "value": "583",
-      "working": "2025 Form 1 line 30 worksheet line 9, for New York: the smaller of 583 (line 7) and 597 (line 8)"
+      "fact": "ma.other_states.tax",
+      "value": "2205",
+      "working": "2025 Form 1 line 30 worksheet line 8, for all three states: 875 + 733 + 597"
+    },
+    {
+      "fact": "ma.other_states.limit",
+      "value": "2157",
+      "working": "2025 Form 1 line 30 worksheet line 3: 47,349 / 71,967 = 0.65793, not greater than 1; line 7: 3,278 x 0.65793 = 2,156.69, rounded to 2,157. It is 2,157 too with line 6 in cents, or with line 3 rounded to four places"
     },
     {
       "fact": "ma.other_jurisdiction_credit",
       "value": "2157",
-      "working": "2025 Form 1 line 30: 875 (Maine) + 699 (Connecticut) + 583 (New York). One worksheet for all three gives 2,157 too: 47,349 / 71,967 = 0.65793; 3,278 x 0.65793 = 2,156.69, against taxes of 2,205"
+      "working": "2025 Form 1 line 30, worksheet line 9: the smaller of 2,157 (line 7) and 2,205 (line 8). Directive 93-2: the credit may be computed \"on an aggregate basis\""
     },
     {
       "fact": "ma.needs.schedule_ojc",
@@ -682,7 +656,7 @@
     {
       "fact": "ma.found.other_state",
       "value": false,
-      "working": "The W-2s show three other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, a resident of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. However the states are compared, the credit is 2,157. Nothing here is left unhandled"
+      "working": "The W-2s show three other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, a resident of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. Directive 93-2 allows one computation for several states. Nothing here is left unhandled"
     },
     {
       "fact": "ma.found.unclear_wages",
@@ -747,7 +721,7 @@
     {
       "fact": "ma.unhandled.other_state",
       "value": false,
-      "working": "The W-2s show three other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, a resident of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. However the states are compared, the credit is 2,157. Nothing here is left unhandled"
+      "working": "The W-2s show three other states, and each is the plain case of the Form 1 line 30 worksheet: tax on pay only, a resident of Massachusetts alone, pay that no other listed state taxed, and W-2 box 16 not more than box 1. Directive 93-2 allows one computation for several states. Nothing here is left unhandled"
     }
   ]
 }
