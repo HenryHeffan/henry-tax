@@ -1,0 +1,814 @@
+{
+  "format": 1,
+  "id": "us-2023-head-of-household-self-employed-earned-income-credit",
+  "year": 2023,
+  "evidence": "blind-worked",
+  "source": "2023 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2023 Schedule SE (Form 1040), Part I, and its instructions; 2023 Form 8995 and its instructions; 2023 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2023 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2023 Form 6251, Form 8959 and Form 8960; 2023 Form 1040 instructions (Filing Status, Head of household; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet B and the EIC Table); 2023 Schedule EIC; 2023 Schedule 8812 and its instructions (line 18a, Earned Income chart)",
+  "worked_by": "case-writer-self-employed",
+  "note": "Federal only. A parent with one child whose only income is a small business. Half the self-employment tax comes off earned income for both the earned income credit (Worksheet B) and the refundable child tax credit, and lowers both. There is no taxable income, so no business deduction, but self-employment tax is still owed. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_capital_loss_carryover": false,
+        "has_self_employment": true,
+        "has_self_employed_deductions": false,
+        "has_business_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "paid_for_care": false,
+        "has_unlisted_child": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false,
+        "contact.main_home_in_us": true,
+        "is_anothers_qualifying_child": false,
+        "lost_earned_income_credit": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1989-04-09",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2015-05-21",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": []
+    },
+    "businesses": {
+      "complete": true,
+      "items": [
+        {
+          "id": "b1",
+          "owner": "p1",
+          "receipts": "12640.75",
+          "is_unusual": false,
+          "has_car_costs": false,
+          "costs": {
+            "complete": true,
+            "items": [
+              {
+                "id": "b1c1",
+                "kind": "Supplies",
+                "amount": "1105.30"
+              },
+              {
+                "id": "b1c2",
+                "kind": "Utilities",
+                "amount": "480.50"
+              },
+              {
+                "id": "b1c3",
+                "kind": "Meals",
+                "amount": "411.20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "0",
+      "working": "Form 1040 line 1a, W-2 box 1: no Form W-2: 0"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.business.gross_income",
+      "of": "businesses/b1",
+      "value": "12641",
+      "working": "Schedule C (2023) line 1: 12,640.75, rounded to 12,641; lines 2, 4 and 6 are blank, so line 7 is 12,641"
+    },
+    {
+      "fact": "us.business.car_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 9: no car or truck costs: 0"
+    },
+    {
+      "fact": "us.business.deductible_meals",
+      "of": "businesses/b1",
+      "value": "206",
+      "working": "Schedule C (2023) instructions, line 24b, Amount of deduction: 50% of the whole cost: 411.20; x 0.50 = 205.600, rounded to 206"
+    },
+    {
+      "fact": "us.business.total_costs",
+      "of": "businesses/b1",
+      "value": "1792",
+      "working": "Schedule C (2023) line 28: 1,105 (line 22) + 206 (line 24b) + 481 (line 25) = 1,792. line 22: 1,105.30, rounded to 1,105; line 25: 480.50, rounded to 481"
+    },
+    {
+      "fact": "us.business.profit",
+      "of": "businesses/b1",
+      "value": "10849",
+      "working": "Schedule C (2023) line 31: 12,641 (line 7) - 1,792 (line 28) - 0 (line 30)"
+    },
+    {
+      "fact": "us.business_income",
+      "value": "10849",
+      "working": "Schedule 1 (2023) line 3, Schedule C line 31: 10,849"
+    },
+    {
+      "fact": "us.person.self_employment_profit",
+      "of": "person/p1",
+      "value": "10849",
+      "working": "Schedule SE (2023) lines 2 and 3, p1: 10,849, from Schedule C line 31"
+    },
+    {
+      "fact": "us.person.net_self_employment",
+      "of": "person/p1",
+      "value": "10019",
+      "working": "Schedule SE (2023) lines 4a, 4c and 6, p1: 10,849 x 0.9235 = 10,019.0515, rounded to 10,019. Not less than 400"
+    },
+    {
+      "fact": "us.person.social_security_room",
+      "of": "person/p1",
+      "value": "160200",
+      "working": "Schedule SE (2023) line 9, p1: 160,200 (line 7) - 0 (line 8d, no W-2)"
+    },
+    {
+      "fact": "us.person.self_employment_social_security",
+      "of": "person/p1",
+      "value": "1242",
+      "working": "Schedule SE (2023) line 10, p1: the smaller of 10,019 (line 6) and 160,200 (line 9), 10,019 x 0.124 = 1,242.356, rounded to 1,242"
+    },
+    {
+      "fact": "us.person.self_employment_medicare",
+      "of": "person/p1",
+      "value": "291",
+      "working": "Schedule SE (2023) line 11, p1: 10,019 x 0.029 = 290.551, rounded to 291"
+    },
+    {
+      "fact": "us.person.self_employment_tax",
+      "of": "person/p1",
+      "value": "1533",
+      "working": "Schedule SE (2023) line 12, p1: 1,242 + 291"
+    },
+    {
+      "fact": "us.person.half_self_employment_tax",
+      "of": "person/p1",
+      "value": "767",
+      "working": "Schedule SE (2023) line 13, p1: 1,533 x 0.50 = 766.50, rounded to 767"
+    },
+    {
+      "fact": "us.self_employment_tax",
+      "value": "1533",
+      "working": "Schedule 2 (2023) line 4, Schedule SE line 12: 1,533"
+    },
+    {
+      "fact": "us.half_self_employment_tax",
+      "value": "767",
+      "working": "Schedule 1 (2023) line 15, Schedule SE line 13: 767"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "10849",
+      "working": "Form 1040 line 9: 0 (line 1z) + 10,849 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "767",
+      "working": "Schedule 1 (2023) line 26: 767 (line 15), and every other line is blank"
+    },
+    {
+      "fact": "us.agi",
+      "value": "10082",
+      "working": "Form 1040 line 11: 10,849 - 767 (line 10)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 10,849 of business income and 767 of adjustments come from Schedule 1"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "20800",
+      "working": "Form 1040 (2023), standard deduction list beside line 12: head of household, 20,800"
+    },
+    {
+      "fact": "us.qualified_business_income",
+      "value": "10082",
+      "working": "Form 8995 (2023) lines 1(c) and 2: (10,849 - 767). The instructions, Determining Your Qualified Business Income, take off the deductible part of self-employment tax. Line 3: no loss from last year; line 4: 10,082"
+    },
+    {
+      "fact": "us.income_before_business_deduction",
+      "value": "0",
+      "working": "Form 8995 (2023) line 11, Form 1040 line 11 minus line 12: 10,082 - 20,800 is less than zero, so 0. Not over 182,100, so Form 8995 can be used"
+    },
+    {
+      "fact": "us.business_deduction",
+      "value": "0",
+      "working": "Form 8995 (2023) line 5: 10,082 x 0.20 = 2,016.40, rounded to 2,016; lines 6 to 9: 0; line 10: 2,016; line 12: 0; line 13: 0; line 14: 0 x 0.20 = 0; line 15, the smaller of 2,016 and 0: 0"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "0",
+      "working": "Form 1040 line 15: 10,082 - 20,800 (line 12) - 0 (line 13) is zero or less, so 0"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "0",
+      "working": "Form 1040 line 16: no taxable income, so 0"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 10,082 - 20,800 + 20,800 = 10,082; line 5: 81,300; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "0",
+      "working": "Form 1040 line 18: 0 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.earned_income",
+      "value": "10082",
+      "working": "2023 EIC Worksheet B line 1a: 10,849 (Schedule SE line 3); line 1c: 10,849; line 1d: 767 (Schedule SE line 13); line 1e: 10,082; line 4a: 0 wages; line 4b: 10,082"
+    },
+    {
+      "fact": "us.earned_income_credit_children",
+      "value": 1,
+      "working": "2023 Form 1040 instructions, EIC Step 1 question 1 and Step 3: d1, their own child, under 19, who lived with them all year and has a Social Security number valid for work"
+    },
+    {
+      "fact": "us.earned_income_credit_income_limit",
+      "value": "46560",
+      "working": "2023 Form 1040 instructions, EIC Step 1 question 1: 46,560 with one child, not married filing jointly"
+    },
+    {
+      "fact": "us.earned_income_credit_falls_from",
+      "value": "21560",
+      "working": "2023 EIC Worksheet B line 10: AGI under 21,560 is not looked up, with 1 or more children, not married filing jointly"
+    },
+    {
+      "fact": "us.investment_income_for_credit",
+      "value": "0",
+      "working": "2023 Form 1040 instructions, EIC Step 2: no interest, dividends or capital gains: 0. Not more than 11,000"
+    },
+    {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 8: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 10: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 11: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 17: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 18: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "1105",
+      "working": "Schedule C (2023) line 22: 1,105.30, rounded to 1,105"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 24a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "481",
+      "working": "Schedule C (2023) line 25: 480.50, rounded to 481"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2023) line 48, to line 27a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule C instructions (2023), line A: a separate Schedule C for each business. p1 has 1"
+    },
+    {
+      "fact": "us.person.taxed_self_employment",
+      "of": "person/p1",
+      "value": "10019",
+      "working": "Schedule SE (2023) line 6, p1: 10,019 (line 4c) + 0 (line 5b)"
+    },
+    {
+      "fact": "us.qualified_business_deduction",
+      "value": "2016",
+      "working": "Form 8995 (2023) line 5: 10,082 (line 4) x 0.20 = 2,016.40, rounded to 2,016"
+    },
+    {
+      "fact": "us.medicare_self_employment",
+      "value": "10019",
+      "working": "Form 8959 (2023) line 8, Schedule SE line 6: 10,019"
+    },
+    {
+      "fact": "us.medicare_limit_left",
+      "value": "200000",
+      "working": "Form 8959 (2023) line 11: 200,000 (line 9, head of household) - 0 (line 10, W-2 box 5)"
+    },
+    {
+      "fact": "us.medicare_self_employment_over_limit",
+      "value": "0",
+      "working": "Form 8959 (2023) line 12: 10,019 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "10849",
+      "working": "Schedule 1 (2023) line 10: 10,849 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "10082",
+      "working": "Form 8995 (2023) line 1, column (c): 10,849 (Schedule C line 31) - 767 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "2016",
+      "working": "Form 8995 (2023) line 10: 2,016 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "10082",
+      "working": "EIC Worksheet B (2023), line 1a: 10,849 (Schedule SE line 3); line 1d: 767 (Schedule SE line 13); line 1e: 10,849 - 767. Lines 2c and 3: 0"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2023), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2023), Who Must File: line 4c is 10,019, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Schedule SE (2023) lines 8a and 8d, p1: no Form W-2: 0"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": true,
+      "working": "2023 Form 1040 instructions, EIC Step 1 question 1: AGI of 10,082 is less than 46,560. Step 3: they have a qualifying child, so Step 4 and its age limits are skipped"
+    },
+    {
+      "fact": "us.found.earned_income_credit_income",
+      "value": true,
+      "working": "2023 Form 1040 instructions, EIC Step 1 question 1: AGI of 10,082 is less than 46,560; 2023 EIC Worksheet B line 5: earned income of 10,082 is too; Step 2: investment income of 0 is not more than 11,000"
+    },
+    {
+      "fact": "us.earned_income_credit_for_wages",
+      "value": "3426",
+      "working": "2023 EIC Worksheet B line 7: 10,082, EIC Table row 10,050 to 10,100, head of household, one child: 3,426. All of it is from the business"
+    },
+    {
+      "fact": "us.possible_earned_income_credit",
+      "value": "3426",
+      "working": "2023 EIC Worksheet B lines 8 to 11: AGI of 10,082 is the same as line 6, so line 11 is 3,426"
+    },
+    {
+      "fact": "us.barred_from_earned_income_credit",
+      "value": false,
+      "working": "2023 Form 1040 instructions, EIC Step 1 question 2: the Social Security number is valid for work; Step 3 question 6: not another person's qualifying child"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "3426",
+      "working": "Form 1040 line 27, 2023 EIC Worksheet B line 11: 3,426"
+    },
+    {
+      "fact": "us.most_refundable_child_tax_credit",
+      "value": "1600",
+      "working": "Schedule 8812 (2023) line 16b: 1 x 1,600"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "1600",
+      "working": "Schedule 8812 (2023) line 17: the smaller of 2,000 (line 16a) and 1,600 (line 16b)"
+    },
+    {
+      "fact": "us.enough_wages_for_child_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2023) line 19: line 18a, 10,082, is more than 2,500"
+    },
+    {
+      "fact": "us.wages_for_child_tax_credit",
+      "value": "7582",
+      "working": "Schedule 8812 (2023) line 18a, earned income from EIC Worksheet B line 4b: 10,082; line 19: 10,082 - 2,500"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_for_wages",
+      "value": "1137",
+      "working": "Schedule 8812 (2023) line 20: 7,582 x 0.15 = 1,137.30, rounded to 1,137"
+    },
+    {
+      "fact": "us.payroll_tax_counts",
+      "value": false,
+      "working": "Schedule 8812 (2023) after line 20: line 16b, 1,600, is not 4,800 or more, so Part II-B is skipped"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 1,
+      "working": "Schedule 8812 (2023) line 4: d1, 8 at the end of 2023, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2023) line 6: none"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "2000",
+      "working": "Schedule 8812 (2023) line 5: 1 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 7: 0 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "2000",
+      "working": "Schedule 8812 (2023) line 8: 2,000 + 0"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "200000",
+      "working": "Schedule 8812 (2023) line 9: head of household, 200,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 10: 10,082 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 11: 0 x 0.05"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "2000",
+      "working": "Schedule 8812 (2023) line 12: 2,000 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 13, Credit Limit Worksheet A: 0 (Form 1040 line 18) - 0 (Schedule 3 lines 1 to 4)"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "0",
+      "working": "Schedule 8812 (2023) line 14, to Form 1040 line 19: the smaller of 2,000 (line 12) and 0 (line 13)"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "2000",
+      "working": "Schedule 8812 (2023) line 16a: 2,000 - 0"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2023) line 16b: one child, not 4,800 or more"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "1137",
+      "working": "Schedule 8812 (2023) line 27, to Form 1040 line 28: the smaller of 1,600 (line 17) and 1,137 (line 20)"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2023), line 19: Schedule 8812 is attached to claim these credits. 0 on line 19 and 1,137 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: the box is checked with more than four dependents. There is 1"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Who Qualifies as Your Dependent, Steps 1 and 2: the dependent is their own child, lived with them all year, is young enough, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2023), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 1: born 2015-05-21, 8 at the end of 2023, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Dependents, Step 3: under 17 at the end of 2023, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.needs.schedule_eic",
+      "value": true,
+      "working": "Form 1040 instructions (2023), Earned Income Credit (EIC), To Take the EIC: Schedule EIC is attached with a qualifying child"
+    },
+    {
+      "fact": "us.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "2023 Form 1040 instructions, EIC Step 3: their own child, under 19, who lived with them all year, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2023), Filing Status, Head of household, Test 2: unmarried, and paid over half the cost of the home where their own child, a dependent, lived with them all year"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "0",
+      "working": "Form 1040 line 22: 0 - 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 18: line 4, W-2 box 5: 0; line 8, Schedule SE line 6: 10,019; 0 + 10,019 is not over 200,000 for head of household, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 line 24: no Form W-2: 0"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1: 0; line 2, ordinary dividends: 0; line 5a: 0; line 4: profit from a business that the owner works in is not investment income; line 12: 0"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 10,082 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 (2023): 1,533 on line 4 go to Form 1040 line 23"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "1533",
+      "working": "Form 1040 line 24: 0 (line 22) + 1,533 (line 23, from Schedule 2 line 21: 1,533 on line 4 + 0 on line 11 + 0 on line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "0",
+      "working": "Form 1040 line 25a, W-2 box 2: no Form W-2: 0"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "4563",
+      "working": "Form 1040 line 32: 3,426 (line 27) + 1,137 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "4563",
+      "working": "Form 1040 line 33: 0 (line 25a) + 0 (line 25b) + 0 (line 25c) + 0 (line 26) + 4,563 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "3030",
+      "working": "Form 1040 line 34: 4,563 - 1,533"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 1,533 is not more than payments of 4,563, so 0"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": false,
+      "working": "Schedule C (2023) line 31: 10,849, a profit"
+    },
+    {
+      "fact": "us.found.unclear_self_employment",
+      "value": false,
+      "working": "Schedule SE (2023) line 4a: 10,849 x 0.9235 = 10,019.05, not less than 400 both before and after rounding"
+    },
+    {
+      "fact": "us.found.business_over_limit",
+      "value": false,
+      "working": "Form 8995 instructions (2023), Who Can Take the Deduction: taxable income before the deduction is 0, not over 182,100 for head of household, so Form 8995 can be used"
+    }
+  ]
+}

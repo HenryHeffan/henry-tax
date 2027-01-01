@@ -491,25 +491,30 @@ impl Placed {
             let Place::Rows(fields) = &line.field else {
                 continue;
             };
-            if let Some(other) = &line.blank_unless
-                && (self.about(filer, other, item.clone())).is_none_or(|other| is_zero(&other))
-            {
+            // The second is only looked at if the first has something. Without it, nobody may be asked.
+            let mut others = line.blank_unless.iter().chain(&line.and_unless);
+            if others.any(|other| {
+                (self.about(filer, other, item.clone())).is_none_or(|other| is_zero(&other))
+            }) {
                 continue;
             }
-            let owner = if line.whose {
+            let about = if line.whose {
                 filer.evaluation.above(item, Scope::Person).ok().flatten()
             } else {
                 Some(item.clone())
             };
+            let Some(about) = about else {
+                continue;
+            };
             let value = if line.optional || line.whose {
-                owner.and_then(|owner| self.detail(filer, &line.fact, &owner, line.may_be_blank))
+                self.detail(filer, &line.fact, &about, line.may_be_blank)
             } else {
                 self.about(filer, &line.fact, item.clone())
             };
             let Some(mut value) = value else {
                 continue;
             };
-            self.add_more(filer, line, item, &mut value);
+            self.add_more(filer, line, &about, &mut value);
             for record in first..first + if line.again { taken } else { 1 } {
                 let (copy, at) = place(record);
                 let label = format!("{}, {}", name(record), line.label);

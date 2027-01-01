@@ -13,8 +13,9 @@ use super::unhandled::{
 use super::{
     AdditionalMedicareTax, AlternativeMinimumTax, CareCredit, ChildCredits, EarlyWithdrawalTax,
     EducationCredits, ForeignTaxCredit, IncomeTax, LowerRateIncome, NetInvestmentIncomeTax,
-    NonrefundableCredits, OtherTaxes, SavingsCredit, Schedule3Credits, TaxAfterCredits,
-    TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits, TotalOtherTaxes, TotalTax,
+    NonrefundableCredits, OtherTaxes, SavingsCredit, Schedule3Credits, SelfEmploymentTax,
+    TaxAfterCredits, TaxBeforeCredits, TaxableIncome, TotalNonrefundableCredits, TotalOtherTaxes,
+    TotalTax,
 };
 use crate::engine::{
     Brackets, Eval, ExactAmount, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join,
@@ -194,10 +195,12 @@ fn total_other_taxes(
     medicare: In<AdditionalMedicareTax>,
     investment: In<NetInvestmentIncomeTax>,
     early: In<EarlyWithdrawalTax>,
+    business: In<SelfEmploymentTax>,
     other: In<OtherTaxes>,
 ) -> Eval<Money> {
-    let (medicare, investment, early, other) = read_all!(medicare, investment, early, other)?;
-    Ok(medicare + investment + early + other)
+    let (medicare, investment, early, business, other) =
+        read_all!(medicare, investment, early, business, other)?;
+    Ok(medicare + investment + early + business + other)
 }
 
 #[rule(

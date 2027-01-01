@@ -14,6 +14,7 @@ use super::{
     TotalAdjustments, TotalOtherTaxes, TotalWages, Unemployment, Wages, dependent, dividend_form,
     interest_form, needs, person,
 };
+use super::{BusinessIncome, MedicareSelfEmploymentOverLimit};
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Return, RoundTo, Rounding, Rule, all_known,
     any_known, join, read_all, rule,
@@ -154,10 +155,13 @@ fn dividends_listed(dividends: In<dividend_forms::Ordinary>) -> Eval<Money> {
 )]
 fn needs_schedule_1(
     unemployment: In<Unemployment>,
+    business: In<BusinessIncome>,
     adjustments: In<TotalAdjustments>,
 ) -> Eval<bool> {
-    let (unemployment, adjustments) = read_all!(unemployment, adjustments)?;
-    Ok(unemployment != Money::ZERO || adjustments != Money::ZERO)
+    let (unemployment, business, adjustments) = read_all!(unemployment, business, adjustments)?;
+    Ok([unemployment, business, adjustments]
+        .iter()
+        .any(|amount| *amount != Money::ZERO))
 }
 
 #[rule(
@@ -256,14 +260,15 @@ fn needs_form_8959(
     one_job: Param<MedicareWithholdingThreshold>,
     jobs: List<W2s, w2s::MedicareWages>,
     over: In<MedicareWagesOverLimit>,
+    business: In<MedicareSelfEmploymentOverLimit>,
     withheld: In<AdditionalMedicareWithheld>,
 ) -> Eval<bool> {
-    let ((one_job, over, withheld), most) = join(
-        read_all!(one_job, over, withheld),
+    let ((one_job, over, business, withheld), most) = join(
+        read_all!(one_job, over, business, withheld),
         jobs.largest(w2s::MedicareWages),
     )?;
     let one_is_over = most.is_some_and(|most| most > one_job);
-    Ok(one_is_over || over + withheld != Money::ZERO)
+    Ok(one_is_over || over + business + withheld != Money::ZERO)
 }
 
 #[rule(

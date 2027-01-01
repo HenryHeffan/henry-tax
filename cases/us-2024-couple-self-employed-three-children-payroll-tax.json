@@ -1,0 +1,913 @@
+{
+  "format": 1,
+  "id": "us-2024-couple-self-employed-three-children-payroll-tax",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2024 Schedule SE (Form 1040), Part I, and its instructions; 2024 Form 8995 and its instructions; 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2024 Form 6251, Form 8959 and Form 8960; 2024 Schedule 8812 and its instructions (line 18a, Earned Income Worksheet; Part II-B); 2024 Form 1040 instructions (Who Qualifies as Your Dependent, Steps 1 to 3); 2024 Schedule B; 2024 Form 1040 instructions (Earned Income Credit, Worksheet B)",
+  "worked_by": "case-writer-self-employed",
+  "note": "Federal only. A couple with a very small job and a very small business, and mostly interest. They have three children who count for the child tax credit. Social Security and Medicare tax, with half the self-employment tax on Schedule 8812 line 22, is more than 15% of earned income over 2,500, so it sets the refunded part. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1",
+          "p2"
+        ],
+        "dependents": [
+          "d1",
+          "d2",
+          "d3"
+        ],
+        "filing_status": "married_joint",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_capital_loss_carryover": false,
+        "has_self_employment": true,
+        "has_self_employed_deductions": false,
+        "has_business_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "paid_for_care": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "has_unlisted_child": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1978-01-29",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      },
+      {
+        "id": "p2",
+        "birth_date": "1980-09-14",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2009-03-18",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        },
+        {
+          "id": "d2",
+          "relationship": "daughter",
+          "birth_date": "2012-07-22",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        },
+        {
+          "id": "d3",
+          "relationship": "son",
+          "birth_date": "2016-11-05",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p2",
+          "employer_ein": "00-0000001",
+          "wages": "1015.30",
+          "federal_withheld": "20.00",
+          "social_security_wages": "1015.30",
+          "social_security_withheld": "62.95",
+          "medicare_wages": "1015.30",
+          "medicare_withheld": "14.72",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "1015.30",
+                "withheld": "5.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "businesses": {
+      "complete": true,
+      "items": [
+        {
+          "id": "b1",
+          "owner": "p1",
+          "receipts": "3390.80",
+          "is_unusual": false,
+          "has_car_costs": false,
+          "costs": {
+            "complete": true,
+            "items": [
+              {
+                "id": "b1c1",
+                "kind": "Supplies",
+                "amount": "215.45"
+              },
+              {
+                "id": "b1c2",
+                "kind": "Advertising",
+                "amount": "74.60"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "65210.25",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "1015",
+      "working": "Form 1040 line 1a, W-2 box 1: 1,015.30, rounded to 1,015"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "65210",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 65,210.25, rounded to 65,210"
+    },
+    {
+      "fact": "us.business.gross_income",
+      "of": "businesses/b1",
+      "value": "3391",
+      "working": "Schedule C (2024) line 1: 3,390.80, rounded to 3,391; lines 2, 4 and 6 are blank, so line 7 is 3,391"
+    },
+    {
+      "fact": "us.business.car_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 9: no car or truck costs: 0"
+    },
+    {
+      "fact": "us.business.deductible_meals",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24b: no meals: 0"
+    },
+    {
+      "fact": "us.business.total_costs",
+      "of": "businesses/b1",
+      "value": "290",
+      "working": "Schedule C (2024) line 28: 75 (line 8) + 215 (line 22) = 290. line 22: 215.45, rounded to 215; line 8: 74.60, rounded to 75"
+    },
+    {
+      "fact": "us.business.profit",
+      "of": "businesses/b1",
+      "value": "3101",
+      "working": "Schedule C (2024) line 31: 3,391 (line 7) - 290 (line 28) - 0 (line 30)"
+    },
+    {
+      "fact": "us.business_income",
+      "value": "3101",
+      "working": "Schedule 1 (2024) line 3, Schedule C line 31: 3,101"
+    },
+    {
+      "fact": "us.person.self_employment_profit",
+      "of": "person/p1",
+      "value": "3101",
+      "working": "Schedule SE (2024) lines 2 and 3, p1: 3,101, from Schedule C line 31"
+    },
+    {
+      "fact": "us.person.net_self_employment",
+      "of": "person/p1",
+      "value": "2864",
+      "working": "Schedule SE (2024) lines 4a, 4c and 6, p1: 3,101 x 0.9235 = 2,863.7735, rounded to 2,864. Not less than 400"
+    },
+    {
+      "fact": "us.person.social_security_room",
+      "of": "person/p1",
+      "value": "168600",
+      "working": "Schedule SE (2024) line 9, p1: 168,600 (line 7) - 0 (line 8d, no W-2)"
+    },
+    {
+      "fact": "us.person.self_employment_social_security",
+      "of": "person/p1",
+      "value": "355",
+      "working": "Schedule SE (2024) line 10, p1: the smaller of 2,864 (line 6) and 168,600 (line 9), 2,864 x 0.124 = 355.136, rounded to 355"
+    },
+    {
+      "fact": "us.person.self_employment_medicare",
+      "of": "person/p1",
+      "value": "83",
+      "working": "Schedule SE (2024) line 11, p1: 2,864 x 0.029 = 83.056, rounded to 83"
+    },
+    {
+      "fact": "us.person.self_employment_tax",
+      "of": "person/p1",
+      "value": "438",
+      "working": "Schedule SE (2024) line 12, p1: 355 + 83"
+    },
+    {
+      "fact": "us.person.half_self_employment_tax",
+      "of": "person/p1",
+      "value": "219",
+      "working": "Schedule SE (2024) line 13, p1: 438 x 0.50 = 219"
+    },
+    {
+      "fact": "us.self_employment_tax",
+      "value": "438",
+      "working": "Schedule 2 (2024) line 4, Schedule SE line 12: 438"
+    },
+    {
+      "fact": "us.half_self_employment_tax",
+      "value": "219",
+      "working": "Schedule 1 (2024) line 15, Schedule SE line 13: 219"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "69326",
+      "working": "Form 1040 line 9: 1,015 (line 1z) + 65,210 (line 2b) + 3,101 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "219",
+      "working": "Schedule 1 (2024) line 26: 219 (line 15), and every other line is blank"
+    },
+    {
+      "fact": "us.agi",
+      "value": "69107",
+      "working": "Form 1040 line 11: 69,326 - 219 (line 10)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 3,101 of business income and 219 of adjustments come from Schedule 1"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "29200",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: married filing jointly, 29,200"
+    },
+    {
+      "fact": "us.qualified_business_income",
+      "value": "2882",
+      "working": "Form 8995 (2024) lines 1(c) and 2: (3,101 - 219). The instructions, Determining Your Qualified Business Income, take off the deductible part of self-employment tax. Line 3: no loss from last year; line 4: 2,882"
+    },
+    {
+      "fact": "us.income_before_business_deduction",
+      "value": "39907",
+      "working": "Form 8995 (2024) line 11, Form 1040 line 11 minus line 12: 69,107 - 29,200. Not over 383,900, so Form 8995 can be used"
+    },
+    {
+      "fact": "us.business_deduction",
+      "value": "576",
+      "working": "Form 8995 (2024) line 5: 2,882 x 0.20 = 576.40, rounded to 576; lines 6 to 9: 0; line 10: 576; line 12: 0; line 13: 39,907; line 14: 39,907 x 0.20 = 7,981.40, rounded to 7,981; line 15, the smaller of 576 and 7,981: 576"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": true,
+      "working": "Form 8995 (2024) instructions: Form 8995 is attached to claim the deduction of 576"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "39331",
+      "working": "Form 1040 line 15: 69,107 - 29,200 (line 12) - 576 (line 13)"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "4255",
+      "working": "Form 1040 line 16, 2024 Tax Table row 39,300 to 39,350, married filing jointly column: 4,255"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 39,331 + 29,200 = 68,531; line 5: 133,300; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "4255",
+      "working": "Form 1040 line 18: 4,255 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.needs.schedule_b",
+      "value": true,
+      "working": "Schedule B (2024), Part I, and Form 1040 instructions, line 2b: taxable interest of 65,210 is over 1,500"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 3,
+      "working": "Schedule 8812 (2024) line 4: d1, d2 and d3, 15, 12 and 8 at the end of 2024, with Social Security numbers valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2024) line 6: none"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "6000",
+      "working": "Schedule 8812 (2024) line 5: 3 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 7: 0 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "6000",
+      "working": "Schedule 8812 (2024) line 8: 6,000 + 0"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "400000",
+      "working": "Schedule 8812 (2024) line 9: married filing jointly, 400,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 10: 69,107 - 400,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 11: 0 x 0.05"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "6000",
+      "working": "Schedule 8812 (2024) line 12: 6,000 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "4255",
+      "working": "Schedule 8812 (2024) line 13, Credit Limit Worksheet A: 4,255 (Form 1040 line 18) - 0 (Schedule 3)"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "4255",
+      "working": "Schedule 8812 (2024) line 14, to Form 1040 line 19: the smaller of 6,000 (line 12) and 4,255 (line 13)"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "1745",
+      "working": "Schedule 8812 (2024) line 16a: 6,000 - 4,255"
+    },
+    {
+      "fact": "us.most_refundable_child_tax_credit",
+      "value": "5100",
+      "working": "Schedule 8812 (2024) line 16b: 3 x 1,700"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "1745",
+      "working": "Schedule 8812 (2024) line 17: the smaller of 1,745 (line 16a) and 5,100 (line 16b)"
+    },
+    {
+      "fact": "us.enough_wages_for_child_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2024) line 19: line 18a, 3,897, is more than 2,500"
+    },
+    {
+      "fact": "us.wages_for_child_tax_credit",
+      "value": "1397",
+      "working": "Schedule 8812 (2024) line 18a, Earned Income Worksheet, not taking the earned income credit: 1,015 (Form 1040 line 1z) + 3,101 (Schedule C line 31) - 219 (Schedule 1 line 15) = 3,897; line 19: 3,897 - 2,500"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_for_wages",
+      "value": "210",
+      "working": "Schedule 8812 (2024) line 20: 1,397 x 0.15 = 209.55, rounded to 210"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2024) line 16b: 3 x 1,700 = 5,100, which is 5,100 or more"
+    },
+    {
+      "fact": "us.payroll_tax_counts",
+      "value": true,
+      "working": "Schedule 8812 (2024) after line 20: line 16b, 5,100, is 5,100 or more, and line 20, 210, is less than line 17, 1,745, so go to line 21"
+    },
+    {
+      "fact": "us.payroll_tax",
+      "value": "297",
+      "working": "Schedule 8812 (2024) line 21, W-2 boxes 4 and 6: 62.95 + 14.72 = 77.67, rounded to 78; line 22: 219 (Schedule 1 line 15) + 0 (Schedule 2 lines 5, 6 and 13); line 23: 78 + 219"
+    },
+    {
+      "fact": "us.credits_against_payroll_tax",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 24: 0 (Form 1040 line 27, no earned income credit) + 0 (Schedule 3 line 11, no excess Social Security tax)"
+    },
+    {
+      "fact": "us.payroll_tax_over_credits",
+      "value": "297",
+      "working": "Schedule 8812 (2024) line 25: 297 (line 23) - 0 (line 24)"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_for_income",
+      "value": "297",
+      "working": "Schedule 8812 (2024) line 26: the larger of 210 (line 20) and 297 (line 25)"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "297",
+      "working": "Schedule 8812 (2024) line 27, to Form 1040 line 28: the smaller of 1,745 (line 17) and 297 (line 26)"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2024), line 19: Schedule 8812 is attached to claim these credits. 4,255 on line 19 and 297 on line 28"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: the box is checked with more than four dependents. There are 3"
+    },
+    {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "75",
+      "working": "Schedule C (2024) line 8: 74.60, rounded to 75"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 10: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 11: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 17: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 18: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "215",
+      "working": "Schedule C (2024) line 22: 215.45, rounded to 215"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 25: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 48, to line 27a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule C instructions (2024), line A: a separate Schedule C for each business. p1 has 1"
+    },
+    {
+      "fact": "us.person.taxed_self_employment",
+      "of": "person/p1",
+      "value": "2864",
+      "working": "Schedule SE (2024) line 6, p1: 2,864 (line 4c) + 0 (line 5b)"
+    },
+    {
+      "fact": "us.qualified_business_deduction",
+      "value": "576",
+      "working": "Form 8995 (2024) line 5: 2,882 (line 4) x 0.20 = 576.40, rounded to 576"
+    },
+    {
+      "fact": "us.medicare_self_employment",
+      "value": "2864",
+      "working": "Form 8959 (2024) line 8, Schedule SE line 6: 2,864"
+    },
+    {
+      "fact": "us.medicare_limit_left",
+      "value": "248985",
+      "working": "Form 8959 (2024) line 11: 250,000 (line 9, married filing jointly) - 1,015 (line 10, W-2 box 5)"
+    },
+    {
+      "fact": "us.medicare_self_employment_over_limit",
+      "value": "0",
+      "working": "Form 8959 (2024) line 12: 2,864 - 248,985 is less than zero, so 0"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "3101",
+      "working": "Schedule 1 (2024) line 10: 3,101 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "2882",
+      "working": "Form 8995 (2024) line 1, column (c): 3,101 (Schedule C line 31) - 219 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "576",
+      "working": "Form 8995 (2024) line 10: 576 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "2882",
+      "working": "EIC Worksheet B (2024), line 1a: 3,101 (Schedule SE line 3); line 1d: 219 (Schedule SE line 13); line 1e: 3,101 - 219. Lines 2c and 3: 0. This return takes no earned income credit, so the worksheet only shows how the amount is worked out"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2024), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2024), Who Must File: line 4c is 2,864, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Schedule SE (2024) lines 8a and 8d, p1: no Form W-2: 0"
+    },
+    {
+      "fact": "us.payroll_tax_on_wages",
+      "value": "78",
+      "working": "Schedule 8812 (2024) line 21, W-2 boxes 4 and 6 for both spouses: 62.95 + 14.72 = 77.67, rounded to 78. The Additional Medicare Tax and RRTA Tax Worksheet is not used: no Additional Medicare Tax was withheld or owed, and there is no railroad pay"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Who Qualifies as Your Dependent, Steps 1 and 2: every dependent is their own child, lived with them all year, is young enough, and nothing unusual applies"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Married filing jointly, not single"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 69,107 is not less than 66,819, the limit with 3 or more children, married filing jointly"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2009-03-18, 15 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 3: under 17 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2012-07-22, 12 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 3: under 17 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2016-11-05, 8 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Steps 1 and 2: their own child, lived with them all year, and nothing unusual applies"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d3",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 3: under 17 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "4255",
+      "working": "Form 1040 line 21: 4,255 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "0",
+      "working": "Form 1040 line 22: 4,255 - 4,255"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 18: line 4, W-2 box 5: 1,015.30, rounded to 1,015; line 8, Schedule SE line 6: 2,864; 1,015 + 2,864 is not over 250,000 for married filing jointly, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 line 24: W-2 box 6 is only the regular Medicare tax, 1.45% of box 5, so nothing extra was withheld"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "65210",
+      "working": "Form 8960 line 1, taxable interest: 65,210; line 2: 0; line 4: profit from a business that the owner works in is not investment income; line 12: 65,210, with no expenses"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 69,107 is not over 250,000, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 (2024): 438 on line 4 go to Form 1040 line 23"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "438",
+      "working": "Form 1040 line 24: 0 (line 22) + 438 (line 23, from Schedule 2 line 21: 438 on line 4 + 0 on line 11 + 0 on line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "20",
+      "working": "Form 1040 line 25a, W-2 box 2: 20.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "297",
+      "working": "Form 1040 line 32: 0 (line 27) + 297 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "317",
+      "working": "Form 1040 line 33: 20 (line 25a) + 0 (line 25b) + 0 (line 25c) + 0 (line 26) + 297 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 317 are not more than tax of 438, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "121",
+      "working": "Form 1040 line 37: 438 - 317"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Two people married and filing jointly"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim either of them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: it doesn't apply to a joint return"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 69,107 is not less than 25,511 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 0.00; p2: 62.95"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": false,
+      "working": "Schedule C (2024) line 31: 3,101, a profit"
+    },
+    {
+      "fact": "us.found.unclear_self_employment",
+      "value": false,
+      "working": "Schedule SE (2024) line 4a: 3,101 x 0.9235 = 2,863.77, not less than 400 both before and after rounding"
+    },
+    {
+      "fact": "us.found.business_over_limit",
+      "value": false,
+      "working": "Form 8995 instructions (2024), Who Can Take the Deduction: taxable income before the deduction is 39,907, not over 383,900 for married filing jointly, so Form 8995 can be used"
+    }
+  ]
+}

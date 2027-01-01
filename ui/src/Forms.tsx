@@ -23,7 +23,29 @@ import { ASKED_LATER, IN_ORDER, NEVER_A_CHILD, ON_STATE_FORM, saidYes, type Scre
 /** What to ask about the person that an item belongs to, if they don’t simply own it. */
 const OWNER_QUESTIONS: { readonly [list: string]: string } = {
   care_providers: "Who paid them (either of you, if both did)?",
+  businesses: "Whose business is it?",
   students: "Who is the student (either of you, if it is a dependent)?",
+};
+
+/** Lists inside an item that have no box on paper: what the rows are, and what to call one. */
+const WITHOUT_BOX: { readonly [list: string]: { title: string; one: string } } = {
+  "businesses.costs": { title: "What it cost to run the business, except a car", one: "cost" },
+};
+
+/** Questions about a business that only follow one answer to another. */
+const AFTER: { readonly [fact: string]: readonly [name: string, answer: Value] } = {
+  "facts.businesses.parking_and_tolls": ["has_car_costs", true],
+  "facts.businesses.has_unusual_car": ["has_car_costs", true],
+  "facts.businesses.business_miles": ["has_car_costs", true],
+  "facts.businesses.commuting_miles": ["has_car_costs", true],
+  "facts.businesses.other_miles": ["has_car_costs", true],
+  "facts.businesses.car_first_used": ["has_car_costs", true],
+  "facts.businesses.car_used_privately": ["has_car_costs", true],
+  "facts.businesses.has_another_car": ["has_car_costs", true],
+  "facts.businesses.has_mileage_records": ["has_car_costs", true],
+  "facts.businesses.mileage_records_are_written": ["has_mileage_records", true],
+  "facts.businesses.sends_1099s": ["must_send_1099s", true],
+  "facts.businesses.costs.what": ["kind", "SomethingElse"],
 };
 
 type Shared = {
@@ -76,27 +98,33 @@ export function Forms({ description, saved, onChange, needed, list: wanted }: Sh
       <button type="button" className="secondary" onClick={() => onChange((saved) => addItem(description, saved, list, "household"))}>
         {wanted.add}
       </button>
-      <Question
-        fact={{
-          // "That's all of them" belongs to the list, so it isn't among the other facts.
-          fact: list.complete as FactDescription["fact"],
-          of: "household",
-          name: "complete",
-          kind: "yes_no",
-          codes: [],
-          about: list.about,
-          question: list.question,
-          hint: null,
-          paper: null,
-          can_be_blank: false,
-          choice: false,
-        }}
-        of="household"
-        year={saved.year}
-        value={complete}
-        onAnswer={(value) => onChange((saved) => setComplete(description, saved, list, "household", value === true))}
-      />
+      <Complete {...shared} list={list} of="household" value={complete} />
     </>
+  );
+}
+
+/** Asks whether that is all of them. It belongs to the list, so it isn't among the other facts. */
+function Complete({ description, saved, onChange, list, of, value }: Shared & { list: ListDescription; of: string; value: boolean | undefined }) {
+  return (
+    <Question
+      fact={{
+        fact: list.complete as FactDescription["fact"],
+        of: list.inside,
+        name: "complete",
+        kind: "yes_no",
+        codes: [],
+        about: list.about,
+        question: list.question,
+        hint: null,
+        paper: null,
+        can_be_blank: false,
+        choice: false,
+      }}
+      of={of}
+      year={saved.year}
+      value={value}
+      onAnswer={(value) => onChange((saved) => setComplete(description, saved, list, of, value === true))}
+    />
   );
 }
 
@@ -212,7 +240,9 @@ const IN_OUR_ORDER = "broker_forms";
 /** They follow the last box, which is the one that brings them up. */
 const afterBoxes = (fact: FactDescription | undefined) => Number(fact !== undefined && IF_WITHHELD.has(fact.fact));
 
-const placeInOrder = (fact: FactDescription | undefined) => IN_ORDER.findIndex((known) => known === fact?.fact);
+/** A list inside an item goes where its first question does. */
+const placeInOrder = ({ fact, inner }: { fact: FactDescription | undefined; inner: ListDescription | undefined }) =>
+  IN_ORDER.findIndex((known) => (inner && WITHOUT_BOX[inner.list] ? known.startsWith(`facts.${inner.list}.`) : known === fact?.fact));
 
 function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription; item: Holder; of: string }) {
   const { description, saved, onChange, needed } = shared;
@@ -225,6 +255,11 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
     if (ASKED_LATER.has(fact)) return false;
     // Nothing else about a loan matters unless its interest can be deducted.
     if (list.list === "car_loans" && !fact.endsWith(".qualifies")) return item.qualifies === true;
+    const after = AFTER[fact];
+    if (after && item[after[0]] !== after[1]) return false;
+    // We can't handle an unusual business, so nothing after that answer matters.
+    if (list.list === "businesses" && item.is_unusual === true && !/\.(work|is_unusual)$/.test(fact)) return false;
+    if (fact.endsWith(".mileage_records_are_written") && item.has_car_costs !== true) return false;
     if (ABOUT_A_CHILD.has(fact) && NEVER_A_CHILD.has(item.relationship)) return false;
     if (ABOUT_A_CHILD.has(fact) && item.relationship !== undefined && item.birth_date !== undefined) {
       return needed.has(placeOf(fact, of)) || item[fact.slice(fact.lastIndexOf(".") + 1)] !== undefined;
@@ -244,11 +279,11 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
   const facts = description.facts.filter((fact) => fact.of === list.list && fact.fact !== list.owner && wanted(fact.fact));
   const owner = description.facts.find((fact) => fact.fact === list.owner);
   const people = peopleOn(saved);
-  const lists = description.lists.filter((inner) => inner.inside === list.list);
+  const lists = description.lists.filter((inner) => inner.inside === list.list && !(list.list === "businesses" && item.is_unusual === true));
   const parts = [
     ...facts.map((fact) => ({ paper: fact.paper, fact, inner: undefined })),
     ...lists.map((inner) => ({ paper: inner.paper, fact: undefined, inner })),
-  ].sort((a, b) => afterBoxes(a.fact) - afterBoxes(b.fact) || (list.list === IN_OUR_ORDER ? 0 : byBox(a.paper, b.paper)) || placeInOrder(a.fact) - placeInOrder(b.fact));
+  ].sort((a, b) => afterBoxes(a.fact) - afterBoxes(b.fact) || (list.list === IN_OUR_ORDER ? 0 : byBox(a.paper, b.paper)) || placeInOrder(a) - placeInOrder(b));
   return (
     <div className="fields">
       {/* With one person, whose form it is has only one answer. */}
@@ -295,9 +330,10 @@ function Fields({ list, item, of, ...shared }: Shared & { list: ListDescription;
 
 function Rows({ list, of, ...shared }: Shared & { list: ListDescription; of: string }) {
   const { description, saved, onChange } = shared;
-  const { items } = listIn(description, saved, list, of);
+  const { items, complete } = listIn(description, saved, list, of);
+  const plain = WITHOUT_BOX[list.list];
   const box = list.paper?.includes(" to ") ? `Boxes ${list.paper}` : `Box ${list.paper}`;
-  const title = list.paper ? `${box}: ${list.about.replace(/\.$/, "")}` : list.about;
+  const title = plain ? plain.title : list.paper ? `${box}: ${list.about.replace(/\.$/, "")}` : list.about;
   return (
     <fieldset className="rows" id={placeOf(list.complete, of)} tabIndex={-1} data-list={list.list}>
       <legend>{title}</legend>
@@ -307,14 +343,16 @@ function Rows({ list, of, ...shared }: Shared & { list: ListDescription; of: str
           <div className="row" key={row.id} data-item={name}>
             <Fields {...shared} list={list} item={row} of={name} />
             <button type="button" className="quiet" onClick={() => onChange((saved) => removeItem(description, saved, list, of, row.id))}>
-              Remove row {index + 1} of {box.toLowerCase()}
+              {plain ? `Remove ${plain.one} ${index + 1}` : `Remove row ${index + 1} of ${box.toLowerCase()}`}
             </button>
           </div>
         );
       })}
       <button type="button" className="secondary small" onClick={() => onChange((saved) => addItem(description, saved, list, of))}>
-        Add a row to {box.toLowerCase()}
+        {plain ? `Add a ${plain.one}` : `Add a row to ${box.toLowerCase()}`}
       </button>
+      {/* Boxes are complete once the form is copied. Nothing else says so here. */}
+      {plain && <Complete {...shared} list={list} of={of} value={complete} />}
     </fieldset>
   );
 }

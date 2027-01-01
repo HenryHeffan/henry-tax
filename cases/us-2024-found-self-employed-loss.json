@@ -1,0 +1,353 @@
+{
+  "format": 1,
+  "id": "us-2024-found-self-employed-loss",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Schedule C (Form 1040) and its instructions (lines 31 and 32); 2024 Form 8995 (line 16)",
+  "worked_by": "case-writer-self-employed",
+  "note": "One person with a job and a business whose costs were more than its income. A loss brings in the at-risk and passive activity rules, and a loss for the business deduction that carries over to next year. That is not handled, so the return stops. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_capital_loss_carryover": false,
+        "has_self_employment": true,
+        "has_self_employed_deductions": false,
+        "has_business_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1990-01-15",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "46810.20",
+          "federal_withheld": "3900.00",
+          "social_security_wages": "46810.20",
+          "social_security_withheld": "2902.23",
+          "medicare_wages": "46810.20",
+          "medicare_withheld": "678.75",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "46810.20",
+                "withheld": "1960.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "businesses": {
+      "complete": true,
+      "items": [
+        {
+          "id": "b1",
+          "owner": "p1",
+          "receipts": "5240.60",
+          "is_unusual": false,
+          "has_car_costs": false,
+          "costs": {
+            "complete": true,
+            "items": [
+              {
+                "id": "b1c1",
+                "kind": "ContractLabor",
+                "amount": "4300.00"
+              },
+              {
+                "id": "b1c2",
+                "kind": "Advertising",
+                "amount": "1520.75"
+              },
+              {
+                "id": "b1c3",
+                "kind": "Supplies",
+                "amount": "860.40"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "46810",
+      "working": "Form 1040 line 1a, W-2 box 1: 46,810.20, rounded to 46,810"
+    },
+    {
+      "fact": "us.business.gross_income",
+      "of": "businesses/b1",
+      "value": "5241",
+      "working": "Schedule C (2024) line 1: 5,240.60, rounded to 5,241; lines 2, 4 and 6 are blank, so line 7 is 5,241"
+    },
+    {
+      "fact": "us.business.car_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 9: no car or truck costs: 0"
+    },
+    {
+      "fact": "us.business.deductible_meals",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24b: no meals: 0"
+    },
+    {
+      "fact": "us.business.total_costs",
+      "of": "businesses/b1",
+      "value": "6681",
+      "working": "Schedule C (2024) line 28: 1,521 (line 8) + 4,300 (line 11) + 860 (line 22) = 6,681. line 11: 4,300.00; line 8: 1,520.75, rounded to 1,521; line 22: 860.40, rounded to 860"
+    },
+    {
+      "fact": "us.business.profit",
+      "of": "businesses/b1",
+      "value": "-1440",
+      "working": "Schedule C (2024) line 31: 5,241 - 6,681 = (1,440), a loss"
+    },
+    {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "1521",
+      "working": "Schedule C (2024) line 8: 1,520.75, rounded to 1,521"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 10: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "4300",
+      "working": "Schedule C (2024) line 11: 4,300.00"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 17: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 18: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "860",
+      "working": "Schedule C (2024) line 22: 860.40, rounded to 860"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 25: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 48, to line 27a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule C instructions (2024), line A: a separate Schedule C for each business. p1 has 1"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": true,
+      "working": "Schedule C instructions (2024), line 31: with more expenses than gross income, \"don’t enter your loss on line 31 until you have applied the at-risk rules and the passive activity loss rules.\" That is not handled, so the return stops"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2024), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: no investment income at all"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 2,902.23"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    }
+  ]
+}

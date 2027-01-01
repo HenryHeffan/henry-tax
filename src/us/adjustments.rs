@@ -1,5 +1,6 @@
 //! Schedule 1: unemployment compensation, and the adjustments to income that we can handle.
 
+use super::HalfSelfEmploymentTax;
 use super::numbers::{StudentLoanLimit, StudentLoanStart, StudentLoanStep};
 use super::unhandled::{
     ExcessHsa, LimitedStudentLoan, NondeductibleIraAndPayment, OtherStatus, SpecialInterest,
@@ -9,6 +10,7 @@ use super::{
     Adjustments, EarlyWithdrawalPenalty, HsaDeduction, IraDeduction, StudentLoanDeduction,
     StudentLoanInterest, TotalAdjustments, TotalIncome, Unemployment, found,
 };
+use crate::engine::join;
 use crate::engine::{
     Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, any_known, read_all, rule,
 };
@@ -118,23 +120,17 @@ fn student_loan_deduction(
     penalty: In<EarlyWithdrawalPenalty>,
     hsa: In<HsaDeduction>,
     ira: In<IraDeduction>,
+    half: In<HalfSelfEmploymentTax>,
 ) -> Eval<Money> {
     let interest = interest.get()?;
     if interest == Money::ZERO {
         return Ok(Money::ZERO);
     }
-    let (start, step, status, _, income, adjustments, penalty, hsa, ira) = read_all!(
-        start,
-        step,
-        status,
-        other_status,
-        income,
-        adjustments,
-        penalty,
-        hsa,
-        ira
+    let ((start, step, status, _, income), (adjustments, penalty, hsa, ira, half)) = join(
+        read_all!(start, step, status, other_status, income),
+        read_all!(adjustments, penalty, hsa, ira, half),
     )?;
-    let over = (income - adjustments - penalty - hsa - ira - start(status)).max(Money::ZERO);
+    let over = (income - adjustments - penalty - hsa - ira - half - start(status)).max(Money::ZERO);
     let step = step(status);
     if over >= step {
         return Ok(Money::ZERO);
@@ -151,6 +147,7 @@ fn student_loan_deduction(
     years = 2023..,
     cite = "Schedule 1 (Form 1040), line 26",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each line that is added")]
 fn total_adjustments(
     others: In<Adjustments>,
     penalty: In<EarlyWithdrawalPenalty>,
@@ -159,17 +156,13 @@ fn total_adjustments(
     ira: In<IraDeduction>,
     ira_and_payment: In<NondeductibleIraAndPayment>,
     student_loans: In<StudentLoanDeduction>,
+    half: In<HalfSelfEmploymentTax>,
 ) -> Eval<Money> {
-    let (others, penalty, hsa, _, ira, _, student_loans) = read_all!(
-        others,
-        penalty,
-        hsa,
-        excess_hsa,
-        ira,
-        ira_and_payment,
-        student_loans
+    let ((others, penalty, hsa, _), (ira, _, student_loans, half)) = join(
+        read_all!(others, penalty, hsa, excess_hsa),
+        read_all!(ira, ira_and_payment, student_loans, half),
     )?;
-    Ok(others + penalty + hsa + ira + student_loans)
+    Ok(others + penalty + hsa + ira + student_loans + half)
 }
 
 pub const RULES: &[Rule] = &[

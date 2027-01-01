@@ -1,0 +1,26 @@
+{
+  "title": "Schedule SE (Form 1040)",
+  "needed_if": "us.needs.schedule_se",
+  "lines": [],
+  "records": [{
+    "list": "people",
+    "having": {"amount": "us.person.taxed_self_employment"},
+    "per_copy": 1,
+    "lines": [
+      {"label": "Name of person with self-employment income", "fact": "facts.identity.first_name", "field": ["topmostSubform[0].Page1[0].f1_1[0]"], "format": "text", "and": "facts.identity.last_name", "full_name": true, "optional": true},
+      {"label": "Social security number", "fact": "facts.identity.social_security_number", "field": ["topmostSubform[0].Page1[0].f1_2[0]"], "format": "ssn", "optional": true},
+      {"label": "2", "fact": "us.person.self_employment_profit", "field": ["topmostSubform[0].Page1[0].f1_5[0]"], "format": "dollars"},
+      {"label": "3", "fact": "us.person.self_employment_profit", "field": ["topmostSubform[0].Page1[0].f1_6[0]"], "format": "dollars"},
+      {"label": "4a", "fact": "us.person.net_self_employment", "field": ["topmostSubform[0].Page1[0].f1_7[0]"], "format": "dollars"},
+      {"label": "4c", "fact": "us.person.net_self_employment", "field": ["topmostSubform[0].Page1[0].f1_9[0]"], "format": "dollars"},
+      {"label": "6", "fact": "us.person.taxed_self_employment", "field": ["topmostSubform[0].Page1[0].f1_12[0]"], "format": "dollars"},
+      {"label": "8a", "fact": "us.person.social_security_pay", "field": ["topmostSubform[0].Page1[0].Line8a_ReadOrder[0].f1_14[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "8d", "fact": "us.person.social_security_pay", "field": ["topmostSubform[0].Page1[0].f1_17[0]"], "format": "dollars", "blank_if_zero": true, "blank_unless": "us.person.social_security_room"},
+      {"label": "9", "fact": "us.person.social_security_room", "field": ["topmostSubform[0].Page1[0].f1_18[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "10", "fact": "us.person.self_employment_social_security", "field": ["topmostSubform[0].Page1[0].f1_19[0]"], "format": "dollars", "blank_if_zero": true},
+      {"label": "11", "fact": "us.person.self_employment_medicare", "field": ["topmostSubform[0].Page1[0].f1_20[0]"], "format": "dollars"},
+      {"label": "12", "fact": "us.person.self_employment_tax", "field": ["topmostSubform[0].Page1[0].f1_21[0]"], "format": "dollars"},
+      {"label": "13", "fact": "us.person.half_self_employment_tax", "field": ["topmostSubform[0].Page1[0].f1_22[0]"], "format": "dollars"}
+    ]
+  }]
+}

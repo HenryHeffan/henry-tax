@@ -1,23 +1,25 @@
 //! Notices situations that the other rules can't handle. `gaps` then stops the return.
 
 use super::found::{
-    AddedBack, BondDividendsOverTotal, BondFundDividends, MixedCityResidence, NotResidentAllYear,
-    OtherState, PartYearCityResident, PossibleCityResident, WithheldOn1099s, Yonkers,
+    AddedBack, BondDividendsOverTotal, BondFundDividends, MixedCityResidence, MobilityTax,
+    NotResidentAllYear, OtherState, PartYearCityResident, PossibleCityResident, WithheldOn1099s,
+    Yonkers,
 };
-use super::numbers::CityResidentDays;
+use super::numbers::{CityResidentDays, MobilityTaxLimit};
 use super::payments::{CITY_WITHHELD, STATE_WITHHELD};
-use super::{DaysInCity, HasCityLivingQuarters};
+use super::{DaysInCity, HasCityLivingQuarters, person};
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Return, Rule, all_known, any_known, join, outcomes,
     read_all, rule,
 };
-use crate::facts::new_york_person::{CityResidence, HadYonkersTies};
+use crate::facts::new_york_person::{CityResidence, HadYonkersTies, SelfEmployedNearCity};
 use crate::facts::person::HomeState;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
     self, Box14Kind, DividendForms, InterestForms, RetirementForms, State, TaxPlace,
     UnemploymentForms, dividend_forms, interest_forms, retirement_forms, unemployment_forms, w2s,
 };
+use crate::us;
 
 #[rule(
     fact = NotResidentAllYear,
@@ -312,7 +314,39 @@ outcomes! {
     }
 }
 
+// Nobody who earned too little for the tax is asked where they worked. The limit is for each zone, so
+// someone who worked in both, or partly outside, may not owe it, but they stop too.
+#[rule(
+    fact = person::OwesMobilityTax,
+    scope = Person,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, lines 54a through 54e",
+)]
+fn owes_mobility_tax(
+    limit: Param<MobilityTaxLimit>,
+    earnings: In<us::person::TaxedSelfEmployment>,
+    near_city: In<SelfEmployedNearCity>,
+) -> Eval<bool> {
+    let (limit, earnings) = read_all!(limit, earnings)?;
+    if earnings <= limit {
+        return Ok(false);
+    }
+    near_city.get()
+}
+
+#[rule(
+    fact = MobilityTax,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form IT-201, lines 54a through 54e",
+)]
+fn mobility_tax(people: List<Person, person::OwesMobilityTax>) -> Eval<bool> {
+    people.any(person::OwesMobilityTax, |yes| yes)
+}
+
 pub const RULES: &[Rule] = &[
+    OWES_MOBILITY_TAX,
+    MOBILITY_TAX,
     NOT_RESIDENT_ALL_YEAR,
     PART_YEAR_CITY_RESIDENT,
     POSSIBLE_CITY_RESIDENT,

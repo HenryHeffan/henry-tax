@@ -5,6 +5,8 @@ use crate::facts::FilingStatus;
 
 params! {
     ny, from = "params/ny", years = 2023..=2025 {
+        /// Net earnings from a business over this owe the commuter transport tax.
+        mobility_tax_limit: Money,
         /// The standard deduction for someone who can't be claimed as a dependent.
         basic_standard_deduction: Money by FilingStatus,
         /// The exemption for each dependent.

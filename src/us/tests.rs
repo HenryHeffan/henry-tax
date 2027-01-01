@@ -23,6 +23,7 @@ pub fn filer(year: u16) -> Scenario {
         .set::<facts::SomeoneDied>(false)
         .set::<facts::HasDependents>(false)
         .set::<facts::HasOtherIncome>(false)
+        .set::<facts::HasSelfEmployment>(false)
         .set::<facts::HasCapitalLossCarryover>(false)
         .set::<facts::HadDigitalAssets>(false)
         .set::<facts::HasAdjustments>(false)

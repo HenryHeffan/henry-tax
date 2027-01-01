@@ -4,16 +4,21 @@
   "lines": [
     {"label": "Name(s) shown on return", "fact": "facts.identity.last_name", "field": "topmostSubform[0].Page1[0].f1_01[0]", "format": "names", "optional": true},
     {"label": "Your social security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "topmostSubform[0].Page1[0].f1_02[0]", "format": "ssn", "optional": true},
+    {"label": "2", "fact": "us.qualified_business_income", "field": "topmostSubform[0].Page1[0].Line2_ReadOrder[0].f1_18[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "4", "fact": "us.qualified_business_income", "field": "topmostSubform[0].Page1[0].f1_20[0]", "format": "dollars", "blank_if_zero": true},
+    {"label": "5", "fact": "us.qualified_business_deduction", "field": "topmostSubform[0].Page1[0].f1_21[0]", "format": "dollars", "blank_if_zero": true},
     {"label": "6", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page1[0].Line6_ReadOrder[0].f1_22[0]", "format": "dollars"},
     {"label": "8", "fact": "us.reit_dividends", "field": "topmostSubform[0].Page1[0].f1_24[0]", "format": "dollars"},
     {"label": "9", "fact": "us.reit_deduction", "field": "topmostSubform[0].Page1[0].f1_25[0]", "format": "dollars"},
-    {"label": "10", "fact": "us.reit_deduction", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"},
+    {"label": "10", "fact": "us.business_deduction_before_limit", "field": "topmostSubform[0].Page1[0].f1_26[0]", "format": "dollars"},
     {"label": "11", "fact": "us.income_before_business_deduction", "field": "topmostSubform[0].Page1[0].f1_27[0]", "format": "dollars"},
     {"label": "12", "fact": "us.lower_rate_income", "field": "topmostSubform[0].Page1[0].f1_28[0]", "format": "dollars"},
     {"label": "13", "fact": "us.income_without_lower_rates", "field": "topmostSubform[0].Page1[0].f1_29[0]", "format": "dollars"},
     {"label": "14", "fact": "us.business_deduction_limit", "field": "topmostSubform[0].Page1[0].f1_30[0]", "format": "dollars"},
     {"label": "15", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_31[0]", "format": "dollars"},
-    {"label": "16", "fact": "facts.has_partnership_loss", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "zero_if_no"},
-    {"label": "17", "fact": "facts.has_partnership_loss", "field": "topmostSubform[0].Page1[0].f1_33[0]", "format": "zero_if_no"}
-  ]
+    {"label": "16", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_32[0]", "format": "text", "says": "0"},
+    {"label": "17", "fact": "us.business_deduction", "field": "topmostSubform[0].Page1[0].f1_33[0]", "format": "text", "says": "0"}
+  ],
+  "records": [{"list": "businesses", "only_if": "facts.has_self_employment", "per_copy": 5, "lines": [{"label": "1 (a)", "fact": "facts.identity.first_name", "field": ["topmostSubform[0].Page1[0].Table[0].Row1i[0].f1_03[0]", "topmostSubform[0].Page1[0].Table[0].Row1ii[0].f1_06[0]", "topmostSubform[0].Page1[0].Table[0].Row1iii[0].f1_09[0]", "topmostSubform[0].Page1[0].Table[0].Row1iv[0].f1_12[0]", "topmostSubform[0].Page1[0].Table[0].Row1v[0].f1_15[0]"], "format": "text", "and": "facts.identity.last_name", "full_name": true, "whose": true, "optional": true}, {"label": "1 (b)", "fact": "facts.identity.social_security_number", "field": ["topmostSubform[0].Page1[0].Table[0].Row1i[0].f1_04[0]", "topmostSubform[0].Page1[0].Table[0].Row1ii[0].f1_07[0]", "topmostSubform[0].Page1[0].Table[0].Row1iii[0].f1_10[0]", "topmostSubform[0].Page1[0].Table[0].Row1iv[0].f1_13[0]", "topmostSubform[0].Page1[0].Table[0].Row1v[0].f1_16[0]"], "format": "ssn", "whose": true, "optional": true}, {"label": "1 (c)", "fact": "us.business.qualified_income", "field": ["topmostSubform[0].Page1[0].Table[0].Row1i[0].f1_05[0]", "topmostSubform[0].Page1[0].Table[0].Row1ii[0].f1_08[0]", "topmostSubform[0].Page1[0].Table[0].Row1iii[0].f1_11[0]", "topmostSubform[0].Page1[0].Table[0].Row1iv[0].f1_14[0]", "topmostSubform[0].Page1[0].Table[0].Row1v[0].f1_17[0]"], "format": "dollars"}]}],
+  "by_hand": [{"label": "1 (a) and (b)", "what": "If your business has an employer identification number (EIN), write its name in column (a) and that number in column (b), in place of your own", "if_records_over": 0, "list": "businesses"}]
 }

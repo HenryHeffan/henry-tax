@@ -4,6 +4,7 @@
 
 mod benefits;
 mod brokers;
+mod business;
 mod care;
 mod children;
 mod details;
@@ -23,6 +24,7 @@ use crate::engine::{Fact, Module};
 
 pub use benefits::*;
 pub use brokers::*;
+pub use business::*;
 pub use care::*;
 pub use children::*;
 pub use details::*;
@@ -48,6 +50,7 @@ pub const MODULE: Module = Module {
         interest_forms::FACTS,
         dividend_forms::FACTS,
         broker_forms::FACTS,
+        businesses::FACTS,
         retirement_forms::FACTS,
         benefit_forms::FACTS,
         unemployment_forms::FACTS,
@@ -77,6 +80,7 @@ pub const MODULE: Module = Module {
         interest_forms::LISTS,
         dividend_forms::LISTS,
         broker_forms::LISTS,
+        businesses::LISTS,
         retirement_forms::LISTS,
         benefit_forms::LISTS,
         unemployment_forms::LISTS,

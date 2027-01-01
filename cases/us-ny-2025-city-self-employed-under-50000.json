@@ -1,0 +1,802 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-city-self-employed-under-50000",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Schedule C (Form 1040) and its instructions (lines 1 to 31); 2025 Schedule SE (Form 1040), Part I, and its instructions; 2025 Form 8995 and its instructions; 2025 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2025 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2025 Form 6251, Form 8959 and Form 8960; 2025 Form IT-201 instructions (lines 28 to 80, lines 54a through 54e, tables, and New York State and City tax rate schedules); 2025 Form IT-2 instructions; 2025 Form 1040 instructions (Earned Income Credit, Worksheet B)",
+  "worked_by": "case-writer-self-employed",
+  "note": "A New York City resident with a job and a business, all of it in Manhattan. Net earnings are not over 50,000, so there is no Metropolitan Commuter Transportation Mobility Tax. New York starts from federal AGI, so half the self-employment tax lowers it, but the business deduction does not. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_capital_loss_carryover": false,
+        "has_self_employment": true,
+        "has_self_employed_deductions": false,
+        "has_business_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "has_business_tips": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1987-07-07",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "38400.60",
+          "federal_withheld": "3150.00",
+          "social_security_wages": "38400.60",
+          "social_security_withheld": "2380.84",
+          "medicare_wages": "38400.60",
+          "medicare_withheld": "556.81",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "38400.60",
+                "withheld": "1720.30"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "38400.60",
+                "withheld": "1105.45"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "businesses": {
+      "complete": true,
+      "items": [
+        {
+          "id": "b1",
+          "owner": "p1",
+          "receipts": "46980.35",
+          "is_unusual": false,
+          "has_car_costs": true,
+          "business_miles": 1206,
+          "commuting_miles": 310,
+          "other_miles": 5150,
+          "parking_and_tolls": "214.50",
+          "costs": {
+            "complete": true,
+            "items": [
+              {
+                "id": "b1c1",
+                "kind": "Advertising",
+                "amount": "1125.00"
+              },
+              {
+                "id": "b1c2",
+                "kind": "Supplies",
+                "amount": "1340.65"
+              },
+              {
+                "id": "b1c3",
+                "kind": "Travel",
+                "amount": "890.20"
+              },
+              {
+                "id": "b1c4",
+                "kind": "Meals",
+                "amount": "702.20"
+              }
+            ]
+          },
+          "has_unusual_car": false
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "38401",
+      "working": "Form 1040 line 1a, W-2 box 1: 38,400.60, rounded to 38,401"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.business.gross_income",
+      "of": "businesses/b1",
+      "value": "46980",
+      "working": "Schedule C (2025) line 1: 46,980.35, rounded to 46,980; lines 2, 4 and 6 are blank, so line 7 is 46,980"
+    },
+    {
+      "fact": "us.business.car_costs",
+      "of": "businesses/b1",
+      "value": "1059",
+      "working": "Schedule C (2025) instructions, line 9, standard mileage rate: 1,206 business miles x 0.70 = 844.200; + 214.50 parking and tolls = 1,058.700, rounded to 1,059. Commuting and other miles don't count"
+    },
+    {
+      "fact": "us.business.deductible_meals",
+      "of": "businesses/b1",
+      "value": "351",
+      "working": "Schedule C (2025) instructions, line 24b, Amount of deduction: 50% of the whole cost: 702.20; x 0.50 = 351.100, rounded to 351"
+    },
+    {
+      "fact": "us.business.total_costs",
+      "of": "businesses/b1",
+      "value": "4766",
+      "working": "Schedule C (2025) line 28: 1,125 (line 8) + 1,059 (line 9) + 1,341 (line 22) + 890 (line 24a) + 351 (line 24b) = 4,766. line 8: 1,125.00; line 22: 1,340.65, rounded to 1,341; line 24a: 890.20, rounded to 890"
+    },
+    {
+      "fact": "us.business.profit",
+      "of": "businesses/b1",
+      "value": "42214",
+      "working": "Schedule C (2025) line 31: 46,980 (line 7) - 4,766 (line 28) - 0 (line 30)"
+    },
+    {
+      "fact": "us.business_income",
+      "value": "42214",
+      "working": "Schedule 1 (2025) line 3, Schedule C line 31: 42,214"
+    },
+    {
+      "fact": "us.person.self_employment_profit",
+      "of": "person/p1",
+      "value": "42214",
+      "working": "Schedule SE (2025) lines 2 and 3, p1: 42,214, from Schedule C line 31"
+    },
+    {
+      "fact": "us.person.net_self_employment",
+      "of": "person/p1",
+      "value": "38985",
+      "working": "Schedule SE (2025) lines 4a, 4c and 6, p1: 42,214 x 0.9235 = 38,984.6290, rounded to 38,985. Not less than 400"
+    },
+    {
+      "fact": "us.person.social_security_room",
+      "of": "person/p1",
+      "value": "137699",
+      "working": "Schedule SE (2025) line 9, p1: 176,100 (line 7) - 38,401 (line 8d, W-2 box 3: 38,400.60, rounded to 38,401)"
+    },
+    {
+      "fact": "us.person.self_employment_social_security",
+      "of": "person/p1",
+      "value": "4834",
+      "working": "Schedule SE (2025) line 10, p1: the smaller of 38,985 (line 6) and 137,699 (line 9), 38,985 x 0.124 = 4,834.140, rounded to 4,834"
+    },
+    {
+      "fact": "us.person.self_employment_medicare",
+      "of": "person/p1",
+      "value": "1131",
+      "working": "Schedule SE (2025) line 11, p1: 38,985 x 0.029 = 1,130.565, rounded to 1,131"
+    },
+    {
+      "fact": "us.person.self_employment_tax",
+      "of": "person/p1",
+      "value": "5965",
+      "working": "Schedule SE (2025) line 12, p1: 4,834 + 1,131"
+    },
+    {
+      "fact": "us.person.half_self_employment_tax",
+      "of": "person/p1",
+      "value": "2983",
+      "working": "Schedule SE (2025) line 13, p1: 5,965 x 0.50 = 2,982.50, rounded to 2,983"
+    },
+    {
+      "fact": "us.self_employment_tax",
+      "value": "5965",
+      "working": "Schedule 2 (2025) line 4, Schedule SE line 12: 5,965"
+    },
+    {
+      "fact": "us.half_self_employment_tax",
+      "value": "2983",
+      "working": "Schedule 1 (2025) line 15, Schedule SE line 13: 2,983"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "80615",
+      "working": "Form 1040 line 9: 38,401 (line 1z) + 42,214 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "2983",
+      "working": "Schedule 1 (2025) line 26: 2,983 (line 15), and every other line is blank"
+    },
+    {
+      "fact": "us.agi",
+      "value": "77632",
+      "working": "Form 1040 line 11a: 80,615 - 2,983 (line 10)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 42,214 of business income and 2,983 of adjustments come from Schedule 1"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.qualified_business_income",
+      "value": "39231",
+      "working": "Form 8995 (2025) lines 1(c) and 2: (42,214 - 2,983). The instructions, Determining Your Qualified Business Income, take off the deductible part of self-employment tax. Line 3: no loss from last year; line 4: 39,231"
+    },
+    {
+      "fact": "us.income_before_business_deduction",
+      "value": "61882",
+      "working": "Form 8995 (2025) line 11, Form 1040 line 11a minus lines 12e and 13b: 77,632 - 15,750 - 0. Not over 197,300, so Form 8995 can be used"
+    },
+    {
+      "fact": "us.business_deduction",
+      "value": "7846",
+      "working": "Form 8995 (2025) line 5: 39,231 x 0.20 = 7,846.20, rounded to 7,846; lines 6 to 9: 0; line 10: 7,846; line 12: 0; line 13: 61,882; line 14: 61,882 x 0.20 = 12,376.40, rounded to 12,376; line 15, the smaller of 7,846 and 12,376: 7,846"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": true,
+      "working": "Form 8995 (2025) instructions: Form 8995 is attached to claim the deduction of 7,846"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "54036",
+      "working": "Form 1040 line 15: 77,632 - 15,750 (line 12e) - 7,846 (line 13a)"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "6800",
+      "working": "Form 1040 line 16, 2025 Tax Table row 54,000 to 54,050, single column: 6,800"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 54,036 + 15,750 = 69,786; line 5: 88,100; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "6800",
+      "working": "Form 1040 line 18: 6,800 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "6800",
+      "working": "Form 1040 line 22: 6,800 - 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 18: line 4, W-2 box 5: 38,400.60, rounded to 38,401; line 8, Schedule SE line 6: 38,985; 38,401 + 38,985 is not over 200,000 for single, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 line 24: W-2 box 6 is only the regular Medicare tax, 1.45% of box 5, so nothing extra was withheld"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1: 0; line 2, ordinary dividends: 0; line 5a: 0; line 4: profit from a business that the owner works in is not investment income; line 12: 0"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 77,632 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 (2025): 5,965 on line 4 go to Form 1040 line 23"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "12765",
+      "working": "Form 1040 line 24: 6,800 (line 22) + 5,965 (line 23, from Schedule 2 line 21: 5,965 on line 4 + 0 on line 11 + 0 on line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "3150",
+      "working": "Form 1040 line 25a, W-2 box 2: 3,150.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27a) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "3150",
+      "working": "Form 1040 line 33: 3,150 (line 25a) + 0 (line 25b) + 0 (line 25c) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 3,150 are not more than tax of 12,765, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "9615",
+      "working": "Form 1040 line 37: 12,765 - 3,150"
+    },
+    {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "1125",
+      "working": "Schedule C (2025) line 8: 1,125.00"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 10: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 11: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 17: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 18: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "1341",
+      "working": "Schedule C (2025) line 22: 1,340.65, rounded to 1,341"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "890",
+      "working": "Schedule C (2025) line 24a: 890.20, rounded to 890"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 25: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2025) line 48, to line 27b: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule C instructions (2025), line A: a separate Schedule C for each business. p1 has 1"
+    },
+    {
+      "fact": "us.person.taxed_self_employment",
+      "of": "person/p1",
+      "value": "38985",
+      "working": "Schedule SE (2025) line 6, p1: 38,985 (line 4c) + 0 (line 5b)"
+    },
+    {
+      "fact": "us.qualified_business_deduction",
+      "value": "7846",
+      "working": "Form 8995 (2025) line 5: 39,231 (line 4) x 0.20 = 7,846.20, rounded to 7,846"
+    },
+    {
+      "fact": "us.medicare_self_employment",
+      "value": "38985",
+      "working": "Form 8959 (2025) line 8, Schedule SE line 6: 38,985"
+    },
+    {
+      "fact": "us.medicare_limit_left",
+      "value": "161599",
+      "working": "Form 8959 (2025) line 11: 200,000 (line 9, single) - 38,401 (line 10, W-2 box 5)"
+    },
+    {
+      "fact": "us.medicare_self_employment_over_limit",
+      "value": "0",
+      "working": "Form 8959 (2025) line 12: 38,985 - 161,599 is less than zero, so 0"
+    },
+    {
+      "fact": "ny.person.owes_mobility_tax",
+      "of": "person/p1",
+      "value": false,
+      "working": "IT-201 instructions (2025), lines 54a through 54e: net earnings from self-employment, Schedule SE line 6, are 38,985, not over 50,000"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "42214",
+      "working": "Schedule 1 (2025) line 10: 42,214 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "39231",
+      "working": "Form 8995 (2025) line 1, column (c): 42,214 (Schedule C line 31) - 2,983 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "7846",
+      "working": "Form 8995 (2025) line 10: 7,846 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "39231",
+      "working": "EIC Worksheet B (2025), line 1a: 42,214 (Schedule SE line 3); line 1d: 2,983 (Schedule SE line 13); line 1e: 42,214 - 2,983. Lines 2c and 3: 0. This return takes no earned income credit, so the worksheet only shows how the amount is worked out"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2025), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2025), Who Must File: line 4c is 38,985, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "38401",
+      "working": "Schedule SE (2025) lines 8a and 8d, p1: W-2 box 3, 38,400.60, rounded to 38,401; box 7 is blank; lines 8b and 8c: 0"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Form W-2 (2025), Instructions for Employee, box 12: nothing in box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: no investment income at all"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 77,632 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): the most for each person is 10,918.20, and no one is over it. p1: 2,380.84"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "ny.us_bond_interest",
+      "value": "0",
+      "working": "IT-201 line 28: no amount on any form: 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "77632",
+      "working": "IT-201 line 33: 77,632 (line 19, federal AGI: wages, business income on line 6, less 2,983 of adjustments on line 18) + 0 additions - 0. The federal business deduction is taken after AGI, so New York has no part of it"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "69632",
+      "working": "IT-201 lines 35 to 38: 77,632 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "3665",
+      "working": "IT-201 line 39: New York AGI is not more than 107,650 and taxable income is 65,000 or more, so the New York State tax rate schedule for 2025, single: 600 + 0.055 x (69,632 - 13,900) = 3,665.260, rounded to 3,665"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 77,632 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, New York State household credit table 1 (single): federal AGI of 77,632 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "3665",
+      "working": "IT-201 lines 44 and 46: 3,665 - 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.taxable_income",
+      "value": "69632",
+      "working": "IT-201 line 47: no gift to the Charitable Gifts Trust Fund, so line 38, 69,632"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "2574",
+      "working": "IT-201 line 47a: taxable income is 65,000 or more, so the New York City tax rate schedule for 2025, single: 1,813 + 0.03876 x (69,632 - 50,000) = 2,573.93632, rounded to 2,574"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, New York City household credit table 4 (single): federal AGI of 77,632 is over 12,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "2574",
+      "working": "IT-201 lines 49 and 54: 2,574 - 0"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "6239",
+      "working": "IT-201 line 61: 3,665 state + 2,574 city + 0 (line 54e: net earnings of 38,985, Schedule SE line 6, are not over 50,000) + 0 use tax"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, New York City school tax credit table 1: single, income of 77,632 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "152",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (69,632 - 12,000) = 152.40096, rounded to 152"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "1720",
+      "working": "IT-201 line 72, Form IT-2 box 17a: 1,720.30, rounded to 1,720"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "1105",
+      "working": "IT-201 line 73, Form IT-2 box 19: 1,105.45, rounded to 1,105"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "3040",
+      "working": "IT-201 line 76: 63 (line 69) + 152 (line 69a) + 1,720 (line 72) + 1,105 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "0",
+      "working": "IT-201 lines 77 and 78: payments of 3,040 are not more than tax of 6,239, so 0"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "3199",
+      "working": "IT-201 line 80: 6,239 - 3,040"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "ny.found.mobility_tax",
+      "value": false,
+      "working": "IT-201 instructions (2025), lines 54a through 54e: net earnings from self-employment are the amount on Schedule SE line 6, 38,985, not over 50,000"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Not a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Did not live or work in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "Every W-2 is for New York"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "No Form 1099 shows New York tax withheld"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": false,
+      "working": "Schedule C (2025) line 31: 42,214, a profit"
+    },
+    {
+      "fact": "us.found.unclear_self_employment",
+      "value": false,
+      "working": "Schedule SE (2025) line 4a: 42,214 x 0.9235 = 38,984.63, not less than 400 both before and after rounding"
+    },
+    {
+      "fact": "us.found.business_over_limit",
+      "value": false,
+      "working": "Form 8995 instructions (2025), Who Can Take the Deduction: taxable income before the deduction is 61,882, not over 197,300 for single, so Form 8995 can be used"
+    }
+  ]
+}

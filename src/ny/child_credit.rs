@@ -336,7 +336,7 @@ fn unclear_federal_claim(
     share: Param<ChildCreditFederalShare>,
     children: In<Children>,
     claimed: In<ClaimedFederalCredit>,
-    wages: In<us::Wages>,
+    wages: In<us::EarnedIncome>,
     payroll_tax: In<us::PayrollTaxOverCredits>,
     least: In<Least>,
 ) -> Eval<bool> {
@@ -364,7 +364,7 @@ fn old_refunded_credit(
     rate: Param<ChildCreditOldRefundRate>,
     credit: In<OldFederalCredit>,
     against_tax: In<OldCreditAgainstTax>,
-    wages: In<us::Wages>,
+    wages: In<us::EarnedIncome>,
     children: In<Children>,
     payroll_tax: In<us::PayrollTaxOverCredits>,
 ) -> Eval<Money> {

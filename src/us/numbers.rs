@@ -25,6 +25,22 @@ impl ChildCount {
 
 params! {
     us, from = "params/us", years = 2023..=2025 {
+        /// What each mile driven for a business counts for, in dollars.
+        mileage_rate: Rate,
+        /// The part of the cost of business meals that can be deducted.
+        meals_rate: Rate,
+        /// The part of a business profit that Social Security and Medicare tax is on.
+        self_employment_income_rate: Rate,
+        /// Below this, nobody owes that tax.
+        self_employment_least: Money,
+        /// The most pay in a year that Social Security tax is on.
+        social_security_wage_limit: Money,
+        /// Social Security tax for the self-employed.
+        self_employment_social_security_rate: Rate,
+        /// Medicare tax for the self-employed.
+        self_employment_medicare_rate: Rate,
+        /// The part of both that can be deducted.
+        self_employment_deduction_rate: Rate,
         /// The most that losses on investments can lower other income by.
         capital_loss_limit: Money by FilingStatus,
         /// The most student loan interest that can be deducted.

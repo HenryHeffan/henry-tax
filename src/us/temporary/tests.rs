@@ -53,6 +53,7 @@ fn one_job() -> Scenario {
 #[test]
 fn nobody_without_them_is_asked_more() {
     let none = Scenario::new(2025)
+        .set::<crate::facts::HasSelfEmployment>(false)
         .set::<HadTips>(false)
         .set::<HadOvertime>(false)
         .set::<PaidCarLoanInterest>(false)
@@ -61,6 +62,7 @@ fn nobody_without_them_is_asked_more() {
     assert_eq!(dollars::<TemporaryDeductions>(&none), 0);
     // Without an answer, it isn't zero.
     let open = Scenario::new(2025)
+        .set::<crate::facts::HasSelfEmployment>(false)
         .set::<HadOvertime>(false)
         .set::<PaidCarLoanInterest>(false);
     let blocked = open.blocked::<TemporaryDeductions>();
@@ -87,7 +89,9 @@ fn only_a_number_that_is_valid_for_work_counts() {
     let invalid = both.set::<SsnValidForWork>(false);
     assert_eq!(dollars::<TemporaryDeductions>(&invalid), 0);
     // It doesn't matter to someone who has none.
-    let one = Scenario::new(2025).set::<w2s::Complete>(true);
+    let one = Scenario::new(2025)
+        .set::<crate::facts::HasSelfEmployment>(false)
+        .set::<w2s::Complete>(true);
     let one = with_w2(one, "w1", Money::dollars(9_000), Money::ZERO);
     let zero = tipped(one, "w2s/w1", 0);
     assert_eq!(dollars::<QualifiedTips>(&zero), 0);

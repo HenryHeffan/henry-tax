@@ -8,6 +8,7 @@ use super::numbers::{
     OvertimeDeductionMost, OvertimeDeductionPhaseOutStart, OvertimeDeductionPhaseOutStep,
     TipsDeductionMost, TipsDeductionPhaseOutStart, TipsDeductionPhaseOutStep,
 };
+use super::unhandled::BusinessTips;
 use super::{
     Agi, CarLoanDeduction, CarLoanDeductionExcess, CarLoanDeductionLimit,
     CarLoanDeductionReduction, CarLoanDeductionSteps, CarLoanInterest, FullCarLoanDeduction,
@@ -17,8 +18,8 @@ use super::{
     TipsDeductionReduction, TipsDeductionSteps, TipsFromOneEmployer, car_loan, person, w2,
 };
 use crate::engine::{
-    Eval, Fact, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, read_all,
-    rule,
+    Eval, Fact, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
+    read_all, rule,
 };
 use crate::facts::person::SsnValidForWork;
 use crate::facts::{
@@ -88,16 +89,19 @@ fn person_qualified_overtime(
     Ok(overtime)
 }
 
-// Tips that an employer didn't hear about (line 4b) and tips from self-employment (line 5) stop the
-// return.
+// Tips that an employer didn't hear about (line 4b) and tips from someone's own business (line 5) stop
+// the return.
 #[rule(
     fact = QualifiedTips,
     scope = Return,
     years = 2025..,
     cite = "Form 1040, Schedule 1-A (2025), lines 4c and 6",
 )]
-fn qualified_tips(people: List<Person, person::QualifiedTips>) -> Eval<Money> {
-    let total = people.sum(person::QualifiedTips)?;
+fn qualified_tips(
+    people: List<Person, person::QualifiedTips>,
+    in_business: In<BusinessTips>,
+) -> Eval<Money> {
+    let (total, _) = join(people.sum(person::QualifiedTips), in_business.get())?;
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp))
 }
 

@@ -24,14 +24,4 @@ pub const EXCEPTIONS: &[Exception] = &[
         about: "facts.w2s.localities.name",
         reason: "Helps people check their entries. Form IT-2 takes a set name for each place",
     },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.social_security_tips",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
-    Exception {
-        check: Check::EverythingIsUsed,
-        about: "facts.w2s.social_security_wages",
-        reason: "Copied from the form, for the forms and screens of A6 and A7",
-    },
 ];

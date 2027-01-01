@@ -8,16 +8,18 @@ use super::numbers::{
     MinimumTaxPhaseOutStart, MinimumTaxRate, NetInvestmentIncomeTaxRate,
     NetInvestmentIncomeTaxThreshold,
 };
-use super::unhandled::{IncentiveStock, OtherStatus, SelfEmploymentTax, UnexplainedW2Amount};
+use super::unhandled::{self, IncentiveStock, OtherStatus, UnexplainedW2Amount};
 use super::{
-    AdditionalMedicareTax, AdditionalMedicareWithheld, Agi, AgiOverInvestmentTaxLimit,
-    AlternativeMinimumTax, BusinessDeduction, CapitalGain, EarlyWithdrawalPenalty, IncomeTax,
-    InvestmentDeductions, InvestmentIncome, InvestmentTaxAgiLimit, InvestmentTaxDeduction,
-    ItemizedDeductions, Itemizes, LowerRateIncome, MedicareWages, MedicareWagesLimit,
-    MedicareWagesOverLimit, MedicareWithheld, MinimumTaxBeforeRegularTax, MinimumTaxIncome,
-    NetInvestmentIncome, NetInvestmentIncomeTax, OrdinaryDividends, OtherIncome, PropertyTaxPaid,
-    RegularMedicareTax, StateIncomeTaxPaid, StateTaxDeduction, TaxableIncome, TaxableInterest,
-    TaxedInvestmentIncome, TemporaryDeductions, person,
+    AdditionalMedicareTax, AdditionalMedicareTaxOnSelfEmployment, AdditionalMedicareTaxOnWages,
+    AdditionalMedicareWithheld, Agi, AgiOverInvestmentTaxLimit, AlternativeMinimumTax,
+    BusinessDeduction, CapitalGain, EarlyWithdrawalPenalty, IncomeTax, InvestmentDeductions,
+    InvestmentIncome, InvestmentTaxAgiLimit, InvestmentTaxDeduction, ItemizedDeductions, Itemizes,
+    LowerRateIncome, MedicareLimitLeft, MedicareSelfEmployment, MedicareSelfEmploymentOverLimit,
+    MedicareWages, MedicareWagesLimit, MedicareWagesOverLimit, MedicareWithheld,
+    MinimumTaxBeforeRegularTax, MinimumTaxIncome, NetInvestmentIncome, NetInvestmentIncomeTax,
+    OrdinaryDividends, OtherIncome, PropertyTaxPaid, RegularMedicareTax, StateIncomeTaxPaid,
+    StateTaxDeduction, TaxableIncome, TaxableInterest, TaxedInvestmentIncome, TemporaryDeductions,
+    person,
 };
 use crate::engine::{
     Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, join,
@@ -29,7 +31,7 @@ fn dollars(amount: ExactAmount) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
 }
 
-// Tips an employer didn't hear about, self-employment and railroad pay all stop the return.
+// Tips an employer didn't hear about and railroad pay all stop the return.
 #[rule(
     fact = MedicareWages,
     scope = Return,
@@ -74,18 +76,81 @@ fn medicare_wages_over_limit(
 }
 
 #[rule(
+    fact = AdditionalMedicareTaxOnWages,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 7",
+)]
+fn additional_medicare_tax_on_wages(
+    rate: Param<AdditionalMedicareTaxRate>,
+    over: In<MedicareWagesOverLimit>,
+) -> Eval<Money> {
+    let (rate, over) = read_all!(rate, over)?;
+    Ok(dollars(over * rate))
+}
+
+#[rule(
+    fact = MedicareSelfEmployment,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 8",
+)]
+fn medicare_self_employment(people: List<Person, person::TaxedSelfEmployment>) -> Eval<Money> {
+    people.sum(person::TaxedSelfEmployment)
+}
+
+#[rule(
+    fact = MedicareLimitLeft,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, lines 9 to 11",
+)]
+fn medicare_limit_left(wages: In<MedicareWages>, limit: In<MedicareWagesLimit>) -> Eval<Money> {
+    let (wages, limit) = read_all!(wages, limit)?;
+    Ok((limit - wages).max(Money::ZERO))
+}
+
+#[rule(
+    fact = MedicareSelfEmploymentOverLimit,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 12",
+)]
+fn medicare_self_employment_over_limit(
+    business: In<MedicareSelfEmployment>,
+    left: In<MedicareLimitLeft>,
+) -> Eval<Money> {
+    let (business, left) = read_all!(business, left)?;
+    Ok((business - left).max(Money::ZERO))
+}
+
+#[rule(
+    fact = AdditionalMedicareTaxOnSelfEmployment,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 8959, line 13",
+)]
+fn additional_medicare_tax_on_self_employment(
+    rate: Param<AdditionalMedicareTaxRate>,
+    over: In<MedicareSelfEmploymentOverLimit>,
+) -> Eval<Money> {
+    let (rate, over) = read_all!(rate, over)?;
+    Ok(dollars(over * rate))
+}
+
+#[rule(
     fact = AdditionalMedicareTax,
     scope = Return,
     years = 2023..,
-    cite = "Form 8959, lines 7 and 18",
+    cite = "Form 8959, line 18",
 )]
 fn additional_medicare_tax(
-    rate: Param<AdditionalMedicareTaxRate>,
-    over: In<MedicareWagesOverLimit>,
-    self_employment: In<SelfEmploymentTax>,
+    wages: In<AdditionalMedicareTaxOnWages>,
+    business: In<AdditionalMedicareTaxOnSelfEmployment>,
+    church: In<unhandled::SelfEmploymentTax>,
 ) -> Eval<Money> {
-    let (rate, over, _) = read_all!(rate, over, self_employment)?;
-    Ok(dollars(over * rate))
+    let (wages, business, _) = read_all!(wages, business, church)?;
+    Ok(wages + business)
 }
 
 #[rule(
@@ -414,6 +479,11 @@ pub const RULES: &[Rule] = &[
     MEDICARE_WAGES,
     MEDICARE_WAGES_LIMIT,
     MEDICARE_WAGES_OVER_LIMIT,
+    ADDITIONAL_MEDICARE_TAX_ON_WAGES,
+    MEDICARE_SELF_EMPLOYMENT,
+    MEDICARE_LIMIT_LEFT,
+    MEDICARE_SELF_EMPLOYMENT_OVER_LIMIT,
+    ADDITIONAL_MEDICARE_TAX_ON_SELF_EMPLOYMENT,
     ADDITIONAL_MEDICARE_TAX,
     MEDICARE_WAGES_OF_ONE,
     MEDICARE_WITHHELD,

@@ -38,6 +38,12 @@
       "with": "unemployment_forms"
     },
     {
+      "title": "Ask about New York City’s own business tax",
+      "what": "If any of your work for yourself was in New York City, you may also have to file Form NYC-202 or NYC-202S with the city’s Department of Finance. We can’t fill it in. Don’t send it with this return.",
+      "cite": "2024 Form IT-201 instructions, before “Line 53: New York City nonrefundable credits”",
+      "with": "businesses"
+    },
+    {
       "title": "Pay what you owe",
       "what": "You must pay if you owe more than one dollar. You can pay online with an Individual Online Services account at www.tax.ny.gov. Then there is nothing more to put in the envelope. Or make out a check or money order to “New York State Income Tax” for the amount on line 80 of Form IT-201. On it, write the last four digits of your Social Security number and “2024 Income Tax”. Fill in Form IT-201-V, with 2024 as the tax year and your whole Social Security number, and put it and the check loose in the envelope. Don’t send cash.",
       "cite": "2024 Form IT-201 instructions, “Payment options” and “Line 84: Electronic funds withdrawal”, and Form IT-201-V",

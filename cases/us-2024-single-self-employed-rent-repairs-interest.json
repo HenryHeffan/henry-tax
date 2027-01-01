@@ -1,0 +1,630 @@
+{
+  "format": 1,
+  "id": "us-2024-single-self-employed-rent-repairs-interest",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Schedule C (Form 1040) and its instructions (lines 1 to 31, with lines 16a and 16b, 20a and 20b, and 21); 2024 Schedule SE (Form 1040), Part I, and its instructions; 2024 Form 8995 and its instructions; 2024 Form 1040, its instructions (Rounding Off to Whole Dollars) and Tax Table; 2024 Schedule 1 (lines 3, 10, 15 and 26) and Schedule 2 (line 4); 2024 Form 6251, Form 8959 and Form 8960; 2024 Form 1040 instructions (Earned Income Credit, Worksheet B)",
+  "worked_by": "case-writer-self-employed",
+  "note": "One person whose only income is their own business upstate, with four less common kinds of cost: rent for equipment (line 20a), rent for a workspace (line 20b), repairs (line 21) and interest on a business loan that is not a mortgage (line 16b). The two repairs are added with their cents before rounding. The rent ends in 50 cents and goes up. No car. Rounding: every line of every form is in whole dollars. The Form 1040 instructions (Rounding Off to Whole Dollars) say to round all amounts on the return and schedules, to include cents when adding amounts for one line, and to round off only the total. The Schedule C, Schedule SE and Form 8995 instructions have no rule of their own.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_capital_loss_carryover": false,
+        "has_self_employment": true,
+        "has_self_employed_deductions": false,
+        "has_business_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1983-04-12",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": []
+    },
+    "businesses": {
+      "complete": true,
+      "items": [
+        {
+          "id": "b1",
+          "owner": "p1",
+          "receipts": "52840.70",
+          "is_unusual": false,
+          "has_car_costs": false,
+          "costs": {
+            "complete": true,
+            "items": [
+              {
+                "id": "b1c1",
+                "kind": "EquipmentRent",
+                "amount": "415.35"
+              },
+              {
+                "id": "b1c2",
+                "kind": "Rent",
+                "amount": "6480.50"
+              },
+              {
+                "id": "b1c3",
+                "kind": "Repairs",
+                "amount": "180.40"
+              },
+              {
+                "id": "b1c4",
+                "kind": "Repairs",
+                "amount": "132.35"
+              },
+              {
+                "id": "b1c5",
+                "kind": "Interest",
+                "amount": "188.20"
+              },
+              {
+                "id": "b1c6",
+                "kind": "Supplies",
+                "amount": "940.60"
+              },
+              {
+                "id": "b1c7",
+                "kind": "Utilities",
+                "amount": "655.25"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "0",
+      "working": "Form 1040 line 1a, W-2 box 1: no Form W-2: 0"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no amount on any form: 0"
+    },
+    {
+      "fact": "us.business.gross_income",
+      "of": "businesses/b1",
+      "value": "52841",
+      "working": "Schedule C (2024) line 1: 52,840.70, rounded to 52,841; lines 2, 4 and 6 are blank, so line 7 is 52,841"
+    },
+    {
+      "fact": "us.business.car_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 9: no car or truck costs: 0"
+    },
+    {
+      "fact": "us.business.deductible_meals",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24b: no meals: 0"
+    },
+    {
+      "fact": "us.business.total_costs",
+      "of": "businesses/b1",
+      "value": "8993",
+      "working": "Schedule C (2024) line 28: 188 (line 16b) + 415 (line 20a) + 6,481 (line 20b) + 313 (line 21) + 941 (line 22) + 655 (line 25) = 8,993. line 20a: 415.35, rounded to 415; line 20b: 6,480.50, rounded to 6,481; line 21: 180.40 + 132.35 = 312.75, rounded to 313; line 16b: 188.20, rounded to 188; line 22: 940.60, rounded to 941; line 25: 655.25, rounded to 655"
+    },
+    {
+      "fact": "us.business.profit",
+      "of": "businesses/b1",
+      "value": "43848",
+      "working": "Schedule C (2024) line 31: 52,841 (line 7) - 8,993 (line 28) - 0 (line 30)"
+    },
+    {
+      "fact": "us.business_income",
+      "value": "43848",
+      "working": "Schedule 1 (2024) line 3, Schedule C line 31: 43,848"
+    },
+    {
+      "fact": "us.person.self_employment_profit",
+      "of": "person/p1",
+      "value": "43848",
+      "working": "Schedule SE (2024) lines 2 and 3, p1: 43,848, from Schedule C line 31"
+    },
+    {
+      "fact": "us.person.net_self_employment",
+      "of": "person/p1",
+      "value": "40494",
+      "working": "Schedule SE (2024) lines 4a, 4c and 6, p1: 43,848 x 0.9235 = 40,493.6280, rounded to 40,494. Not less than 400"
+    },
+    {
+      "fact": "us.person.social_security_room",
+      "of": "person/p1",
+      "value": "168600",
+      "working": "Schedule SE (2024) line 9, p1: 168,600 (line 7) - 0 (line 8d, no W-2)"
+    },
+    {
+      "fact": "us.person.self_employment_social_security",
+      "of": "person/p1",
+      "value": "5021",
+      "working": "Schedule SE (2024) line 10, p1: the smaller of 40,494 (line 6) and 168,600 (line 9), 40,494 x 0.124 = 5,021.256, rounded to 5,021"
+    },
+    {
+      "fact": "us.person.self_employment_medicare",
+      "of": "person/p1",
+      "value": "1174",
+      "working": "Schedule SE (2024) line 11, p1: 40,494 x 0.029 = 1,174.326, rounded to 1,174"
+    },
+    {
+      "fact": "us.person.self_employment_tax",
+      "of": "person/p1",
+      "value": "6195",
+      "working": "Schedule SE (2024) line 12, p1: 5,021 + 1,174"
+    },
+    {
+      "fact": "us.person.half_self_employment_tax",
+      "of": "person/p1",
+      "value": "3098",
+      "working": "Schedule SE (2024) line 13, p1: 6,195 x 0.50 = 3,097.50, rounded to 3,098"
+    },
+    {
+      "fact": "us.self_employment_tax",
+      "value": "6195",
+      "working": "Schedule 2 (2024) line 4, Schedule SE line 12: 6,195"
+    },
+    {
+      "fact": "us.half_self_employment_tax",
+      "value": "3098",
+      "working": "Schedule 1 (2024) line 15, Schedule SE line 13: 3,098"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "43848",
+      "working": "Form 1040 line 9: 0 (line 1z) + 43,848 (line 8, from Schedule 1 line 10)"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "3098",
+      "working": "Schedule 1 (2024) line 26: 3,098 (line 15), and every other line is blank"
+    },
+    {
+      "fact": "us.agi",
+      "value": "40750",
+      "working": "Form 1040 line 11: 43,848 - 3,098 (line 10)"
+    },
+    {
+      "fact": "us.needs.schedule_1",
+      "value": true,
+      "working": "Form 1040 lines 8 and 10: 43,848 of business income and 3,098 of adjustments come from Schedule 1"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "14600",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: single, 14,600"
+    },
+    {
+      "fact": "us.qualified_business_income",
+      "value": "40750",
+      "working": "Form 8995 (2024) lines 1(c) and 2: (43,848 - 3,098). The instructions, Determining Your Qualified Business Income, take off the deductible part of self-employment tax. Line 3: no loss from last year; line 4: 40,750"
+    },
+    {
+      "fact": "us.income_before_business_deduction",
+      "value": "26150",
+      "working": "Form 8995 (2024) line 11, Form 1040 line 11 minus line 12: 40,750 - 14,600. Not over 191,950, so Form 8995 can be used"
+    },
+    {
+      "fact": "us.business_deduction",
+      "value": "5230",
+      "working": "Form 8995 (2024) line 5: 40,750 x 0.20 = 8,150; lines 6 to 9: 0; line 10: 8,150; line 12: 0; line 13: 26,150; line 14: 26,150 x 0.20 = 5,230; line 15, the smaller of 8,150 and 5,230: 5,230"
+    },
+    {
+      "fact": "us.needs.form_8995",
+      "value": true,
+      "working": "Form 8995 (2024) instructions: Form 8995 is attached to claim the deduction of 5,230"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "20920",
+      "working": "Form 1040 line 15: 40,750 - 14,600 (line 12) - 5,230 (line 13)"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "2279",
+      "working": "Form 1040 line 16, 2024 Tax Table row 20,900 to 20,950, single column: 2,279"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 20,920 + 14,600 = 35,520; line 5: 85,700; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "2279",
+      "working": "Form 1040 line 18: 2,279 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "2279",
+      "working": "Form 1040 line 22: 2,279 - 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 18: line 4, W-2 box 5: 0; line 8, Schedule SE line 6: 40,494; 0 + 40,494 is not over 200,000 for single, so 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 line 24: no Form W-2: 0"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1: 0; line 2, ordinary dividends: 0; line 5a: 0; line 4: profit from a business that the owner works in is not investment income; line 12: 0"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 40,750 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_2",
+      "value": true,
+      "working": "Schedule 2 (2024): 6,195 on line 4 go to Form 1040 line 23"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "8474",
+      "working": "Form 1040 line 24: 2,279 (line 22) + 6,195 (line 23, from Schedule 2 line 21: 6,195 on line 4 + 0 on line 11 + 0 on line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "0",
+      "working": "Form 1040 line 25a, W-2 box 2: no Form W-2: 0"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "0",
+      "working": "Form 1040 line 33: 0 (line 25a) + 0 (line 25b) + 0 (line 25c) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 0 are not more than tax of 8,474, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "8474",
+      "working": "Form 1040 line 37: 8,474 - 0"
+    },
+    {
+      "fact": "us.additional_income",
+      "value": "43848",
+      "working": "Schedule 1 (2024) line 10: 43,848 (line 3, business income) + 0 (line 7, no unemployment compensation), and every other line is blank"
+    },
+    {
+      "fact": "us.business.qualified_income",
+      "of": "businesses/b1",
+      "value": "40750",
+      "working": "Form 8995 (2024) line 1, column (c): 43,848 (Schedule C line 31) - 3,098 (Schedule SE line 13). Instructions, Determining Your Qualified Business Income: the deductible part of self-employment tax is taken into account"
+    },
+    {
+      "fact": "us.business_deduction_before_limit",
+      "value": "8150",
+      "working": "Form 8995 (2024) line 10: 8,150 (line 5) + 0 (line 9, no REIT dividends or publicly traded partnership income)"
+    },
+    {
+      "fact": "us.earned_business_income",
+      "value": "40750",
+      "working": "EIC Worksheet B (2024), line 1a: 43,848 (Schedule SE line 3); line 1d: 3,098 (Schedule SE line 13); line 1e: 43,848 - 3,098. Lines 2c and 3: 0. This return takes no earned income credit, so the worksheet only shows how the amount is worked out"
+    },
+    {
+      "fact": "us.needs.schedule_c",
+      "value": true,
+      "working": "Schedule C instructions (2024), Use Schedule C: it reports the income from a business operated as a sole proprietor. Schedule 1 line 3 says to attach it"
+    },
+    {
+      "fact": "us.needs.schedule_se",
+      "value": true,
+      "working": "Schedule SE instructions (2024), Who Must File: line 4c is 40,494, 400 or more"
+    },
+    {
+      "fact": "us.person.social_security_pay",
+      "of": "person/p1",
+      "value": "0",
+      "working": "Schedule SE (2024) lines 8a and 8d, p1: no Form W-2: 0"
+    },
+    {
+      "fact": "us.business.advertising",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 8: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.commissions",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 10: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.contract_labor",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 11: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.insurance",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 15: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.interest",
+      "of": "businesses/b1",
+      "value": "188",
+      "working": "Schedule C (2024) line 16b: 188.20, rounded to 188"
+    },
+    {
+      "fact": "us.business.professional",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 17: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.office",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 18: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.equipment_rent",
+      "of": "businesses/b1",
+      "value": "415",
+      "working": "Schedule C (2024) line 20a: 415.35, rounded to 415"
+    },
+    {
+      "fact": "us.business.rent",
+      "of": "businesses/b1",
+      "value": "6481",
+      "working": "Schedule C (2024) line 20b: 6,480.50, rounded to 6,481"
+    },
+    {
+      "fact": "us.business.repairs",
+      "of": "businesses/b1",
+      "value": "313",
+      "working": "Schedule C (2024) line 21: 180.40 + 132.35 = 312.75, rounded to 313"
+    },
+    {
+      "fact": "us.business.supplies",
+      "of": "businesses/b1",
+      "value": "941",
+      "working": "Schedule C (2024) line 22: 940.60, rounded to 941"
+    },
+    {
+      "fact": "us.business.taxes",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 23: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.travel",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 24a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.business.utilities",
+      "of": "businesses/b1",
+      "value": "655",
+      "working": "Schedule C (2024) line 25: 655.25, rounded to 655"
+    },
+    {
+      "fact": "us.business.other_costs",
+      "of": "businesses/b1",
+      "value": "0",
+      "working": "Schedule C (2024) line 48, to line 27a: no costs of this kind: 0"
+    },
+    {
+      "fact": "us.person.has_several_businesses",
+      "of": "person/p1",
+      "value": false,
+      "working": "Schedule C instructions (2024), line A: a separate Schedule C for each business. p1 has 1"
+    },
+    {
+      "fact": "us.person.taxed_self_employment",
+      "of": "person/p1",
+      "value": "40494",
+      "working": "Schedule SE (2024) line 6, p1: 40,494 (line 4c) + 0 (line 5b)"
+    },
+    {
+      "fact": "us.qualified_business_deduction",
+      "value": "8150",
+      "working": "Form 8995 (2024) line 5: 40,750 (line 4) x 0.20 = 8,150"
+    },
+    {
+      "fact": "us.medicare_self_employment",
+      "value": "40494",
+      "working": "Form 8959 (2024) line 8, Schedule SE line 6: 40,494"
+    },
+    {
+      "fact": "us.medicare_limit_left",
+      "value": "200000",
+      "working": "Form 8959 (2024) line 11: 200,000 (line 9, single) - 0 (line 10, W-2 box 5)"
+    },
+    {
+      "fact": "us.medicare_self_employment_over_limit",
+      "value": "0",
+      "working": "Form 8959 (2024) line 12: 40,494 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "No Form 1099-INT"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: no investment income at all"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 40,750 is not less than 18,591 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "No Form W-2"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization. The business itself is handled on Schedule SE"
+    },
+    {
+      "fact": "us.found.unusual_business",
+      "value": false,
+      "working": "Nobody has more than one business, and no business has returns, goods made or bought to sell, employees, equipment to depreciate, a home office, or anything else unusual"
+    },
+    {
+      "fact": "us.found.business_loss",
+      "value": false,
+      "working": "Schedule C (2024) line 31: 43,848, a profit"
+    },
+    {
+      "fact": "us.found.unclear_self_employment",
+      "value": false,
+      "working": "Schedule SE (2024) line 4a: 43,848 x 0.9235 = 40,493.63, not less than 400 both before and after rounding"
+    },
+    {
+      "fact": "us.found.business_over_limit",
+      "value": false,
+      "working": "Form 8995 instructions (2024), Who Can Take the Deduction: taxable income before the deduction is 26,150, not over 191,950 for single, so Form 8995 can be used"
+    }
+  ]
+}

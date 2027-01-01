@@ -11,6 +11,7 @@
     {"label": "4, No", "fact": "us.needs.schedule_eic", "field": "Line 3", "format": "check", "when": false, "box": "No"},
     {"label": "5, No", "fact": "ny.needs.it215", "field": "Line 5", "format": "check", "when": true, "box": "No"},
     {"label": "6", "fact": "us.wages", "field": "6 dollars15", "format": "dollars"},
+    {"label": "8", "fact": "us.earned_business_income", "field": "8 dollars15", "format": "dollars", "blank_if_zero": true},
     {"label": "9", "fact": "us.agi", "field": "9 dollars15", "format": "dollars", "loss": "minus"},
     {"label": "10", "fact": "us.earned_income_credit", "field": "10 dollars15", "format": "dollars"},
     {"label": "12", "fact": "ny.earned_income_credit_before_household_credit", "field": "12 dollars15", "format": "dollars"},
@@ -39,6 +40,8 @@
         {"label": "4, Social Security number", "fact": "facts.dependent.social_security_number", "field": ["ln34ssn1", "ln34ssn2", "ln34ssn3"], "format": "digits", "exactly": 9, "optional": true},
         {"label": "4, date of birth", "fact": "facts.dependent.birth_date", "field": ["ln34birth1", "ln34birth2", "ln34birth3"], "format": "date"}
       ]
-    }
-  ]
+    },
+    {"list": "businesses", "only_if": "facts.has_self_employment", "own_records": true, "per_copy": 1, "rest_not_needed": true, "lines": [{"label": "8, EIN", "fact": "facts.identity.social_security_number", "field": ["8 ein15"], "format": "digits", "exactly": 9, "whose": true, "optional": true}]}
+  ],
+  "by_hand": [{"label": "8, EIN", "what": "If your business has an employer identification number (EIN), write it in place of your Social Security number", "if_records_over": 0, "list": "businesses"}]
 }

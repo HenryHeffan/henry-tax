@@ -30,8 +30,26 @@ facts! {
         /// Social Security and unemployment.
         // A scholarship is taxable when it pays for room, board or travel (Form 1040 instructions,
         // Schedule 1, line 8r), which people often don't expect.
-        #[ask("Did you have any other income?", "Examples are selling a home or anything else that isn’t on a 1099-B, shares that became worthless, a loan that was never paid back, self-employment, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or your share of a partnership’s or trust’s income.")]
+        #[ask("Did you have any other income?", "Examples are money from a hobby or a one-time job, selling a home or anything else that isn’t on a 1099-B, shares that became worthless, a loan that was never paid back, tips or wages not on a W-2, pay for work you did while in prison even if it is on a W-2, railroad retirement payments, rent, prizes, income from Puerto Rico or abroad even if it isn’t taxed (but interest and dividends go on their own screens), a scholarship or stipend that paid for more than tuition and course costs, a state tax refund after itemizing (even if you applied it to this year’s tax instead of getting it), or your share of a partnership’s or trust’s income.")]
         has_other_income: bool,
+        /// Whether anyone worked for themselves.
+        // Schedule C (Form 1040) and its instructions, line 1.
+        #[ask("Did you do any work for yourself?", "This is self-employment: freelance or contract work, driving or delivering for an app, selling a service, or running a business alone, even if it was small or you were only paid in cash. It doesn’t count if it was a hobby, or one job that you don’t plan to do again. You usually get a 1099-NEC or 1099-K for it, or no form at all. It doesn’t count if it was paid on a W-2.")]
+        has_self_employment: bool,
+        /// Whether anyone has deductions for the self-employed that we can't work out. Only matters with
+        /// a business.
+        // Schedule 1 (Form 1040), lines 16 and 17.
+        #[ask("Did you pay for your own health insurance, or put money into a retirement plan for the self-employed?", "Such as a SEP, a SIMPLE IRA or a solo 401(k). Say no if you don’t want to deduct it.")]
+        has_self_employed_deductions: bool,
+        /// Whether customers tipped someone in their own business, for the deduction that started in 2025.
+        // Schedule 1-A (Form 1040), line 5.
+        #[ask("Did customers of your own work give you tips?", "Tips by card or through an app count too.")]
+        has_business_tips: bool,
+        /// Whether a business lost money in an earlier year, and the loss still counts against the
+        /// deduction for business income. Only matters with a business.
+        // Form 8995, line 3.
+        #[ask("Is a business loss left over on last year’s Form 8995 or 8995-A?", "It is on line 16 of Form 8995. Say no if you didn’t have a business loss before.")]
+        has_business_loss_carryover: bool,
         /// Whether losses on investments are left from earlier years.
         // Instructions for Schedule D, Capital Loss Carryover Worksheet.
         #[ask("Do you have losses on investments left over from last year?", "You do if line 16 of last year’s Schedule D shows a bigger loss than line 21. You can also have some left if line 21 shows a loss and your taxable income was zero.")]
