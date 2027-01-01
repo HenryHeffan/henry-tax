@@ -56,7 +56,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "children",
     title: "Your dependents",
-    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you for more than half of the year, and parents, grandparents and grown relatives with little income whom you support. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves. Add a young grandchild, niece, nephew, brother or sister too, unless their parent lived with you.",
+    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you for more than half of the year, and parents, grandparents and grown relatives with little income whom you support. We can also handle your own child under 18 who lived with their other parent, if that parent signed Form 8332 so that you can claim them. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves. Add a young grandchild, niece, nephew, brother or sister too, unless their parent lived with you.",
     formsNeed: true,
     onlyIf: "facts.has_dependents",
     list: { name: "dependent", kind: "", one: "Person", add: "Add a person" },
@@ -539,6 +539,8 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.lived_with_you_all_year",
   "facts.dependent.lived_with_you_most_of_year",
   "facts.dependent.months_lived_with_you",
+  "facts.dependent.other_parent_released",
+  "facts.dependent.special_released",
   "facts.dependent.special",
   "facts.dependent.relative_with_more_income",
   "facts.dependent.ssn_valid_for_work",
@@ -845,9 +847,13 @@ const saysDependents = (description: Description, saved: Saved) => saidYes(descr
 /** The relationships that the tests for a child can’t matter for. */
 export const NEVER_A_CHILD: ReadonlySet<unknown> = new Set(["parent", "parent_in_law", "grandparent"]);
 
-/** Whether the tests for a child apply, as in the engine’s `us.dependent.is_relative`: not from 19, unless they are a student under 24 or disabled. */
-function isChild({ relationship, birth_date, full_time_student, disabled }: Item, year: number): boolean {
+/**
+ * Whether the tests for a child apply, as in the engine’s `us.found.listed_children`: not from 19, unless they are a student under 24 or
+ * disabled, and not if they lived with their other parent, who released them with Form 8332.
+ */
+function isChild({ relationship, birth_date, full_time_student, disabled, ...home }: Item, year: number): boolean {
   if (NEVER_A_CHILD.has(relationship)) return false;
+  if (home.lived_with_you_all_year === false && home.lived_with_you_most_of_year === false && home.other_parent_released === true) return false;
   const turned = year - Number(String(birth_date ?? year).slice(0, 4));
   return turned < 19 || disabled !== false || (turned < 24 && full_time_student === true);
 }

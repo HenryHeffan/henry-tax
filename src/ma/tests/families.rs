@@ -209,3 +209,50 @@ fn a_disabled_child_who_can_care_for_themselves_is_unclear() {
         }
     }
 }
+
+/// Someone's child who lived with the other parent, who signed Form 8332.
+fn released(year: u16, age: u16, cannot: Option<bool>) -> Scenario {
+    let on = "dependent/d1";
+    let none = family(year, FilingStatus::Single, 60_000, 0).set::<facts::HasDependents>(true);
+    let home = with_child(none, "d1", born(year - age, 12, 31))
+        .set_on::<child::LivedWithYouAllYear>(on, false)
+        .set_on::<child::LivedWithYouMostOfYear>(on, false)
+        .set_on::<child::OtherParentReleased>(on, true)
+        .set_on::<child::SpecialReleased>(on, false);
+    match cannot {
+        Some(cannot) => home.set_on::<child::CannotCareForSelf>(on, cannot),
+        None => home,
+    }
+}
+
+#[test]
+fn a_child_under_13_who_lives_with_the_other_parent_is_unclear() {
+    for year in YEARS {
+        let gap = "unsupported ma.unhandled.released_child of return/r1".to_owned();
+        assert_eq!(released(year, 12, None).blocked::<FamilyCredit>(), [gap]);
+        let older = released(year, 13, Some(false));
+        assert_eq!(older.eval::<found::ReleasedChild>(), Ok(false));
+        assert_eq!(older.eval::<FamilyCredit>(), Ok(Money::ZERO));
+        assert_eq!(older.eval::<Dependents>(), Ok(1));
+    }
+}
+
+#[test]
+fn from_2024_an_older_child_who_needs_care_counts_even_with_the_other_parent() {
+    for (year, credit) in [(2023, 0), (2024, 440), (2025, 440)] {
+        let needs_care = released(year, 13, Some(true));
+        assert_eq!(
+            needs_care.eval::<FamilyCredit>(),
+            Ok(Money::dollars(credit))
+        );
+    }
+    // Before 2024 nobody asks.
+    assert_eq!(
+        released(2023, 13, None).eval::<FamilyCredit>(),
+        Ok(Money::ZERO)
+    );
+    assert_eq!(
+        released(2024, 13, None).blocked::<FamilyCredit>(),
+        ["facts.dependent.cannot_care_for_self of dependent/d1"]
+    );
+}

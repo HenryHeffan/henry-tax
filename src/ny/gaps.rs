@@ -168,6 +168,15 @@ unsupported! {
     reason = "New York isn't clear about whether its child credit covers a child with a Social Security number who isn't a US citizen or national, so we can't work it out.",
 }
 
+unsupported! {
+    fact = unhandled::ReleasedChild,
+    years = 2023..=2024,
+    applies_if = found::ReleasedChild,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "New York's instructions say that a child must have lived with you for its child credit, but also to count each child who qualifies for the federal credit. They aren't clear about a child whom you claim with Form 8332, so we can't work it out.",
+}
+
 // The form asks whether a federal credit was claimed, but the law gives a share of what was allowed
 // under the old federal rules.
 unsupported! {
@@ -185,6 +194,7 @@ pub const RULES: &[Rule] = &[
     BONDS_IN_CHILD_CREDIT,
     BUILD_AMERICA_INTEREST,
     NONCITIZEN_CHILD,
+    RELEASED_CHILD,
     UNCLEAR_FEDERAL_CLAIM,
     OTHER_CHANGES,
     USE_TAX,

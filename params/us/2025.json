@@ -372,6 +372,11 @@
     "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",
     "value": 2009
   },
+  "first_birth_year_under_18": {
+    "source": "Publication 501 (2025), Children of divorced or separated parents, Emancipated child and Example 5",
+    "note": "The age at which most states stop treating a child as in their parents' custody. The publication leaves it to each state's law, so we stop for anyone who reached it during the year.",
+    "value": 2008
+  },
   "first_birth_year_under_19": {
     "source": "Instructions for Form 1040 (2025), Who Qualifies as Your Dependent, Step 1",
     "note": "A child reaches an age on their birthday, even on January 1 (Rev. Rul. 2003-72). Forms 8814 and 8615 have a different rule.",

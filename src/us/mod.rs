@@ -625,6 +625,9 @@ facts! {
         right_age: bool,
         /// Whether they are a child of a kind that we can handle.
         supported: bool,
+        /// Whether they are the filer's child whom the other parent, who had them for longer, lets the
+        /// filer claim with Form 8332.
+        claimed_by_release: bool,
         /// Whether the tests for a relative apply to them, not the ones for a child.
         is_relative: bool,
         /// Whether they pass the tests for a relative.

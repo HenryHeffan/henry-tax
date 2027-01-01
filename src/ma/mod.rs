@@ -258,6 +258,8 @@ facts! {
         many_dependents: bool,
         /// Whether a dependent is disabled, but can care for themselves.
         unclear_disability: bool,
+        /// Whether a child under 13 lived with their other parent, who lets the filer claim them.
+        released_child: bool,
         /// Whether anyone lived outside Massachusetts at any time.
         not_resident_all_year: bool,
         /// Whether a form is from another state.
@@ -302,6 +304,8 @@ facts! {
         many_dependents: bool,
         /// A disabled dependent who can care for themselves.
         unclear_disability: bool,
+        /// A child under 13 who lived with their other parent, for the family credit.
+        released_child: bool,
         /// Someone who wasn't a resident all year.
         not_resident_all_year: bool,
         /// Income from another state.

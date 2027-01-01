@@ -14,7 +14,7 @@ use super::numbers::{
     ChildCreditOldIncomeFloor, ChildCreditOldReductionRate, ChildCreditOldRefundRate,
     ChildCreditReductionRate, ChildCreditUnder4,
 };
-use super::unhandled::{BondsInChildCredit, NoncitizenChild, UnclearFederalClaim};
+use super::unhandled::{BondsInChildCredit, NoncitizenChild, ReleasedChild, UnclearFederalClaim};
 use super::{ChildCredit, dependent, found};
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, join, read_all,
@@ -64,6 +64,26 @@ fn noncitizen_child(
     }
     all.only(dependent::CountsForChildCredit, |yes| yes)
         .any(CitizenOrNational, |yes| !yes)
+}
+
+// From 2025, the form leaves no doubt that the child has to live with the filer.
+#[rule(
+    fact = found::ReleasedChild,
+    scope = Return,
+    years = 2023..=2024,
+    cite = "Instructions for Form IT-213, Qualifying child, and line 4",
+)]
+fn released_child(
+    first: Param<ChildCreditFirstBirthYear>,
+    any: In<HasDependents>,
+    all: List<Dependent, (us::dependent::ClaimedByRelease, BirthDate)>,
+) -> Eval<bool> {
+    let first = first.get()?;
+    if !any.get()? {
+        return Ok(false);
+    }
+    all.only(us::dependent::ClaimedByRelease, |yes| yes)
+        .any(BirthDate, |born| u32::from(born.year()) >= first)
 }
 
 #[rule(
@@ -436,15 +456,17 @@ fn child_credit_v2023(
     share: In<ShareOfOldCredit>,
     least: In<Least>,
     unclear: In<UnclearFederalClaim>,
+    released: In<ReleasedChild>,
     bonds: In<BondsInChildCredit>,
 ) -> Eval<Money> {
-    let (share, least, ..) = read_all!(share, least, unclear, bonds)?;
+    let (share, least, ..) = read_all!(share, least, unclear, released, bonds)?;
     Ok(share.max(least))
 }
 
 pub const RULES: &[Rule] = &[
     COUNTS_FOR_CHILD_CREDIT,
     NONCITIZEN_CHILD,
+    RELEASED_CHILD,
     UNCLEAR_FEDERAL_CLAIM,
     CHILDREN,
     IS_UNDER_4,

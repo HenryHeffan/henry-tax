@@ -41,6 +41,9 @@ const FAMILIES = [
   "us-ny-2024-head-of-household-daughter-there-8-months",
   "us-ma-2023-head-of-household-child-there-over-half-with-childcare",
   "us-ny-2025-head-of-household-nephew-moved-in",
+  "us-ny-2023-single-son-of-17-released-on-form-8332",
+  "us-2025-single-daughter-released-low-wages",
+  "us-ma-2024-single-son-who-needs-care-released-by-other-parent",
 ];
 
 for (const id of FAMILIES) {
@@ -184,6 +187,13 @@ test("a child who wasn’t there all year brings up half of the year", { timeout
   expect(asks("lived_with_you_most_of_year")).toBe(false);
   await put(user, question("facts.dependent.lived_with_you_all_year", "dependent/d1"), false);
   await waitFor(() => expect(asks("lived_with_you_most_of_year")).toBe(true));
+  // Form 8332 only matters for a parent who had their child for half of the year or less.
+  expect(asks("other_parent_released")).toBe(false);
+  await put(user, question("facts.dependent.lived_with_you_most_of_year", "dependent/d1"), false);
+  await waitFor(() => expect(asks("other_parent_released")).toBe(true));
+  expect(asks("special_released")).toBe(false);
+  await put(user, question("facts.dependent.other_parent_released", "dependent/d1"), true);
+  await waitFor(() => expect(asks("special_released")).toBe(true));
   // Only the forms need the months.
   expect(asks("months_lived_with_you")).toBe(false);
 });

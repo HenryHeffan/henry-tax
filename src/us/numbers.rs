@@ -169,6 +169,8 @@ params! {
         earned_income_credit_investment_limit: Money,
         /// Children born in this year or later are under 17.
         first_birth_year_under_17: u32,
+        /// Children born in this year or later are under 18.
+        first_birth_year_under_18: u32,
         /// Children born in this year or later are under 19.
         first_birth_year_under_19: u32,
         /// Children born in this year or later are under 24.

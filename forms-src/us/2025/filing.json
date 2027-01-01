@@ -32,6 +32,12 @@
       "with": "retirement_forms"
     },
     {
+      "title": "Attach Form 8332",
+      "what": "Attach a copy of the Form 8332, or the similar statement, that the other parent of your child signed. Without it, the IRS can refuse the credit for that child.",
+      "cite": "Publication 501 (2025), “Written declaration”",
+      "with": "us.dependent.claimed_by_release"
+    },
+    {
       "title": "Pay what you owe",
       "what": "You can pay online at irs.gov/payments. Then there is nothing more to put in the envelope. Or make out a check or money order to “United States Treasury” for the amount on line 37 of Form 1040. On it, write “2025 Form 1040”, your name, address, daytime phone number and Social Security number (the first one on the return, if you file jointly). Fill in Form 1040-V, and put it and the check loose in the envelope. Don’t staple them, and don’t send cash. If you enclose a check, use the U.S. Postal Service, because no other company can deliver to a P.O. box.",
       "cite": "2025 Form 1040-V, “How To Prepare Your Payment” and “How To Send in Your 2025 Tax Return, Payment, and Form 1040-V”, and 2025 Form 1040 instructions, “Private Delivery Services”",

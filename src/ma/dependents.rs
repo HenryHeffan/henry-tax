@@ -4,7 +4,7 @@ use super::numbers::{
     BornBeforeFor65, DependentExemption as ExemptionEach, FamilyCredit as CreditEach,
     FirstBirthYearUnder13,
 };
-use super::unhandled::UnclearDisability;
+use super::unhandled::{ReleasedChild, UnclearDisability};
 use super::{
     DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, dependent, found, needs,
 };
@@ -64,11 +64,11 @@ fn dependent_exemption(each: Param<ExemptionEach>, people: In<Dependents>) -> Ev
 #[rule(
     fact = dependent::CountsAsDisabled,
     scope = Dependent,
-    years = 2023..,
+    years = 2023..=2023,
     cite = "Form 1 Instructions, line 46 and Schedule DI; mass.gov, Massachusetts Child and Family \
             Tax Credit, Qualifying Individuals",
 )]
-fn counts_as_disabled(
+fn counts_as_disabled_v2023(
     under_13: Param<FirstBirthYearUnder13>,
     born: In<BirthDate>,
     at_home: In<us::dependent::AtHome>,
@@ -76,6 +76,49 @@ fn counts_as_disabled(
 ) -> Eval<bool> {
     let under_13 = under_13.get()?;
     Ok(u32::from(born.get()?.year()) < under_13 && at_home.get()? && cannot.get()?)
+}
+
+// From 2024 it also covers such a child of a parent who lives somewhere else.
+#[rule(
+    fact = dependent::CountsAsDisabled,
+    scope = Dependent,
+    years = 2024..,
+    cite = "Form 1 Instructions, line 46 and Schedule DI; mass.gov, Massachusetts Child and Family \
+            Tax Credit, Qualifying Individuals",
+)]
+fn counts_as_disabled(
+    under_13: Param<FirstBirthYearUnder13>,
+    born: In<BirthDate>,
+    at_home: In<us::dependent::AtHome>,
+    released: In<us::dependent::ClaimedByRelease>,
+    cannot: In<CannotCareForSelf>,
+) -> Eval<bool> {
+    let under_13 = under_13.get()?;
+    Ok(u32::from(born.get()?.year()) < under_13
+        && any_known([at_home.get(), released.get()])?
+        && cannot.get()?)
+}
+
+// The instructions for line 46 only say that someone under 13 has to be a federal dependent, but elsewhere
+// they ask for a dependent member of the household, and so does the law.
+#[rule(
+    fact = found::ReleasedChild,
+    scope = Return,
+    years = 2023..,
+    cite = "Form 1 Instructions, line 46, and Child and Family Tax Credit; Massachusetts General Laws, \
+            chapter 62, section 6(x)",
+)]
+fn released_child(
+    under_13: Param<FirstBirthYearUnder13>,
+    any: In<HasDependents>,
+    all: List<Dependent, (us::dependent::ClaimedByRelease, BirthDate)>,
+) -> Eval<bool> {
+    let under_13 = under_13.get()?;
+    if !any.get()? {
+        return Ok(false);
+    }
+    all.only(us::dependent::ClaimedByRelease, |yes| yes)
+        .any(BirthDate, |born| u32::from(born.year()) >= under_13)
 }
 
 // A dependent here is a child who lived with the filer for most of the year, of any age if they are disabled, or a
@@ -145,6 +188,7 @@ fn family_credit_people(
     any: In<HasDependents>,
     dependents: In<Dependents>,
     unclear: In<UnclearDisability>,
+    released: In<ReleasedChild>,
     all: List<Dependent, dependent::CountsForFamilyCredit>,
 ) -> Eval<u32> {
     if !any.get()? {
@@ -153,7 +197,10 @@ fn family_credit_people(
     let count = all
         .only(dependent::CountsForFamilyCredit, |yes| yes)
         .count();
-    let (_, count) = join(join(dependents.get(), unclear.get()), count)?;
+    let (_, count) = join(
+        join(dependents.get(), join(unclear.get(), released.get())),
+        count,
+    )?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -196,7 +243,9 @@ pub const RULES: &[Rule] = &[
     MANY_DEPENDENTS,
     DEPENDENTS,
     DEPENDENT_EXEMPTION,
+    COUNTS_AS_DISABLED_V2023,
     COUNTS_AS_DISABLED,
+    RELEASED_CHILD,
     COUNTS_FOR_FAMILY_CREDIT,
     UNCLEAR_DISABILITY,
     FAMILY_CREDIT_PEOPLE,

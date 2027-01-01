@@ -15,9 +15,9 @@ use super::numbers::SelfEmploymentDeductionRate;
 use super::numbers::{
     ChildCount, ChildCreditsPhaseOutRate, ChildCreditsPhaseOutStart, ChildTaxCredit,
     CreditForOtherDependents, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
-    FirstBirthYearUnder17, FirstBirthYearUnder19, FirstBirthYearUnder24, LastBirthYear,
-    RefundableChildTaxCredit, RefundableChildTaxCreditIncomeFloor, RefundableChildTaxCreditRate,
-    RelativeIncomeLimit,
+    FirstBirthYearUnder17, FirstBirthYearUnder18, FirstBirthYearUnder19, FirstBirthYearUnder24,
+    LastBirthYear, RefundableChildTaxCredit, RefundableChildTaxCreditIncomeFloor,
+    RefundableChildTaxCreditRate, RelativeIncomeLimit,
 };
 use super::{
     AdditionalMedicareTaxOnSelfEmployment, AdditionalMedicareTaxOnWages,
@@ -39,8 +39,8 @@ use crate::engine::{
 };
 use crate::facts::dependent::{
     BirthDate, Disabled, FullTimeStudent, GrossIncome, KeptUpTheirHome, LivedWithYouAllYear,
-    LivedWithYouMostOfYear, OverHalfOfSupport, RelativeWithMoreIncome, Special, SpecialRelative,
-    SsnValidForWork,
+    LivedWithYouMostOfYear, OtherParentReleased, OverHalfOfSupport, RelativeWithMoreIncome,
+    Special, SpecialRelative, SpecialReleased, SsnValidForWork,
 };
 use crate::facts::{self, FilingStatus, HasDependents, Relationship, W2s, person, w2s};
 
@@ -157,6 +157,44 @@ fn supported(
     ])
 }
 
+// They only get the child tax credit or the credit for other dependents, and the dependent. They can't be a
+// head of household, or get the earned income credit or the credit for childcare, for this child.
+//
+// Someone who is emancipated under state law, usually at 18, lives with neither parent, so it stops applying
+// if that was for half of the year or more. We don't know each state's law, so we stop for anyone of 18.
+#[rule(
+    fact = dependent::ClaimedByRelease,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Publication 501, Children of divorced or separated parents (or parents who live apart)",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each condition")]
+fn claimed_by_release(
+    under_18: Param<FirstBirthYearUnder18>,
+    relationship: In<Relationship>,
+    all_year: In<LivedWithYouAllYear>,
+    most: In<LivedWithYouMostOfYear>,
+    status: In<FilingStatus>,
+    born: In<BirthDate>,
+    released: In<OtherParentReleased>,
+    special: In<SpecialReleased>,
+) -> Eval<bool> {
+    use Relationship::{Daughter, Son, Stepdaughter, Stepson};
+    let parent = match relationship.get()? {
+        Son | Daughter => true,
+        // On a joint return, the spouse is the parent.
+        Stepson | Stepdaughter => status.get()? == FilingStatus::MarriedJoint,
+        _ => false,
+    };
+    // The age comes first, because a grown child is a relative, who isn't asked about the whole year.
+    let under_18 = under_18.get()?;
+    let young = u32::from(born.get()?.year()) >= under_18;
+    if !parent || !young || lived_there(all_year, most)? || !released.get()? {
+        return Ok(false);
+    }
+    special.get().map(|special| !special)
+}
+
 // Anyone in the family who is young, a student or disabled is a child instead.
 #[rule(
     fact = dependent::IsRelative,
@@ -218,11 +256,12 @@ fn supported_relative(
 fn counts(
     relative: In<dependent::IsRelative>,
     child: In<dependent::Supported>,
+    released: In<dependent::ClaimedByRelease>,
     supported_relative: In<dependent::SupportedRelative>,
 ) -> Eval<bool> {
     match relative.get() {
         Ok(true) => supported_relative.get(),
-        Ok(false) => child.get(),
+        Ok(false) => any_known([child.get(), released.get()]),
         // Until that is known, ask what a child needs, so that a parent sees the questions together.
         Err(unknown) => child.get().and(Err(unknown)),
     }
@@ -280,7 +319,8 @@ fn kept_up_a_home(
     ])
 }
 
-// Relatives don't matter for the earned income credit.
+// Relatives don't matter for the earned income credit, and neither does a child whom the other parent
+// released: that parent can still get it.
 #[rule(
     fact = ListedChildren,
     scope = Return,
@@ -289,12 +329,13 @@ fn kept_up_a_home(
 )]
 fn listed_children(
     listed: In<ListedDependents>,
-    all: List<Dependent, dependent::IsRelative>,
+    all: List<Dependent, (dependent::IsRelative, dependent::ClaimedByRelease)>,
 ) -> Eval<bool> {
     if !listed.get()? {
         return Ok(false);
     }
-    all.any(dependent::IsRelative, |relative| !relative)
+    all.only(dependent::IsRelative, |relative| !relative)
+        .any(dependent::ClaimedByRelease, |released| !released)
 }
 
 #[rule(
@@ -436,11 +477,14 @@ fn misses_number(numbers: List<Person, person::SsnValidForWork>) -> Eval<bool> {
 fn counts_before_2025(
     under_17: Param<FirstBirthYearUnder17>,
     supported: In<dependent::Supported>,
+    released: In<dependent::ClaimedByRelease>,
     born: In<BirthDate>,
     number: In<SsnValidForWork>,
 ) -> Eval<bool> {
     let under_17 = under_17.get()?;
-    Ok(supported.get()? && u32::from(born.get()?.year()) >= under_17 && number.get()?)
+    Ok(any_known([supported.get(), released.get()])?
+        && u32::from(born.get()?.year()) >= under_17
+        && number.get()?)
 }
 
 // From 2025 a parent needs such a number too.
@@ -453,12 +497,13 @@ fn counts_before_2025(
 fn counts_for_child_tax_credit(
     under_17: Param<FirstBirthYearUnder17>,
     supported: In<dependent::Supported>,
+    released: In<dependent::ClaimedByRelease>,
     born: In<BirthDate>,
     number: In<SsnValidForWork>,
     parents: In<MissesNumberForChildTaxCredit>,
 ) -> Eval<bool> {
     let under_17 = under_17.get()?;
-    if !supported.get()? || u32::from(born.get()?.year()) < under_17 {
+    if !any_known([supported.get(), released.get()])? || u32::from(born.get()?.year()) < under_17 {
         return Ok(false);
     }
     all_known([number.get(), parents.get().map(|missing| !missing)])
@@ -901,6 +946,7 @@ pub const RULES: &[Rule] = &[
     REFUNDABLE_CHILD_TAX_CREDIT_FOR_INCOME,
     RIGHT_AGE,
     SUPPORTED,
+    CLAIMED_BY_RELEASE,
     IS_RELATIVE,
     SUPPORTED_RELATIVE,
     COUNTS,

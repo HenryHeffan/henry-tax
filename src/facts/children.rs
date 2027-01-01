@@ -86,6 +86,16 @@ facts! {
         // Schedule EIC (Form 1040), line 6.
         #[ask("How many months did this child live with you in the US?", "If it was more than half of the year but less than 7 months, enter 7.")]
         months_lived_with_you: u32,
+        /// Whether the other parent let the filer claim their child. Only matters for a parent's own child
+        /// who was there for half of the year or less.
+        // Publication 501, Children of divorced or separated parents (or parents who live apart), and
+        // Written declaration.
+        #[ask("Did this child’s other parent sign Form 8332 so that you can claim this child this year?", "A similar statement with the same information and no conditions also counts. You have to mail a copy with your return. Say no if you only have a divorce decree or an agreement. Say no if the child spent more nights with you than with their other parent, or the same number and your adjusted gross income was higher, because then the form doesn’t work for you. Say no too unless you and the other parent are divorced, legally separated or lived apart for all of the last 6 months of the year; the child lived with the two of you for more than half of the year; and the two of you paid more than half of what the child’s support cost, counting what a parent’s new spouse paid. If you file jointly, this can be about your spouse and the child’s other parent.")]
+        other_parent_released: bool,
+        /// Whether anything unusual could stop a parent from claiming a child whom the other parent
+        /// released.
+        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, died during the year, became independent of their parents under state law, don’t have a Social Security number that was issued before this return is due (including any extension), or weren’t a US citizen, US national or US resident. Or the other parent took back what they signed for this year.")]
+        special_released: bool,
         /// Whether the filer kept up the home of a parent who lived somewhere else.
         // Instructions for Form 1040, Head of Household, Test 1; Publication 501, Special rule for parent.
         #[ask("Did you pay more than half of what it cost to keep up this parent’s home for the whole year?", "It must have been their main home all year. Paying more than half of the cost of a rest home or a home for the elderly counts too. Money in their own name, such as their Social Security, counts as paid by them.")]
