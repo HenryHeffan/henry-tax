@@ -38,6 +38,10 @@ facts! {
         /// spouses.
         #[ask("Do you have a minor child who doesn’t live with you?", "It counts if your spouse does and you file jointly. Don’t count a child if your parental rights were ended.")]
         has_noncustodial_parent: bool,
+        /// Whether a dependent died during the year. Only matters for someone who would get the family credit.
+        // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals.
+        #[ask("Did anyone you list as a dependent die this year?", "We’re sorry to ask. Massachusetts isn’t clear about its family credit when that happened.")]
+        dependent_died: bool,
         /// Last year’s refund that was applied to this year. Only matters if anything was paid directly.
         #[ask("How much of last year’s Massachusetts refund did you apply to this year’s tax, instead of getting it?", "Enter 0 if none.")]
         refund_applied: Money,

@@ -45,6 +45,7 @@ const FAMILIES = [
   "us-2025-single-daughter-released-low-wages",
   "us-ma-2024-single-son-who-needs-care-released-by-other-parent",
   "us-ma-2024-head-of-household-daughter-claimed-by-other-parent",
+  "us-ny-2025-head-of-household-daughter-who-died-in-march",
   "us-ny-2025-head-of-household-childcare-son-claimed-by-other-parent",
 ];
 

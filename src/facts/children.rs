@@ -53,7 +53,7 @@ facts! {
         /// Whether anything unusual could change who may claim them, or for what.
         // A child who died this year counts as usual, but never reached a birthday after that, and we only look at
         // the year of birth. These are the ages that matter to a rule about a child.
-        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, died this year before a birthday on which they would have turned 4, 13, 17, 18, 19 or 24, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse (unless they were permanently and totally disabled), or weren’t a US citizen, US national or US resident. Or a parent who isn’t filing this return with you lived with you at any time in the year, or had them for more than half of the year. Count time when that parent was only away for a while, such as in the hospital, in military service or for work, as time with them. Or someone else is going to claim them this year, or you signed Form 8332, or a divorce decree or an agreement lets someone else claim them.")]
+        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, or when they died. They died this year, and would have turned 4, 13, 17, 19 or 24 later in the year. They don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse (unless they were permanently and totally disabled), or weren’t a US citizen, US national or US resident. Or a parent who isn’t filing this return with you lived with you at any time in the year, or had them for more than half of the year. Count time when that parent was only away for a while, such as in the hospital, in military service or for work, as time with them. Or someone else is going to claim them this year, or you signed Form 8332, or a divorce decree or an agreement lets someone else claim them.")]
         special: bool,
         /// Whether the only unusual thing is that the filer let the other parent claim their own child.
         // Publication 501, Children of divorced or separated parents (or parents who live apart).
@@ -64,7 +64,7 @@ facts! {
         // Publication 501, Tiebreaker rules: when no parent can claim a child, the person with the highest
         // AGI can. A stepparent or foster parent isn't a parent there. `special` finds a parent who lived
         // there. A proposed regulation, 1.152-2(g)(2) (82 FR 6370), counts all the income on a joint return.
-        #[ask("Did this child also live for more than half of the year with another relative, in your home or somewhere else, who had as much income as you or more?", "For example their grandparent, stepparent, aunt, uncle or grown brother or sister. Compare adjusted gross income, which is on Form 1040. For anyone who files jointly, you or them, count both spouses’ income together. Your spouse isn’t another relative if you file jointly.")]
+        #[ask("Did this child also live for more than half of the year with another relative, in your home or somewhere else, who had as much income as you or more?", "For example their grandparent, stepparent, aunt, uncle or grown brother or sister. If the child was born or died this year, count only the time they were alive. Compare adjusted gross income, which is on Form 1040. For anyone who files jointly, you or them, count both spouses’ income together. Your spouse isn’t another relative if you file jointly.")]
         relative_with_more_income: bool,
         /// What was paid to look after them. Only matters for someone who was under 13 for part of the
         /// year, on a return that says it paid for care.
@@ -85,10 +85,11 @@ facts! {
         special_relative: bool,
         /// Whether they lived with the filer for more than half of the year. For a child, it only matters
         /// if they weren't there all year.
-        #[ask("Did this person live with you in the US for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home. Time when you were away for reasons like these counts too. For a child who also lived somewhere else, such as with their other parent, it takes at least 183 nights with you (184 in 2024), and having more nights than the other parent isn’t enough. Exactly half is no. If they were born this year, or placed with you this year by an agency or a court or to be adopted, count only the time since then, and say yes if they were with you for more than half of it. If they died this year, do the same with the time they were alive.")]
+        #[ask("Did this person live with you in the US for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home. Time when you were away for reasons like these counts too. For a child who also lived somewhere else, such as with their other parent, it takes at least 183 nights with you (184 in 2024), and having more nights than the other parent isn’t enough. Exactly half is no. If they were born this year, or placed with you this year by an agency or a court or to be adopted, count only the time since then, and say yes if they were with you for more than half of it. If they died this year, count only the time they were alive, and say yes if they were with you for more than half of it.")]
         lived_with_you_most_of_year: bool,
         /// How many months a child lived with the filer. Only matters for the earned income credit, for a
-        /// child who wasn't there all year and wasn't born during it. Under 6 can't be more than half.
+        /// child who wasn't there all year and wasn't born during it. One who died during it has 12. Under 6
+        /// can't be more than half.
         // Schedule EIC (Form 1040), line 6.
         #[ask("How many months did this child live with you in the US?", "If it was more than half of the year but less than 7 months, enter 7. If they died this year, enter 12.")]
         months_lived_with_you: u32,
@@ -108,7 +109,7 @@ facts! {
         kept_up_their_home: bool,
         /// Whether they have a Social Security number that the child tax credit and the earned
         /// income credit need. Only matters under 17, or when income is low.
-        #[ask("Is this child’s Social Security number valid for work?", "It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
+        #[ask("Is this child’s Social Security number valid for work?", "If the child has died, answer for the card they had. It is if it was issued before this return is due (including any extension), on a card that doesn’t say “Not valid for employment” or need a work authorization that has ended.")]
         ssn_valid_for_work: bool,
         /// Whether they were a full-time student. Only matters from 19 to 23.
         #[ask("Was this person a full-time student during any part of five months of the year?", "A school counts if it has a regular teaching staff, courses and students. So does a full-time farm training course from a school or a government agency. Online-only schools, correspondence schools and on-the-job training don’t count.")]
@@ -120,11 +121,11 @@ facts! {
         /// Whether they couldn't look after themselves. Only Massachusetts needs it, from 13.
         // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals; Publication 503,
         // Persons not able to care for themselves.
-        #[ask("At the end of the year, was this person physically or mentally unable to care for themselves?", "It means they couldn’t dress, wash or feed themselves, or needed constant attention so that they didn’t hurt themselves or others. Massachusetts gives a credit for someone of 13 or older like this.")]
+        #[ask("Was this person physically or mentally unable to care for themselves at the end of the year?", "If they died this year, answer for when they were alive. It means they couldn’t dress, wash or feed themselves, or needed constant attention so that they didn’t hurt themselves or others. Massachusetts gives a credit for someone of 13 or older like this.")]
         cannot_care_for_self: bool,
         /// Whether they were a citizen or national. Only New York needs it, from 2025, under 17.
         // Instructions for Form IT-213 (2025), Qualifying child.
-        #[ask("Is this child a US citizen or US national?", "People born in American Samoa are US nationals. New York’s child credit needs this. A child with a green card or a visa is neither.")]
+        #[ask("Is or was this child a US citizen or US national?", "People born in American Samoa are US nationals. New York’s child credit needs this. A child with a green card or a visa is neither.")]
         citizen_or_national: bool,
     }
 }

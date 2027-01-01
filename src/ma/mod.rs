@@ -308,6 +308,8 @@ facts! {
         many_dependents: bool,
         /// A disabled dependent who can care for themselves.
         unclear_disability: bool,
+        /// A dependent who died during the year, for the family credit.
+        dependent_died: bool,
         /// A child whom one parent lets the other claim, for the family credit.
         released_child: bool,
         /// Someone who wasn't a resident all year.

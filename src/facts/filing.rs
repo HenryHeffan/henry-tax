@@ -19,9 +19,9 @@ choice! {
 
 facts! {
     facts, scope = Return {
-        /// Whether anyone on the return died before the end of the year. It changes who signs, and
+        /// Whether a filer died before the end of the year. It changes who signs, and
         /// can change whether they count as 65.
-        #[ask("Did anyone on this return die before the end of the year?")]
+        #[ask("Is this return for someone who died before the end of the year?", "Only you count here, and your spouse if you file jointly. Say no if it was a child or anyone else you list as a dependent.")]
         someone_died: bool,
         /// Whether anyone might be a dependent on this return.
         #[ask("Did a child live with you, or do you support a child or anyone else who might be your dependent?")]
@@ -95,7 +95,7 @@ facts! {
         paid_for_care: bool,
         /// Whether the credit needs more than the main part of its form.
         // Instructions for Form 2441, Qualifying Person(s), lines 4, 5 and 9b.
-        #[ask("Does any of these apply to the care you paid for?", "Your spouse, or anyone of 13 or older who lived with you for more than half of the year, couldn’t dress, wash or feed themselves or needed constant attention, even if their care cost nothing. Some of the care was for your spouse, or for a child or adult who isn’t on your list of dependents. You couldn’t care for yourself, or you or your spouse were a full-time student during any part of five months. You paid this year for care that was given last year, or want to count care given this year that you paid for in an earlier year. Or someone you paid won’t give you their Social Security number, ITIN or EIN.")]
+        #[ask("Does any of these apply to the care you paid for?", "Your spouse, or anyone of 13 or older who lived with you for more than half of the year, couldn’t dress, wash or feed themselves or needed constant attention, even if their care cost nothing. For someone who was born or died this year, count only the time they were alive. Some of the care was for your spouse, or for a child or adult who isn’t on your list of dependents. You couldn’t care for yourself, or you or your spouse were a full-time student during any part of five months. You paid this year for care that was given last year, or want to count care given this year that you paid for in an earlier year. Or someone you paid won’t give you their Social Security number, ITIN or EIN.")]
         has_unusual_care: bool,
         /// What the care given in the year cost, with what an employer's plan paid. Only matters with
         /// benefits in box 10 of a W-2.
