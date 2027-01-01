@@ -227,14 +227,47 @@ fn released(year: u16, age: u16, cannot: Option<bool>) -> Scenario {
 }
 
 #[test]
-fn a_child_under_13_who_lives_with_the_other_parent_is_unclear() {
-    for year in YEARS {
-        let gap = "unsupported ma.unhandled.released_child of return/r1".to_owned();
-        assert_eq!(released(year, 12, None).blocked::<FamilyCredit>(), [gap]);
+fn a_child_under_13_counts_for_the_parent_who_claims_them_with_form_8332() {
+    for (year, each) in [(2023, 310), (2024, 440), (2025, 440)] {
+        let young = released(year, 12, None);
+        assert_eq!(young.eval::<FamilyCredit>(), Ok(Money::dollars(each)));
         let older = released(year, 13, Some(false));
-        assert_eq!(older.eval::<found::ReleasedChild>(), Ok(false));
         assert_eq!(older.eval::<FamilyCredit>(), Ok(Money::ZERO));
         assert_eq!(older.eval::<Dependents>(), Ok(1));
+    }
+}
+
+#[test]
+fn a_disabled_child_with_the_other_parent_has_to_need_care() {
+    for (year, credit) in [(2023, 0), (2024, 440), (2025, 440)] {
+        for (cannot, expected) in [(false, 0), (true, credit)] {
+            let child =
+                released(year, 17, Some(cannot)).set_on::<child::Disabled>("dependent/d1", true);
+            let people = child.eval::<FamilyCredit>();
+            assert_eq!(people, Ok(Money::dollars(expected)));
+        }
+    }
+}
+
+#[test]
+fn a_parent_of_65_counts_only_if_they_live_there() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let aged = |birth, at_home| {
+            let none =
+                family(year, FilingStatus::Single, 60_000, 0).set::<facts::HasDependents>(true);
+            with_child(none, "d1", birth)
+                .set_on::<Relationship>(on, Relationship::Parent)
+                .set_on::<child::LivedWithYouMostOfYear>(on, at_home)
+                .set_on::<child::CannotCareForSelf>(on, false)
+                .set_on::<child::Disabled>(on, false)
+                .eval_on::<dependent::CountsForFamilyCredit>(on)
+        };
+        let (old, younger) = (born(year - 65, 12, 31), born(year - 64, 1, 2));
+        assert_eq!(aged(old, true), Ok(true));
+        assert_eq!(aged(old, false), Ok(false));
+        assert_eq!(aged(younger, true), Ok(false));
+        assert_eq!(aged(younger, false), Ok(false));
     }
 }
 

@@ -22,16 +22,16 @@ unsupported! {
     applies_if = found::UnclearDisability,
     otherwise = false,
     effect = MayOverpay,
-    reason = "Massachusetts isn't clear about whether its family credit covers someone disabled who can care for themselves, or a relative of 65 or older who lives somewhere else, so we can't work it out.",
+    reason = "Massachusetts isn't clear about whether its family credit covers someone disabled who can care for themselves, so we can't work it out.",
 }
 
 unsupported! {
     fact = unhandled::ReleasedChild,
-    years = 2023..,
+    years = 2023..=2023,
     applies_if = found::ReleasedChild,
     otherwise = false,
     effect = Unclear,
-    reason = "Massachusetts isn't clear about which parent gets its family credit for a child whom one parent lets the other claim with Form 8332, so we can't work it out.",
+    reason = "For 2023, Massachusetts isn't clear about whether a parent who lets the other claim a child with Form 8332 still gets its family credit, so we can't work it out.",
 }
 
 unsupported! {
@@ -49,7 +49,7 @@ unsupported! {
     applies_if = found::OtherState,
     otherwise = false,
     effect = MayOverpay,
-    reason = "We can only work out the credit for tax paid to another state in simple cases: states that each taxed different pay, which Massachusetts also taxes, and no more of it than box 1 of your W-2s shows. With several states, we also stop if one charged less than the most that its credit can be and another charged more, because the instructions don’t say how to combine them. We can't do it for a 1099 from another state yet.",
+    reason = "We can only work out the credit for tax paid to another state in simple cases: states that each taxed different pay, which Massachusetts also taxes, and no more of it than box 1 of your W-2s shows. We can't do it for a 1099 from another state yet.",
 }
 
 unsupported! {

@@ -106,30 +106,9 @@ fn counts_as_disabled(
         && cannot.get()?)
 }
 
-// The instructions for line 46 only say that someone under 13 has to be a federal dependent, but elsewhere
-// they ask for a dependent member of the household, and so does the law.
-#[rule(
-    fact = found::ReleasedChild,
-    scope = Return,
-    years = 2024..,
-    cite = "Form 1 Instructions, line 46, and Child and Family Tax Credit; Massachusetts General Laws, \
-            chapter 62, section 6(x)",
-)]
-fn released_child(
-    under_13: Param<FirstBirthYearUnder13>,
-    any: In<HasDependents>,
-    all: List<Dependent, (us::dependent::ClaimedByRelease, BirthDate)>,
-) -> Eval<bool> {
-    let under_13 = under_13.get()?;
-    if !any.get()? {
-        return Ok(false);
-    }
-    all.only(us::dependent::ClaimedByRelease, |yes| yes)
-        .any(BirthDate, |born| u32::from(born.year()) >= under_13)
-}
-
-// Until 2024 the law also gave the credit for anyone who counts for the federal credit for childcare, as such a
-// child does for the parent they lived with, but the instructions ask for a dependent.
+// A parent who claims a child with Form 8332 gets the credit (TIR 24-4). Until 2024 the law also gave it for anyone who
+// counts for the federal credit for childcare, as such a child does for the parent they lived with, but the
+// instructions ask for a dependent.
 #[rule(
     fact = found::ReleasedChild,
     scope = Return,
@@ -137,10 +116,9 @@ fn released_child(
     cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x), before \
             chapter 206 of the Acts of 2024, sections 12 and 62; Internal Revenue Code section 21(e)(5)",
 )]
-fn released_child_v2023(
+fn released_child(
     under_13: Param<FirstBirthYearUnder13>,
     any: In<HasDependents>,
-    claimed: List<Dependent, (us::dependent::ClaimedByRelease, BirthDate)>,
     signed: List<Dependent, (us::dependent::ReleasedToOtherParent, BirthDate)>,
     older: List<
         Dependent,
@@ -157,9 +135,6 @@ fn released_child_v2023(
     }
     let young = |born: Date| u32::from(born.year()) >= under_13;
     any_known([
-        claimed
-            .only(us::dependent::ClaimedByRelease, |yes| yes)
-            .any(BirthDate, young),
         signed
             .only(us::dependent::ReleasedToOtherParent, |yes| yes)
             .any(BirthDate, young),
@@ -170,61 +145,63 @@ fn released_child_v2023(
     ])
 }
 
-// A dependent here is a child who lived with the filer for most of the year, of any age if they are disabled, or a
-// relative. `UnclearDisability` stops the return for a relative who lives somewhere else. A child whom the other
-// parent claims isn't a dependent.
+// The home has to be the main one of both the filer and the dependent (TIR 24-4, note 5), so a relative of 65 who
+// lives somewhere else doesn't count. A child of a parent who lives somewhere else does, if that parent claims them
+// with Form 8332. A child whom the other parent claims isn't a dependent.
 #[rule(
     fact = dependent::CountsForFamilyCredit,
     scope = Dependent,
     years = 2023..,
-    cite = "Form 1 Instructions, line 46; mass.gov, Massachusetts Child and Family Tax Credit, \
-            Qualifying Individuals",
+    cite = "Form 1 Instructions, line 46; TIR 24-4, section II.A and note 5; TIR 24-13, section II; \
+            mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals",
 )]
 fn counts_for_family_credit(
     under_13: Param<FirstBirthYearUnder13>,
     before_for_65: Param<BornBeforeFor65>,
     born: In<BirthDate>,
     signed: In<us::dependent::ReleasedToOtherParent>,
+    at_home: In<us::dependent::AtHome>,
     disabled: In<dependent::CountsAsDisabled>,
 ) -> Eval<bool> {
     let (under_13, before_for_65) = read_all!(under_13, before_for_65)?;
     let year = u32::from(born.get()?.year());
-    Ok(!signed.get()? && (year >= under_13 || year < before_for_65 || disabled.get()?))
+    if signed.get()? {
+        return Ok(false);
+    }
+    if year >= under_13 {
+        return Ok(true);
+    }
+    Ok((year < before_for_65 && at_home.get()?) || disabled.get()?)
 }
 
-// The instructions for line 46 give the credit for any dependent who is 65 or disabled, but the ones
-// about what is new say that the household must include them.
+// The law and the instructions for line 46 list "disabled" beside "incapable of taking care of himself or herself".
+// It can only matter for someone who lives in the home, because a child who lives with the other parent has to be
+// incapable of that (TIR 24-13).
 #[rule(
     fact = found::UnclearDisability,
     scope = Return,
     years = 2023..,
     cite = "Form 1 Instructions, line 46, and Child and Family Tax Credit; Massachusetts General Laws, \
-            chapter 62, section 6(x)",
+            chapter 62, section 6(x); TIR 24-4, note 5; TIR 24-13, section II",
 )]
 fn unclear_disability(
-    before_for_65: Param<BornBeforeFor65>,
     any: In<HasDependents>,
-    disabled: List<
+    all: List<
         Dependent,
         (
-            us::dependent::CountsAsDisabled,
+            us::dependent::AtHome,
             dependent::CountsForFamilyCredit,
+            us::dependent::CountsAsDisabled,
         ),
     >,
-    away: List<Dependent, (us::dependent::AtHome, BirthDate)>,
 ) -> Eval<bool> {
-    let before_for_65 = before_for_65.get()?;
     if !any.get()? {
         return Ok(false);
     }
-    any_known([
-        // Nobody who gets the credit anyway is asked whether they are disabled.
-        disabled
-            .only(dependent::CountsForFamilyCredit, |counts| !counts)
-            .any(us::dependent::CountsAsDisabled, |yes| yes),
-        away.only(us::dependent::AtHome, |yes| !yes)
-            .any(BirthDate, |born| u32::from(born.year()) < before_for_65),
-    ])
+    // Nobody who gets the credit anyway is asked whether they are disabled.
+    all.only(us::dependent::AtHome, |yes| yes)
+        .only(dependent::CountsForFamilyCredit, |counts| !counts)
+        .any(us::dependent::CountsAsDisabled, |yes| yes)
 }
 
 // It looks at each child even before the dependents are settled, so that all the questions about a
@@ -232,10 +209,10 @@ fn unclear_disability(
 #[rule(
     fact = FamilyCreditPeople,
     scope = Return,
-    years = 2023..,
+    years = 2023..=2023,
     cite = "Form 1 Instructions, line 46",
 )]
-fn family_credit_people(
+fn family_credit_people_v2023(
     any: In<HasDependents>,
     dependents: In<Dependents>,
     unclear: In<UnclearDisability>,
@@ -248,10 +225,32 @@ fn family_credit_people(
     let count = all
         .only(dependent::CountsForFamilyCredit, |yes| yes)
         .count();
-    let (_, count) = join(
-        join(dependents.get(), join(unclear.get(), released.get())),
-        count,
-    )?;
+    let settled = join(dependents.get(), join(unclear.get(), released.get()));
+    let (_, count) = join(settled, count)?;
+    Ok(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+// From 2024 a child whom the other parent claims can't count, because section 21(e)(5) of the Internal Revenue Code
+// no longer does here.
+#[rule(
+    fact = FamilyCreditPeople,
+    scope = Return,
+    years = 2024..,
+    cite = "Form 1 Instructions, line 46; TIR 24-13, section II",
+)]
+fn family_credit_people(
+    any: In<HasDependents>,
+    dependents: In<Dependents>,
+    unclear: In<UnclearDisability>,
+    all: List<Dependent, dependent::CountsForFamilyCredit>,
+) -> Eval<u32> {
+    if !any.get()? {
+        return Ok(0);
+    }
+    let count = all
+        .only(dependent::CountsForFamilyCredit, |yes| yes)
+        .count();
+    let (_, count) = join(join(dependents.get(), unclear.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -345,10 +344,10 @@ pub const RULES: &[Rule] = &[
     DEPENDENT_EXEMPTION,
     COUNTS_AS_DISABLED_V2023,
     COUNTS_AS_DISABLED,
-    RELEASED_CHILD_V2023,
     RELEASED_CHILD,
     COUNTS_FOR_FAMILY_CREDIT,
     UNCLEAR_DISABILITY,
+    FAMILY_CREDIT_PEOPLE_V2023,
     FAMILY_CREDIT_PEOPLE,
     FAMILY_CREDIT,
     COUNTS_FOR_EARNED_INCOME_CREDIT,
