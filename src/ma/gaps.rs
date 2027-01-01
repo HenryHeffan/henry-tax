@@ -53,12 +53,12 @@ unsupported! {
 }
 
 unsupported! {
-    fact = unhandled::Business,
+    fact = unhandled::UnusualBusiness,
     years = 2023..,
-    applies_if = facts::HasSelfEmployment,
+    applies_if = facts::massachusetts::HasUnusualBusiness,
     otherwise = false,
     effect = Unclear,
-    reason = "Massachusetts has its own form for a business, Schedule C, which we can't fill in yet.",
+    reason = "Massachusetts has its own rules for something in this business, and we can't work them out yet.",
 }
 
 unsupported! {
@@ -224,7 +224,7 @@ pub const RULES: &[Rule] = &[
     DEPENDENT_DIED,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
-    BUSINESS,
+    UNUSUAL_BUSINESS,
     SALES,
     UNCLEAR_WAGES,
     UNCLEAR_RETIREMENT,

@@ -24,7 +24,8 @@ fn dollars(amount: Money) -> Money {
     amount.round(RoundTo::Dollar, Rounding::HalfUp)
 }
 
-// Each spouse has their own limit. What one of them doesn't use can't go to the other.
+// The tax on a business counts like what is taken out of pay. Each spouse has their own limit, and
+// what one of them doesn't use can't go to the other.
 #[rule(
     fact = person::RetirementContributions,
     scope = Person,
@@ -36,6 +37,7 @@ fn retirement_contributions(
     social_security: List<W2s, w2s::SocialSecurityWithheld>,
     medicare: List<W2s, w2s::MedicareWithheld>,
     pensions: List<w2s::Other, (other::Kind, other::Amount)>,
+    business: In<us::person::SelfEmploymentTax>,
 ) -> Eval<Money> {
     let limit = limit.get()?;
     let pensions = pensions
@@ -45,8 +47,9 @@ fn retirement_contributions(
         social_security.sum(w2s::SocialSecurityWithheld),
         medicare.sum(w2s::MedicareWithheld),
     );
-    let ((social_security, medicare), pensions) = join(withheld, pensions)?;
-    Ok(dollars(social_security + medicare + pensions).min(limit))
+    let withheld = join(withheld, pensions);
+    let (((social_security, medicare), pensions), business) = join(withheld, business.get())?;
+    Ok(dollars(social_security + medicare + pensions + business).min(limit))
 }
 
 #[rule(
