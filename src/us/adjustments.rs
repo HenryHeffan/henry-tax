@@ -7,8 +7,8 @@ use super::unhandled::{
     UnusualUnemployment,
 };
 use super::{
-    Adjustments, EarlyWithdrawalPenalty, HsaDeduction, IraDeduction, StudentLoanDeduction,
-    StudentLoanInterest, TotalAdjustments, TotalIncome, Unemployment, found,
+    Adjustments, EarlyWithdrawalPenalty, HsaDeduction, IraDeduction, IsClaimed,
+    StudentLoanDeduction, StudentLoanInterest, TotalAdjustments, TotalIncome, Unemployment, found,
 };
 use crate::engine::join;
 use crate::engine::{
@@ -98,12 +98,12 @@ fn student_loan_interest(
     Ok(total.round(RoundTo::Dollar, Rounding::HalfUp).min(limit))
 }
 
-// Nobody who is claimed as a dependent, or files separately, can take it. Both stop the return.
+// Nobody who files separately can take it, which stops the return.
 #[rule(
     fact = StudentLoanDeduction,
     scope = Return,
     years = 2023..,
-    cite = "Instructions for Form 1040, \"Student Loan Interest Deduction Worksheet\", lines 2 to 9",
+    cite = "Instructions for Form 1040, \"Student Loan Interest Deduction\" and its worksheet, lines 2 to 9",
 )]
 #[expect(
     clippy::too_many_arguments,
@@ -114,6 +114,7 @@ fn student_loan_deduction(
     step: Param<StudentLoanStep>,
     status: In<FilingStatus>,
     other_status: In<OtherStatus>,
+    claimed: In<IsClaimed>,
     interest: In<StudentLoanInterest>,
     income: In<TotalIncome>,
     adjustments: In<Adjustments>,
@@ -123,7 +124,7 @@ fn student_loan_deduction(
     half: In<HalfSelfEmploymentTax>,
 ) -> Eval<Money> {
     let interest = interest.get()?;
-    if interest == Money::ZERO {
+    if interest == Money::ZERO || claimed.get()? {
         return Ok(Money::ZERO);
     }
     let ((start, step, status, _, income), (adjustments, penalty, hsa, ira, half)) = join(

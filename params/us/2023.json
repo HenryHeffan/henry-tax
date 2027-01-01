@@ -308,6 +308,14 @@
     "source": "Form W-2 (2023), Instructions for Employee, box 12",
     "value": 15500
   },
+  "dependent_deduction_least": {
+    "source": "Instructions for Form 1040 (2023), Standard Deduction Worksheet for Dependents—Line 12, line 2",
+    "value": 1250
+  },
+  "dependent_deduction_more": {
+    "source": "Instructions for Form 1040 (2023), Standard Deduction Worksheet for Dependents—Line 12, line 2",
+    "value": 400
+  },
   "extra_standard_deduction": {
     "source": "Instructions for Form 1040 (2023), line 12, Standard Deduction Chart for People Who Were Born Before January 2, 1959, or Were Blind",
     "note": "For each box checked: age and blindness, for each person. It is the step between the rows of the chart.",

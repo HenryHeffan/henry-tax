@@ -163,6 +163,17 @@ facts! {
         /// Whether the IRS refused a credit for a child before. Only matters if they could get one.
         #[ask("Has the IRS ever reduced or refused a credit you claimed for a child or other dependent?", "It counts if it happened to you or, if you file jointly, your spouse, for the child tax credit or the credit for other dependents. Say yes if the IRS barred you from claiming them for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_child_credits: bool,
+        /// Whether someone else does claim the filer, not only whether they could. Only matters if they
+        /// could, and the filer may get something that only this rules out.
+        // Form 1040 instructions, student loan interest and Schedule 3, line 3; Form 8880, Who Can Take
+        // This Credit.
+        #[ask("Is someone else claiming you as a dependent on their own return for this year?", "Ask them if you aren’t sure. Say yes if they have already filed and claimed you, or plan to. It decides whether you or they can get some deductions and credits.")]
+        is_claimed: bool,
+        /// Whether the person who could claim the filer files a return that counts. Only matters if the
+        /// filer could get the earned income credit.
+        // Form 1040 instructions, line 27, Step 4, question 6.
+        #[ask("Does the person who could claim you have to file a tax return for this year, or are they filing one anyway?", "Say no if they don’t have to file, and either won’t, or only will to get back tax that was withheld or that they paid as estimated tax.")]
+        claimer_files: bool,
         /// Whether the IRS refused the earned income credit before. Only matters if they could get it.
         #[ask("Has the IRS ever reduced or refused your earned income credit?", "It counts if it happened to you or, if you file jointly, your spouse. Say yes if the IRS barred you from claiming it for 2 or 10 years, whatever the reason. Otherwise, say no if it was only a math or clerical error, if you list no children here and the only problem was that a child didn’t count, or if you have since filed Form 8862, got the credit and not been refused again.")]
         lost_earned_income_credit: bool,

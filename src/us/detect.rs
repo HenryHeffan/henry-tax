@@ -4,7 +4,7 @@ use super::found::{
     BrieflyHeldDividends, ChildWithInvestmentIncome, ClaimedBySomeone,
     EmployerOverSocialSecurityLimit, ExcessDeferrals, ExcessSocialSecurity, ForeignTaxNeedsForm,
     KeptUpAHome, Nonresident, OtherStatus, SelfEmploymentTax, SpecialDividends, SpecialInterest,
-    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount, UnmentionedHsa,
+    SpecialW2Box, SpecialW2Code, UnexplainedW2Amount, UnmentionedHsa, UnusualClaimedFiler,
 };
 use super::numbers::{
     BornAfterForUnder24, ChildInvestmentIncomeLimit, ElectiveDeferralLimit, ForeignTaxCreditLimit,
@@ -23,8 +23,8 @@ use crate::facts::person::{
 use crate::facts::w2s::coded::{Amount, Code};
 use crate::facts::w2s::other::Kind;
 use crate::facts::{
-    self, Box14Kind, DividendForms, FilingStatus, HadHsa, InterestForms, MarriedOrRecentlyWidowed,
-    W2Code, W2s, dividend_forms, interest_forms, w2s,
+    self, Box14Kind, DividendForms, FilingStatus, HadHsa, HasDependents, InterestForms,
+    MarriedOrRecentlyWidowed, W2Code, W2s, dividend_forms, interest_forms, w2s,
 };
 
 #[rule(
@@ -58,6 +58,38 @@ fn other_status(
 )]
 fn claimed_by_someone(people: List<Person, CanBeClaimed>) -> Eval<bool> {
     people.any(CanBeClaimed, |yes| yes)
+}
+
+// Nobody who can be claimed has dependents. A couple can only be claimed if they file to get tax back.
+#[rule(
+    fact = UnusualClaimedFiler,
+    scope = Return,
+    years = 2023..,
+    cite = "Publication 501, Dependent Taxpayer Test and Joint Return Test",
+)]
+fn unusual_claimed_filer(
+    claimed: In<ClaimedBySomeone>,
+    status: In<FilingStatus>,
+    dependents: In<HasDependents>,
+) -> Eval<bool> {
+    if !claimed.get()? {
+        return Ok(false);
+    }
+    any_known([
+        status.get().map(|status| status != FilingStatus::Single),
+        dependents.get(),
+    ])
+}
+
+#[rule(
+    fact = super::IsClaimed,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, \"Student Loan Interest Deduction\" and Schedule 3, line 3; \
+            Instructions for Form 8880, Who Can Take This Credit",
+)]
+fn is_claimed(can_be: In<ClaimedBySomeone>, is: In<facts::IsClaimed>) -> Eval<bool> {
+    Ok(can_be.get()? && is.get()?)
 }
 
 #[rule(
@@ -472,6 +504,8 @@ fn employer_over_social_security_limit(
 pub const RULES: &[Rule] = &[
     OTHER_STATUS,
     CLAIMED_BY_SOMEONE,
+    UNUSUAL_CLAIMED_FILER,
+    IS_CLAIMED,
     NONRESIDENT,
     SELF_EMPLOYMENT_TAX,
     SPECIAL_W2_BOX,

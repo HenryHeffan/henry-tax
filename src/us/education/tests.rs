@@ -312,3 +312,17 @@ fn a_list_of_several_must_not_have_anyone_twice() {
         ["unsupported us.unhandled.unusual_education of return/r1"]
     );
 }
+
+#[test]
+fn only_whoever_claims_a_student_gets_the_credit() {
+    for year in YEARS {
+        let claimed = student(working(year, 30_000), "s1", 400_000)
+            .set::<crate::facts::person::CanBeClaimed>(true);
+        let asked = claimed.blocked::<Refund>();
+        assert_eq!(asked, ["facts.is_claimed of return/r1"], "{year}");
+        let is = |yes| claimed.clone().set::<crate::facts::IsClaimed>(yes);
+        assert_eq!(credit::<OpportunityCredit>(&is(true)), Money::ZERO);
+        assert_eq!(credit::<LifetimeCosts>(&is(true)), Money::ZERO);
+        assert_eq!(credit::<OpportunityCredit>(&is(false)), whole(2_500));
+    }
+}

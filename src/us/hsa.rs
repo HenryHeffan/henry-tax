@@ -354,6 +354,7 @@ fn person_unusual_hsa(
     taken_out: In<person::HsaWithdrawals>,
     medical: In<facts_person::HsaOnlyForMedical>,
     unusual: In<facts_person::HasUnusualHsa>,
+    claimed: In<facts_person::CanBeClaimed>,
 ) -> Eval<bool> {
     if !any.get()? {
         return Ok(false);
@@ -363,6 +364,7 @@ fn person_unusual_hsa(
             return Ok(false);
         }
         any_known([
+            claimed.get(),
             coverage
                 .get()
                 .map(|coverage| coverage == HsaCoverage::Other),

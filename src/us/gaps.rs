@@ -127,10 +127,10 @@ unsupported! {
 unsupported! {
     fact = unhandled::ClaimedBySomeone,
     years = 2023..,
-    applies_if = found::ClaimedBySomeone,
+    applies_if = found::UnusualClaimedFiler,
     otherwise = false,
     effect = MayUnderpay,
-    reason = "We can't yet handle someone who can be claimed as a dependent. Their standard deduction may be smaller.",
+    reason = "When someone else could claim you as a dependent, we can only handle your return if you are single and list no dependents. Usually, someone who can be claimed can’t claim anyone. Check both answers.",
 }
 
 unsupported! {
@@ -382,7 +382,7 @@ unsupported! {
     applies_if = found::UnusualHsa,
     otherwise = false,
     effect = Unclear,
-    reason = "We can only handle a health savings account (HSA) if you had the same high-deductible plan all year and spent everything you took out on medical care. We also can't handle money moved from an IRA, an Archer MSA, anything put back or left over from another year, an inherited HSA, or someone born on January 1 who might just have turned 55.",
+    reason = "We can only handle a health savings account (HSA) if nobody else could claim you as a dependent, you had the same high-deductible plan all year and spent everything you took out on medical care. We also can't handle money moved from an IRA, an Archer MSA, anything put back or left over from another year, an inherited HSA, or someone born on January 1 who might just have turned 55.",
 }
 
 unsupported! {

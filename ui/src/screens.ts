@@ -32,6 +32,8 @@ export type Screen = {
   onEach?: { list: ListName; ask: readonly { fact: AnswerFact; after: AnswerFact }[] };
   /** Only when this result is above zero. Its questions then aren’t repeated among the details. */
   onlyAbove?: ResultFact;
+  /** Only when one of its questions still matters, or has an answer. */
+  onlyIfAsked?: true;
   /** A list in the household. A list of forms only has a screen when there is one of them. The other lists have `onlyIf`. */
   list?: { name: ListName; kind: string; one: string; add: string };
 };
@@ -265,6 +267,13 @@ export const SCREENS: readonly Screen[] = [
     intro: "You saved for retirement and your income is low enough for a credit of up to $1,000 for each of you (the saver’s credit). Your answers here decide how much you get.",
     onlyAbove: "us.savings_credit_rate",
     facts: ["facts.person.was_full_time_student", "facts.person.own_457b_savings", "facts.savings_withdrawals", "facts.filed_jointly_when_withdrawn"],
+  },
+  {
+    id: "claimed",
+    title: "Whoever could claim you",
+    intro: "You said that someone else could claim you as a dependent. What they do decides some of what you can get.",
+    onlyIfAsked: true,
+    facts: ["facts.is_claimed", "facts.claimer_files"],
   },
   {
     id: "payments",

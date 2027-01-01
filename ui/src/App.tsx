@@ -150,11 +150,14 @@ export function App() {
     }),
   };
   const isAbove = (name: string) => evaluated?.reply.results.some(({ fact, value }) => fact === name && Number(value) > 0) === true;
+  const isAsked = (facts: readonly string[] = []) =>
+    evaluated?.reply.needed.some(({ fact }) => facts.includes(fact)) === true ||
+    description.facts.some((fact) => facts.includes(fact.fact) && answerTo(description, saved, fact, "return/r1") !== undefined);
   const refund = evaluated !== undefined && returns.some((about) => finalOf(evaluated.reply, about).state === "refund");
   const screens = [
     ...all.filter(
-      ({ list, state, onlyIf, onlyAbove, onlyRefund }) =>
-        (!list || onlyIf || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || asList(onlyIf).some((name) => saidYes(description, saved, name))) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund),
+      ({ list, state, onlyIf, onlyAbove, onlyRefund, onlyIfAsked, facts }) =>
+        (!list || onlyIf || listed(list.name)) && (!state || residentOf(state)) && (!onlyIf || asList(onlyIf).some((name) => saidYes(description, saved, name))) && (!onlyAbove || isAbove(onlyAbove)) && (!onlyRefund || refund) && (!onlyIfAsked || isAsked(facts)),
     ),
     REVIEW,
     PDFS,

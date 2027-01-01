@@ -3,6 +3,10 @@
     "source": "Instructions for Form IT-201 (2024), lines 54a through 54e",
     "value": 50000
   },
+  "dependent_standard_deduction": {
+    "source": "Instructions for Form IT-201 (2024), line 34, New York State standard deduction table",
+    "value": 3100
+  },
   "basic_standard_deduction": {
     "source": "Instructions for Form IT-201 (2024), line 34, New York State standard deduction table",
     "note": "For someone who can’t be claimed as a dependent.",

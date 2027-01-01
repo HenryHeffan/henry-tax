@@ -10,11 +10,11 @@ use super::numbers::{
 };
 use super::{
     Agi, CareCredit, EducationCreditIncomeLimit, EducationCreditIncomeRange, EducationCreditRate,
-    EducationCreditRoom, EducationCredits, ForeignTaxCredit, LifetimeCosts, LifetimeCostsThatCount,
-    LifetimeCredit, LifetimeCreditBeforeIncome, LosesRefundableEducationCredit,
-    NonrefundableOpportunityCredit, OpportunityCredit, OpportunityCreditBeforeIncome,
-    RefundableOpportunityCredit, TaxBeforeCredits, TaxForEducationCredits, found, needs, student,
-    unhandled,
+    EducationCreditRoom, EducationCredits, ForeignTaxCredit, IsClaimed, LifetimeCosts,
+    LifetimeCostsThatCount, LifetimeCredit, LifetimeCreditBeforeIncome,
+    LosesRefundableEducationCredit, NonrefundableOpportunityCredit, OpportunityCredit,
+    OpportunityCreditBeforeIncome, RefundableOpportunityCredit, TaxBeforeCredits,
+    TaxForEducationCredits, found, needs, student, unhandled,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule, any_known, join,
@@ -232,12 +232,13 @@ fn education_credit_rate(
 fn unusual_education(
     paid: In<PaidForCollege>,
     room: In<EducationCreditRoom>,
+    claimed: In<IsClaimed>,
     unusual: In<HasUnusualEducation>,
     students: List<Students, students::Unusual>,
     all: List<Students, students::Unusual>,
     twice: In<ListsStudentTwice>,
 ) -> Eval<bool> {
-    if !paid.get()? || room.get()? == Money::ZERO {
+    if !paid.get()? || room.get()? == Money::ZERO || claimed.get()? {
         return Ok(false);
     }
     any_known([
@@ -256,10 +257,11 @@ fn unusual_education(
 fn opportunity_credit_before_income(
     paid: In<PaidForCollege>,
     room: In<EducationCreditRoom>,
+    claimed: In<IsClaimed>,
     unusual: In<unhandled::UnusualEducation>,
     students: List<Students, student::OpportunityCredit>,
 ) -> Eval<Money> {
-    if !paid.get()? || room.get()? == Money::ZERO {
+    if !paid.get()? || room.get()? == Money::ZERO || claimed.get()? {
         return Ok(Money::ZERO);
     }
     let (total, _) = join(students.sum(student::OpportunityCredit), unusual.get())?;
@@ -370,10 +372,11 @@ fn nonrefundable_opportunity_credit(
 fn lifetime_costs(
     paid: In<PaidForCollege>,
     room: In<EducationCreditRoom>,
+    claimed: In<IsClaimed>,
     unusual: In<unhandled::UnusualEducation>,
     students: List<Students, student::LifetimeCosts>,
 ) -> Eval<Money> {
-    if !paid.get()? || room.get()? == Money::ZERO {
+    if !paid.get()? || room.get()? == Money::ZERO || claimed.get()? {
         return Ok(Money::ZERO);
     }
     let (total, _) = join(students.sum(student::LifetimeCosts), unusual.get())?;

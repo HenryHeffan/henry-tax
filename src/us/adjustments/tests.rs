@@ -155,8 +155,20 @@ fn people_who_cannot_deduct_student_loan_interest() {
     assert!(loan().blocked::<Refund>().is_empty());
     let apart = loan().set::<FilingStatus>(FilingStatus::MarriedSeparate);
     assert!(apart.eval::<StudentLoanDeduction>().is_err());
+    // Only someone who could be claimed is asked if they are.
     let claimed = loan().set::<person::CanBeClaimed>(true);
-    assert!(claimed.eval::<Refund>().is_err());
+    assert_eq!(
+        claimed.blocked::<Refund>(),
+        ["facts.is_claimed of return/r1"]
+    );
+    let is = |yes| {
+        claimed
+            .clone()
+            .set::<crate::facts::IsClaimed>(yes)
+            .eval::<StudentLoanDeduction>()
+    };
+    assert_eq!(is(true), Ok(Money::ZERO));
+    assert_eq!(is(false), Ok(Money::dollars(100)));
 }
 
 #[test]

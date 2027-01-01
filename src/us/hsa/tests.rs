@@ -317,3 +317,13 @@ fn money_belongs_to_whoever_has_the_job() {
         Ok(whole(300))
     );
 }
+
+#[test]
+fn someone_who_can_be_claimed_cannot_put_money_in() {
+    for year in YEARS {
+        let saver = put_in(job(year), ONE, whole(1_000), HsaCoverage::JustMe);
+        assert!(saver.blocked::<crate::us::Refund>().is_empty());
+        let claimed = saver.set::<crate::facts::person::CanBeClaimed>(true);
+        assert_eq!(claimed.blocked::<crate::us::Refund>(), stop("unusual_hsa"));
+    }
+}

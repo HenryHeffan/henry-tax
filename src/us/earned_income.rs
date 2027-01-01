@@ -19,14 +19,16 @@ use super::{
     EarnedIncomeCreditChildren, EarnedIncomeCreditFallsFrom, EarnedIncomeCreditForWages,
     EarnedIncomeCreditIncomeLimit, ForgoesEarnedIncomeCredit, InvestmentIncomeForCredit,
     OrdinaryDividends, PossibleEarnedIncomeCredit, TaxableInterest, born_before_january_2,
-    dependent, unhandled,
+    dependent, found, unhandled,
 };
 use crate::engine::{
     Dependent, Eval, ExactAmount, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding,
     Rule, all_known, any_known, join, read_all, rule,
 };
 use crate::facts::person::{BirthDate, SsnValidForWork};
-use crate::facts::{FilingStatus, IsAnothersQualifyingChild, contact, dependent as child};
+use crate::facts::{
+    ClaimerFiles, FilingStatus, IsAnothersQualifyingChild, contact, dependent as child,
+};
 
 // The credit has no test of whether the child supports themselves, but `Supported` does. It doesn't
 // lose anyone the credit, because a child who fails it stops the return, listed or not.
@@ -346,8 +348,9 @@ fn possible_earned_income_credit(
     scope = Return,
     years = 2023..,
     cite = "Instructions for Form 1040, line 27 (line 27a in 2025), Step 1, question 2, \
-            Step 3, questions 1, 2 and 6, and Step 4, questions 3 to 5",
+            Step 3, questions 1, 2 and 6, and Step 4, questions 3 to 6",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each test")]
 fn barred_from_earned_income_credit(
     possible: In<PossibleEarnedIncomeCredit>,
     status: In<FilingStatus>,
@@ -355,6 +358,8 @@ fn barred_from_earned_income_credit(
     numbers: List<Person, SsnValidForWork>,
     home: In<contact::MainHomeInUs>,
     child: In<IsAnothersQualifyingChild>,
+    can_be_claimed: In<found::ClaimedBySomeone>,
+    claimer_files: In<ClaimerFiles>,
 ) -> Eval<bool> {
     if possible.get()? == Money::ZERO {
         return Ok(false);
@@ -368,6 +373,7 @@ fn barred_from_earned_income_credit(
         numbers.any(SsnValidForWork, |valid| !valid),
         all_known([children.get().map(|any| !any), home.get().map(|home| !home)]),
         child,
+        all_known([can_be_claimed.get(), claimer_files.get()]),
     ])
 }
 
