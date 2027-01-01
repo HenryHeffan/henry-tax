@@ -1,0 +1,282 @@
+{
+  "format": 1,
+  "id": "us-2024-found-daughter-released-on-form-8332",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040 instructions (Filing Status, Head of household, Test 2, item 4; Who Qualifies as Your Dependent, Step 1 and Children of divorced or separated parents; EIC Step 1); 2024 Publication 501 (Children of divorced or separated parents; Table 4, note 2)",
+  "worked_by": "case-writer-part-year-children",
+  "note": "A divorced parent whose daughter lived with them for 10 months, but who signed Form 8332 so that her other parent can claim her. Only the other parent can claim her as a dependent and for the child tax credit, so the return stops. By law she can still make this parent a head of household, so this case says nothing about that check. Income is over the earned income credit limit, so the number of months is not needed and is left out.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "paid_for_care": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1983-03-06",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "daughter",
+          "birth_date": "2012-11-23",
+          "lived_with_you_all_year": false,
+          "lived_with_you_most_of_year": true,
+          "special": true,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "79815.35",
+          "federal_withheld": "6480.00",
+          "social_security_wages": "79815.35",
+          "social_security_withheld": "4948.55",
+          "medicare_wages": "79815.35",
+          "medicare_withheld": "1157.32",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "79815.35",
+                "withheld": "3655.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "79815",
+      "working": "Form 1040 line 1a, W-2 box 1: 79,815.35, rounded to 79,815"
+    },
+    {
+      "fact": "us.agi",
+      "value": "79815",
+      "working": "Form 1040 line 11: 79,815 - 0 adjustments"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2012-11-23, 12 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 12 at the end of 2024, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 12 at the end of 2024, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Children of divorced or separated parents: the parents are divorced, she was in their custody all year, they gave over half of her support, and the custodial parent signed Form 8332. She is treated as the qualifying child of the noncustodial parent, so this parent can't claim her as a dependent"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "d1 is listed, whether or not they turn out to be a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Children of divorced or separated parents, and Publication 501 (2024), the same heading: with Form 8332 signed, only the noncustodial parent can claim her as a dependent and for the child tax credit, though she lived here for 10 months. The return stops"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 79,815 is not less than 59,899, the limit with 3 or more children for anyone not married filing jointly"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 79,815 is not less than 18,591 with no children"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 4,948.55"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    }
+  ]
+}

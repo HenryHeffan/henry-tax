@@ -1,8 +1,8 @@
 //! The children on a return.
 //!
 //! These come from Steps 1 to 4 of "Who Qualifies as Your Dependent" in the instructions for Form
-//! 1040. A child, grandchild, niece, nephew, brother or sister who lived with them all year is supported,
-//! and so are some relatives (Step 4). One question for each kind finds everything else that could change the answer.
+//! 1040. A child, grandchild, niece, nephew, brother or sister who lived with them for more than half of the
+//! year is supported, and so are some relatives (Step 4). One question for each kind finds everything else that could change the answer.
 
 use crate::engine::{Date, Dependent, Fact, Household, ListInfo, Money, Scope, choice, facts};
 
@@ -51,14 +51,14 @@ facts! {
         #[ask("Did this child live with you in the US all year?", "Count time away at school, on vacation, in the hospital or in military service as time at home. If they were born this year, or placed with you this year by an agency or a court or to be adopted, say yes if they lived with you from then on. If they moved in during the year for any other reason, say no.")]
         lived_with_you_all_year: bool,
         /// Whether anything unusual could change who may claim them, or for what.
-        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse (unless they were permanently and totally disabled), or weren’t a US citizen, US national or US resident. Or a parent who isn’t filing this return with you lived with you, or had them for more than half of the year, someone else is going to claim them this year, or you signed Form 8332 or an agreement that lets someone else claim them.")]
+        #[ask("Does any of these apply to this child?", "More than half of their living costs were paid with their own money, which includes Social Security that they got, such as survivor benefits. They were married at the end of the year, died during the year, don’t have a Social Security number that was issued before this return is due (including any extension), aren’t younger than you or your spouse (unless they were permanently and totally disabled), or weren’t a US citizen, US national or US resident. Or a parent who isn’t filing this return with you lived with you at any time in the year, or had them for more than half of the year. Count time when that parent was only away for a while, such as in the hospital, in military service or for work, as time with them. Or someone else is going to claim them this year, or you signed Form 8332, or a divorce decree or an agreement lets someone else claim them.")]
         special: bool,
         /// Whether someone else has the better claim to a child. Doesn't matter for someone's own son or
         /// daughter, or for a stepchild on a joint return.
         // Publication 501, Tiebreaker rules: when no parent can claim a child, the person with the highest
         // AGI can. A stepparent or foster parent isn't a parent there. `special` finds a parent who lived
         // there. A proposed regulation, 1.152-2(g)(2) (82 FR 6370), counts all the income on a joint return.
-        #[ask("Did another relative of this child live with you for more than half of the year, and have as much income as you or more?", "For example their grandparent, stepparent, aunt, uncle or grown brother or sister. Compare adjusted gross income, which is on Form 1040. For anyone who files jointly, you or them, count both spouses’ income together. Your spouse isn’t another relative if you file jointly.")]
+        #[ask("Did this child also live for more than half of the year with another relative, in your home or somewhere else, who had as much income as you or more?", "For example their grandparent, stepparent, aunt, uncle or grown brother or sister. Compare adjusted gross income, which is on Form 1040. For anyone who files jointly, you or them, count both spouses’ income together. Your spouse isn’t another relative if you file jointly.")]
         relative_with_more_income: bool,
         /// What was paid to look after them. Only matters for someone who was under 13 for part of the
         /// year, on a return that says it paid for care.
@@ -77,9 +77,15 @@ facts! {
         /// Whether anything unusual could change who may claim a relative.
         #[ask("Does any of these apply to this person?", "They were married at the end of the year, died during the year, don’t have a Social Security number or ITIN that was issued before this return is due (including any extension), or weren’t a US citizen, US national or US resident. Or they lived with you outside the US. Or someone else could claim them, such as a parent they lived with while under 19, a student under 24, or disabled. Or you and others share their support and agreed who claims them.")]
         special_relative: bool,
-        /// Whether a relative lived with the filer for more than half of the year.
-        #[ask("Did this person live with you for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home.")]
+        /// Whether they lived with the filer for more than half of the year. For a child, it only matters
+        /// if they weren't there all year.
+        #[ask("Did this person live with you in the US for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home. Time when you were away for reasons like these counts too. For a child who also lived somewhere else, such as with their other parent, it takes at least 183 nights with you (184 in 2024), and having more nights than the other parent isn’t enough. Exactly half is no. If they were born this year, or placed with you this year by an agency or a court or to be adopted, count only the time since then, and say yes if they were with you for more than half of it.")]
         lived_with_you_most_of_year: bool,
+        /// How many months a child lived with the filer. Only matters for the earned income credit, for a
+        /// child who wasn't there all year and wasn't born during it. Under 6 can't be more than half.
+        // Schedule EIC (Form 1040), line 6.
+        #[ask("How many months did this child live with you in the US?", "If it was more than half of the year but less than 7 months, enter 7.")]
+        months_lived_with_you: u32,
         /// Whether the filer kept up the home of a parent who lived somewhere else.
         // Instructions for Form 1040, Head of Household, Test 1; Publication 501, Special rule for parent.
         #[ask("Did you pay more than half of what it cost to keep up this parent’s home for the whole year?", "It must have been their main home all year. Paying more than half of the cost of a rest home or a home for the elderly counts too. Money in their own name, such as their Social Security, counts as paid by them.")]

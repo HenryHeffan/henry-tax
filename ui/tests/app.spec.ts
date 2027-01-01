@@ -329,9 +329,14 @@ const homeInUs = (page: Page) => page.locator('[data-fact="facts.contact.main_ho
 const creditScreen = (page: Page) => page.getByRole("navigation").getByRole("button", { name: "Earned income credit" });
 
 async function openWithoutHome(page: Page, name: string) {
+  await openCase(page, name, (household) => delete household.returns[0]["contact.main_home_in_us"]);
+}
+
+/** Opens a case as a saved file, after a change to it. */
+async function openCase(page: Page, name: string, change: (household: any) => void) {
   await start(page);
   const { format, year, household } = JSON.parse(readFileSync(`../cases/${name}.json`, "utf8"));
-  delete household.returns[0]["contact.main_home_in_us"];
+  change(household);
   const buffer = Buffer.from(JSON.stringify({ format, year, household }));
   await page.getByText("Save or open a file").click();
   page.once("dialog", (dialog) => void dialog.accept());
@@ -383,6 +388,31 @@ test("a parent is asked about the main home among the details, because it can't 
   await expect(homeInUs(page)).toHaveCount(0);
   await go(page, "Details for your forms");
   await expect(homeInUs(page)).toHaveCount(1);
+});
+
+const monthsThere = (page: Page) => page.locator('[data-fact="facts.dependent.months_lived_with_you"] input');
+
+test("the months that a child was there are asked for when a form shows them", async ({ page }) => {
+  const months = monthsThere(page);
+  await openCase(page, "us-ny-2024-head-of-household-daughter-there-8-months", ({ dependents }) => delete dependents.items[0].months_lived_with_you);
+  await go(page, "Your dependents");
+  await expect(months).toHaveCount(1);
+  await months.fill("8");
+  await months.blur();
+  await expect(months).toHaveValue("8");
+});
+
+// Too much income for the earned income credit, so no form lists the months.
+test("the months that a child was there aren't asked for when no form shows them", async ({ page }) => {
+  await openCase(page, "us-ny-2025-head-of-household-nephew-moved-in", () => undefined);
+  await go(page, "Your dependents");
+  await expect(page.locator('[data-fact="facts.dependent.lived_with_you_most_of_year"]')).toHaveCount(1);
+  // This comes from the forms too, so they have been filled in by now.
+  await go(page, "Details for your forms");
+  await expect(page.locator('[data-fact="facts.identity.first_name"]')).toHaveCount(1);
+  await go(page, "Your dependents");
+  await expect(page.locator('[data-fact="facts.dependent.first_name"]')).toHaveCount(1);
+  await expect(monthsThere(page)).toHaveCount(0);
 });
 
 test("a year that isn't ready is listed, but can't be chosen", async ({ page }) => {

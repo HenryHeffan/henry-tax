@@ -3,7 +3,7 @@ use crate::engine::Date;
 use crate::facts::{dependent as child, dependents};
 use crate::scenario::Scenario;
 use crate::us::tests::{filer, married, with_w2};
-use crate::us::{Refund, TaxAfterCredits};
+use crate::us::{EarnedIncomeCreditChildren, Refund, TaxAfterCredits};
 
 const YEARS: [u16; 3] = [2023, 2024, 2025];
 
@@ -38,6 +38,13 @@ fn family(year: u16, wages: i64, children: u16) -> Scenario {
     (0..children).fold(parents(year, wages), |scenario, n| {
         with_child(scenario, &format!("d{n}"), born(year - 5, 3, 1))
     })
+}
+
+/// The child wasn't there all year.
+fn part_of_year(scenario: Scenario, on: &str, most: bool) -> Scenario {
+    scenario
+        .set_on::<child::LivedWithYouAllYear>(on, false)
+        .set_on::<child::LivedWithYouMostOfYear>(on, most)
 }
 
 fn stops(scenario: &Scenario, name: &str) {
@@ -142,7 +149,7 @@ fn young_relatives_count_like_children() {
             assert_eq!(answered(false).eval::<ChildrenForTaxCredit>(), Ok(1));
             stops(&answered(true), "dependents");
             for change in [
-                answered(false).set_on::<child::LivedWithYouAllYear>(on, false),
+                part_of_year(answered(false), on, false),
                 answered(false).set_on::<child::Special>(on, true),
             ] {
                 stops(&change, "dependents");
@@ -229,13 +236,91 @@ fn a_child_who_is_not_their_own_makes_a_head_of_household() {
 }
 
 #[test]
+fn a_child_has_to_be_there_for_more_than_half_of_the_year() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let head = || {
+            single_parent(year, FilingStatus::HeadOfHousehold)
+                .set::<facts::PaidOverHalfOfHome>(true)
+                .set::<facts::MarriedOrRecentlyWidowed>(false)
+        };
+        let away = head().set_on::<child::LivedWithYouAllYear>(on, false);
+        assert_eq!(
+            away.blocked::<Refund>(),
+            ["facts.dependent.lived_with_you_most_of_year of dependent/d1"]
+        );
+        let most = part_of_year(head(), on, true);
+        assert_eq!(most.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(most.eval::<Refund>(), head().eval::<Refund>());
+        assert_eq!(most.eval::<KeptUpAHome>(), Ok(true));
+        let less = part_of_year(head(), on, false);
+        assert_eq!(less.eval::<UnusualDependent>(), Ok(true));
+        assert_eq!(less.eval::<KeptUpAHome>(), Ok(false));
+    }
+}
+
+#[test]
+fn too_few_months_contradict_more_than_half_of_the_year() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let low = |birth| {
+            let filer = with_w2(filer(year), "w1", Money::dollars(25_000), Money::ZERO)
+                .set::<FilingStatus>(FilingStatus::HeadOfHousehold)
+                .set::<HasDependents>(true)
+                .set::<dependents::Complete>(true)
+                .set::<facts::HadLateNumber>(false)
+                .set::<facts::PaidForCare>(false)
+                .set::<facts::LostChildCredits>(false)
+                .set::<facts::HasUnlistedChild>(false)
+                .set::<facts::LostEarnedIncomeCredit>(false)
+                .set::<facts::IsAnothersQualifyingChild>(false)
+                .set::<facts::PaidOverHalfOfHome>(true)
+                .set::<facts::MarriedOrRecentlyWidowed>(false);
+            part_of_year(with_child(filer, "d1", birth), on, true)
+        };
+        let usual = || low(born(year - 5, 3, 1));
+        assert!(
+            usual()
+                .blocked::<Refund>()
+                .contains(&"facts.dependent.months_lived_with_you of dependent/d1".to_owned())
+        );
+        let months = |months| usual().set_on::<child::MonthsLivedWithYou>(on, months);
+        assert_eq!(
+            months(5).blocked::<EarnedIncomeCreditChildren>(),
+            ["unsupported us.unhandled.months_at_home of return/r1"]
+        );
+        for enough in [6, 7, 11] {
+            assert_eq!(months(enough).eval::<EarnedIncomeCreditChildren>(), Ok(1));
+        }
+        // Nobody asks about a baby.
+        let baby = low(born(year, 6, 1));
+        assert_eq!(baby.eval::<EarnedIncomeCreditChildren>(), Ok(1));
+    }
+}
+
+#[test]
+fn a_couple_can_have_a_child_who_was_away() {
+    let on = "dependent/d0";
+    for (year, kind) in YEARS
+        .into_iter()
+        .flat_map(|year| [Relationship::Son, Relationship::Stepdaughter].map(|kind| (year, kind)))
+    {
+        let all = family(year, 150_000, 1).set_on::<Relationship>(on, kind);
+        let most = part_of_year(all.clone(), on, true);
+        // Their income is too high for the months to matter.
+        assert_eq!(most.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(most.eval::<Refund>(), all.eval::<Refund>());
+    }
+}
+
+#[test]
 fn what_stops_a_family() {
     for year in YEARS {
         let usual = || family(year, 150_000, 1);
         let on = "dependent/d0";
         for change in [
             usual().set_on::<Relationship>(on, Relationship::Other),
-            usual().set_on::<child::LivedWithYouAllYear>(on, false),
+            part_of_year(usual(), on, false),
             usual().set_on::<child::Special>(on, true),
         ] {
             stops(&change, "dependents");

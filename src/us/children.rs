@@ -1,7 +1,7 @@
 //! The child tax credit, the credit for other dependents and the part that can be refunded, in the
 //! order of Schedule 8812.
 //!
-//! A child, grandchild, niece, nephew, brother or sister who lived with them all year is supported, and so
+//! A child, grandchild, niece, nephew, brother or sister who lived with them for most of the year is supported, and so
 //! are some relatives.
 //! `UnusualDependent` finds the rest, and the return stops.
 
@@ -110,6 +110,12 @@ fn right_age(
     Ok(year >= under_19 || student.get()? || disabled.get()?)
 }
 
+/// Whether a child lived there for long enough. Nobody is asked about half of the year if they were there
+/// for all of it.
+fn lived_there(all_year: In<LivedWithYouAllYear>, most: In<LivedWithYouMostOfYear>) -> Eval<bool> {
+    Ok(all_year.get()? || most.get()?)
+}
+
 // A parent comes before anyone else, and `Special` finds one. If no parent can claim a child, the person with
 // the highest income can. A stepparent or foster parent doesn't count as a parent, but on a joint return the
 // spouse is the parent of a stepchild.
@@ -123,6 +129,7 @@ fn right_age(
 fn supported(
     relationship: In<Relationship>,
     all_year: In<LivedWithYouAllYear>,
+    most: In<LivedWithYouMostOfYear>,
     special: In<Special>,
     status: In<FilingStatus>,
     relative: In<RelativeWithMoreIncome>,
@@ -144,7 +151,7 @@ fn supported(
             }
             Parent | ParentInLaw | Grandparent | Other => Ok(false),
         }),
-        all_year.get(),
+        lived_there(all_year, most),
         special.get().map(|special| !special),
         age.get(),
     ])
@@ -221,18 +228,21 @@ fn counts(
     }
 }
 
-// A child who is supported lived there all year.
 #[rule(
     fact = dependent::AtHome,
     scope = Dependent,
     years = 2023..,
     cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Step 1; Head of Household, Test 2",
 )]
-fn at_home(relative: In<dependent::IsRelative>, lived: In<LivedWithYouMostOfYear>) -> Eval<bool> {
-    if !relative.get()? {
-        return Ok(true);
+fn at_home(
+    relative: In<dependent::IsRelative>,
+    all_year: In<LivedWithYouAllYear>,
+    most: In<LivedWithYouMostOfYear>,
+) -> Eval<bool> {
+    if relative.get()? {
+        return most.get();
     }
-    lived.get()
+    lived_there(all_year, most)
 }
 
 #[rule(

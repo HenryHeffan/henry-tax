@@ -78,7 +78,7 @@ fn counts_as_disabled(
     Ok(u32::from(born.get()?.year()) < under_13 && at_home.get()? && cannot.get()?)
 }
 
-// A dependent here is a child who lived with the filer all year, of any age if they are disabled, or a
+// A dependent here is a child who lived with the filer for most of the year, of any age if they are disabled, or a
 // relative. `UnclearDisability` stops the return for a relative who lives somewhere else.
 #[rule(
     fact = dependent::CountsForFamilyCredit,

@@ -6,13 +6,13 @@
 use std::num::NonZeroU32;
 
 use super::found::{
-    ChildrenWithLowIncome, EarnedIncomeCreditIncome, ListedChildren, LowEarnedIncome,
+    ChildrenWithLowIncome, EarnedIncomeCreditIncome, ListedChildren, LowEarnedIncome, TooFewMonths,
 };
 use super::numbers::{
     BornBeforeFor25, BornBeforeFor65, ChildCount, EarnedIncomeCreditFullIncome,
     EarnedIncomeCreditInvestmentLimit, EarnedIncomeCreditLimit, EarnedIncomeCreditLimitJoint,
     EarnedIncomeCreditMost, EarnedIncomeCreditPhaseOutRate, EarnedIncomeCreditPhaseOutStart,
-    EarnedIncomeCreditPhaseOutStartJoint, EarnedIncomeCreditRate,
+    EarnedIncomeCreditPhaseOutStartJoint, EarnedIncomeCreditRate, LastBirthYear,
 };
 use super::{
     Agi, BarredFromEarnedIncomeCredit, CapitalGain, EarnedIncome, EarnedIncomeCredit,
@@ -44,6 +44,43 @@ fn counts_for_earned_income_credit(
     all_known([supported.get(), number.get()])
 }
 
+// The months raise a question that nobody else has to answer, so this only looks at someone who counts.
+#[rule(
+    fact = dependent::TooFewMonths,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Publication 501, Residency Test; Schedule EIC (Form 1040), line 6",
+)]
+fn too_few_months(
+    last: Param<LastBirthYear>,
+    supported: In<dependent::Supported>,
+    all_year: In<child::LivedWithYouAllYear>,
+    born: In<child::BirthDate>,
+    months: In<child::MonthsLivedWithYou>,
+) -> Eval<bool> {
+    let last = last.get()?;
+    if !supported.get()? || all_year.get()? || u32::from(born.get()?.year()) == last {
+        return Ok(false);
+    }
+    Ok(months.get()? < 6)
+}
+
+#[rule(
+    fact = TooFewMonths,
+    scope = Return,
+    years = 2023..,
+    cite = "Publication 501, Residency Test; Schedule EIC (Form 1040), line 6",
+)]
+fn too_few_months_found(
+    low: In<ChildrenWithLowIncome>,
+    all: List<Dependent, dependent::TooFewMonths>,
+) -> Eval<bool> {
+    if !low.get()? {
+        return Ok(false);
+    }
+    all.any(dependent::TooFewMonths, |few| few)
+}
+
 #[rule(
     fact = EarnedIncomeCreditChildren,
     scope = Return,
@@ -53,6 +90,7 @@ fn counts_for_earned_income_credit(
 fn earned_income_credit_children(
     low: In<ChildrenWithLowIncome>,
     unusual: In<unhandled::Dependents>,
+    months: In<unhandled::MonthsAtHome>,
     all: List<Dependent, dependent::CountsForEarnedIncomeCredit>,
 ) -> Eval<u32> {
     if !low.get()? {
@@ -61,7 +99,7 @@ fn earned_income_credit_children(
     let count = all
         .only(dependent::CountsForEarnedIncomeCredit, |yes| yes)
         .count();
-    let (_, count) = join(unusual.get(), count)?;
+    let (_, count) = join(join(unusual.get(), months.get()), count)?;
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
@@ -378,6 +416,8 @@ fn forgoes_earned_income_credit(
 
 pub const RULES: &[Rule] = &[
     COUNTS_FOR_EARNED_INCOME_CREDIT,
+    TOO_FEW_MONTHS,
+    TOO_FEW_MONTHS_FOUND,
     EARNED_INCOME_CREDIT_CHILDREN,
     EARNED_INCOME_CREDIT_INCOME_LIMIT,
     EARNED_INCOME_CREDIT_FALLS_FROM,
