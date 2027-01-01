@@ -134,7 +134,9 @@ facts! {
         earned_income_credit: Money,
         /// Whether a head of household let the other parent claim one of their children.
         released_a_child: bool,
-        /// How many dependents are under 13, or can't care for themselves.
+        /// Whether they paid for most of the home of their own family.
+        keeps_household: bool,
+        /// How many dependents count for the family credit.
         family_credit_people: u32,
         /// The child and family tax credit.
         family_credit: Money,
@@ -157,6 +159,8 @@ facts! {
     ma.dependent, scope = Dependent {
         /// Whether they count for the child and family tax credit.
         counts_for_family_credit: bool,
+        /// Whether they only count because the other parent signed Form 8332.
+        counts_by_release: bool,
         /// Whether they are 13 or older and can't care for themselves.
         counts_as_disabled: bool,
         /// Whether they count for the earned income credit on this return.
@@ -270,9 +274,13 @@ facts! {
         is_unusual: bool,
         /// Whether two of them taxed the same pay, or are the same state.
         overlap: bool,
-        /// Whether the credit depends on whether each state has a limit of its own, which the
-        /// instructions don't settle.
-        limits_differ: bool,
+        /// The pay that all of them taxed.
+        income: Money,
+        /// The tax that all of them charged, before credits.
+        tax: Money,
+        /// The part of Massachusetts tax for the income that they taxed, which is the most that the
+        /// credit can be.
+        limit: Money,
         /// All wages and other income of that kind, with bank interest that isn't taxed.
         all_income: Money,
         /// Massachusetts tax on wages and other income of that kind, after the limited income credit.
@@ -281,17 +289,12 @@ facts! {
 }
 
 facts! {
-    // The credit for one of them.
+    // One of them.
     ma.other_state, scope = OtherStates {
         /// The pay that it taxed.
         income: Money,
         /// The tax that it charged, before credits.
         tax: Money,
-        /// The part of Massachusetts tax for the income that it taxed, which is the most that the
-        /// credit can be.
-        limit: Money,
-        /// Its tax, up to the limit.
-        credit: Money,
     }
 }
 
@@ -321,7 +324,7 @@ facts! {
         many_dependents: bool,
         /// Whether a dependent is disabled, but can care for themselves.
         unclear_disability: bool,
-        /// Whether a child whom one parent lets the other claim might count for the family credit.
+        /// Whether a child might count for the family credit of a parent who lets the other claim them.
         released_child: bool,
         /// Whether anyone lived outside Massachusetts at any time.
         not_resident_all_year: bool,

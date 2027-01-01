@@ -26,6 +26,7 @@ fn resident(scenario: Scenario) -> Scenario {
         .set::<massachusetts::HasOtherCredits>(false)
         .set::<massachusetts::OwesUseTax>(false)
         .set::<massachusetts::DependentDied>(false)
+        .set::<massachusetts::KeptUpOwnHousehold>(true)
         .set::<facts::person::HomeState>(facts::HomeState::MA)
         .set::<massachusetts_person::HealthInsurance>(HealthInsurance::MassHealth)
 }
@@ -660,39 +661,35 @@ fn taxed_in(scenario: Scenario, row: &str, state: State, pay: i64, tax: i64) -> 
 }
 
 #[test]
-fn each_state_has_a_credit_of_its_own() {
+fn several_states_share_one_limit() {
     for year in YEARS {
-        let limit = |scenario: &Scenario, entry: &str| {
-            scenario.eval_on::<other_state::Limit>(entry).unwrap()
+        let limit = |scenario: &Scenario| dollars::<other_states::Limit>(scenario);
+        let credit = |scenario: &Scenario| dollars::<OtherJurisdictionCredit>(scenario);
+        let first = limit(&taxed_in(commuter(year), "s2", State::RI, 10_000, 0));
+        let second = limit(&taxed_in(commuter(year), "s3", State::CT, 20_000, 0));
+        assert!(first > whole(100));
+        let two = |over: Money, under: Money| {
+            let one = taxed_in(commuter(year), "s2", State::RI, 10_000, 0);
+            taxed_in(one, "s3", State::CT, 20_000, 0)
+                .set_on::<elsewhere::TaxBeforeCredits>("other_states/s2", over)
+                .set_on::<elsewhere::TaxBeforeCredits>("other_states/s3", under)
         };
-        let one = taxed_in(commuter(year), "s2", State::RI, 10_000, 50_000);
-        let first = limit(&one, "other_states/s2");
-        assert_eq!(dollars::<OtherJurisdictionCredit>(&one), first);
-        // Both are over their limits, so one limit for both would give the same.
-        let two = taxed_in(one.clone(), "s3", State::CT, 20_000, 50_000);
-        let second = limit(&two, "other_states/s3");
-        assert!(second > whole(100));
-        assert_eq!(dollars::<OtherJurisdictionCredit>(&two), first + second);
-        assert!(two.blocked::<Refund>().is_empty());
-        // Connecticut leaves room under its limit, and Rhode Island is over by more or less than that.
-        let short = |tax| {
-            let entry = "other_states/s3";
-            two.clone()
-                .set_on::<elsewhere::TaxBeforeCredits>(entry, tax)
-                .blocked::<Refund>()
-        };
-        assert!(short(second).is_empty());
-        assert_eq!(short(second - whole(1)), [gap("other_state")]);
-        // Both are under their limits.
-        let under = taxed_in(
-            taxed_in(commuter(year), "s2", State::RI, 10_000, 100),
-            "s3",
-            State::CT,
-            20_000,
-            100,
-        );
-        assert_eq!(dollars::<OtherJurisdictionCredit>(&under), whole(200));
-        assert!(under.blocked::<Refund>().is_empty());
+        let both = limit(&two(Money::ZERO, Money::ZERO));
+        assert!((first + second - both).max(both - first - second) <= whole(1));
+        // Rhode Island charged 50 more than its own share of the limit, and Connecticut less. What
+        // Connecticut leaves is used up first, as in the example in Directive 93-2.
+        let over = first + whole(50);
+        for (under, expected) in [
+            (both - over - whole(1), both - whole(1)),
+            (both - over, both),
+            (both - over + whole(1), both),
+            (second + whole(500), both),
+            (Money::ZERO, over),
+        ] {
+            let scenario = two(over, under);
+            assert_eq!(credit(&scenario), expected);
+            assert!(scenario.blocked::<Refund>().is_empty());
+        }
         // Box 1 is 60,000, so these two can't have taxed different pay.
         let same = taxed_in(
             taxed_in(commuter(year), "s2", State::RI, 30_000, 100),

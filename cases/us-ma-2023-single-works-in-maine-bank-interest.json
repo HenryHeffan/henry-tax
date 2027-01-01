@@ -399,8 +399,17 @@
       "working": "2023 Form 1 line 30 worksheet line 4: 57,542 (line 19) x 0.05 = 2,877.10, 2,877; line 5: 0; line 6: 2,877"
     },
     {
-      "fact": "ma.other_state.limit",
-      "of": "other_states/o1",
+      "fact": "ma.other_states.income",
+      "value": "44228",
+      "working": "2023 Form 1 line 30 worksheet line 1: 44,228, from the only state that taxed pay, Maine"
+    },
+    {
+      "fact": "ma.other_states.tax",
+      "value": "2043",
+      "working": "2023 Form 1 line 30 worksheet line 8: 2,043, from the only state that taxed pay, Maine"
+    },
+    {
+      "fact": "ma.other_states.limit",
       "value": "1987",
       "working": "2023 Form 1 line 30 worksheet line 3: 44,228 / 64,042 = 0.69061, not greater than 1; line 7: 2,877 x 0.69061 = 1,986.88, rounded to 1,987. It is 1,987 too with line 6 in cents, or with line 3 rounded to four places"
     },

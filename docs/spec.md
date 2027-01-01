@@ -545,7 +545,7 @@ One person can have pay taxed by four states and live in a fifth. A student who 
 What works now, for residents of New York and Massachusetts:
 
 - `facts.other_states` has one entry for each state that charged tax on pay, with what its own return says. The user works out those returns somewhere else and copies the amounts.
-- New York gives each entry a credit with a limit of its own. Massachusetts doesn’t say whether several states share one limit, so we stop if that would change the credit.
+- New York gives each entry a credit with a limit of its own. In Massachusetts all of them share one limit, which Directive 93-2 allows. Before rounding, that never gives less.
 - A state without an income tax needs no entry.
 
 When we can prepare a state’s return for nonresidents:

@@ -45,6 +45,12 @@
       "with": "facts.dividend_forms.state_withheld"
     },
     {
+      "title": "Add Form 8332",
+      "what": "Put in a copy of the Form 8332, or the similar statement, that the other parent of your child signed. Massachusetts asks for it with its family credit for that child.",
+      "cite": "TIR 24-4, section II.A",
+      "with": "ma.dependent.counts_by_release"
+    },
+    {
       "title": "Add proof of insurance",
       "what": "If you got a Form MA 1099-HC from an insurer, put it in with Schedule HC.",
       "cite": "2023 Schedule HC, line 4"

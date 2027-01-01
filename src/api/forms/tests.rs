@@ -1229,6 +1229,24 @@ fn the_steps_are_the_ones_that_apply() {
     assert!(!has(&lives_there, "Attach Form 8332"));
 }
 
+// Massachusetts wants the form for its family credit (TIR 24-4).
+#[test]
+fn massachusetts_gets_a_copy_of_form_8332_for_the_family_credit() {
+    let asks = |case: &str| {
+        let steps = filing(&saved(case), "ma")["steps"].to_string();
+        steps.contains("Add Form 8332")
+    };
+    assert!(asks(include_str!(
+        "../../../cases/us-ma-2024-single-daughter-of-8-released-by-other-parent.json"
+    )));
+    assert!(!asks(include_str!(
+        "../../../cases/us-ma-2024-head-of-household-daughter-claimed-by-other-parent.json"
+    )));
+    assert!(!asks(include_str!(
+        "../../../cases/us-ma-2024-head-of-household-at-no-tax-limit.json"
+    )));
+}
+
 /// Each state is in the list of federal addresses once. New York's is the same for everyone.
 #[test]
 fn everyone_has_an_address_or_is_told_where_to_look() {

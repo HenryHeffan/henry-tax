@@ -337,6 +337,7 @@ export const SCREENS: readonly Screen[] = [
       "facts.massachusetts.has_unusual_business",
       "facts.massachusetts.has_other_deductions",
       "facts.massachusetts.has_other_credits",
+      "facts.massachusetts.kept_up_own_household",
       "facts.massachusetts.dependent_died",
       "facts.massachusetts.has_high_housing_costs",
       "facts.massachusetts.owes_use_tax",

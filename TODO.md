@@ -17,7 +17,6 @@ Add something when you find it, and remove it in the same change that finishes i
    - A student under 24 who is a brother or sister and older than the filer. They could be a relative whom the filer supports.
    - Childcare paid to the parent of a grandchild, niece, nephew, brother or sister. Publication 503 and regulation 1.21-4(a) only rule out paying the other parent of the filer's own child, but the instructions for Forms 2441 and IT-216 rule out the parent of any qualifying child. We follow the forms, so someone could get less credit than they should.
    - Stepparents, stepbrothers, stepsisters, great-grandchildren, aunts, uncles, other in-laws, and people who aren't related but lived there all year.
-   - In Massachusetts, a relative of 65 or older, or disabled, who lives somewhere else. Its instructions disagree about whether the family credit covers them.
 2. **HSAs, the rest.** We stop when the high-deductible plan wasn't the same all year, when money was spent on anything but medical care, when more went in than the limit, and for money moved from an IRA, Archer MSAs, inherited HSAs and anything left over from another year. Someone who turns 55 on January 1 stops too, because the IRS doesn't say how old they are.
 3. **IRA contributions, the rest.** We stop for Social Security benefits in the same year (only a plan at work makes that hard), a spouse with both a traditional and a Roth IRA, a couple whose pay is under both their limits, too much put in, and money taken out in a year when some can't be deducted. We also stop for someone who turns 50 on January 1, even if it wouldn't matter, because the IRS doesn't say how old they are. We name Form 8606 but don't fill it in. For 2023, the IRS's form instructions and Publication 590-A round one rate differently, and we follow the instructions.
 
@@ -57,7 +56,6 @@ Most useful first, by our own guess at how many people in New York and Massachus
    - Moving during the year.
    - Two states that taxed the same pay, such as where the work was done and where the employer is. We ask about it. We also stop when the entries add up to more than all wages, when a W-2 shows tax taken by several states on more pay than box 1, or when a state is listed twice. Otherwise we rely on the answer.
    - One W-2 on which two other states took tax. Form IT-2 has room for one, and its instructions only say to leave out the others for the same wages. The return works, but that form can't be made.
-   - In Massachusetts, several states where one's tax is over its limit and another's is under. The instructions for line 30 don't say whether each state has its own limit or all of them share one. Every other mix gives the same credit either way. The page “Learn about the income tax paid to another jurisdiction credit” on mass.gov may answer it, but mass.gov refuses us.
    - Living in any other state. Someone who lives in Georgia and worked in New York and Connecticut needs Georgia's return, and two for nonresidents.
    - A student whose legal home may be where their parents live. We only ask where they lived all year.
    - Tax from a city or county in one, or from a province of Canada (Form IT-112-C).
@@ -68,15 +66,20 @@ Most useful first, by our own guess at how many people in New York and Massachus
    - Days worked from home for a job in another state that taxes them. We don't know yet when New York and Massachusetts give a credit for that.
    - Someone whom two states count as a resident.
    - Someone who owes their home state no tax anyway. They are still asked about the other state's tax, and can be stopped, though neither matters.
-   - In Massachusetts, the worksheet doesn't say whether to round the fraction on line 3. We only round the result, so it can differ by $1 or so. With several states, each limit is rounded, which can add $1 more.
+   - In Massachusetts, the worksheet doesn't say whether to round the fraction on line 3. We only round the result, so it can differ by $1 or so.
 6. **Rental income, and Schedules K-1.**
 7. **Smaller ones:** teacher expenses, credits for home energy and electric cars, gambling, Forms 8606 and 5329, other codes on a 1099-R, capital gain distributions, and someone who died during the year.
 
 ## Massachusetts
 
 - With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
-- The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 may answer it, but we couldn't find it on mass.gov.
-- The sources disagree about whether the family credit covers a child under 13 who lives with the other parent, when someone claims them with Form 8332. Line 46 only asks for a federal dependent, but the law and other parts of the instructions ask for a member of the household. We stop. TIR 24-13 may answer it, but mass.gov refuses us. For 2023 we also stop for the parent who signed the form: the instructions ask for a dependent, but until chapter 206 of the Acts of 2024 the law counted anyone who counts for the federal childcare credit.
+- The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 lists “disabled” beside “incapable of taking care of himself or herself” without saying what it means, but the page about the credit on mass.gov says that they are the same.
+- For the family credit, someone must pay for most of their own household, and families who share a home count as separate ones (26 CFR 1.21-1(h)(4)). The example there is two unrelated families. We take it that a parent and child who live with the child's grandparents are one too, but no source says so. Three more things about it aren't settled:
+  - Paragraph (h)(2)(ii) leaves “any expense paid or reimbursed by another person” out of the cost. Read literally, what grandparents pay wouldn't count at all, and nearly everyone would pass. We count it.
+  - Whether TANF counts as paid by the filer, as it does for head of household. Our question doesn't say.
+  - A parent who claims a child with Form 8332 gets the credit without a household of their own. TIR 24-4 and 24-13 only ask for the form, but don't say outright that the household doesn't matter.
+- A dependent who turns 65 on January 1 gets no family credit, and the return doesn't stop, though the instructions don't say how old they are. We stop for a filer or spouse with that birthday.
+- For 2023, we stop for the family credit of a parent who signed Form 8332. The instructions and TIR 24-4 ask for a dependent, but until chapter 206 of the Acts of 2024 the law counted anyone who counts for the federal childcare credit.
 - We stop when a dependent died during the year and someone would get the family credit. mass.gov says that it is for who is in the household at the end of the year, but line 46 and the law don't say so.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.

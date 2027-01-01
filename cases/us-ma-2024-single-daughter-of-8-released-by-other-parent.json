@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "id": "us-ma-2024-found-daughter-of-8-released-by-other-parent",
+  "id": "us-ma-2024-single-daughter-of-8-released-by-other-parent",
   "year": 2024,
   "evidence": "blind-worked",
-  "source": "2024 Form 1040, its instructions (Filing Status, Head of household; Who Qualifies as Your Dependent, Steps 1 to 3, and Children of divorced or separated parents; EIC Step 1) and Tax Table; 2024 Publication 501 (Children of divorced or separated parents; Applying the tiebreaker rules to divorced or separated parents); 2024 Schedule 8812 and its instructions; 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 10 to 22, line 27 (No Tax Status), line 29 (Limited Income Credit), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit) and Schedule DI; 2024 Schedule HC line 1c",
+  "source": "2024 Form 1040, its instructions (Filing Status, Head of household; Who Qualifies as Your Dependent, Steps 1 to 3, and Children of divorced or separated parents; EIC Step 1) and Tax Table; 2024 Publication 501 (Children of divorced or separated parents; Applying the tiebreaker rules to divorced or separated parents); 2024 Schedule 8812 and its instructions; 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 10 to 22, line 27 (No Tax Status), line 29 (Limited Income Credit), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit) and Schedule DI; 2024 Schedule HC line 1c; DOR TIR 24-4, section II.A and footnote 5; DOR TIR 24-13, section II; G.L. c. 62, section 6(x)",
   "worked_by": "case-writer-form-8332",
-  "note": "A divorced parent whose daughter of 8 lived with her other parent for most of the year, and whom that parent released on Form 8332. The federal return finishes with the child tax credit. For the Massachusetts family credit, line 46 of the Form 1 instructions asks only that a child under 13 is a federal dependent, but other parts of them and the law describe a child in the household, so the Massachusetts return stops there. The exemption and the tax before that credit don't depend on it.",
+  "note": "A divorced parent whose daughter of 8 lived with her other parent for most of the year, and whom that parent released on Form 8332. She gives the federal child tax credit and the Massachusetts exemption, but not head of household. The law speaks of a household that includes the child, but DOR's TIR 24-4 says that a noncustodial parent may claim the Massachusetts family credit for a child under 13 released on Form 8332. So Massachusetts finishes with the credit.",
   "household": {
     "returns": [
       {
@@ -49,6 +49,7 @@
         "massachusetts.has_other_deductions": false,
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
+        "massachusetts.dependent_died": false,
         "massachusetts.got_digital_asset_form": false
       }
     ],
@@ -616,27 +617,34 @@
       "working": "2024 Form 1 line 43: there is no federal earned income credit, so 0"
     },
     {
-      "fact": "ma.found.released_child",
-      "value": true,
-      "working": "2024 Form 1 instructions, line 46, (1), counts someone \"under the age of 13 and who qualifies for exemption as a dependent for federal purposes\", which d1, 8 at the end of 2024, does. But the same instructions describe the credit as for taxpayers \"who maintain a household that includes certain individuals\" and for a \"dependent member of household under age 13\", and G.L. c. 62, section 6(x) says \"maintains a household that includes as a member\". d1 lived with the other parent. The sentence about a noncustodial parent only covers a child of 13 or older. The sources don't agree"
-    },
-    {
-      "fact": "ma.unhandled.released_child",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.released_child"
-        }
-      ],
-      "working": "2024 Form 1 instructions, line 46, (1), counts someone \"under the age of 13 and who qualifies for exemption as a dependent for federal purposes\", which d1, 8 at the end of 2024, does. But the same instructions describe the credit as for taxpayers \"who maintain a household that includes certain individuals\" and for a \"dependent member of household under age 13\", and G.L. c. 62, section 6(x) says \"maintains a household that includes as a member\". d1 lived with the other parent. The sentence about a noncustodial parent only covers a child of 13 or older. The sources don't agree. The return stops"
+      "fact": "ma.family_credit_people",
+      "value": 1,
+      "working": "2024 Form 1 line 46a: 1. DOR TIR 24-4, section II.A: \"A non-custodial parent may claim the credit with respect to a child dependent that otherwise qualifies for the credit if the child is treated as a qualifying child of the noncustodial parent for the calendar year under Code § 152(e)(1)\", with Form 8332 attached. TIR 24-13, section II, says the same of a child under 13. d1, 8 at the end of 2024 and a federal dependent, is one, so living with the other parent makes no difference"
     },
     {
       "fact": "ma.family_credit",
-      "unsupported": [
-        {
-          "fact": "ma.unhandled.released_child"
-        }
-      ],
-      "working": "2024 Form 1 line 46: it depends on whether d1 counts, which is unclear, so there is no answer"
+      "value": "440",
+      "working": "2024 Form 1 line 46: 1 x 440"
+    },
+    {
+      "fact": "ma.total_refundable_credits",
+      "value": "440",
+      "working": "2024 Form 1 line 48: 0 (line 43) + 440 (line 46)"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "2681",
+      "working": "2024 Form 1 line 50: 2,241 (line 38) + 440 (line 48)"
+    },
+    {
+      "fact": "ma.refund",
+      "value": "708",
+      "working": "2024 Form 1 lines 51 and 53: 2,681 - 1,973"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2024 Form 1 line 54: 1,973 - 2,681, not more than zero, so 0"
     },
     {
       "fact": "ma.family_size",
@@ -658,6 +666,18 @@
       "of": "dependent/d1",
       "value": false,
       "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are under 13, so it isn't asked"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "DOR TIR 24-4, section II.A: \"A non-custodial parent may claim the credit with respect to a child dependent that otherwise qualifies for the credit if the child is treated as a qualifying child of the noncustodial parent for the calendar year under Code § 152(e)(1)\", with Form 8332 attached. TIR 24-13, section II, says the same of a child under 13. d1, 8 at the end of 2024 and a federal dependent, is one, so living with the other parent makes no difference. Born 2016-05-13"
+    },
+    {
+      "fact": "ma.dependent.counts_by_release",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "DOR TIR 24-4, section II.A: a noncustodial parent may claim the credit for a child released under Code § 152(e), and \"shall attach the written declaration required under Code § 152(e)(2)\", which is Form 8332. d1, 8, lived with the other parent, so counts only because that parent signed it"
     },
     {
       "fact": "ma.dependent.counts_for_earned_income_credit",
