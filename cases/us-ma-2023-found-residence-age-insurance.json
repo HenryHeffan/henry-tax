@@ -38,6 +38,8 @@
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
         "someone_died": false,
+        "other_state.charged_tax": true,
+        "other_state.is_unusual": true,
         "massachusetts.rent": "0.00",
         "massachusetts.has_other_deductions": false,
         "massachusetts.has_other_credits": false,

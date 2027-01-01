@@ -1,0 +1,633 @@
+{
+  "format": 1,
+  "id": "us-ny-2024-head-of-household-low-income-works-in-new-jersey",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form IT-112-R and its instructions (Residents, Columns A and B; lines 19, 20, 24 to 28, 31 to 37); 2024 Form IT-215 (lines 10 to 16 and Worksheet B) and its instructions (lines 12 and 16; Instructions for completing Worksheet B, line 2); 2024 Form IT-201 and its instructions (lines 28 to 80, household credit table 2, line 41) and New York State Tax Table; 2024 Form IT-213 and its instructions (Worksheets A and B); 2024 Form 1040, its instructions (Schedule 1, line 21; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table); 2024 Schedule 8812",
+  "worked_by": "case-writer-other-state",
+  "note": "A parent of a five-year-old who lives outside New York City and whose only job is in New Jersey. Student loan interest reduces income in New York but not in New Jersey, so the share of income taxed by New Jersey is more than 1 and the credit worked out on Form IT-112-R line 30 is more than the tax left after the household credit. That is the only way Form IT-215 Worksheet B can fall below the household credit: less of the household credit then counts as used, and the earned income credit is larger.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "paid_for_care": false,
+        "has_unlisted_child": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false,
+        "contact.main_home_in_us": true,
+        "is_anothers_qualifying_child": false,
+        "lost_earned_income_credit": false,
+        "other_state.charged_tax": true,
+        "other_state.is_unusual": false,
+        "other_state.state": "NJ",
+        "other_state.pay": "20638.42",
+        "other_state.adjustments": "0.00",
+        "other_state.tax": "254.00",
+        "other_state.already_paid": "211.86"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1993-05-22",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "new_york_person.has_city_living_quarters": false
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "son",
+          "birth_date": "2019-09-14",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "20638.42",
+          "federal_withheld": "88.40",
+          "social_security_wages": "20638.42",
+          "social_security_withheld": "1279.58",
+          "medicare_wages": "20638.42",
+          "medicare_withheld": "299.26",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NJ",
+                "wages": "20638.42",
+                "withheld": "211.86"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": [
+        {
+          "id": "l1",
+          "owner": "p1",
+          "lender": "Invented Loan Servicer",
+          "interest": "2314.60",
+          "limited": false,
+          "paid_by_others": false
+        }
+      ]
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "20638",
+      "working": "Form 1040 line 1a, W-2 box 1: 20,638.42, rounded to 20,638"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b: no Form 1099-INT"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "20638",
+      "working": "Form 1040 line 9: 20,638"
+    },
+    {
+      "fact": "us.student_loan_interest",
+      "value": "2315",
+      "working": "Student Loan Interest Deduction Worksheet line 1, Form 1098-E box 1: 2,314.60, rounded to 2,315, not more than 2,500"
+    },
+    {
+      "fact": "us.student_loan_deduction",
+      "value": "2315",
+      "working": "Student Loan Interest Deduction Worksheet line 4: 20,638; line 5: 80,000, not more, so line 8 is 0 and line 9 is 2,315"
+    },
+    {
+      "fact": "us.total_adjustments",
+      "value": "2315",
+      "working": "Schedule 1 line 26: 2,315 (line 21)"
+    },
+    {
+      "fact": "us.agi",
+      "value": "18323",
+      "working": "Form 1040 line 11: 20,638 - 2,315"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "21900",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: head of household, 21,900"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "0",
+      "working": "Form 1040 line 15: 18,323 - 21,900 is less than zero, so 0"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "0",
+      "working": "Form 1040 line 16: taxable income is 0, so there is no tax"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 1,
+      "working": "Schedule 8812 (2024) line 4: d1, 5 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2024) line 6: none"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 8: 2,000; line 12: 2,000; line 13: tax of 0; line 14: the smaller, 0"
+    },
+    {
+      "fact": "us.earned_income_credit_children",
+      "value": 1,
+      "working": "2024 Form 1040 instructions, EIC Step 3: d1, their own child, under 19, who lived with them all year, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "4213",
+      "working": "2024 EIC Worksheet A line 1: 20,638; line 2, EIC Table row 20,600 to 20,650, head of household, one child: 4,213; line 5: AGI of 18,323 is less than 22,720, so line 6 is 4,213"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "1700",
+      "working": "Schedule 8812 (2024) line 16a: 2,000 - 0; line 16b: 1 x 1,700; line 17: 1,700; line 20: (20,638 - 2,500) x 0.15 = 2,720.70, 2,721; line 27: the smaller, 1,700"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "88",
+      "working": "Form 1040 line 25a, W-2 box 2: 88.40, rounded to 88"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "6001",
+      "working": "Form 1040 line 33: 88 (line 25a) + 4,213 (line 27) + 1,700 (line 28)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "6001",
+      "working": "Form 1040 line 34: 6,001 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 0 is not more than payments of 6,001, so 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "18323",
+      "working": "IT-201 line 33: 18,323 (line 19) + 0 additions - 0 subtractions"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "11200",
+      "working": "IT-201 instructions, New York State standard deduction table: head of household, 11,200"
+    },
+    {
+      "fact": "ny.dependents",
+      "value": 1,
+      "working": "IT-201 item H: d1"
+    },
+    {
+      "fact": "ny.dependent_exemption",
+      "value": "1000",
+      "working": "IT-201 line 36: 1 x 1,000"
+    },
+    {
+      "fact": "ny.family_size",
+      "value": 2,
+      "working": "IT-201 instructions, household credit table 2: 1 listed in item H, plus one for you"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "6123",
+      "working": "IT-201 lines 35 to 38: 18,323 - 11,200 = 7,123; - 1,000"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "245",
+      "working": "IT-201 line 39: 2024 New York State Tax Table, row 6,100 to 6,150, head of household: 245"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 18,323 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "75",
+      "working": "IT-201 line 40, household credit table 2 (head of household, 2 people counted): federal AGI of 18,323 is over 7,000 but not over 20,000, column 2: 75"
+    },
+    {
+      "fact": "ny.other_state.is_taxed",
+      "value": true,
+      "working": "New Jersey charged income tax on pay that New York taxes too (IT-201 instructions, line 41)"
+    },
+    {
+      "fact": "ny.other_state.is_unusual",
+      "value": false,
+      "working": "One state, pay only, no local tax, no Canadian province, and a resident of New York only"
+    },
+    {
+      "fact": "ny.w2.more_taxed_elsewhere",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 box 16 for NJ, 20,638.42, is the same as box 1, not more"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "value": "20638",
+      "working": "Form IT-112-R line 1 column B: all of the pay, 20,638.42, rounded to 20,638"
+    },
+    {
+      "fact": "ny.other_state.adjustments",
+      "value": "0",
+      "working": "Form IT-112-R line 17 column B: New Jersey allowed none of the student loan interest, 0.00"
+    },
+    {
+      "fact": "ny.other_state.income",
+      "value": "20638",
+      "working": "Form IT-112-R column B: line 16: 20,638; line 18: 20,638 - 0; line 20: the line 18 amount; line 22: 20,638"
+    },
+    {
+      "fact": "ny.other_state.changes",
+      "value": "0",
+      "working": "Form IT-112-R line 19 column A: IT-201 lines 20 to 23, 0, less line 32, 0"
+    },
+    {
+      "fact": "ny.other_state.tax",
+      "value": "254",
+      "working": "Form IT-112-R line 24: tax on the New Jersey return after credits, 254.00 (instructions, line 24)"
+    },
+    {
+      "fact": "ny.other_state.tax_before_credit",
+      "value": "170",
+      "working": "Form IT-112-R line 25, worksheet: a 245 (IT-201 line 39) - b 75 (line 40). Also line 33: 245 (line 31) - 75 (line 32, the household credit, which is applied first)"
+    },
+    {
+      "fact": "ny.other_state.share",
+      "value": "1.1263",
+      "working": "Form IT-112-R line 26: 20,638 / 18,323 (line 22 column A: 20,638 - 2,315) = 1.12634, rounded to the fourth decimal place. The instructions for line 26 say that it can be more than 1.0000"
+    },
+    {
+      "fact": "ny.other_state.limit",
+      "value": "191",
+      "working": "Form IT-112-R line 27: 170 x 1.1263 = 191.47, rounded to 191"
+    },
+    {
+      "fact": "ny.other_state.up_to_limit",
+      "value": "191",
+      "working": "Form IT-112-R line 28: the smaller of 254 (line 24) and 191 (line 27); line 30: 191 + 0. Without the New Jersey pay there would be no New York tax, so the line 28 instructions don't reduce it"
+    },
+    {
+      "fact": "ny.resident_credit",
+      "value": "170",
+      "working": "Form IT-112-R line 34, to IT-201 line 41: the smaller of 191 (line 30) and 170 (line 33)"
+    },
+    {
+      "fact": "ny.other_state.already_paid",
+      "value": "212",
+      "working": "Form IT-112-R line 35: New Jersey tax withheld, W-2 box 17, 211.86, rounded to 212, with no estimated tax"
+    },
+    {
+      "fact": "ny.other_state.overpaid",
+      "value": "0",
+      "working": "Form IT-112-R line 36: less was withheld than the tax, so there was no overpayment"
+    },
+    {
+      "fact": "ny.other_state.balance_due",
+      "value": "42",
+      "working": "Form IT-112-R line 37: 254 - 212"
+    },
+    {
+      "fact": "ny.needs.it112r",
+      "value": true,
+      "working": "IT-201 instructions, line 41: a resident credit is claimed, so Form IT-112-R is submitted"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "245",
+      "working": "IT-201 line 43: 75 (line 40) + 170 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "0",
+      "working": "IT-201 lines 44 and 46: 245 - 245"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "0",
+      "working": "IT-201 line 61: 0 state + 0 city + 0 use tax"
+    },
+    {
+      "fact": "ny.child_credit_parts.old_credit",
+      "value": "1000",
+      "working": "Form IT-213-I (2024), Worksheet A line 8: 1,000; lines 9 to 13: Form 1040 line 18 is 0, so 0 (Form IT-213 line 5). Worksheet B line 3: 1,000; line 5: 20,638 - 3,000 = 17,638; line 6: 2,645.70, 2,646; line 7: the smaller, 1,000 (line 6). Form IT-213 line 7: 0 + 1,000"
+    },
+    {
+      "fact": "ny.child_credit_parts.share_of_old_credit",
+      "value": "330",
+      "working": "Form IT-213 (2024) line 8: 1,000 x 0.33"
+    },
+    {
+      "fact": "ny.child_credit_parts.least",
+      "value": "100",
+      "working": "Form IT-213 (2024) line 9: 1 x 100"
+    },
+    {
+      "fact": "ny.child_credit",
+      "value": "330",
+      "working": "Form IT-213 (2024) line 10, to IT-201 line 63: the larger of 330 and 100"
+    },
+    {
+      "fact": "ny.needs.it213",
+      "value": true,
+      "working": "IT-201 instructions, line 63: a credit is claimed, so Form IT-213 is submitted"
+    },
+    {
+      "fact": "ny.earned_income_credit_before_household_credit",
+      "value": "1264",
+      "working": "Form IT-215 line 12: 4,213 (line 10) x 0.30 = 1,263.90, rounded to 1,264"
+    },
+    {
+      "fact": "ny.tax_after_resident_credit",
+      "value": "54",
+      "working": "Form IT-215 Worksheet B line 1: 245 (IT-201 line 39); line 2: 191, which the instructions take from Form IT-112-R line 30, not the 170 on line 34; line 4: 191; line 5: 54, to line 13"
+    },
+    {
+      "fact": "ny.household_credit_already_used",
+      "value": "54",
+      "working": "Form IT-215 line 15: the smaller of 54 (line 13) and 75 (line 14). Without the resident credit it would be 75"
+    },
+    {
+      "fact": "ny.earned_income_credit",
+      "value": "1210",
+      "working": "Form IT-215 line 16, to IT-201 line 65: 1,264 - 54"
+    },
+    {
+      "fact": "ny.needs.it215",
+      "value": true,
+      "working": "IT-201 instructions, lines 65 and 70: a credit is claimed, so Form IT-215 is submitted"
+    },
+    {
+      "fact": "ny.city.earned_income_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so Form IT-215 line 27 and IT-201 line 70 are left blank"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "0",
+      "working": "IT-201 line 72, W-2 box 17 for NY: none. New Jersey's 211.86 isn't New York tax"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "1540",
+      "working": "IT-201 line 76: 330 (line 63) + 1,210 (line 65) + 0 (line 72)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "1540",
+      "working": "IT-201 lines 77 and 78: 1,540 - 0"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 0 is not more than payments of 1,540, so 0"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": false,
+      "working": "Never lived in New York City"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 47a is left blank"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 49 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69 is left blank"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "0",
+      "working": "Not a New York City resident, so IT-201 line 69a is left blank"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "0",
+      "working": "IT-201 line 73, W-2 box 19: no amount on any form: 0"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): only one employer, and 1,279.58 is under 10,453.20"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2: unmarried, and paid over half the cost of the home where their own child lived all year"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1: AGI of 18,323 is less than 49,084, and there is a qualifying child"
+    },
+    {
+      "fact": "us.found.limited_student_loan",
+      "value": false,
+      "working": "Schedule 1 instructions, line 21: a qualified student loan for the person's own education, and no interest was paid from a 529 plan"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Nobody was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Nobody lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "A W-2 shows another state, but it is the plain case that Form IT-112-R covers on one form: one state, tax on pay only, a resident of New York alone, and W-2 box 16 for that state is not more than box 1. Nothing here is left unhandled"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Nobody had living quarters in New York City (IT-201 instructions, Item E)"
+    }
+  ]
+}

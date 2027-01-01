@@ -7,7 +7,7 @@ use super::numbers::{
     TaxRate, TaxTableLimit,
 };
 use super::unhandled::{
-    MixedInsurance, NotInsuredAllYear, OtherCredits, Surtax, UseTax, YoungFiler,
+    MixedInsurance, NotInsuredAllYear, OtherCredits, OtherState, Surtax, UseTax, YoungFiler,
 };
 use super::{
     Agi, BankInterest, Dependents, ExemptionsOnGains, ExemptionsOnInterest, GainsTax, Income,
@@ -225,9 +225,10 @@ fn tax_after_credits(
     tax: In<TaxBeforeCredits>,
     limited: In<LimitedIncomeCredit>,
     elsewhere: In<OtherJurisdictionCredit>,
+    other_state: In<OtherState>,
     other: In<OtherCredits>,
 ) -> Eval<Money> {
-    let (tax, limited, elsewhere, _) = read_all!(tax, limited, elsewhere, other)?;
+    let (tax, limited, elsewhere, ..) = read_all!(tax, limited, elsewhere, other_state, other)?;
     Ok((tax - limited - elsewhere).max(Money::ZERO))
 }
 

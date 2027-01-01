@@ -656,11 +656,11 @@ fn tax_charged_by_another_state_is_a_credit() {
         let base = commuter(year);
         let before = dollars::<TaxAfterCredits>(&base);
         let taxed = dollars::<IncomeAfterExemptions>(&base);
-        let all = dollars::<Income>(&base);
+        let all = dollars::<other_state::AllIncome>(&taxed_elsewhere(commuter(year), 20_000, 0));
         let at = |tax| taxed_elsewhere(commuter(year), 20_000, tax);
         // 5% of the part of income after exemptions that 20,000 is of all income.
         let limit = taxed
-            .share(whole(5), whole(100), RoundTo::Cent, Rounding::HalfUp)
+            .share(whole(5), whole(100), RoundTo::Dollar, Rounding::HalfUp)
             .unwrap()
             .share(whole(20_000), all, RoundTo::Dollar, Rounding::HalfUp)
             .unwrap();
@@ -689,6 +689,26 @@ fn tax_charged_by_another_state_is_a_credit() {
         ] {
             assert_eq!(scenario.blocked::<Refund>(), stopped);
         }
+    }
+}
+
+#[test]
+fn exempt_bank_interest_counted_toward_the_limit_in_2023() {
+    for (year, all) in [(2023, 60_100), (2024, 60_100), (2025, 60_100)] {
+        let scenario = with_interest(
+            taxed_elsewhere(wages_only(year, 60_000), 20_000, 5_000),
+            "i1",
+            whole(100),
+            Money::ZERO,
+        );
+        let scenario = from_bank(scenario, "i1", true);
+        assert_eq!(
+            dollars::<other_state::AllIncome>(&scenario),
+            whole(all),
+            "{year}"
+        );
+        let line_10 = if year == 2023 { 60_000 } else { 60_100 };
+        assert_eq!(dollars::<Income>(&scenario), whole(line_10), "{year}");
     }
 }
 

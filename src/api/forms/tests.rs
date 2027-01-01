@@ -893,6 +893,7 @@ fn a_return_has_the_forms_it_needs_in_2023() {
         "2023-retired-medical-costs": "f1040 f1040sa f1040sb it201 it196 it1099r"
         "2023-couple-over-child-credit-limit": "f1040 f1040s8 it201 it213 it2"
         "2023-couple-city-seven-children-low-income": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2023-couple-one-works-in-connecticut": "f1040 f1040s1 it201 it112r it2"
         "2023-couple-childcare-five-children": "f1040 f1040s3 f2441 f1040s8 it201 it213 it216 it2"
     }
 }
@@ -919,6 +920,7 @@ fn a_return_has_the_forms_it_needs_in_2024() {
         "2024-couple-iras-one-work-plan": "f1040 f1040s1 it201 it2"
         "2024-head-of-household-grown-child-24": "f1040 f1040s8 it201 it2"
         "2024-single-city-two-children": "f1040 f1040sei f1040s8 it201 it213 it215 it2"
+        "2024-head-of-household-low-income-works-in-new-jersey": "f1040 f1040s1 f1040sei f1040s8 it201 it112r it213 it215 it2"
         "2024-head-of-household-city-childcare-refunded": "f1040 f1040s3 f2441 f1040sei f1040s8 it201 it213 it215 it216 it2"
     }
 }
@@ -950,6 +952,7 @@ fn a_return_has_the_forms_it_needs_in_2025() {
         "2025-couple-car-loan-at-maximum-over-limit": "f1040 f1040s1a f1040sb it201 it2 it1099r"
         "2025-couple-tips-at-maximum-overtime-over-limits": "f1040 f1040s1a f1040s2 f1040sa f1040sb f8959 f8960 it201 it2"
         "2025-couple-childcare-one-over-150000": "f1040 f1040s3 f2441 f1040s8 it201 it213 it216 it2"
+        "2025-city-single-job-in-new-jersey": "f1040 it201 it112r it2"
         "2025-single-parent-city-childcare-and-tax-elimination": "f1040 f1040s3 f2441 f1040sei f1040s8 it201 it213 it215 it216 it270 it2"
     }
 }
@@ -2730,4 +2733,12 @@ fn a_home_office_goes_on_both_schedules() {
         texts(&saved, "ma/2024/schc", &state),
         ["10778", "1250", "9528"]
     );
+}
+
+/// The fields have no names of their own in 2023. These were seen in the first row when it was drawn.
+#[test]
+fn schedule_ojc_names_the_other_state() {
+    let case = include_str!("../../../cases/us-ma-2023-single-works-in-maine-bank-interest.json");
+    let expected = [("Text4", "ME"), ("Text5", "44228"), ("Text6", "2043")];
+    check(case, "ma/2023/schojc", &expected);
 }

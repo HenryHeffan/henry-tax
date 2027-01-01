@@ -270,6 +270,8 @@ facts! {
         income: Money,
         /// The tax that the other state charged, before credits.
         tax: Money,
+        /// All wages and other income of that kind, with bank interest that isn't taxed.
+        all_income: Money,
         /// Massachusetts tax on wages and other income of that kind, after the limited income credit.
         tax_on_income: Money,
         /// The part of it for the income that the other state taxed, which is the most that the

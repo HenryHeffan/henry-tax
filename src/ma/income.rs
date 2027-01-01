@@ -3,7 +3,7 @@
 use super::detect::UNCLEAR_RETIREMENT;
 use super::numbers::BankInterestExemption as BankAmount;
 use super::unhandled::{
-    NotResidentAllYear, OtherState, Sales, TaxExemptInterest, UnclearRetirement, UnclearWages,
+    NotResidentAllYear, Sales, TaxExemptInterest, UnclearRetirement, UnclearWages,
 };
 use super::{
     AllInterestAndDividends, BankInterest, BankInterestExemption, BondFundDividends,
@@ -186,12 +186,11 @@ fn income(
     iras: In<IraDistributions>,
     federal: In<us::Agi>,
     resident: In<NotResidentAllYear>,
-    other_state: In<OtherState>,
     sales: In<Sales>,
     business: In<BusinessIncome>,
     nonresident: In<Nonresident>,
 ) -> Eval<Money> {
-    read_all!(federal, resident, other_state, sales, nonresident)?;
+    read_all!(federal, resident, sales, nonresident)?;
     let (wages, pensions, interest) = read_all!(wages, pensions, interest)?;
     let (business, unemployment, iras) = read_all!(business, unemployment, iras)?;
     Ok(wages + pensions + interest + business + unemployment + iras)

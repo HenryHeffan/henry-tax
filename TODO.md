@@ -57,9 +57,12 @@ Most useful first, by our own guess at how many people in New York and Massachus
    - Moving during the year.
    - Tax from more than one other state, from a city or county in one, or from a province of Canada (Form IT-112-C).
    - Tax on anything but pay, such as rent, a business, or a 1099 that shows another state.
-   - Pay that the other state taxes and home doesn't, when box 16 of a W-2 is more than box 1. New Jersey taxes money put into a 403(b) or a flexible spending account. The instructions say to leave out the tax on that, but not how to split it.
+   - Pay that the other state taxes and home doesn't, such as money put into some retirement plans. We ask, and also stop when box 16 of a W-2 is more than box 1, which may be common. The instructions say to leave out the tax on that, but not how to split it.
+   - In Massachusetts, a W-2 from both states with pension contributions in box 14. Massachusetts taxes those too, but we ask for pay by box 1, so the credit's limit can come out a little low.
+   - Tax Law section 620(c)(2) also limits New York's credit to the tax that the income from the other state adds. The form has no line for it. Steps in the tax table can make our credit $2 or $3 higher than that, and more above $1 million.
    - Days worked from home for a job in another state that taxes them. We don't know yet when New York and Massachusetts give a credit for that.
    - Someone whom two states count as a resident.
+   - Someone who owes their home state no tax anyway. They are still asked about the other state's tax, and can be stopped, though neither matters.
    - In Massachusetts, the worksheet doesn't say whether to round the fraction on line 3. We only round the result, so it can differ by $1 or so.
 6. **Rental income, and Schedules K-1.**
 7. **Smaller ones:** teacher expenses, credits for home energy and electric cars, gambling, Forms 8606 and 5329, other codes on a 1099-R, capital gain distributions, and someone who died during the year.

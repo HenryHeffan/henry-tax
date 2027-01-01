@@ -1,0 +1,521 @@
+{
+  "format": 1,
+  "id": "us-ny-2025-city-single-job-in-new-jersey",
+  "year": 2025,
+  "evidence": "blind-worked",
+  "source": "2025 Form IT-112-R and its instructions (Residents, Columns A and B; lines 19, 20, 24 to 28, 31 to 37); 2025 Form IT-201 and its instructions (lines 28 to 80, New York State and City tax rate schedules, household credit tables 1 and 4, line 41, lines 69 and 69a); 2025 Form 1040, its instructions and Tax Table",
+  "worked_by": "case-writer-other-state",
+  "note": "A New York City resident whose employer is in New Jersey and who also works some days in its New York office. New Jersey taxes only the pay for the work done there, and its tax is less than New York's limit, so all of it is credited. New Jersey withheld too much and refunded the rest. The credit doesn't reduce New York City's tax.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [],
+        "filing_status": "single",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "other_state.charged_tax": true,
+        "other_state.is_unusual": false,
+        "other_state.state": "NJ",
+        "other_state.pay": "71204.90",
+        "other_state.tax": "2951.00",
+        "other_state.already_paid": "3236.58"
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1988-11-03",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "new_york_person.city_residence": "AllYear",
+        "new_york_person.had_yonkers_ties": false
+      }
+    ],
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "97318.64",
+          "federal_withheld": "13104.55",
+          "social_security_wages": "97318.64",
+          "social_security_withheld": "6033.76",
+          "medicare_wages": "97318.64",
+          "medicare_withheld": "1411.12",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "97318.64",
+                "withheld": "1702.33"
+              },
+              {
+                "id": "w1s2",
+                "state": "NJ",
+                "wages": "71204.90",
+                "withheld": "3236.58"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1l1",
+                "name": "NYC",
+                "place": "NewYorkCity",
+                "wages": "97318.64",
+                "withheld": "3298.41"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": [
+        {
+          "id": "i1",
+          "owner": "p1",
+          "payer": "Invented Savings Bank",
+          "interest": "238.17",
+          "early_withdrawal_penalty": null,
+          "us_bond_interest": null,
+          "federal_withheld": null,
+          "investment_expenses": null,
+          "foreign_tax": null,
+          "tax_exempt_interest": null,
+          "private_activity_interest": null,
+          "market_discount": null,
+          "bond_premium": null,
+          "treasury_bond_premium": null,
+          "tax_exempt_bond_premium": null,
+          "state_withheld": null
+        }
+      ]
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "97319",
+      "working": "Form 1040 line 1a, W-2 box 1: 97,318.64, rounded to 97,319"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "238",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: 238.17, rounded to 238"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "97557",
+      "working": "Form 1040 line 9: 97,319 + 238"
+    },
+    {
+      "fact": "us.agi",
+      "value": "97557",
+      "working": "Form 1040 line 11a: 97,557 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "15750",
+      "working": "Form 1040 (2025), standard deduction list beside line 12: single, 15,750"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "81807",
+      "working": "Form 1040 line 15: 97,557 - 15,750"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "12916",
+      "working": "2025 Tax Table (Form 1040 instructions). Table row 81,800 to 81,850, single column: 12,916"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "12916",
+      "working": "Form 1040 line 24: 12,916 - 0 credits + 0 other taxes. Tax paid to a state isn't a federal credit"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "13105",
+      "working": "Form 1040 line 25a, W-2 box 2: 13,104.55, rounded to 13,105"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "13105",
+      "working": "Form 1040 line 33: 13,105"
+    },
+    {
+      "fact": "us.refund",
+      "value": "189",
+      "working": "Form 1040 line 34: 13,105 - 12,916"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 12,916 is not more than payments of 13,105, so 0"
+    },
+    {
+      "fact": "ny.agi",
+      "value": "97557",
+      "working": "IT-201 line 33: 97,557 + 0 additions - 0 subtractions. A resident counts all pay, wherever it was earned"
+    },
+    {
+      "fact": "ny.standard_deduction",
+      "value": "8000",
+      "working": "IT-201 instructions, New York State standard deduction table: single, item C marked No, 8,000"
+    },
+    {
+      "fact": "ny.taxable_income",
+      "value": "89557",
+      "working": "IT-201 lines 35 to 38: 97,557 - 8,000 - 0 dependent exemptions"
+    },
+    {
+      "fact": "ny.income_tax",
+      "value": "4805",
+      "working": "IT-201 line 39: New York AGI is not more than 107,650 and line 38 is 65,000 or more, so the 2025 rate schedule, single: 4,271 + 6% x (89,557 - 80,650) = 4,805.42, rounded to 4,805"
+    },
+    {
+      "fact": "ny.recaptured_benefit",
+      "value": "0",
+      "working": "New York AGI of 97,557 is not more than 107,650, so no tax computation worksheet applies"
+    },
+    {
+      "fact": "ny.household_credit",
+      "value": "0",
+      "working": "IT-201 line 40, household credit table 1 (single): federal AGI of 97,557 is over 28,000, no credit"
+    },
+    {
+      "fact": "ny.other_state.is_taxed",
+      "value": true,
+      "working": "New Jersey charged income tax on pay that New York taxes too (IT-201 instructions, line 41)"
+    },
+    {
+      "fact": "ny.other_state.is_unusual",
+      "value": false,
+      "working": "One state, pay only, no local tax, no Canadian province, and a resident of New York only"
+    },
+    {
+      "fact": "ny.w2.more_taxed_elsewhere",
+      "of": "w2s/w1",
+      "value": false,
+      "working": "W-2 box 16 for NJ, 71,204.90, is not more than box 1, 97,318.64"
+    },
+    {
+      "fact": "ny.other_state.pay",
+      "value": "71205",
+      "working": "Form IT-112-R line 1 column B: the pay sourced to and taxed by New Jersey, 71,204.90, rounded to 71,205"
+    },
+    {
+      "fact": "ny.other_state.adjustments",
+      "value": "0",
+      "working": "Form IT-112-R line 17 column B: there are no federal adjustments"
+    },
+    {
+      "fact": "ny.other_state.income",
+      "value": "71205",
+      "working": "Form IT-112-R column B: line 16: 71,205; line 18: 71,205 - 0; line 20: the line 18 amount (instructions, line 20); line 22: 71,205 + 0. Column B has no interest, which New Jersey can't tax from a nonresident (instructions, lines 1 through 18)"
+    },
+    {
+      "fact": "ny.other_state.changes",
+      "value": "0",
+      "working": "Form IT-112-R line 19 column A: IT-201 lines 20 to 23, 0, less line 32, 0"
+    },
+    {
+      "fact": "ny.other_state.tax",
+      "value": "2951",
+      "working": "Form IT-112-R lines 24a and 24: tax on the New Jersey return after credits, 2,951.00, not the tax withheld (instructions, line 24)"
+    },
+    {
+      "fact": "ny.other_state.tax_before_credit",
+      "value": "4805",
+      "working": "Form IT-112-R line 25, worksheet: a 4,805 (IT-201 line 39) - b 0 (line 40). Also line 33: 4,805 (line 31) - 0 (line 32). City tax isn't in it"
+    },
+    {
+      "fact": "ny.other_state.share",
+      "value": "0.7299",
+      "working": "Form IT-112-R line 26: 71,205 / 97,557 (line 22 column A: 97,319 + 238) = 0.72988, rounded to the fourth decimal place"
+    },
+    {
+      "fact": "ny.other_state.limit",
+      "value": "3507",
+      "working": "Form IT-112-R line 27: 4,805 x 0.7299 = 3,507.17, rounded to 3,507"
+    },
+    {
+      "fact": "ny.other_state.up_to_limit",
+      "value": "2951",
+      "working": "Form IT-112-R line 28: the smaller of 2,951 (line 24) and 3,507 (line 27); line 30: 2,951 + 0. The line 28 instructions also say that tax can't fall below what would be due without the New Jersey pay: 97,557 - 71,205 - 8,000 = 18,352, tax 845. 4,805 - 2,951 = 1,854 is more, so that changes nothing"
+    },
+    {
+      "fact": "ny.resident_credit",
+      "value": "2951",
+      "working": "Form IT-112-R line 34, to IT-201 line 41: the smaller of 2,951 (line 30) and 4,805 (line 33)"
+    },
+    {
+      "fact": "ny.other_state.already_paid",
+      "value": "3237",
+      "working": "Form IT-112-R line 35: New Jersey tax withheld, W-2 box 17, 3,236.58, rounded to 3,237, with no estimated tax"
+    },
+    {
+      "fact": "ny.other_state.overpaid",
+      "value": "286",
+      "working": "Form IT-112-R line 36: 3,237 - 2,951"
+    },
+    {
+      "fact": "ny.other_state.balance_due",
+      "value": "0",
+      "working": "Form IT-112-R line 37: more was withheld than the tax, so nothing was due"
+    },
+    {
+      "fact": "ny.needs.it112r",
+      "value": true,
+      "working": "IT-201 instructions, line 41: a resident credit is claimed, so Form IT-112-R is submitted"
+    },
+    {
+      "fact": "ny.total_credits",
+      "value": "2951",
+      "working": "IT-201 line 43: 0 (line 40) + 2,951 (line 41) + 0 (line 42)"
+    },
+    {
+      "fact": "ny.tax_after_credits",
+      "value": "1854",
+      "working": "IT-201 lines 44 and 46: 4,805 - 2,951"
+    },
+    {
+      "fact": "ny.city.resident",
+      "value": true,
+      "working": "Lived in New York City all year"
+    },
+    {
+      "fact": "ny.city.income_tax",
+      "value": "3346",
+      "working": "IT-201 line 47a: line 47 is 65,000 or more, so the 2025 city rate schedule, single: 1,813 + 3.876% x (89,557 - 50,000) = 3,346.23, rounded to 3,346"
+    },
+    {
+      "fact": "ny.city.household_credit",
+      "value": "0",
+      "working": "IT-201 line 48, city household credit table 4 (single): federal AGI of 97,557 is over 12,500, no credit"
+    },
+    {
+      "fact": "ny.city.tax_after_credits",
+      "value": "3346",
+      "working": "IT-201 lines 49 and 54: 3,346 - 0. The resident credit is only on line 41, against state tax"
+    },
+    {
+      "fact": "ny.city.school_credit",
+      "value": "63",
+      "working": "IT-201 line 69, table 1: single, income of 97,557 is 250,000 or less"
+    },
+    {
+      "fact": "ny.city.school_credit_rate_reduction",
+      "value": "198",
+      "working": "IT-201 line 69a, single, city taxable income over 12,000: 21 + 0.228% x (89,557 - 12,000) = 197.83, rounded to 198"
+    },
+    {
+      "fact": "ny.total_tax",
+      "value": "5200",
+      "working": "IT-201 line 61: 1,854 state + 3,346 city + 0 use tax"
+    },
+    {
+      "fact": "ny.state_withheld",
+      "value": "1702",
+      "working": "IT-201 line 72, W-2 box 17 for NY only: 1,702.33, rounded to 1,702. New Jersey's 3,236.58 isn't New York tax"
+    },
+    {
+      "fact": "ny.city.withheld",
+      "value": "3298",
+      "working": "IT-201 line 73, W-2 box 19: 3,298.41, rounded to 3,298"
+    },
+    {
+      "fact": "ny.total_payments",
+      "value": "5261",
+      "working": "IT-201 line 76: 63 (line 69) + 198 (line 69a) + 1,702 (line 72) + 3,298 (line 73)"
+    },
+    {
+      "fact": "ny.refund",
+      "value": "61",
+      "working": "IT-201 lines 77 and 78: 5,261 - 5,200"
+    },
+    {
+      "fact": "ny.amount_owed",
+      "value": "0",
+      "working": "IT-201 line 80: tax of 5,200 is not more than payments of 5,261, so 0"
+    },
+    {
+      "fact": "ny.needs.it2",
+      "value": true,
+      "working": "IT-201 instructions, lines 72 to 74: a Form W-2 was received, so Form IT-2 is completed"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "One unmarried person, filing as single"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2025), EIC Step 1: AGI of 97,557 is not less than 19,104 with no children"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2025): only one employer, and 6,033.76 is under 10,918.20"
+    },
+    {
+      "fact": "ny.found.not_resident_all_year",
+      "value": false,
+      "working": "A New York State resident all year"
+    },
+    {
+      "fact": "ny.found.part_year_city_resident",
+      "value": false,
+      "working": "Nobody was a part-year city resident"
+    },
+    {
+      "fact": "ny.found.yonkers",
+      "value": false,
+      "working": "Nobody lived or worked in Yonkers"
+    },
+    {
+      "fact": "ny.found.other_state",
+      "value": false,
+      "working": "A W-2 shows another state, but it is the plain case that Form IT-112-R covers on one form: one state, tax on pay only, a resident of New York alone, and W-2 box 16 for that state is not more than box 1. Nothing here is left unhandled"
+    },
+    {
+      "fact": "ny.found.added_back",
+      "value": false,
+      "working": "No public pension 414(h) or flexible benefits amount in W-2 box 14"
+    },
+    {
+      "fact": "ny.found.withheld_on_1099s",
+      "value": false,
+      "working": "Form 1099-INT box 17 is blank"
+    },
+    {
+      "fact": "ny.found.possible_city_resident",
+      "value": false,
+      "working": "Already a full-year New York City resident, so there is no doubt to raise"
+    }
+  ]
+}

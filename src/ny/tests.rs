@@ -410,6 +410,14 @@ fn a_state_that_charged_no_tax_changes_nothing() {
 }
 
 #[test]
+fn only_the_state_that_charged_tax_is_compared_with_box_1() {
+    let both = taxed_in_new_jersey(city_worker(2025), 60_000, 700);
+    let both = with_state(both, "s3", State::CT, Money::ZERO)
+        .set_on::<states::Wages>("w2s.states/w1/s3", Money::dollars(60_000));
+    assert!(both.blocked::<Refund>().is_empty());
+}
+
+#[test]
 fn adjustments_that_the_other_state_allowed_lower_its_share() {
     let worker = taxed_in_new_jersey(city_worker(2025), 30_000, 2_000)
         .set::<us::TotalAdjustments>(Money::dollars(1_000));

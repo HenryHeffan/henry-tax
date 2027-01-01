@@ -1,10 +1,10 @@
 //! The credit for tax that another state charged on pay (Schedule OJC).
 
 use super::numbers::TaxRate;
-use super::other_state::{Income, IsTaxed, IsUnusual, Limit, Tax, TaxOnIncome};
+use super::other_state::{AllIncome, Income, IsTaxed, IsUnusual, Limit, Tax, TaxOnIncome};
 use super::{
-    Income as AllIncome, IncomeAfterExemptions, LimitedIncomeCredit, NoTaxStatus,
-    OtherJurisdictionCredit, Wages, needs, w2,
+    BankInterest, IncomeAfterExemptions, LimitedIncomeCredit, NoTaxStatus, OtherJurisdictionCredit,
+    TaxedBankInterest, Wages, needs, w2,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, any_known, read_all, rule,
@@ -64,6 +64,8 @@ fn tax(taxed: In<IsTaxed>, tax: In<answers::TaxBeforeCredits>) -> Eval<Money> {
     tax.get().map(dollars)
 }
 
+// A worksheet can keep the cents or round each amount (Form 1 Instructions, Whole Dollar Method
+// Required). This rounds them.
 #[rule(
     fact = TaxOnIncome,
     scope = Return,
@@ -76,11 +78,37 @@ fn tax_on_income(
     limited: In<LimitedIncomeCredit>,
 ) -> Eval<Money> {
     let (rate, income, limited) = read_all!(rate, income, limited)?;
-    let tax = (income * rate).round(RoundTo::Cent, Rounding::HalfUp);
+    let tax = (income * rate).round(RoundTo::Dollar, Rounding::HalfUp);
     Ok((tax - limited).max(Money::ZERO))
 }
 
-// The worksheet doesn't say to round the fraction on line 3, so only the result is rounded.
+#[rule(
+    fact = AllIncome,
+    scope = Return,
+    years = 2023..=2023,
+    cite = "2023 Form 1 Instructions, line 30 worksheet, line 2",
+)]
+fn all_income(
+    income: In<super::Income>,
+    banks: In<BankInterest>,
+    taxed_banks: In<TaxedBankInterest>,
+) -> Eval<Money> {
+    let (income, banks, taxed_banks) = read_all!(income, banks, taxed_banks)?;
+    Ok(income + (banks - taxed_banks))
+}
+
+// The exemption for interest from Massachusetts banks ended.
+#[rule(
+    fact = AllIncome,
+    scope = Return,
+    years = 2024..,
+    cite = "2024 and 2025 Form 1 Instructions, line 30 worksheet, line 2",
+)]
+fn all_income_v2024(income: In<super::Income>) -> Eval<Money> {
+    income.get()
+}
+
+// The worksheet doesn't say to round the fraction on line 3.
 #[rule(
     fact = Limit,
     scope = Return,
@@ -132,10 +160,16 @@ fn needs_schedule_ojc(credit: In<OtherJurisdictionCredit>) -> Eval<bool> {
 )]
 fn more_taxed_elsewhere(
     federal: In<w2s::Wages>,
-    rows: List<w2s::States, (states::State, states::Wages)>,
+    state: In<answers::State>,
+    rows: List<w2s::States, states::State>,
+    wages: List<w2s::States, (states::State, states::Wages)>,
 ) -> Eval<bool> {
-    let there = rows.only(states::State, elsewhere).sum(states::Wages)?;
-    Ok(there != Money::ZERO && there > federal.get()?)
+    if !rows.any(states::State, elsewhere)? {
+        return Ok(false);
+    }
+    let state = state.get()?;
+    let there = (wages.only(states::State, |row| row == state)).sum(states::Wages)?;
+    Ok(there > federal.get()?)
 }
 
 #[rule(
@@ -168,6 +202,8 @@ pub const RULES: &[Rule] = &[
     INCOME,
     TAX,
     TAX_ON_INCOME,
+    ALL_INCOME,
+    ALL_INCOME_V2024,
     LIMIT,
     OTHER_JURISDICTION_CREDIT,
     NEEDS_SCHEDULE_OJC,

@@ -9,6 +9,7 @@
     {"label": "Total tax due before credits", "fact": "ma.other_state.tax", "field": "Text6", "format": "dollars"}
   ],
   "unplaced": [
+    {"fact": "ma.other_state.all_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
     {"fact": "ma.other_state.tax_on_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
     {"fact": "ma.other_state.limit", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."}
   ]

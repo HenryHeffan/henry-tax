@@ -25,7 +25,7 @@ facts! {
         #[ask("Do you want to take any other Massachusetts deduction?", "They are for more than $150 of commuting (E-ZPass tolls, transit fares or a bicycle), college tuition, interest on an undergraduate student loan that your federal return doesn’t deduct, money put into a Massachusetts 529 plan, fees to an adoption agency, gambling losses, student loan payments that your employer made and that were taxed, costs of donating an organ, income taxed in an earlier year that you had to pay back, pay for an injury as a police officer or firefighter, or anything else on Massachusetts Schedule Y.")]
         has_other_deductions: bool,
         /// Whether there are Massachusetts credits that we can’t handle.
-        #[ask("Do you want to claim a Massachusetts credit?", "Examples are for a spouse who can’t look after themselves, tax paid to another state or country, removing lead paint, fixing a septic system, or solar or wind energy.")]
+        #[ask("Do you want to claim a Massachusetts credit?", "Leave out the credit for another state’s tax on your pay when a W-2 shows that state, because we work that out. Examples are for a spouse who can’t look after themselves, another state’s tax on anything else, tax paid to Canada, removing lead paint, fixing a septic system, or solar or wind energy.")]
         has_other_credits: bool,
         /// Whether the credit for housing costs might apply. Only matters if someone is 65 or older.
         #[ask("Did your housing costs come to more than a tenth of your income?", "Compare your property tax plus half of your water and sewer bills, or a quarter of your rent if you had no rent subsidy, with your income after your Massachusetts exemptions, counting Social Security and pensions that aren’t taxed.")]

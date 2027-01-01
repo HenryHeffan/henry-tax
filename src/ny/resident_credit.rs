@@ -157,9 +157,10 @@ fn limit(tax: In<TaxBeforeCredit>, share: In<Share>) -> Eval<Money> {
     Ok((tax * share).round(RoundTo::Dollar, Rounding::HalfUp))
 }
 
-// The instructions for line 28 also say that the credit can't leave less tax than there would be
-// without the income from the other state. Line 27 already keeps to that, because the share of
-// income that goes to tax never falls as income rises.
+// The instructions for line 28, and Tax Law section 620(c)(2), also say that the credit can't leave
+// less tax than there would be without the income from the other state. The form has no line for
+// that. Line 27 is nearly always the lower limit, because the share of income that goes to tax rises
+// with income. The steps of the tax table can make it a few dollars too high.
 #[rule(
     fact = UpToLimit,
     scope = Return,
@@ -215,7 +216,8 @@ fn needs_it112r(credit: In<ResidentCredit>) -> Eval<bool> {
 }
 
 // Tax on pay that New York doesn't tax can't count, and the instructions don't say how to split it.
-// New Jersey, for one, taxes money put into a 403(b) or a flexible spending account.
+// A state can tax money that goes into a 403(b) plan, for example. Another question asks about that,
+// but not everyone knows.
 #[rule(
     fact = w2::MoreTaxedElsewhere,
     scope = W2s,
@@ -224,10 +226,16 @@ fn needs_it112r(credit: In<ResidentCredit>) -> Eval<bool> {
 )]
 fn more_taxed_elsewhere(
     federal: In<w2s::Wages>,
-    rows: List<w2s::States, (states::State, states::Wages)>,
+    state: In<answers::State>,
+    rows: List<w2s::States, states::State>,
+    wages: List<w2s::States, (states::State, states::Wages)>,
 ) -> Eval<bool> {
-    let there = rows.only(states::State, elsewhere).sum(states::Wages)?;
-    Ok(there != Money::ZERO && there > federal.get()?)
+    if !rows.any(states::State, elsewhere)? {
+        return Ok(false);
+    }
+    let state = state.get()?;
+    let there = (wages.only(states::State, |row| row == state)).sum(states::Wages)?;
+    Ok(there > federal.get()?)
 }
 
 #[rule(
