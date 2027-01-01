@@ -1200,7 +1200,7 @@ fn the_standard_deduction_of_someone_who_can_be_claimed() {
 fn a_couple_or_a_parent_who_can_be_claimed_stops() {
     let couple = married(worker(2025)).set_on::<person::CanBeClaimed>("person/p2", true);
     let stop = gap("unhandled.claimed_by_someone");
-    assert_eq!(couple.blocked::<Refund>(), [stop.clone()]);
+    assert_eq!(couple.blocked::<Refund>(), std::slice::from_ref(&stop));
     let parent = worker(2025)
         .set::<person::CanBeClaimed>(true)
         .set::<facts::HasDependents>(true);
