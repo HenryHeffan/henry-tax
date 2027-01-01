@@ -7,7 +7,7 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Dependents, beyond the first version.** For married couples and unmarried people, their own children, grandchildren, nieces, nephews, brothers and sisters who lived with them for more than half of the year work on the federal, Massachusetts and New York returns. Parents, parents-in-law, grandparents, and grown children, grandchildren, nieces, nephews, brothers and sisters with little income count as relatives they support. These still stop:
-   - A child who died during the year.
+   - A child who died during the year, if they would have turned 4, 13, 17, 18, 19 or 24 later in it, because we only look at the year of birth, or if they were born that year too and had no Social Security number (the forms want "Died" there, with a certificate). Also one whom a parent releases with Form 8332, and a relative who died.
    - A child placed for adoption or foster care during the year who then lived somewhere else for part of it, when income is low enough for the earned income credit. They can truthfully have fewer than 6 months, and Schedule EIC only says what to enter for a birth or death.
    - A child who lived with the filer for half of the year or less, or lived with them outside the US. A parent can claim one whom the other parent released with Form 8332, but not with only a divorce decree from before 2009, and not a child who was 18 or older at the end of the year. That depends on when they stopped being in their parents' custody under state law.
    - A parent who signed Form 8332 for a child who was 18 or older at the end of the year, or who took it back.
