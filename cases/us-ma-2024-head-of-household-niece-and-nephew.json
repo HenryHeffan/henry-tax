@@ -1,0 +1,857 @@
+{
+  "format": 1,
+  "id": "us-ma-2024-head-of-household-niece-and-nephew",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions (Filing Status; Who Qualifies as Your Dependent, Steps 1 to 3; Earned Income Credit, Steps 1 to 6, Worksheet A and the EIC Table) and Tax Table; 2024 Publication 501 (Qualifying Child; Qualifying Child of More Than One Person, Tiebreaker rules; Table 4); 2024 Schedule 8812 and its instructions; 2024 Schedule EIC; 2024 Form 6251, Form 8959 and Form 8960 and their instructions; 2024 Form 1 (Massachusetts Resident Income Tax Return) and its instructions: lines 2a, 2b, 3, 10 to 22, line 27 (No Tax Status), line 29 (Limited Income Credit), line 43 (Earned Income Credit), line 46 (Child and Family Tax Credit) and Schedule DI; 2024 Schedule HC line 1c",
+  "worked_by": "case-writer-qualifying-children",
+  "note": "An unmarried aunt or uncle who files as head of household with a niece of 15 and a nephew of 11, whose parents live elsewhere. Both count for the child tax credit, both earned income credits and the Massachusetts exemptions. Only the nephew is under 13, so only he counts for the Massachusetts family credit.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1",
+          "d2"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "paid_for_care": false,
+        "has_unlisted_child": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false,
+        "contact.main_home_in_us": true,
+        "is_anothers_qualifying_child": false,
+        "lost_earned_income_credit": false,
+        "massachusetts.rent": "0.00",
+        "massachusetts.has_other_deductions": false,
+        "massachusetts.has_other_credits": false,
+        "massachusetts.owes_use_tax": false,
+        "massachusetts.got_digital_asset_form": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1981-12-03",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "MA",
+        "had_church_pay": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true,
+        "massachusetts_person.health_insurance": "Private",
+        "massachusetts_person.insurer": "Invented Health Plan",
+        "massachusetts_person.subscriber_number": "INV0001",
+        "massachusetts_person.gives_to_campaign_fund": false,
+        "massachusetts_person.recent_veteran": false,
+        "massachusetts_person.changed_name": false
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "niece",
+          "birth_date": "2009-09-04",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "relative_with_more_income": false,
+          "ssn_valid_for_work": true,
+          "cannot_care_for_self": false
+        },
+        {
+          "id": "d2",
+          "relationship": "nephew",
+          "birth_date": "2013-02-21",
+          "lived_with_you_all_year": true,
+          "special": false,
+          "relative_with_more_income": false,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "39487.55",
+          "federal_withheld": "640.60",
+          "social_security_wages": "39487.55",
+          "social_security_withheld": "2448.23",
+          "medicare_wages": "39487.55",
+          "medicare_withheld": "572.57",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": false,
+          "statutory_employee": false,
+          "third_party_sick_pay": false,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "MA",
+                "wages": "39487.55",
+                "withheld": "1395.50"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "39488",
+      "working": "Form 1040 line 1a, W-2 box 1: 39,487.55, rounded to 39,488"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "39488",
+      "working": "Form 1040 line 9: 39,488 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "39488",
+      "working": "Form 1040 line 11: 39,488 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "21900",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: head of household, 21,900"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "17588",
+      "working": "Form 1040 line 15: 39,488 - 21,900"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "1778",
+      "working": "Form 1040 line 16, 2024 Tax Table row 17,550 to 17,600, head of household column: 1,778"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 17,588 + 21,900 = 39,488; line 5: 85,700; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "1778",
+      "working": "Form 1040 line 18: 1,778 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 2,
+      "working": "Schedule 8812 (2024) line 4: d1, 15 at the end of 2024, with a Social Security number valid for work and d2, 11 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2024) line 6: none"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "4000",
+      "working": "Schedule 8812 (2024) line 5: 2 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 7: 0 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "4000",
+      "working": "Schedule 8812 (2024) line 5: 2 x 2,000 = 4,000; line 7: 0 x 500 = 0; line 8: 4,000 + 0"
+    },
+    {
+      "fact": "us.child_credits_agi_limit",
+      "value": "200000",
+      "working": "Schedule 8812 (2024) line 9: any status except married filing jointly, 200,000"
+    },
+    {
+      "fact": "us.agi_over_child_credits_limit",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 10: 39,488 - 200,000 is less than zero, so 0"
+    },
+    {
+      "fact": "us.child_credits_reduction",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 3: 39,488; line 9: 200,000; line 10: less than zero, so 0; line 11: 0"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "4000",
+      "working": "Schedule 8812 (2024) line 12: 4,000 - 0"
+    },
+    {
+      "fact": "us.tax_for_child_credits",
+      "value": "1778",
+      "working": "Schedule 8812 (2024) line 13, Credit Limit Worksheet A: 1,778 (Form 1040 line 18) - 0 (Schedule 3 line 1) = 1,778"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "1778",
+      "working": "Schedule 8812 (2024) line 13: 1,778; line 14, to Form 1040 line 19: the smaller of 4,000 and 1,778"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "2222",
+      "working": "Schedule 8812 (2024) line 16a: 4,000 - 1,778"
+    },
+    {
+      "fact": "us.earned_income_credit_children",
+      "value": 2,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1 and Step 3: d1 and d2, a niece and a nephew, younger than them and of an age that counts (or a student), who lived with them all year, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.earned_income_credit_income_limit",
+      "value": "55768",
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1: 55,768 with two children, not married filing jointly"
+    },
+    {
+      "fact": "us.earned_income_credit_falls_from",
+      "value": "22720",
+      "working": "2024 EIC Worksheet A line 5: AGI under 22,720 is not looked up, with 1 or more children, not married filing jointly"
+    },
+    {
+      "fact": "us.investment_income_for_credit",
+      "value": "0",
+      "working": "2024 Form 1040 instructions, EIC Step 2: 0 (line 2a) + 0 (line 2b) + 0 (line 3b) + 0 (line 7). Not more than 11,600"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1: AGI of 39,488 (line 11) is less than 55,768. Step 3: they have a qualifying child, so Step 4 and its age limits are skipped"
+    },
+    {
+      "fact": "us.found.earned_income_credit_income",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 1 and Step 5 question 3: AGI of 39,488 and earned income of 39,488 (line 1z) are both less than 55,768; Step 2 question 2: investment income of 0 is not more than 11,600; Step 3: they have a qualifying child, so Step 4 and its age limits are skipped"
+    },
+    {
+      "fact": "us.earned_income_credit_for_wages",
+      "value": "3431",
+      "working": "2024 EIC Worksheet A line 1: 39,488; line 2: EIC Table row 39,450 to 39,500, head of household, two children: 3,431"
+    },
+    {
+      "fact": "us.possible_earned_income_credit",
+      "value": "3431",
+      "working": "2024 EIC Worksheet A line 1: 39,488; line 2: EIC Table row 39,450 to 39,500, head of household, two children: 3,431; line 4: AGI is the same, so line 6 is 3,431"
+    },
+    {
+      "fact": "us.barred_from_earned_income_credit",
+      "value": false,
+      "working": "2024 Form 1040 instructions, EIC Step 1 question 2: the Social Security number is valid for work; Step 3 question 6: not another person's qualifying child"
+    },
+    {
+      "fact": "us.earned_income_credit",
+      "value": "3431",
+      "working": "Form 1040 line 27, EIC Worksheet A line 6: 3,431"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2024) line 16b: 2 x 1,700 = 3,400, not 5,100 or more"
+    },
+    {
+      "fact": "us.most_refundable_child_tax_credit",
+      "value": "3400",
+      "working": "Schedule 8812 (2024) line 16b: 2 x 1,700"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_left",
+      "value": "2222",
+      "working": "Schedule 8812 (2024) line 17: the smaller of 2,222 (line 16a) and 3,400 (line 16b)"
+    },
+    {
+      "fact": "us.enough_wages_for_child_tax_credit",
+      "value": true,
+      "working": "Schedule 8812 (2024) line 19: line 18a, 39,488, is more than 2,500"
+    },
+    {
+      "fact": "us.wages_for_child_tax_credit",
+      "value": "36988",
+      "working": "Schedule 8812 (2024) line 19: 39,488 - 2,500"
+    },
+    {
+      "fact": "us.refundable_child_tax_credit_for_wages",
+      "value": "5548",
+      "working": "Schedule 8812 (2024) line 18a, Earned Income Worksheet: 39,488 (Form 1040 line 1z); line 19: 36,988; line 20: 36,988 x 0.15 = 5,548.20, rounded to 5,548"
+    },
+    {
+      "fact": "us.payroll_tax_counts",
+      "value": false,
+      "working": "Schedule 8812 (2024) after line 20: line 16b, 3,400, is not 5,100 or more, so Part II-B is skipped"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "2222",
+      "working": "Schedule 8812 (2024) line 27, to Form 1040 line 28: the smaller of 2,222 (line 17) and 5,548 (line 20)"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "1778",
+      "working": "Form 1040 line 21: 1,778 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "0",
+      "working": "Form 1040 line 22: 1,778 - 1,778"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 39,487.55, rounded to 39,488. Not over 200,000 for head of household, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 39,488 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "0",
+      "working": "Form 1040 line 24: 0 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "641",
+      "working": "Form 1040 line 25a, W-2 box 2: 640.60, rounded to 641"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "5653",
+      "working": "Form 1040 line 32: 3,431 (line 27) + 2,222 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "6294",
+      "working": "Form 1040 line 33: 641 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 5,653 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "6294",
+      "working": "Form 1040 line 34: 6,294 - 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "0",
+      "working": "Form 1040 line 37: tax of 0 is not more than payments of 6,294, so 0"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": true,
+      "working": "Form 1040 instructions (2024), line 19: Schedule 8812 is attached to claim these credits. 1,778 on line 19 and 2,222 on line 28"
+    },
+    {
+      "fact": "us.needs.schedule_eic",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Earned Income Credit (EIC), To Take the EIC: Schedule EIC is attached with a qualifying child"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: the box is checked with more than four dependents. There are 2"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2009-09-04, 15 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.is_relative",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: a niece, under 19, so the tests for a qualifying child apply"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Steps 1 and 2: a niece can be a qualifying child. They are younger than the filer, lived with them all year, and nothing unusual applies. Publication 501 (2024), Qualifying Child of More Than One Person, Tiebreaker rules: no parent of theirs and no relative with as much income lived there"
+    },
+    {
+      "fact": "us.dependent.counts",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 2 question 4: a qualifying child who can be claimed as a dependent"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 3: under 17 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 15 at the end of 2024, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 15 at the end of 2024, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 3: a niece, under 19, younger than them, who lived with them all year, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.can_be_on_schedule_eic",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Schedule EIC (2024) line 2: with a number valid for work, listed as one of Child 1 to 3"
+    },
+    {
+      "fact": "us.dependent.birth_year",
+      "of": "dependent/d1",
+      "value": 2009,
+      "working": "Schedule EIC (2024) line 3: born 2009-09-04"
+    },
+    {
+      "fact": "us.dependent.months_at_home",
+      "of": "dependent/d1",
+      "value": 12,
+      "working": "Schedule EIC (2024) line 6: lived with them all year, 12"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2013-02-21, 11 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.is_relative",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: a nephew, under 19, so the tests for a qualifying child apply"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Steps 1 and 2: a nephew can be a qualifying child. They are younger than the filer, lived with them all year, and nothing unusual applies. Publication 501 (2024), Qualifying Child of More Than One Person, Tiebreaker rules: no parent of theirs and no relative with as much income lived there"
+    },
+    {
+      "fact": "us.dependent.counts",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 2 question 4: a qualifying child who can be claimed as a dependent"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 3: under 17 at the end of 2024, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 11 at the end of 2024, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 11 at the end of 2024, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "2024 Form 1040 instructions, EIC Step 3: a nephew, under 19, younger than them, who lived with them all year, with a Social Security number valid for work"
+    },
+    {
+      "fact": "us.dependent.can_be_on_schedule_eic",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "Schedule EIC (2024) line 2: with a number valid for work, listed as one of Child 1 to 3"
+    },
+    {
+      "fact": "us.dependent.birth_year",
+      "of": "dependent/d2",
+      "value": 2013,
+      "working": "Schedule EIC (2024) line 3: born 2013-02-21"
+    },
+    {
+      "fact": "us.dependent.months_at_home",
+      "of": "dependent/d2",
+      "value": 12,
+      "working": "Schedule EIC (2024) line 6: lived with them all year, 12"
+    },
+    {
+      "fact": "us.found.listed_children",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: the tests for a qualifying child apply to d1 and d2"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed as a dependent"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Who Qualifies as Your Dependent, Steps 1 and 2, and Publication 501 (2024), Tiebreaker rules: one is a niece and the other a nephew; they lived with them all year and are young enough, and nobody else has a better claim"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2, and Publication 501 (2024), Table 4: unmarried, and paid over half the cost of the home where a qualifying child, who is a dependent, lived with them all year"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 2,448.23"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "ma.personal_exemption",
+      "value": "6800",
+      "working": "2024 Form 1 line 2a: head of household, 6,800"
+    },
+    {
+      "fact": "ma.dependents",
+      "value": 2,
+      "working": "2024 Form 1 line 2b, the number of dependents listed on U.S. Form 1040: 2"
+    },
+    {
+      "fact": "ma.dependent_exemption",
+      "value": "2000",
+      "working": "2024 Form 1 line 2b: 2 x 1,000"
+    },
+    {
+      "fact": "ma.total_exemptions",
+      "value": "8800",
+      "working": "2024 Form 1 lines 2g and 18: 6,800 + 2,000, nobody is 65 or older or blind"
+    },
+    {
+      "fact": "ma.wages",
+      "value": "39488",
+      "working": "2024 Form 1 line 3, W-2 box 16: 39,487.55, rounded to 39,488"
+    },
+    {
+      "fact": "ma.income",
+      "value": "39488",
+      "working": "2024 Form 1 line 10: 39,488 (line 3) + 0 (line 5)"
+    },
+    {
+      "fact": "ma.person.retirement_contributions",
+      "of": "person/p1",
+      "value": "2000",
+      "working": "2024 Form 1 line 11a: 2,448.23 + 572.57 = 3,020.80, rounded to 3,021; not more than 2,000 each"
+    },
+    {
+      "fact": "ma.total_deductions",
+      "value": "2000",
+      "working": "2024 Form 1 line 16: 2,000 (line 11) + 0 (line 14)"
+    },
+    {
+      "fact": "ma.income_after_deductions",
+      "value": "37488",
+      "working": "2024 Form 1 line 17: 39,488 - 2,000"
+    },
+    {
+      "fact": "ma.income_after_exemptions",
+      "value": "28688",
+      "working": "2024 Form 1 line 19: 37,488 - 8,800"
+    },
+    {
+      "fact": "ma.taxable_income",
+      "value": "28688",
+      "working": "2024 Form 1 line 21: 28,688 + 0"
+    },
+    {
+      "fact": "ma.income_tax",
+      "value": "1434",
+      "working": "2024 Form 1 line 22: over 24,000, so 28,688 x 0.05 = 1,434.40, rounded to 1,434"
+    },
+    {
+      "fact": "ma.agi",
+      "value": "39488",
+      "working": "2024 Form 1 line 27, Massachusetts AGI worksheet: line 1: 39,488; line 2: 0; line 5: 0; line 7: 39,488. Line 11, rent and exemptions are not taken off"
+    },
+    {
+      "fact": "ma.no_tax_status",
+      "value": false,
+      "working": "2024 Form 1 line 27, No Tax Status: 39,488 is more than 14,400 + 2 x 1,000 = 16,400"
+    },
+    {
+      "fact": "ma.tax_before_credits",
+      "value": "1434",
+      "working": "2024 Form 1 line 28: 1,434 (line 22)"
+    },
+    {
+      "fact": "ma.limited_income_credit",
+      "value": "0",
+      "working": "2024 Form 1 line 29: 39,488 is more than 28,700, the most for a head of household with 2 dependents, so there is no credit"
+    },
+    {
+      "fact": "ma.tax_after_credits",
+      "value": "1434",
+      "working": "2024 Form 1 line 32: 1,434 - 0"
+    },
+    {
+      "fact": "ma.total_tax",
+      "value": "1434",
+      "working": "2024 Form 1 line 37: 1,434, with no use tax, penalty or gifts"
+    },
+    {
+      "fact": "ma.total_withheld",
+      "value": "1396",
+      "working": "2024 Form 1 line 38, W-2 box 17: 1,395.50, rounded to 1,396"
+    },
+    {
+      "fact": "ma.earned_income_credit",
+      "value": "1372",
+      "working": "2024 Form 1 line 43: 3,431 (line 43b) x 0.40 = 1,372.40, rounded to 1,372"
+    },
+    {
+      "fact": "ma.family_credit_people",
+      "value": 1,
+      "working": "2024 Form 1 line 46a: d1: 15 at the end of 2024, 13 or older and can care for themselves, does not count; d2: 11 at the end of 2024, under 13 and a dependent, counts"
+    },
+    {
+      "fact": "ma.family_credit",
+      "value": "440",
+      "working": "2024 Form 1 line 46: 1 x 440"
+    },
+    {
+      "fact": "ma.total_refundable_credits",
+      "value": "1812",
+      "working": "2024 Form 1 line 48: 1,372 (line 43) + 440 (line 46)"
+    },
+    {
+      "fact": "ma.total_payments",
+      "value": "3208",
+      "working": "2024 Form 1 line 50: 1,396 (line 38) + 1,812 (line 48)"
+    },
+    {
+      "fact": "ma.refund",
+      "value": "1774",
+      "working": "2024 Form 1 lines 51 and 53: 3,208 - 1,434"
+    },
+    {
+      "fact": "ma.amount_owed",
+      "value": "0",
+      "working": "2024 Form 1 line 54: 1,434 - 3,208, not more than zero, so 0"
+    },
+    {
+      "fact": "ma.family_size",
+      "value": 3,
+      "working": "2024 Schedule HC line 1c: 1 filing + 2 dependents"
+    },
+    {
+      "fact": "ma.needs.schedule_di",
+      "value": true,
+      "working": "2024 Form 1 instructions, Schedule DI: needed for dependent exemptions on line 2b and credits on lines 43 and 46"
+    },
+    {
+      "fact": "ma.found.many_dependents",
+      "value": false,
+      "working": "2024 Schedule DI has room for 10 dependents, and there are 2"
+    },
+    {
+      "fact": "ma.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are not"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "2024 Form 1 line 46: born 2009-09-04, 15 at the end of 2024, not under 13, and can care for themselves"
+    },
+    {
+      "fact": "ma.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "2024 Schedule DI, qualifying child for the earned income credit: yes, and the credit is claimed"
+    },
+    {
+      "fact": "ma.dependent.counts_as_disabled",
+      "of": "dependent/d2",
+      "value": false,
+      "working": "mass.gov, Child and Family Tax Credit, Qualifying Individuals: disabled means incapable of caring for themselves, and they are under 13, so it isn't asked"
+    },
+    {
+      "fact": "ma.dependent.counts_for_family_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "2024 Form 1 line 46, (1): born 2013-02-21, 11 at the end of 2024, under 13 and a federal dependent"
+    },
+    {
+      "fact": "ma.dependent.counts_for_earned_income_credit",
+      "of": "dependent/d2",
+      "value": true,
+      "working": "2024 Schedule DI, qualifying child for the earned income credit: yes, and the credit is claimed"
+    }
+  ]
+}

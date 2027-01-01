@@ -34,6 +34,10 @@ const FAMILIES = [
   "us-2024-head-of-household-grandparent",
   "us-2025-single-brother-and-parent-in-law-elsewhere",
   "us-2023-single-parent-elsewhere-earned-income-credit",
+  "us-ny-2023-head-of-household-grandchild-earned-income-credit",
+  "us-ma-2024-head-of-household-niece-and-nephew",
+  "us-ny-2025-couple-brother-and-grandchild",
+  "us-ny-2024-head-of-household-sister-in-college-earned-income-credit",
 ];
 
 for (const id of FAMILIES) {
@@ -136,6 +140,31 @@ test("a parent brings up the questions for a relative, not the ones for a child"
   await put(user, question("facts.dependent.relationship", "dependent/d1"), "daughter");
   await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2015-05-05");
   await waitFor(() => expect(asks("special")).toBe(true));
+});
+
+test("only a child who isn’t someone’s own brings up the income of other relatives", { timeout: 30_000 }, async () => {
+  const user = await open(2025);
+  await put(user, question("facts.has_dependents", "return/r1"), true);
+  await put(user, question("facts.filing_status", "return/r1"), "married_joint");
+  await go(user, "Your dependents");
+  await user.click(screen.getByRole("button", { name: "Add a person" }));
+  await waitFor(() => expect(asks("relationship")).toBe(true));
+  await put(user, question("facts.dependent.relationship", "dependent/d1"), "daughter");
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2015-05-05");
+  await waitFor(() => expect(asks("special")).toBe(true));
+  await waitFor(() => expect(document.querySelector('.summary[aria-busy="false"]')).toBeTruthy());
+  expect(asks("relative_with_more_income")).toBe(false);
+
+  await put(user, question("facts.dependent.relationship", "dependent/d1"), "grandchild");
+  await waitFor(() => expect(asks("relative_with_more_income")).toBe(true));
+  expect(asks("gross_income")).toBe(false);
+
+  // A grown one is a relative instead.
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "1990-05-05");
+  await waitFor(() => expect(asks("disabled")).toBe(true));
+  await put(user, question("facts.dependent.disabled", "dependent/d1"), false);
+  await waitFor(() => expect(asks("gross_income")).toBe(true));
+  expect(asks("relative_with_more_income")).toBe(false);
 });
 
 test("someone is told why childcare lowers no tax", { timeout: 60_000 }, async () => {
