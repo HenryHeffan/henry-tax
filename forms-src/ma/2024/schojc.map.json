@@ -1,0 +1,16 @@
+{
+  "title": "Schedule OJC",
+  "needed_if": "ma.needs.schedule_ojc",
+  "lines": [
+    {"label": "Names", "fact": "facts.identity.last_name", "field": "Name(s) as shown on Massachusetts Form 1, 1-NR/PY or 2", "format": "names", "optional": true},
+    {"label": "Your Social Security number", "fact": "facts.identity.social_security_number", "person": 1, "field": "Social Security number(s)", "format": "digits", "exactly": 9, "optional": true},
+    {"label": "State", "fact": "facts.other_state.state", "field": "row 1. Two-letter state or other jurisdiction postal code", "format": "text"},
+    {"label": "Amount of income", "fact": "ma.other_state.income", "field": "row 1. Amount of income on which you paid taxes", "format": "dollars"},
+    {"label": "Total tax due before credits", "fact": "ma.other_state.tax", "field": "row 1. Total tax due before credits, W-2 withholding and payments", "format": "dollars"}
+  ],
+  "unplaced": [
+    {"fact": "ma.other_state.all_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
+    {"fact": "ma.other_state.tax_on_income", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."},
+    {"fact": "ma.other_state.limit", "why": "It is only on the worksheet for line 30 of Form 1, which isn't sent in."}
+  ]
+}

@@ -13,5 +13,6 @@ testReturns([
   "us-ny-2024-head-of-household-city-all-credits",
   "us-ny-2024-head-of-household-grown-child-24",
   "us-ny-2024-couple-payroll-tax-sets-child-credit",
+  "us-ny-2024-head-of-household-low-income-works-in-new-jersey",
 ]);
-testReturns(["us-ma-2024-couple-public-pension-two-insurers", "us-ma-2024-single-tax-table-deductions", "us-ma-2024-hsa-55-at-the-limit", "us-ma-2024-single-claimed-student-loan-interest", "us-ma-2024-couple-limited-income-credit-three-children"], "MA");
+testReturns(["us-ma-2024-couple-public-pension-two-insurers", "us-ma-2024-single-tax-table-deductions", "us-ma-2024-hsa-55-at-the-limit", "us-ma-2024-single-claimed-student-loan-interest", "us-ma-2024-couple-limited-income-credit-three-children", "us-ma-2024-couple-works-in-new-hampshire-and-maine"], "MA");

@@ -7,13 +7,13 @@ use super::numbers::{
     TaxRate, TaxTableLimit,
 };
 use super::unhandled::{
-    MixedInsurance, NotInsuredAllYear, OtherCredits, Surtax, UseTax, YoungFiler,
+    MixedInsurance, NotInsuredAllYear, OtherCredits, OtherState, Surtax, UseTax, YoungFiler,
 };
 use super::{
     Agi, BankInterest, Dependents, ExemptionsOnGains, ExemptionsOnInterest, GainsTax, Income,
     IncomeAfterExemptions, IncomeTax, InterestAndDividends, LimitedIncomeCredit, NoTaxStatus,
-    TaxAfterCredits, TaxBeforeCredits, TaxableIncome, TaxedBankInterest, TaxedGains,
-    TaxedInterestAndDividends, TotalTax,
+    OtherJurisdictionCredit, TaxAfterCredits, TaxBeforeCredits, TaxableIncome, TaxedBankInterest,
+    TaxedGains, TaxedInterestAndDividends, TotalTax,
 };
 use crate::engine::{Eval, In, Money, Param, Return, RoundTo, Rounding, Rule, read_all, rule};
 use crate::facts::FilingStatus;
@@ -224,10 +224,12 @@ fn limited_income_credit(
 fn tax_after_credits(
     tax: In<TaxBeforeCredits>,
     limited: In<LimitedIncomeCredit>,
+    elsewhere: In<OtherJurisdictionCredit>,
+    other_state: In<OtherState>,
     other: In<OtherCredits>,
 ) -> Eval<Money> {
-    let (tax, limited, _) = read_all!(tax, limited, other)?;
-    Ok((tax - limited).max(Money::ZERO))
+    let (tax, limited, elsewhere, ..) = read_all!(tax, limited, elsewhere, other_state, other)?;
+    Ok((tax - limited - elsewhere).max(Money::ZERO))
 }
 
 // We leave line 33, for gifts to funds that the state runs, at zero.

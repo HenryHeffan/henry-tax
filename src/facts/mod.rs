@@ -16,6 +16,7 @@ mod itemized;
 mod loans;
 mod ma;
 mod ny;
+mod other_state_tax;
 mod retirement;
 mod unemployment;
 mod w2;
@@ -36,6 +37,7 @@ pub use itemized::*;
 pub use loans::*;
 pub use ma::*;
 pub use ny::*;
+pub use other_state_tax::*;
 pub use retirement::*;
 pub use unemployment::*;
 pub use w2::*;
@@ -62,6 +64,7 @@ pub const MODULE: Module = Module {
         deductions::FACTS,
         new_york_person::FACTS,
         new_york::FACTS,
+        other_state::FACTS,
         massachusetts_person::FACTS,
         massachusetts::FACTS,
         identity::FACTS,

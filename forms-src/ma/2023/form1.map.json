@@ -46,6 +46,7 @@
     {"label": "28a", "fact": "ma.tax_before_credits", "field": "line 28a. Income tax. Add lines 22 through 26", "format": "dollars"},
     {"label": "28", "fact": "ma.tax_before_credits", "field": "line 28. Total tax. Add lines 28a and 28b", "format": "dollars"},
     {"label": "29", "fact": "ma.limited_income_credit", "field": "line 29. Limited Income Credit (from worksheet)", "format": "dollars", "blank_if_zero": true},
+    {"label": "30", "fact": "ma.other_jurisdiction_credit", "field": "line 30. Income tax due to another state or jurisdiction (from worksheet). Not less than 0. Enclose Schedule OJC", "format": "dollars", "blank_if_zero": true},
     {"label": "32", "fact": "ma.tax_after_credits", "field": "line 32. Income Tax After Credits. Subtract total of lines 29 through 31 from line 28. Not less than 0", "format": "dollars"},
     {"label": "37", "fact": "ma.total_tax", "field": "line 37. Income Tax After Credits, Contributions, Use Tax And Hc Penalty. Add lines 32 through 36", "format": "dollars"},
     {"label": "38a", "fact": "ma.wages_withheld", "field": "Line 38a. Massachusetts income tax withheld from Form(s) W-2", "format": "dollars", "blank_if_zero": true},

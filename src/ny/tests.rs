@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::engine::Fact;
+use crate::facts::other_state as other_state_answers;
 use crate::facts::person::HomeState;
 use crate::facts::w2s::{localities, other, states};
 use crate::facts::{
@@ -348,16 +349,117 @@ fn only_new_yorkers_get_this_return() {
     );
 }
 
+/// Adds pay that New Jersey taxed, which is part of the wages on the same W-2.
+fn taxed_in_new_jersey(scenario: Scenario, pay: i64, tax: i64) -> Scenario {
+    with_state(scenario, "s2", State::NJ, Money::dollars(900))
+        .set_on::<states::Wages>("w2s.states/w1/s2", Money::dollars(pay))
+        .set::<other_state_answers::ChargedTax>(true)
+        .set::<other_state_answers::State>(State::NJ)
+        .set::<other_state_answers::IsUnusual>(false)
+        .set::<other_state_answers::Pay>(Money::dollars(pay))
+        .set::<other_state_answers::Tax>(Money::dollars(tax))
+        .set::<other_state_answers::AlreadyPaid>(Money::dollars(900))
+}
+
+#[test]
+fn tax_charged_by_another_state_is_a_credit() {
+    for year in YEARS {
+        // 30,000 / 60,120 = 0.4990, and 2,702 x 0.4990 = 1,348.30.
+        for (tax, credit) in [
+            (0, 0),
+            (700, 700),
+            (1_347, 1_347),
+            (1_348, 1_348),
+            (1_349, 1_348),
+        ] {
+            let worker = taxed_in_new_jersey(city_worker(year), 30_000, tax);
+            assert_eq!(
+                dollars::<other_state::Limit>(&worker),
+                Money::dollars(1_348)
+            );
+            assert_eq!(dollars::<ResidentCredit>(&worker), Money::dollars(credit));
+            assert_eq!(dollars::<TotalCredits>(&worker), Money::dollars(credit));
+            assert_eq!(
+                dollars::<TaxAfterCredits>(&worker),
+                Money::dollars(2_702 - credit)
+            );
+            // The city gives no credit for it.
+            assert_eq!(dollars::<city::IncomeTax>(&worker), Money::dollars(1_895));
+            assert_eq!(worker.eval::<needs::It112r>(), Ok(credit > 0));
+            let (over, due) = (
+                dollars::<other_state::Overpaid>(&worker),
+                dollars::<other_state::BalanceDue>(&worker),
+            );
+            assert_eq!(over, Money::dollars((900 - tax).max(0)));
+            assert_eq!(due, Money::dollars((tax - 900).max(0)));
+        }
+    }
+}
+
+#[test]
+fn a_state_that_charged_no_tax_changes_nothing() {
+    let worker = with_state(city_worker(2025), "s2", State::NH, Money::ZERO);
+    assert_eq!(
+        worker.blocked::<Refund>(),
+        ["facts.other_state.charged_tax of return/r1"]
+    );
+    let none = worker.set::<other_state_answers::ChargedTax>(false);
+    assert_eq!(dollars::<TaxAfterCredits>(&none), Money::dollars(2_702));
+    // Nobody is asked about it if every form is from New York.
+    assert!(city_worker(2025).blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn only_the_state_that_charged_tax_is_compared_with_box_1() {
+    let both = taxed_in_new_jersey(city_worker(2025), 60_000, 700);
+    let both = with_state(both, "s3", State::CT, Money::ZERO)
+        .set_on::<states::Wages>("w2s.states/w1/s3", Money::dollars(60_000));
+    assert!(both.blocked::<Refund>().is_empty());
+}
+
+#[test]
+fn adjustments_that_the_other_state_allowed_lower_its_share() {
+    let worker = taxed_in_new_jersey(city_worker(2025), 30_000, 2_000)
+        .set::<us::TotalAdjustments>(Money::dollars(1_000));
+    assert_eq!(
+        worker.blocked::<ResidentCredit>(),
+        ["facts.other_state.adjustments of return/r1"]
+    );
+    let worker = worker.set::<other_state_answers::Adjustments>(Money::dollars(400));
+    assert_eq!(
+        dollars::<other_state::Income>(&worker),
+        Money::dollars(29_600)
+    );
+}
+
+#[test]
+fn unusual_tax_elsewhere_stops_the_return() {
+    let usual = || taxed_in_new_jersey(city_worker(2025), 30_000, 700);
+    let stopped = [gap("unhandled.other_state")];
+    assert!(usual().blocked::<Refund>().is_empty());
+    for scenario in [
+        usual().set::<other_state_answers::IsUnusual>(true),
+        usual().set::<other_state_answers::State>(State::NY),
+        // Box 1 is 60,000.
+        usual().set::<other_state_answers::Pay>(Money::dollars(60_001)),
+        usual().set_on::<states::Wages>("w2s.states/w1/s2", Money::dollars(60_001)),
+    ] {
+        assert_eq!(scenario.blocked::<Refund>(), stopped);
+    }
+    for scenario in [
+        usual().set::<other_state_answers::Pay>(Money::dollars(60_000)),
+        usual().set_on::<states::Wages>("w2s.states/w1/s2", Money::dollars(60_000)),
+    ] {
+        assert!(scenario.blocked::<Refund>().is_empty());
+    }
+}
+
 #[test]
 fn forms_that_stop_the_return() {
     let dollar = Money::dollars(1);
     stops(
         |s| with_place(s, "l2", TaxPlace::Yonkers, dollar),
         "unhandled.yonkers",
-    );
-    stops(
-        |s| with_state(s, "s2", State::NJ, dollar),
-        "unhandled.other_state",
     );
     let unemployed = |s| with_unemployment(s, "u1", dollar);
     let usual = city_worker(2025);

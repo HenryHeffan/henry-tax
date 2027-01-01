@@ -283,6 +283,22 @@ export const SCREENS: readonly Screen[] = [
     facts: ["facts.estimated_payments", "facts.paid_under_another_name", "facts.extension_payment"],
   },
   {
+    id: "other-state",
+    title: "Work in another state",
+    intro: "One of your W-2s shows another state. If that state taxed your pay, your home state usually takes some or all of that tax off its own, so the same pay isn’t taxed twice.",
+    onlyIfAsked: true,
+    facts: [
+      "facts.other_state.charged_tax",
+      "facts.other_state.state",
+      "facts.other_state.is_unusual",
+      "facts.other_state.pay",
+      "facts.other_state.adjustments",
+      "facts.other_state.tax",
+      "facts.other_state.tax_before_credits",
+      "facts.other_state.already_paid",
+    ],
+  },
+  {
     id: "new-york",
     title: "New York",
     state: "NY",

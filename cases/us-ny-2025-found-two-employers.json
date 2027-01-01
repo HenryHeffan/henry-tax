@@ -40,7 +40,9 @@
         "new_york.owes_use_tax": false,
         "kept_incentive_stock": false,
         "transferred_vehicle_credit": false,
-        "someone_died": false
+        "someone_died": false,
+        "other_state.charged_tax": true,
+        "other_state.is_unusual": true
       }
     ],
     "people": [

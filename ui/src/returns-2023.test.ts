@@ -14,5 +14,6 @@ testReturns([
   "us-ny-2023-city-earned-income-credit",
   "us-ny-2023-couple-city-seven-children-low-income",
   "us-ny-2023-head-of-household-city-grown-student",
+  "us-ny-2023-couple-one-works-in-connecticut",
 ]);
-testReturns(["us-ma-2023-couple-public-pension-two-insurers", "us-ma-2023-single-tax-table-deductions", "us-ma-2023-couple-children-around-13"], "MA");
+testReturns(["us-ma-2023-couple-public-pension-two-insurers", "us-ma-2023-single-tax-table-deductions", "us-ma-2023-couple-children-around-13", "us-ma-2023-single-works-in-maine-bank-interest"], "MA");

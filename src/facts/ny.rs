@@ -20,7 +20,7 @@ facts! {
         #[ask("Is any of your taxable interest from Build America Bonds?", "States and cities sold these taxable bonds in 2009 and 2010. Your broker’s statement names them. New York leaves this interest out when it works out some credits.")]
         has_build_america_interest: bool,
         /// Whether there are New York credits to claim.
-        #[ask("Do you want to claim any other New York credit?", "Leave out the credits for children, childcare and low income, the household credit, and New York City’s school tax credit, because we work those out. Examples are credits for college tuition, property tax or rent, tax paid to another state, the care of your spouse or of anyone who isn’t on your list of dependents, or as a parent paying child support.")]
+        #[ask("Do you want to claim any other New York credit?", "Leave out the credits for children, childcare and low income, the household credit, New York City’s school tax credit, and the credit for another state’s tax on pay when a W-2 shows that state, because we work those out. Examples are credits for college tuition, property tax or rent, another state’s tax on anything else, the care of your spouse or of anyone who isn’t on your list of dependents, or as a parent paying child support.")]
         has_other_credits: bool,
         /// Whether sales or use tax is due.
         #[ask("Did you buy anything for use in New York without paying New York sales tax?", "It could be online or in another state.")]

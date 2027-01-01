@@ -190,14 +190,29 @@
     "sha256": "b0c12743b32fb72345151614753d616323a4cc00ee4c37d5c5952433b26f6940"
   },
   {
+    "path": "ny/2023/it112r",
+    "source": "https://www.tax.ny.gov/pdf/2023/inc/it112r_2023_fill_in.pdf",
+    "sha256": "9d5b8f547083d89ba6556342abc2b312d9e56e068403ae5d0b816352fb9c508e"
+  },
+  {
     "path": "ny/2024/it201",
     "source": "https://www.tax.ny.gov/pdf/2024/inc/it201_2024_fill_in.pdf",
     "sha256": "dc1562c7b4ddbf40272f33a5cc1b895ace421f389e21027883bdb65c83513f6e"
   },
   {
+    "path": "ny/2024/it112r",
+    "source": "https://www.tax.ny.gov/pdf/2024/inc/it112r_2024_fill_in.pdf",
+    "sha256": "2fe3a4f98427c1a6f178c6206c0f030d2462ac503b9dabbcc8bf525596bc82b0"
+  },
+  {
     "path": "ny/2025/it201",
     "source": "https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf",
     "sha256": "cfe63039ffa4374f5fff67b7d2b37c5bdb802211fac55c69386e8f15c20d3e08"
+  },
+  {
+    "path": "ny/2025/it112r",
+    "source": "https://www.tax.ny.gov/pdf/2025/inc/it112r_2025_fill_in.pdf",
+    "sha256": "eadefeaab85bdafb823a33e83031d238b4d737a84c8ca469cfac35e2110af185"
   },
   {
     "path": "ny/2023/it196",
@@ -335,6 +350,11 @@
     "sha256": "2772177ef093426e31d4cdb8d016aaf33ebd96e3972a2460513b58bd52604aad"
   },
   {
+    "path": "ma/2023/schojc",
+    "source": "Downloaded by hand from mass.gov, which refuses automatic downloads: dor-2023-inc-addl-sch-ojc.pdf",
+    "sha256": "85a398f255dd7084b47ea1528f0fa1af618b466752a1f6de5ecf5691db2c84b5"
+  },
+  {
     "path": "ma/2024/form1",
     "source": "https://www.mass.gov/doc/2024-form-1-massachusetts-resident-income-tax-return/download",
     "sha256": "48718c05a18eda4d36693455e75303f2a2caea31644adf751e8c0770d26f93aa"
@@ -375,6 +395,11 @@
     "sha256": "9bd779df69dd595eb26748ca54de6b6460fdf8090047ef613159e5371a0846dd"
   },
   {
+    "path": "ma/2024/schojc",
+    "source": "Downloaded by hand from mass.gov, which refuses automatic downloads: dor-2024-inc-addl-sch-ojc.pdf",
+    "sha256": "9e7846bfb40407dbe50f66de7bba61c6c3d0454aaa89bbb7259396beabc18d7f"
+  },
+  {
     "path": "ma/2025/form1",
     "source": "https://www.mass.gov/doc/2025-form-1-massachusetts-resident-income-tax-return/download",
     "sha256": "0bb62498fda14b515084b83fb4467f379f17d08a712f6390b1cd2fceecb04a07"
@@ -413,6 +438,11 @@
     "path": "ma/2025/schy",
     "source": "https://www.mass.gov/doc/2025-schedule-y-other-deductions/download",
     "sha256": "b28afcddf5cfe992156ec842404a6139b9958e6aaea07679f1e1d0031202b76b"
+  },
+  {
+    "path": "ma/2025/schojc",
+    "source": "Downloaded by hand from mass.gov, which refuses automatic downloads: ma-dor-2025-inc-addl-sch-ojc.pdf",
+    "sha256": "0ef906c513b7edbbd25ab80e105dc3bb9d9b1c25efb4141cde221210de744635"
   },
   {
     "path": "ma/2025/sch62wh",

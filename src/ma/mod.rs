@@ -15,6 +15,7 @@ mod gaps;
 mod income;
 mod insurance;
 mod numbers;
+mod other_jurisdictions;
 mod paperwork;
 mod payments;
 mod residency;
@@ -111,6 +112,8 @@ facts! {
         tax_before_credits: Money,
         /// The credit for income a little over the limit for no tax.
         limited_income_credit: Money,
+        /// The credit for tax that another state charged.
+        other_jurisdiction_credit: Money,
         /// Income tax, after credits.
         tax_after_credits: Money,
         /// Income tax, use tax and the penalty for having no health insurance.
@@ -205,6 +208,8 @@ facts! {
 
 facts! {
     ma.w2, scope = W2s {
+        /// Whether other states taxed more pay on a W-2 than the federal return does.
+        more_taxed_elsewhere: bool,
         /// Whether its Massachusetts wages are something other than its federal wages and what was
         /// paid into a public pension.
         unclear_wages: bool,
@@ -255,6 +260,27 @@ facts! {
 }
 
 facts! {
+    // How the credit for tax that another state charged on pay is worked out.
+    ma.other_state, scope = Return {
+        /// Whether another state charged tax on pay.
+        is_taxed: bool,
+        /// Whether the credit for that needs more than we can work out.
+        is_unusual: bool,
+        /// The pay that it taxed.
+        income: Money,
+        /// The tax that the other state charged, before credits.
+        tax: Money,
+        /// All wages and other income of that kind, with bank interest that isn't taxed.
+        all_income: Money,
+        /// Massachusetts tax on wages and other income of that kind, after the limited income credit.
+        tax_on_income: Money,
+        /// The part of it for the income that the other state taxed, which is the most that the
+        /// credit can be.
+        limit: Money,
+    }
+}
+
+facts! {
     // Which other forms the return has.
     ma.needs, scope = Return {
         /// For dependents.
@@ -267,6 +293,8 @@ facts! {
         schedule_x: bool,
         /// For other deductions.
         schedule_y: bool,
+        /// For tax that another state charged.
+        schedule_ojc: bool,
         /// For tax withheld on 1099s.
         schedule_62_wh: bool,
     }
@@ -282,7 +310,7 @@ facts! {
         released_child: bool,
         /// Whether anyone lived outside Massachusetts at any time.
         not_resident_all_year: bool,
-        /// Whether a form is from another state.
+        /// Whether a form is from another state, and the credit for its tax isn't simple.
         other_state: bool,
         /// Whether we can't explain the Massachusetts wages on a W-2.
         unclear_wages: bool,
@@ -380,6 +408,7 @@ pub const MODULE: Module = Module {
         unemployment_form::FACTS,
         interest_form::FACTS,
         dividend_form::FACTS,
+        other_state::FACTS,
         needs::FACTS,
         found::FACTS,
         unhandled::FACTS,
@@ -391,6 +420,7 @@ pub const MODULE: Module = Module {
         deductions::RULES,
         dependents::RULES,
         tax::RULES,
+        other_jurisdictions::RULES,
         payments::RULES,
         paperwork::RULES,
         insurance::RULES,
