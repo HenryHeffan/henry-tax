@@ -160,8 +160,7 @@ async function goBackToChildren(user: UserEvent, description: Description, house
     for (const [kind, of, holder] of holders) {
       for (const fact of description.facts.filter((fact) => fact.of === kind && (kind === "dependent" || facts.some((name) => name === fact.fact)))) {
         const place = document.querySelector(`[data-fact="${fact.fact}"][data-of="${of}"]`);
-        const typed = place?.querySelector<HTMLInputElement>('input:not([type="radio"])');
-        const open = typed ? typed.value === "" : place?.querySelector('input[type="radio"]') && !place.querySelector("input:checked");
+        const open = place?.querySelector('input[type="radio"]') && !place.querySelector("input:checked");
         if (!open || holder[fact.name] === undefined) continue;
         await put(user, question(fact.fact, of), holder[fact.name]);
         await settled();

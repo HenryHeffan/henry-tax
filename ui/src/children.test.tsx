@@ -38,6 +38,9 @@ const FAMILIES = [
   "us-ma-2024-head-of-household-niece-and-nephew",
   "us-ny-2025-couple-brother-and-grandchild",
   "us-ny-2024-head-of-household-sister-in-college-earned-income-credit",
+  "us-ny-2024-head-of-household-daughter-there-8-months",
+  "us-ma-2023-head-of-household-child-there-over-half-with-childcare",
+  "us-ny-2025-head-of-household-nephew-moved-in",
 ];
 
 for (const id of FAMILIES) {
@@ -165,6 +168,24 @@ test("only a child who isn’t someone’s own brings up the income of other rel
   await put(user, question("facts.dependent.disabled", "dependent/d1"), false);
   await waitFor(() => expect(asks("gross_income")).toBe(true));
   expect(asks("relative_with_more_income")).toBe(false);
+});
+
+test("a child who wasn’t there all year brings up half of the year", { timeout: 30_000 }, async () => {
+  const user = await open(2024);
+  await put(user, question("facts.has_dependents", "return/r1"), true);
+  await put(user, question("facts.filing_status", "return/r1"), "married_joint");
+  await go(user, "Your dependents");
+  await user.click(screen.getByRole("button", { name: "Add a person" }));
+  await waitFor(() => expect(asks("relationship")).toBe(true));
+  await put(user, question("facts.dependent.relationship", "dependent/d1"), "son");
+  await put(user, question("facts.dependent.birth_date", "dependent/d1"), "2015-05-05");
+  await put(user, question("facts.dependent.lived_with_you_all_year", "dependent/d1"), true);
+  await waitFor(() => expect(document.querySelector('.summary[aria-busy="false"]')).toBeTruthy());
+  expect(asks("lived_with_you_most_of_year")).toBe(false);
+  await put(user, question("facts.dependent.lived_with_you_all_year", "dependent/d1"), false);
+  await waitFor(() => expect(asks("lived_with_you_most_of_year")).toBe(true));
+  // Only the forms need the months.
+  expect(asks("months_lived_with_you")).toBe(false);
 });
 
 test("someone is told why childcare lowers no tax", { timeout: 60_000 }, async () => {
