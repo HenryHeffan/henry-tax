@@ -56,7 +56,7 @@ list! {
         // before 2025: IRS Rev. Proc. 2025-28, section 3.03, and Notice 2023-63, section 6.04, for contractors.
         is_unusual: bool,
         /// Whether a car was driven for the business.
-        #[ask("Did you drive your own car for this business?", "Say no if you don’t want to deduct it. Driving between home and a regular place of work doesn’t count, unless your home is your main place of business and you deduct a part of it.")]
+        #[ask("Did you drive your own car for this business?", "Say no if you don’t want to deduct it. Driving between home and a regular place of work doesn’t count, unless your home is the main place of this business and you deduct a part of it for this business.")]
         has_car_costs: bool,
         /// Whether the standard rate for each mile may not be all there is to deduct, or not be allowed.
         // Instructions for Schedule C (Form 1040), line 9.
@@ -64,19 +64,19 @@ list! {
         has_unusual_car: bool,
         /// Parking fees and tolls on business trips.
         // Instructions for Schedule C (Form 1040), line 9.
-        #[ask("How much did you pay for parking and tolls on business trips?")]
+        #[ask("How much did you pay for parking and tolls on business trips?", "If a trip was for more than one business of yours, count it only once.")]
         parking_and_tolls: Money,
         /// Miles driven for the business.
         // Schedule C (Form 1040), line 44a.
-        #[ask("How many miles did you drive for the business during the year?", "Use your records. The IRS can ask for them.")]
+        #[ask("How many miles did you drive for the business during the year?", "Use your records. The IRS can ask for them. If a trip was for more than one business of yours, count each mile for only one.")]
         business_miles: u32,
         /// Miles between home and a regular place of work.
         // Schedule C (Form 1040), line 44b.
-        #[ask("How many miles did you drive the same car between home and a regular place of work?", "Enter 0 if you have no regular place of work, or if your home is your main place of business and you deduct a part of it. Then those miles are for the business.")]
+        #[ask("How many miles did you drive the same car between home and a regular place of work?", "Enter 0 if you have no regular place of work, or if your home is the main place of this business and you deduct a part of it for this business. Then those miles are for the business.")]
         commuting_miles: u32,
         /// All other miles.
         // Schedule C (Form 1040), line 44c.
-        #[ask("How many other miles did you drive that car during the year?")]
+        #[ask("How many other miles did you drive that car during the year?", "Count personal trips, and any for another business of yours.")]
         other_miles: u32,
         /// When the car was first used for the business.
         // Schedule C (Form 1040), line 43. The lines after it are 45, 46, 47a and 47b.
@@ -96,7 +96,7 @@ list! {
         mileage_records_are_written: bool,
         /// Whether to deduct part of the home.
         // Publication 587, Qualifying for a Deduction; Instructions for Schedule C (Form 1040), line 30.
-        #[ask("Do you want to deduct a part of your home that you use for this business?", "You can if you use that part regularly, and for nothing but the business, and it is one of these: your main place of business; where you do its paperwork, if you don’t do much of that at any other fixed place; where you regularly meet clients in person; or a separate building. We use the simplified method: $5 for each square foot, up to 300. It is instead of the real costs, such as rent or utilities.")]
+        #[ask("Do you want to deduct a part of your home that you use for this business?", "You can if you use that part regularly, and only for work that you do for yourself, and it is one of these: your main place of business; where you do its paperwork, if you don’t do much of that at any other fixed place; where you regularly meet clients in person; or a separate building. We use the simplified method: $5 for each square foot, up to 300. It is instead of the real costs, such as rent or utilities.")]
         uses_home_office: bool,
         /// Whether the simplified method needs a worksheet that we don't have, or isn't wanted.
         // Instructions for Schedule C (Form 1040), line 30, and the Simplified Method Worksheet.
@@ -104,7 +104,7 @@ list! {
         has_unusual_home_office: bool,
         /// The size of that part.
         // Schedule C (Form 1040), line 30(b).
-        #[ask("How many square feet of your home do you use only for this business?", "Multiply its length by its width in feet. Enter all of it, even if it is over 300.")]
+        #[ask("How many square feet of your home do you use for this business, and for nothing personal?", "Multiply its length by its width in feet. Enter all of it, even if it is over 300.")]
         office_square_feet: u32,
         /// The size of the whole home. The form asks, and Massachusetts for someone who rents.
         // Schedule C (Form 1040), line 30(a).
@@ -121,7 +121,7 @@ list! {
             #[ask("What was it?", "A few words, such as “software” or “bank fees”.")]
             what: String,
             /// How much it was.
-            #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. Leave out anything personal, what you spent on a car, and what your home itself costs, such as rent, heat and electricity.")]
+            #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. If it was for more than one business of yours, split it between them. Leave out anything personal, what you spent on a car, and what your home itself costs, such as rent, heat and electricity.")]
             amount: Money,
         },
     }

@@ -2547,6 +2547,63 @@ fn a_business_fills_in_its_own_forms() {
     );
 }
 
+/// Sam has both businesses. Form 8995 has a row for each, and Schedule SE is only filled in once.
+#[test]
+fn two_businesses_of_one_person_share_schedule_se() {
+    let couple = with_business_details(include_str!(
+        "../../../cases/us-ma-2025-couple-job-and-two-businesses.json"
+    ))
+    .to_string();
+    let all = |form: &str, name: &str| -> Vec<String> {
+        let path = format!("us/2025/{form}");
+        let made = pdf(&couple, form, "return/r1", false, blank(&path)).unwrap();
+        // A second copy has its own prefix.
+        let name = format!("topmostSubform[0].Page1[0].{name}");
+        let fields = shown(&made, "").into_iter();
+        (fields.filter(|(field, _)| field.ends_with(&name)))
+            .map(|(_, text)| text)
+            .collect()
+    };
+    // In order of the field names, so "Copy 2" is first.
+    assert_eq!(all("f1040sc", "f1_46[0]"), ["3207", "9979"]);
+    assert_eq!(all("f1040sse", "f1_5[0]").len(), 1);
+    let sam = "Sam Example-Sample";
+    for (row, first, wanted) in [("i", 3, "9277"), ("ii", 6, "2977")] {
+        let cell = |at: usize| format!("Table[0].Row1{row}[0].f1_{at:02}[0]");
+        assert_eq!(all("f8995", &cell(first)), [sam]);
+        assert_eq!(all("f8995", &cell(first + 1)), ["900-00-0002"]);
+        assert_eq!(all("f8995", &cell(first + 2)), [wanted]);
+    }
+}
+
+/// A business with high costs can have more of the tax than it has profit: 500 - 1,087.
+#[test]
+fn form_8995_shows_a_business_below_zero() {
+    let mut saved = with_business_details(include_str!(
+        "../../../cases/us-ma-2025-couple-job-and-two-businesses.json"
+    ));
+    let businesses = &mut saved["household"]["businesses"]["items"];
+    for (at, receipts, cost) in [(0, "60000", "59500"), (1, "20000", "0")] {
+        let business = &mut businesses[at];
+        business["receipts"] = receipts.into();
+        business["uses_home_office"] = false.into();
+        let costs = business["costs"]["items"].as_array_mut().unwrap();
+        costs.truncate(1);
+        costs[0]["amount"] = cost.into();
+    }
+    let fields = [
+        "Table[0].Row1i[0].f1_05[0]",
+        "Table[0].Row1ii[0].f1_08[0]",
+        "Line2_ReadOrder[0].f1_18[0]",
+    ]
+    .map(|name| format!("topmostSubform[0].Page1[0].{name}"));
+    let fields: Vec<_> = fields.iter().map(String::as_str).collect();
+    assert_eq!(
+        texts(&saved, "us/2025/f8995", &fields),
+        ["(587)", "19638", "19051"]
+    );
+}
+
 #[test]
 fn someone_without_mileage_records_still_gets_their_form() {
     let mut saved = with_business_details(include_str!(

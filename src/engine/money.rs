@@ -46,6 +46,19 @@ impl Money {
     pub fn round(self, to: RoundTo, rounding: Rounding) -> Self {
         ExactAmount::from(self).round(to, rounding)
     }
+
+    /// `part / whole` of this amount, which is only rounded once. A `Rate` would round the fraction
+    /// first, and could lose an exact half.
+    ///
+    /// `None` if `whole` is zero.
+    pub fn share(self, part: Self, whole: Self, to: RoundTo, rounding: Rounding) -> Option<Self> {
+        let by = NonZeroU128::new(whole.cents.unsigned_abs())?.checked_mul(to.cents())?;
+        let part = part.cents.checked_mul(whole.cents.signum())?;
+        let multiples = decimal::divide(self.cents.checked_mul(part)?, by, rounding);
+        Some(Self {
+            cents: multiples.checked_mul(to.cents().get() as i128)?,
+        })
+    }
 }
 
 impl Add for Money {
@@ -366,6 +379,21 @@ mod tests {
     }
 
     #[test]
+    fn a_share_is_only_rounded_once() {
+        let share = |amount, part, whole| {
+            let [amount, part, whole] = [amount, part, whole].map(Money::dollars);
+            amount.share(part, whole, RoundTo::Dollar, Rounding::HalfUp)
+        };
+        // Exactly 1,667.50. Five sixths as a decimal is a little less.
+        assert_eq!(share(2_001, 50_000, 60_000), Some(Money::dollars(1_668)));
+        assert_eq!(share(2_001, 10_000, 60_000), Some(Money::dollars(334)));
+        assert_eq!(share(100, 1, 3), Some(Money::dollars(33)));
+        assert_eq!(share(100, 1, -3), Some(Money::dollars(-33)));
+        assert_eq!(share(100, 0, 3), Some(Money::ZERO));
+        assert_eq!(share(100, 1, 0), None);
+    }
+
+    #[test]
     fn the_extremes_do_not_panic() {
         let most = Money { cents: i128::MAX };
         let least = Money { cents: i128::MIN };
@@ -374,6 +402,7 @@ mod tests {
         assert_eq!(-least, most);
         assert_eq!(most.times(2), most);
         assert_eq!(Rate::ratio(most, Money::cents(1), 9, Rounding::Up), None);
+        assert_eq!(most.share(most, least, RoundTo::Cent, Rounding::Up), None);
         let _ = (most.to_string(), least.to_string());
         let _ = least.round(RoundTo::Dollars(NonZeroU32::MAX), Rounding::Up);
     }

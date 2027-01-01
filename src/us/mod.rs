@@ -504,7 +504,11 @@ facts! {
     us.person, scope = Person {
         /// Whether they run more than one business.
         has_several_businesses: bool,
-        /// The profit from their business.
+        /// Whether more than one of them has a home office.
+        has_several_home_offices: bool,
+        /// What all their businesses were paid.
+        business_gross_income: Money,
+        /// The profit from all their businesses.
         self_employment_profit: Money,
         /// The part of it that the tax is on.
         net_self_employment: Money,
