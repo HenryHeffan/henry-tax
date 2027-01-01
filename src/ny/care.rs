@@ -9,8 +9,9 @@ use super::numbers::{
     CityCareCreditRates,
 };
 use super::{
-    Agi, CareCosts, CareCostsThatCount, CareCredit, CareCreditBeforeLimit, CareCreditRate,
-    CareCredits, CareLimitAfterBenefits, LimitedCareCosts, city, found, needs, unhandled,
+    Agi, AllInCareAreDependents, CareCosts, CareCostsThatCount, CareCredit, CareCreditBeforeLimit,
+    CareCreditRate, CareCredits, CareLimitAfterBenefits, LimitedCareCosts, city, found, needs,
+    unhandled,
 };
 use crate::engine::{
     Dependent, Eval, In, List, Money, Param, Person, Rate, Return, RoundTo, Rounding, Rule,
@@ -244,7 +245,27 @@ fn needs_it216(credits: In<CareCredits>) -> Eval<bool> {
     Ok(credits.get()? != Money::ZERO)
 }
 
+// A child whom the other parent claims counts for the credit, but not for an exemption.
+#[rule(
+    fact = AllInCareAreDependents,
+    scope = Return,
+    years = 2023..,
+    cite = "Form IT-216, line 4",
+)]
+fn all_in_care_are_dependents(
+    any: In<us::found::ListedDependents>,
+    all: List<Dependent, (us::dependent::CanBeInCare, us::dependent::Counts)>,
+) -> Eval<bool> {
+    if !any.get()? {
+        return Ok(false);
+    }
+    all.only(us::dependent::CanBeInCare, |yes| yes)
+        .any(us::dependent::Counts, |counts| !counts)
+        .map(|other| !other)
+}
+
 pub const RULES: &[Rule] = &[
+    ALL_IN_CARE_ARE_DEPENDENTS,
     CARE_COSTS,
     CARE_LIMIT_AFTER_BENEFITS,
     LIMITED_CARE_COSTS,

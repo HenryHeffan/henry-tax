@@ -266,7 +266,12 @@ fn a_child_whom_the_other_parent_claims_is_only_on_schedule_di() {
             .set_on::<child::Special>(on, true)
             .set_on::<child::OnlySignedRelease>(on, true);
         assert_eq!(home.eval::<Dependents>(), Ok(0));
-        assert_eq!(home.eval::<FamilyCredit>(), Ok(Money::ZERO));
+        let gap = "unsupported ma.unhandled.released_child of return/r1".to_owned();
+        if year == 2023 {
+            assert_eq!(home.blocked::<FamilyCredit>(), std::slice::from_ref(&gap));
+        } else {
+            assert_eq!(home.eval::<FamilyCredit>(), Ok(Money::ZERO));
+        }
         assert_eq!(home.eval::<needs::ScheduleDi>(), Ok(true));
         assert_eq!(home.eval::<ReleasedAChild>(), Ok(true));
         // Nobody else fills in that oval, or has a schedule without a reason.
@@ -274,9 +279,19 @@ fn a_child_whom_the_other_parent_claims_is_only_on_schedule_di() {
         assert_eq!(single.eval::<ReleasedAChild>(), Ok(false));
         let usual = family(year, FilingStatus::HeadOfHousehold, 60_000, 1);
         assert_eq!(usual.eval::<ReleasedAChild>(), Ok(false));
-        // A child of 13 isn't asked about either.
+        // Only 2023 asks about an older one.
         let teen = signed_teen(year);
-        assert_eq!(teen.eval::<FamilyCredit>(), Ok(Money::ZERO));
+        let cares = |cannot| teen.clone().set_on::<child::CannotCareForSelf>(on, cannot);
+        if year == 2023 {
+            assert_eq!(
+                teen.blocked::<FamilyCredit>(),
+                ["facts.dependent.cannot_care_for_self of dependent/d0"]
+            );
+            assert_eq!(cares(true).blocked::<FamilyCredit>(), [gap]);
+            assert_eq!(cares(false).eval::<FamilyCredit>(), Ok(Money::ZERO));
+        } else {
+            assert_eq!(teen.eval::<FamilyCredit>(), Ok(Money::ZERO));
+        }
     }
 }
 

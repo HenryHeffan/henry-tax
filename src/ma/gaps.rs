@@ -31,7 +31,7 @@ unsupported! {
     applies_if = found::ReleasedChild,
     otherwise = false,
     effect = MayOverpay,
-    reason = "Massachusetts isn't clear about whether its family credit covers a child under 13 who lives with their other parent, when you claim them with Form 8332, so we can't work it out.",
+    reason = "Massachusetts isn't clear about which parent gets its family credit for a child whom one parent lets the other claim with Form 8332, so we can't work it out.",
 }
 
 unsupported! {

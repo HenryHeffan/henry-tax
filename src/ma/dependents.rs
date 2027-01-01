@@ -10,7 +10,7 @@ use super::{
     found, needs,
 };
 use crate::engine::{
-    Dependent, Eval, In, List, Money, Param, Return, Rule, any_known, join, read_all, rule,
+    Date, Dependent, Eval, In, List, Money, Param, Return, Rule, any_known, join, read_all, rule,
 };
 use crate::facts::dependent::{BirthDate, CannotCareForSelf};
 use crate::facts::{FilingStatus, HasDependents};
@@ -111,7 +111,7 @@ fn counts_as_disabled(
 #[rule(
     fact = found::ReleasedChild,
     scope = Return,
-    years = 2023..,
+    years = 2024..,
     cite = "Form 1 Instructions, line 46, and Child and Family Tax Credit; Massachusetts General Laws, \
             chapter 62, section 6(x)",
 )]
@@ -126,6 +126,48 @@ fn released_child(
     }
     all.only(us::dependent::ClaimedByRelease, |yes| yes)
         .any(BirthDate, |born| u32::from(born.year()) >= under_13)
+}
+
+// Until 2024 the law also gave the credit for anyone who counts for the federal credit for childcare, as such a
+// child does for the parent they lived with, but the instructions ask for a dependent.
+#[rule(
+    fact = found::ReleasedChild,
+    scope = Return,
+    years = 2023..=2023,
+    cite = "Form 1 Instructions, line 46; Massachusetts General Laws, chapter 62, section 6(x), before \
+            chapter 206 of the Acts of 2024, sections 12 and 62; Internal Revenue Code section 21(e)(5)",
+)]
+fn released_child_v2023(
+    under_13: Param<FirstBirthYearUnder13>,
+    any: In<HasDependents>,
+    claimed: List<Dependent, (us::dependent::ClaimedByRelease, BirthDate)>,
+    signed: List<Dependent, (us::dependent::ReleasedToOtherParent, BirthDate)>,
+    older: List<
+        Dependent,
+        (
+            us::dependent::ReleasedToOtherParent,
+            BirthDate,
+            CannotCareForSelf,
+        ),
+    >,
+) -> Eval<bool> {
+    let under_13 = under_13.get()?;
+    if !any.get()? {
+        return Ok(false);
+    }
+    let young = |born: Date| u32::from(born.year()) >= under_13;
+    any_known([
+        claimed
+            .only(us::dependent::ClaimedByRelease, |yes| yes)
+            .any(BirthDate, young),
+        signed
+            .only(us::dependent::ReleasedToOtherParent, |yes| yes)
+            .any(BirthDate, young),
+        older
+            .only(us::dependent::ReleasedToOtherParent, |yes| yes)
+            .only(BirthDate, |born| !young(born))
+            .any(CannotCareForSelf, |cannot| cannot),
+    ])
 }
 
 // A dependent here is a child who lived with the filer for most of the year, of any age if they are disabled, or a
@@ -294,6 +336,7 @@ pub const RULES: &[Rule] = &[
     DEPENDENT_EXEMPTION,
     COUNTS_AS_DISABLED_V2023,
     COUNTS_AS_DISABLED,
+    RELEASED_CHILD_V2023,
     RELEASED_CHILD,
     COUNTS_FOR_FAMILY_CREDIT,
     UNCLEAR_DISABILITY,

@@ -1,0 +1,499 @@
+{
+  "format": 1,
+  "id": "us-2024-daughter-released-on-form-8332",
+  "year": 2024,
+  "evidence": "blind-worked",
+  "source": "2024 Form 1040, its instructions (Filing Status, Head of household, Test 2; Who Qualifies as Your Dependent, Steps 1 to 3, and Children of divorced or separated parents; EIC Step 1) and Tax Table; 2024 Publication 501 (Children of divorced or separated parents; Table 4, note 2); 2024 Schedule 8812 and its instructions; 2024 Form 6251, Form 8959 and Form 8960 and their instructions",
+  "worked_by": "case-writer-custodial-parent",
+  "note": "Federal only. A divorced parent whose daughter of 12 lived with them for 10 months, but who signed Form 8332 so that her other parent can claim her. She still makes this parent a head of household, and Form 1040 needs her name for that. Only the other parent can claim her as a dependent and for the child tax credit, so some tax is owed. Income is over the earned income credit limit, so the number of months is not needed and is left out.",
+  "household": {
+    "returns": [
+      {
+        "id": "r1",
+        "people": [
+          "p1"
+        ],
+        "dependents": [
+          "d1"
+        ],
+        "filing_status": "head_of_household",
+        "had_marketplace_insurance": false,
+        "has_adjustments": false,
+        "has_dependents": true,
+        "paid_for_care": false,
+        "had_foreign_account": false,
+        "has_foreign_trust": false,
+        "has_large_foreign_assets": false,
+        "has_foreign_fund_or_company": false,
+        "has_other_credits": false,
+        "has_other_income": false,
+        "has_self_employment": false,
+        "has_capital_loss_carryover": false,
+        "had_digital_assets": false,
+        "put_money_in_ira": false,
+        "paid_for_college": false,
+        "had_hsa": false,
+        "had_tips": false,
+        "had_overtime": false,
+        "paid_car_loan_interest": false,
+        "made_other_payments": false,
+        "owes_other_taxes": false,
+        "new_york.has_other_changes": false,
+        "new_york.has_other_credits": false,
+        "new_york.owes_use_tax": false,
+        "kept_incentive_stock": false,
+        "transferred_vehicle_credit": false,
+        "someone_died": false,
+        "had_late_number": false,
+        "lost_child_credits": false,
+        "paid_over_half_of_home": true,
+        "married_or_recently_widowed": false
+      }
+    ],
+    "people": [
+      {
+        "id": "p1",
+        "birth_date": "1983-03-06",
+        "blind": false,
+        "can_be_claimed": false,
+        "nonresident_alien": false,
+        "home_state": "NY",
+        "new_york_person.city_residence": "No",
+        "new_york_person.had_yonkers_ties": false,
+        "had_church_pay": false,
+        "new_york_person.has_city_living_quarters": false,
+        "had_foreign_government_pay": false,
+        "ssn_valid_for_work": true
+      }
+    ],
+    "dependents": {
+      "complete": true,
+      "items": [
+        {
+          "id": "d1",
+          "relationship": "daughter",
+          "birth_date": "2012-11-23",
+          "lived_with_you_all_year": false,
+          "lived_with_you_most_of_year": true,
+          "special": true,
+          "only_signed_release": true,
+          "ssn_valid_for_work": true
+        }
+      ]
+    },
+    "w2s": {
+      "complete": true,
+      "items": [
+        {
+          "id": "w1",
+          "owner": "p1",
+          "employer_ein": "00-0000001",
+          "wages": "79815.35",
+          "federal_withheld": "6480.00",
+          "social_security_wages": "79815.35",
+          "social_security_withheld": "4948.55",
+          "medicare_wages": "79815.35",
+          "medicare_withheld": "1157.32",
+          "social_security_tips": null,
+          "allocated_tips": null,
+          "dependent_care_benefits": null,
+          "nonqualified_plans": null,
+          "retirement_plan": null,
+          "statutory_employee": null,
+          "third_party_sick_pay": null,
+          "coded": {
+            "complete": true,
+            "items": []
+          },
+          "other": {
+            "complete": true,
+            "items": []
+          },
+          "states": {
+            "complete": true,
+            "items": [
+              {
+                "id": "w1s1",
+                "state": "NY",
+                "wages": "79815.35",
+                "withheld": "3655.00"
+              }
+            ]
+          },
+          "localities": {
+            "complete": true,
+            "items": []
+          }
+        }
+      ]
+    },
+    "interest_forms": {
+      "complete": true,
+      "items": []
+    },
+    "dividend_forms": {
+      "complete": true,
+      "items": []
+    },
+    "broker_forms": {
+      "complete": true,
+      "items": []
+    },
+    "retirement_forms": {
+      "complete": true,
+      "items": []
+    },
+    "unemployment_forms": {
+      "complete": true,
+      "items": []
+    },
+    "student_loans": {
+      "complete": true,
+      "items": []
+    },
+    "benefit_forms": {
+      "complete": true,
+      "items": []
+    },
+    "mortgages": {
+      "complete": true,
+      "items": []
+    },
+    "deductions": {
+      "complete": true,
+      "items": []
+    }
+  },
+  "expect": [
+    {
+      "fact": "us.wages",
+      "value": "79815",
+      "working": "Form 1040 line 1a, W-2 box 1: 79,815.35, rounded to 79,815"
+    },
+    {
+      "fact": "us.taxable_interest",
+      "value": "0",
+      "working": "Form 1040 line 2b, Form 1099-INT boxes 1 and 3: no amount on any form: 0"
+    },
+    {
+      "fact": "us.total_income",
+      "value": "79815",
+      "working": "Form 1040 line 9: 79,815 + 0"
+    },
+    {
+      "fact": "us.agi",
+      "value": "79815",
+      "working": "Form 1040 line 11: 79,815 - 0 adjustments"
+    },
+    {
+      "fact": "us.standard_deduction",
+      "value": "21900",
+      "working": "Form 1040 (2024), standard deduction list beside line 12: head of household, 21,900. Test 2, item 4, of Head of household in the instructions lets the custodial parent use it for a child whom they released on Form 8332"
+    },
+    {
+      "fact": "us.taxable_income",
+      "value": "57915",
+      "working": "Form 1040 line 15: 79,815 - 21,900"
+    },
+    {
+      "fact": "us.income_tax",
+      "value": "6620",
+      "working": "Form 1040 line 16, 2024 Tax Table row 57,900 to 57,950, head of household column: 6,620"
+    },
+    {
+      "fact": "us.alternative_minimum_tax",
+      "value": "0",
+      "working": "Form 6251 line 4: 57,915 + 21,900 = 79,815; line 5: 85,700; line 6: zero or less, so 0, and lines 7, 9 and 11 are 0"
+    },
+    {
+      "fact": "us.tax_before_credits",
+      "value": "6620",
+      "working": "Form 1040 line 18: 6,620 (line 16) + 0 (line 17)"
+    },
+    {
+      "fact": "us.children_for_tax_credit",
+      "value": 0,
+      "working": "Schedule 8812 (2024) line 4: none. Form 1040 instructions (2024), Dependents, Children of divorced or separated parents: with Form 8332 signed, only the noncustodial parent can claim this child \"for purposes of the child tax credits and credit for other dependents\""
+    },
+    {
+      "fact": "us.other_dependents",
+      "value": 0,
+      "working": "Schedule 8812 (2024) line 6: none. d1 is under 17, but is not a dependent on this return, so gives no credit for other dependents either"
+    },
+    {
+      "fact": "us.full_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 5: 0 x 2,000"
+    },
+    {
+      "fact": "us.full_credit_for_other_dependents",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 7: 0 x 500"
+    },
+    {
+      "fact": "us.full_child_credits",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 8: 0 (line 5) + 0 (line 7)"
+    },
+    {
+      "fact": "us.child_credits_after_income",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 12: 0 - 0"
+    },
+    {
+      "fact": "us.child_credits",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 14, to Form 1040 line 19: nobody gives a credit, so 0"
+    },
+    {
+      "fact": "us.child_credits_not_used",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 16a: 0 - 0"
+    },
+    {
+      "fact": "us.has_three_children_for_tax_credit",
+      "value": false,
+      "working": "Schedule 8812 (2024) line 16b: 0 x 1,700 = 0, not 5,100 or more"
+    },
+    {
+      "fact": "us.refunded_child_tax_credit",
+      "value": "0",
+      "working": "Schedule 8812 (2024) line 16a is zero, so there is no additional child tax credit"
+    },
+    {
+      "fact": "us.needs.schedule_8812",
+      "value": false,
+      "working": "Form 1040 instructions (2024), line 19: Schedule 8812 is attached to claim these credits, and there are none"
+    },
+    {
+      "fact": "us.total_nonrefundable_credits",
+      "value": "0",
+      "working": "Form 1040 line 21: 0 (line 19) + 0 (line 20)"
+    },
+    {
+      "fact": "us.tax_after_credits",
+      "value": "6620",
+      "working": "Form 1040 line 22: 6,620 - 0"
+    },
+    {
+      "fact": "us.additional_medicare_tax",
+      "value": "0",
+      "working": "Form 8959 line 1, W-2 box 5: 79,815.35, rounded to 79,815. Not over 200,000 for head of household, so line 18 is 0"
+    },
+    {
+      "fact": "us.additional_medicare_withheld",
+      "value": "0",
+      "working": "Form 8959 is not required: no W-2 has box 5 over 200,000, and Medicare wages are not over 200,000"
+    },
+    {
+      "fact": "us.net_investment_income",
+      "value": "0",
+      "working": "Form 8960 line 1, taxable interest: 0; line 2, ordinary dividends: 0; lines 8 and 12: 0, with no expenses. No state tax on line 9b, because the standard deduction is taken"
+    },
+    {
+      "fact": "us.net_investment_income_tax",
+      "value": "0",
+      "working": "Form 8960 line 15: AGI of 79,815 is not over 200,000, so 0"
+    },
+    {
+      "fact": "us.total_tax",
+      "value": "6620",
+      "working": "Form 1040 line 24: 6,620 (line 22) + 0 (Schedule 2 line 11) + 0 (Schedule 2 line 12)"
+    },
+    {
+      "fact": "us.withheld_from_wages",
+      "value": "6480",
+      "working": "Form 1040 line 25a, W-2 box 2: 6,480.00"
+    },
+    {
+      "fact": "us.withheld_on_1099s",
+      "value": "0",
+      "working": "Form 1040 line 25b, Form 1099 box 4: no amount on any form: 0"
+    },
+    {
+      "fact": "us.other_payments_and_credits",
+      "value": "0",
+      "working": "Form 1040 line 32: 0 (line 27) + 0 (line 28) + 0 (line 29) + 0 (line 31)"
+    },
+    {
+      "fact": "us.total_payments",
+      "value": "6480",
+      "working": "Form 1040 line 33: 6,480 (line 25a) + 0 (line 25b) + 0 (line 25c, from Form 8959 line 24) + 0 (line 26) + 0 (line 32)"
+    },
+    {
+      "fact": "us.refund",
+      "value": "0",
+      "working": "Form 1040 line 34: payments of 6,480 are not more than tax of 6,620, so 0"
+    },
+    {
+      "fact": "us.amount_owed",
+      "value": "140",
+      "working": "Form 1040 line 37: 6,620 - 6,480"
+    },
+    {
+      "fact": "us.over_four_dependents",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: the box is checked with more than four dependents. There are 0"
+    },
+    {
+      "fact": "us.dependent.right_age",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: born 2012-11-23, 12 at the end of 2024, under 19"
+    },
+    {
+      "fact": "us.dependent.is_relative",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: their own child, under 19, so the tests for a qualifying child apply"
+    },
+    {
+      "fact": "us.dependent.student_under_24",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 12 at the end of 2024, under 19, so being a student makes no difference"
+    },
+    {
+      "fact": "us.dependent.counts_as_disabled",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: 12 at the end of 2024, under 19, so being disabled makes no difference"
+    },
+    {
+      "fact": "us.dependent.at_home",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Publication 501 (2024), Residency Test: their own child, who lived with them for 10 months, more than half of 2024"
+    },
+    {
+      "fact": "us.dependent.supported",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: their own child, 12, who lived with them for 10 months and did not pay for over half of their own support, so the tests for a qualifying child are met. Signing Form 8332 is the only unusual thing"
+    },
+    {
+      "fact": "us.dependent.released_to_other_parent",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Children of divorced or separated parents, conditions 1 to 4, and Publication 501 (2024), the same heading: the parents are divorced or lived apart, they gave over half of the support, the child was in their custody for more than half of 2024, and this parent, the custodial parent, signed Form 8332"
+    },
+    {
+      "fact": "us.dependent.counts",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Publication 501 (2024), Children of divorced or separated parents: with all four statements true, only the noncustodial parent can claim the child as a dependent, so she is not a dependent here"
+    },
+    {
+      "fact": "us.dependent.counts_for_child_tax_credit",
+      "of": "dependent/d1",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Dependents, Children of divorced or separated parents: only the noncustodial parent can claim her for the child tax credits and the credit for other dependents"
+    },
+    {
+      "fact": "us.dependent.named_for_status",
+      "of": "dependent/d1",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2: \"If the child isn't claimed as your dependent, enter the child's name in the entry space\". She isn't, and no dependent makes them a head of household (item 4 is the one that does)"
+    },
+    {
+      "fact": "us.found.listed_dependents",
+      "value": true,
+      "working": "Someone is listed, whether or not they turn out to be a dependent"
+    },
+    {
+      "fact": "us.found.listed_children",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Dependents, Step 1: the tests for a qualifying child apply to d1"
+    },
+    {
+      "fact": "us.found.unusual_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Who Qualifies as Your Dependent, Children of divorced or separated parents, and Publication 501 (2024), the same heading: signing Form 8332 is the only unusual thing, and the instructions say what this parent can and can't claim. The return doesn't stop"
+    },
+    {
+      "fact": "us.found.head_by_dependent",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2, item 1: no dependent lived with them, and no parent's home was kept up. Only item 4, for a child who isn't a dependent because of Form 8332, applies"
+    },
+    {
+      "fact": "us.found.kept_up_a_home",
+      "value": true,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2: they paid over half the cost of the home where d1 lived with them for more than half of the year"
+    },
+    {
+      "fact": "us.found.single_with_children",
+      "value": false,
+      "working": "Filing as head of household, not single"
+    },
+    {
+      "fact": "us.found.other_status",
+      "value": false,
+      "working": "Form 1040 instructions (2024), Filing Status, Head of household, Test 2, item 4, and Publication 501 (2024), Table 4, note 2: unmarried, and paid over half the cost of the home where their qualifying child lived for more than half of the year, who isn't a dependent only because of the rule for Children of divorced or separated parents"
+    },
+    {
+      "fact": "us.found.child_credits_refused",
+      "value": false,
+      "working": "Schedule 8812 instructions (2024), Form 8862 may be required: no earlier credit was denied or reduced"
+    },
+    {
+      "fact": "us.found.claimed_by_someone",
+      "value": false,
+      "working": "Nobody else can claim them"
+    },
+    {
+      "fact": "us.found.nonresident",
+      "value": false,
+      "working": "Never a nonresident alien in the year"
+    },
+    {
+      "fact": "us.found.special_w2_box",
+      "value": false,
+      "working": "W-2 boxes 8, 10 and 11 are blank and the statutory employee box is not checked"
+    },
+    {
+      "fact": "us.found.special_w2_code",
+      "value": false,
+      "working": "Nothing in W-2 box 12"
+    },
+    {
+      "fact": "us.found.unexplained_w2_amount",
+      "value": false,
+      "working": "Every W-2 box 14 amount, if any, is explained"
+    },
+    {
+      "fact": "us.found.excess_deferrals",
+      "value": false,
+      "working": "No retirement plan amounts in W-2 box 12"
+    },
+    {
+      "fact": "us.found.special_interest",
+      "value": false,
+      "working": "Form 1099-INT boxes 2, 5, 6 and 8 to 13 are blank"
+    },
+    {
+      "fact": "us.found.child_with_investment_income",
+      "value": false,
+      "working": "Form 1040 instructions, Form 8615: not under 24 at the end of the year"
+    },
+    {
+      "fact": "us.found.self_employment_tax",
+      "value": false,
+      "working": "No pay as clergy, from a church that doesn't withhold Social Security and Medicare tax, or from a foreign government or international organization"
+    },
+    {
+      "fact": "us.found.excess_social_security",
+      "value": false,
+      "working": "Schedule 3 instructions, line 11 (2024): the most for each person is 10,453.20, and no one is over it. p1: 4,948.55"
+    },
+    {
+      "fact": "us.found.children_with_low_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1 question 1: AGI of 79,815 is not less than 59,899, the limit with 3 or more children for anyone not married filing jointly"
+    },
+    {
+      "fact": "us.found.low_earned_income",
+      "value": false,
+      "working": "Form 1040 instructions (2024), EIC Step 1: AGI of 79,815 is not less than 18,591 with no children"
+    }
+  ]
+}

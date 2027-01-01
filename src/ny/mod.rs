@@ -122,6 +122,8 @@ facts! {
         earned_income_credit: Money,
         /// The Empire State child credit.
         child_credit: Money,
+        /// Whether the filer can claim everyone whose care they paid for as a dependent.
+        all_in_care_are_dependents: bool,
         /// What was paid for childcare, in whole dollars.
         care_costs: Money,
         /// The most costs that count for this many children, less an employer's benefits.
