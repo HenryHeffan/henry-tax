@@ -51,6 +51,9 @@ fn counts_for_child_credit_v2023(
 }
 
 // The child counts for the parent they lived with for longer, even if the other parent claims them.
+//
+// New York doesn't say what more than half of the year means for a child who was born or died during it. We use
+// the federal meaning, as section 607(a) of the Tax Law does for a term in a comparable context.
 #[rule(
     fact = dependent::CountsForChildCredit,
     scope = Dependent,

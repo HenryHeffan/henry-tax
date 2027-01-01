@@ -4,7 +4,7 @@ use super::numbers::{
     BornBeforeFor65, DependentExemption as ExemptionEach, FamilyCredit as CreditEach,
     FirstBirthYearUnder13,
 };
-use super::unhandled::{ReleasedChild, UnclearDisability};
+use super::unhandled::{DependentDied, ReleasedChild, UnclearDisability};
 use super::{
     DependentExemption, Dependents, FamilyCredit, FamilyCreditPeople, ReleasedAChild, dependent,
     found, needs,
@@ -261,8 +261,17 @@ fn family_credit_people(
     years = 2023..,
     cite = "Form 1 Instructions, line 46",
 )]
-fn family_credit(each: Param<CreditEach>, people: In<FamilyCreditPeople>) -> Eval<Money> {
+fn family_credit(
+    each: Param<CreditEach>,
+    people: In<FamilyCreditPeople>,
+    died: In<DependentDied>,
+) -> Eval<Money> {
     let (each, people) = read_all!(each, people)?;
+    // Nobody without the credit is asked.
+    if people == 0 {
+        return Ok(Money::ZERO);
+    }
+    died.get()?;
     Ok(each.times(people))
 }
 

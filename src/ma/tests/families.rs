@@ -315,3 +315,16 @@ fn a_single_parent_lists_a_released_child_for_the_earned_income_credit() {
         assert_eq!(single.eval::<needs::ScheduleDi>(), Ok(listed));
     }
 }
+
+#[test]
+fn a_dependent_who_died_is_unclear_for_the_family_credit() {
+    for year in YEARS {
+        let home = |children| {
+            family(year, FilingStatus::MarriedJoint, 90_000, children)
+                .set::<facts::massachusetts::DependentDied>(true)
+        };
+        let gap = "unsupported ma.unhandled.dependent_died of return/r1".to_owned();
+        assert_eq!(home(1).blocked::<FamilyCredit>(), [gap]);
+        assert_eq!(home(0).eval::<FamilyCredit>(), Ok(Money::ZERO));
+    }
+}

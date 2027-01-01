@@ -50,6 +50,7 @@
         "massachusetts.has_other_deductions": false,
         "massachusetts.has_other_credits": false,
         "massachusetts.owes_use_tax": false,
+        "massachusetts.dependent_died": false,
         "massachusetts.got_digital_asset_form": false
       }
     ],

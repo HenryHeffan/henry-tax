@@ -7,7 +7,7 @@ Add something when you find it, and remove it in the same change that finishes i
 ## Next
 
 1. **Dependents, beyond the first version.** For married couples and unmarried people, their own children, grandchildren, nieces, nephews, brothers and sisters who lived with them for more than half of the year work on the federal, Massachusetts and New York returns. Parents, parents-in-law, grandparents, and grown children, grandchildren, nieces, nephews, brothers and sisters with little income count as relatives they support. These still stop:
-   - A child who died during the year.
+   - A child who died during the year, if they would have turned 4, 13, 17, 19 or 24 later in it, because we only look at the year of birth, or if they were born that year too and had no Social Security number (the forms want "Died" there, with a certificate). Also one whom a parent releases with Form 8332, and a relative who died.
    - A child placed for adoption or foster care during the year who then lived somewhere else for part of it, when income is low enough for the earned income credit. They can truthfully have fewer than 6 months, and Schedule EIC only says what to enter for a birth or death.
    - A child who lived with the filer for half of the year or less, or lived with them outside the US. A parent can claim one whom the other parent released with Form 8332, but not with only a divorce decree from before 2009, and not a child who was 18 or older at the end of the year. That depends on when they stopped being in their parents' custody under state law.
    - A parent who signed Form 8332 for a child who was 18 or older at the end of the year, or who took it back.
@@ -41,6 +41,7 @@ Add something when you find it, and remove it in the same change that finishes i
 - With more than 10 dependents, Schedule DI needs a statement that lists the rest. We stop.
 - The sources disagree about whether the family credit covers a disabled child of 13 or older who can care for themselves. We stop if the federal return shows that they are disabled. Nobody asks about that from 13 to 18, or for a student under 24. TIR 24-4 may answer it, but we couldn't find it on mass.gov.
 - The sources disagree about whether the family credit covers a child under 13 who lives with the other parent, when someone claims them with Form 8332. Line 46 only asks for a federal dependent, but the law and other parts of the instructions ask for a member of the household. We stop. TIR 24-13 may answer it, but mass.gov refuses us. For 2023 we also stop for the parent who signed the form: the instructions ask for a dependent, but until chapter 206 of the Acts of 2024 the law counted anyone who counts for the federal childcare credit.
+- We stop when a dependent died during the year and someone would get the family credit. mass.gov says that it is for who is in the household at the end of the year, but line 46 and the law don't say so.
 - The 4% surtax on high incomes.
 - Health insurance for only part of the year, and more than one kind of insurance.
 

@@ -391,8 +391,8 @@ fn birth_year(born: In<child::BirthDate>) -> Eval<u32> {
     Ok(u32::from(born.get()?.year()))
 }
 
-// A child who was born during the year has 12 if they were there for more than half of the time since. For
-// anyone else, more than half of the year but less than 7 months is 7.
+// A child who was born or died during the year has 12 if they were there for more than half of the time they were
+// alive. The question says so for one who died. For anyone else, more than half of the year but less than 7 months is 7.
 #[rule(
     fact = dependent::MonthsAtHome,
     scope = Dependent,

@@ -179,6 +179,17 @@ unsupported! {
     reason = "You may get the Senior Circuit Breaker Credit for your housing costs, and we can't work it out yet.",
 }
 
+// The instructions and the law don't say when someone has to be in the household, but mass.gov says at the end of
+// the year.
+unsupported! {
+    fact = unhandled::DependentDied,
+    years = 2023..,
+    applies_if = facts::massachusetts::DependentDied,
+    otherwise = false,
+    effect = MayOverpay,
+    reason = "Massachusetts isn't clear about whether its family credit covers someone who died during the year, so we can't work it out. Your federal return isn't affected.",
+}
+
 unsupported! {
     fact = unhandled::OtherDeductions,
     years = 2023..,
@@ -210,6 +221,7 @@ pub const RULES: &[Rule] = &[
     MANY_DEPENDENTS,
     UNCLEAR_DISABILITY,
     RELEASED_CHILD,
+    DEPENDENT_DIED,
     NOT_RESIDENT_ALL_YEAR,
     OTHER_STATE,
     BUSINESS,
