@@ -160,7 +160,8 @@ fn schedule_di_has_room_for_ten() {
 fn an_unusual_dependent_stops_this_return_too() {
     for year in YEARS {
         let home = family(year, FilingStatus::MarriedJoint, 90_000, 1)
-            .set_on::<child::Special>("dependent/d0", true);
+            .set_on::<child::Special>("dependent/d0", true)
+            .set_on::<child::OnlySignedRelease>("dependent/d0", false);
         let gap = "unsupported us.unhandled.dependents of return/r1".to_owned();
         assert!(home.blocked::<Refund>().contains(&gap));
     }
@@ -255,4 +256,34 @@ fn from_2024_an_older_child_who_needs_care_counts_even_with_the_other_parent() {
         released(2024, 13, None).blocked::<FamilyCredit>(),
         ["facts.dependent.cannot_care_for_self of dependent/d1"]
     );
+}
+
+#[test]
+fn a_child_whom_the_other_parent_claims_is_only_on_schedule_di() {
+    let on = "dependent/d0";
+    for year in YEARS {
+        let home = family(year, FilingStatus::HeadOfHousehold, 60_000, 1)
+            .set_on::<child::Special>(on, true)
+            .set_on::<child::OnlySignedRelease>(on, true);
+        assert_eq!(home.eval::<Dependents>(), Ok(0));
+        assert_eq!(home.eval::<FamilyCredit>(), Ok(Money::ZERO));
+        assert_eq!(home.eval::<needs::ScheduleDi>(), Ok(true));
+        assert_eq!(home.eval::<ReleasedAChild>(), Ok(true));
+        // Nobody else fills in that oval, or has a schedule without a reason.
+        let single = home.set::<FilingStatus>(FilingStatus::Single);
+        assert_eq!(single.eval::<ReleasedAChild>(), Ok(false));
+        let usual = family(year, FilingStatus::HeadOfHousehold, 60_000, 1);
+        assert_eq!(usual.eval::<ReleasedAChild>(), Ok(false));
+        // A child of 13 isn't asked about either.
+        let teen = signed_teen(year);
+        assert_eq!(teen.eval::<FamilyCredit>(), Ok(Money::ZERO));
+    }
+}
+
+fn signed_teen(year: u16) -> Scenario {
+    let on = "dependent/d0";
+    family(year, FilingStatus::HeadOfHousehold, 60_000, 1)
+        .set_on::<child::BirthDate>(on, born(year - 14, 3, 1))
+        .set_on::<child::Special>(on, true)
+        .set_on::<child::OnlySignedRelease>(on, true)
 }

@@ -132,6 +132,7 @@
     {
       "list": "dependents",
       "only_if": "facts.has_dependents",
+      "having": {"amount": "us.dependent.counts"},
       "per_copy": 7,
       "rest_not_needed": true,
       "lines": [

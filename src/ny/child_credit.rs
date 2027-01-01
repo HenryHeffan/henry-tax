@@ -36,8 +36,26 @@ fn dollars(amount: Money) -> Money {
 #[rule(
     fact = dependent::CountsForChildCredit,
     scope = Dependent,
-    years = 2023..,
-    cite = "Instructions for Form IT-213, Qualifying child, and line 4 (until 2024)",
+    years = 2023..=2024,
+    cite = "Instructions for Form IT-213, Qualifying child, and line 4, Note",
+)]
+fn counts_for_child_credit_v2023(
+    first: Param<ChildCreditFirstBirthYear>,
+    supported: In<us::dependent::Supported>,
+    signed: In<us::dependent::ReleasedToOtherParent>,
+    born: In<BirthDate>,
+) -> Eval<bool> {
+    let first = first.get()?;
+    let ((supported, signed), born) = join(join(supported.get(), signed.get()), born.get())?;
+    Ok(supported && !signed && u32::from(born.year()) >= first)
+}
+
+// The child counts for the parent they lived with for longer, even if the other parent claims them.
+#[rule(
+    fact = dependent::CountsForChildCredit,
+    scope = Dependent,
+    years = 2025..,
+    cite = "Instructions for Form IT-213 (2025), Qualifying child, and Qualifying child of more than one person",
 )]
 fn counts_for_child_credit(
     first: Param<ChildCreditFirstBirthYear>,
@@ -464,6 +482,7 @@ fn child_credit_v2023(
 }
 
 pub const RULES: &[Rule] = &[
+    COUNTS_FOR_CHILD_CREDIT_V2023,
     COUNTS_FOR_CHILD_CREDIT,
     NONCITIZEN_CHILD,
     RELEASED_CHILD,

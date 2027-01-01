@@ -64,7 +64,7 @@ list! {
         /// Whether their costs need more than the main part of the form.
         // Instructions for Form 8863, Form 1098-T requirement, Student qualifications, Eligible Educational
         // Institution, Credit recapture, and line 22.
-        #[ask("Does any of these apply to this student?", "They aren’t you, your spouse or someone on your list of dependents. They studied at more than one school this year, or at one outside the US. The school can’t take part in US student aid programs, or didn’t send a Form 1098-T for this year. They had no Social Security number or ITIN when this return was due. Some of the same costs were paid with tax-free money from a 529 or Coverdell account, or are deducted somewhere else. Part of a scholarship counts as their income.")]
+        #[ask("Does any of these apply to this student?", "They aren’t you, your spouse or someone on your list of dependents, or the other parent claims them because you signed Form 8332. They studied at more than one school this year, or at one outside the US. The school can’t take part in US student aid programs, or didn’t send a Form 1098-T for this year. They had no Social Security number or ITIN when this return was due. Some of the same costs were paid with tax-free money from a 529 or Coverdell account, or are deducted somewhere else. Part of a scholarship counts as their income.")]
         unusual: bool,
     }
 }

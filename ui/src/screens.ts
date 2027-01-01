@@ -56,7 +56,7 @@ export const SCREENS: readonly Screen[] = [
   {
     id: "children",
     title: "Your dependents",
-    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you for more than half of the year, and parents, grandparents and grown relatives with little income whom you support. We can also handle your own child under 18 who lived with their other parent, if that parent signed Form 8332 so that you can claim them. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves. Add a young grandchild, niece, nephew, brother or sister too, unless their parent lived with you.",
+    intro: "Add each child who might be your dependent, and anyone else you support. So far we can handle your own children, grandchildren, nieces, nephews, brothers and sisters who lived with you for more than half of the year, and parents, grandparents and grown relatives with little income whom you support. We can also handle your own child under 18 who lived with their other parent, if that parent signed Form 8332 so that you can claim them, and a child of yours whom they claim because you signed it. We will say so if someone else changes that. Leave out a grown child who can’t be your dependent, but add any young child of yours who lived with you, even if someone else claims them or they support themselves. Add a young grandchild, niece, nephew, brother or sister too, unless their parent lived with you.",
     formsNeed: true,
     onlyIf: "facts.has_dependents",
     list: { name: "dependent", kind: "", one: "Person", add: "Add a person" },
@@ -542,6 +542,7 @@ export const IN_ORDER: readonly AnswerFact[] = [
   "facts.dependent.other_parent_released",
   "facts.dependent.special_released",
   "facts.dependent.special",
+  "facts.dependent.only_signed_release",
   "facts.dependent.relative_with_more_income",
   "facts.dependent.ssn_valid_for_work",
   "facts.dependent.full_time_student",

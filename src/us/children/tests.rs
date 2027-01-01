@@ -449,7 +449,9 @@ fn what_stops_a_family() {
         for change in [
             usual().set_on::<Relationship>(on, Relationship::Other),
             part_of_year(usual(), on, false),
-            usual().set_on::<child::Special>(on, true),
+            usual()
+                .set_on::<child::Special>(on, true)
+                .set_on::<child::OnlySignedRelease>(on, false),
         ] {
             stops(&change, "dependents");
         }
@@ -698,3 +700,80 @@ fn people_without_dependents_get_no_questions_about_them() {
 }
 
 mod relatives;
+
+/// The filer's own child, whom the other parent claims because the filer signed Form 8332.
+fn signed(scenario: Scenario, on: &str) -> Scenario {
+    scenario
+        .set_on::<child::Special>(on, true)
+        .set_on::<child::OnlySignedRelease>(on, true)
+}
+
+fn head(year: u16) -> Scenario {
+    single_parent(year, FilingStatus::HeadOfHousehold)
+        .set::<facts::HasUnlistedChild>(false)
+        .set::<facts::PaidOverHalfOfHome>(true)
+        .set::<facts::MarriedOrRecentlyWidowed>(false)
+}
+
+#[test]
+fn a_parent_who_signed_is_still_a_head_of_household() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let unsure = head(year).set_on::<child::Special>(on, true);
+        assert_eq!(
+            unsure.blocked::<UnusualDependent>(),
+            ["facts.dependent.only_signed_release of dependent/d1"]
+        );
+        stops(
+            &unsure.set_on::<child::OnlySignedRelease>(on, false),
+            "dependents",
+        );
+        let signs = signed(head(year), on);
+        assert_eq!(signs.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(signs.eval::<KeptUpAHome>(), Ok(true));
+        assert_eq!(signs.eval::<ChildCredits>(), Ok(Money::ZERO));
+        assert_eq!(signs.eval::<OtherDependents>(), Ok(0));
+        assert_eq!(signs.eval_on::<dependent::NamedForStatus>(on), Ok(true));
+        // Another child who is a dependent makes them one, so no name is needed.
+        let two = signed(with_child(head(year), "d2", born(year - 7, 1, 1)), on);
+        assert_eq!(two.eval::<ChildrenForTaxCredit>(), Ok(1));
+        assert_eq!(two.eval::<OtherDependents>(), Ok(0));
+        assert_eq!(two.eval_on::<dependent::NamedForStatus>(on), Ok(false));
+        // Only a parent can sign, and only for someone under 18.
+        let grandchild = signs
+            .clone()
+            .set_on::<Relationship>(on, Relationship::Grandchild)
+            .set_on::<child::RelativeWithMoreIncome>(on, false);
+        stops(&grandchild, "dependents");
+        for (birth, counts) in [
+            (born(year - 17, 1, 1), true),
+            (born(year - 18, 12, 31), false),
+        ] {
+            let aged = signs.clone().set_on::<child::BirthDate>(on, birth);
+            assert_eq!(
+                aged.eval_on::<dependent::ReleasedToOtherParent>(on),
+                Ok(counts)
+            );
+            if !counts {
+                stops(&aged, "dependents");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_parent_who_signed_gets_the_same_earned_income_credit() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let low = head(year)
+            .set_on::<w2s::Wages>("w2s/w1", Money::dollars(20_000))
+            .set::<facts::LostEarnedIncomeCredit>(false);
+        let signs = signed(low.clone(), on);
+        assert_eq!(signs.eval::<EarnedIncomeCreditChildren>(), Ok(1));
+        assert_eq!(
+            signs.eval::<EarnedIncomeCredit>(),
+            low.eval::<EarnedIncomeCredit>()
+        );
+        assert_eq!(signs.eval::<RefundedChildTaxCredit>(), Ok(Money::ZERO));
+    }
+}

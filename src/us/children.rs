@@ -8,8 +8,8 @@
 use std::num::NonZeroU32;
 
 use super::found::{
-    ChildCreditsRefused, ChildrenWithLowIncome, KeptUpAHome, ListedChildren, ListedDependents,
-    SingleWithChildren, UnusualDependent,
+    ChildCreditsRefused, ChildrenWithLowIncome, HeadByDependent, KeptUpAHome, ListedChildren,
+    ListedDependents, SingleWithChildren, UnusualDependent,
 };
 use super::numbers::SelfEmploymentDeductionRate;
 use super::numbers::{
@@ -39,8 +39,8 @@ use crate::engine::{
 };
 use crate::facts::dependent::{
     BirthDate, Disabled, FullTimeStudent, GrossIncome, KeptUpTheirHome, LivedWithYouAllYear,
-    LivedWithYouMostOfYear, OtherParentReleased, OverHalfOfSupport, RelativeWithMoreIncome,
-    Special, SpecialRelative, SpecialReleased, SsnValidForWork,
+    LivedWithYouMostOfYear, OnlySignedRelease, OtherParentReleased, OverHalfOfSupport,
+    RelativeWithMoreIncome, Special, SpecialRelative, SpecialReleased, SsnValidForWork,
 };
 use crate::facts::{self, FilingStatus, HasDependents, Relationship, W2s, person, w2s};
 
@@ -126,6 +126,7 @@ fn lived_there(all_year: In<LivedWithYouAllYear>, most: In<LivedWithYouMostOfYea
     cite = "Instructions for Form 1040, Who Qualifies as Your Dependent, Steps 1 to 3, and Qualifying \
             child of more than one person",
 )]
+#[expect(clippy::too_many_arguments, reason = "one for each condition")]
 fn supported(
     relationship: In<Relationship>,
     all_year: In<LivedWithYouAllYear>,
@@ -134,6 +135,7 @@ fn supported(
     status: In<FilingStatus>,
     relative: In<RelativeWithMoreIncome>,
     age: In<dependent::RightAge>,
+    signed: In<dependent::ReleasedToOtherParent>,
 ) -> Eval<bool> {
     use Relationship::{
         Brother, Daughter, FosterChild, Grandchild, Grandparent, Nephew, Niece, Other, Parent,
@@ -152,9 +154,19 @@ fn supported(
             Parent | ParentInLaw | Grandparent | Other => Ok(false),
         }),
         lived_there(all_year, most),
-        special.get().map(|special| !special),
+        any_known([special.get().map(|special| !special), signed.get()]),
         age.get(),
     ])
+}
+
+/// Whether the filer is a parent of this child. On a joint return, the spouse is the parent of a stepchild.
+fn is_parent(relationship: In<Relationship>, status: In<FilingStatus>) -> Eval<bool> {
+    use Relationship::{Daughter, Son, Stepdaughter, Stepson};
+    Ok(match relationship.get()? {
+        Son | Daughter => true,
+        Stepson | Stepdaughter => status.get()? == FilingStatus::MarriedJoint,
+        _ => false,
+    })
 }
 
 // They only get the child tax credit or the credit for other dependents, and the dependent. They can't be a
@@ -179,13 +191,7 @@ fn claimed_by_release(
     released: In<OtherParentReleased>,
     special: In<SpecialReleased>,
 ) -> Eval<bool> {
-    use Relationship::{Daughter, Son, Stepdaughter, Stepson};
-    let parent = match relationship.get()? {
-        Son | Daughter => true,
-        // On a joint return, the spouse is the parent.
-        Stepson | Stepdaughter => status.get()? == FilingStatus::MarriedJoint,
-        _ => false,
-    };
+    let parent = is_parent(relationship, status)?;
     // The age comes first, because a grown child is a relative, who isn't asked about the whole year.
     let under_18 = under_18.get()?;
     let young = u32::from(born.get()?.year()) >= under_18;
@@ -193,6 +199,72 @@ fn claimed_by_release(
         return Ok(false);
     }
     special.get().map(|special| !special)
+}
+
+// The parent who signed can't claim the child as a dependent, or for the child tax credit or the credit for other
+// dependents. They can still be a head of household, and get the earned income credit and the credit for
+// childcare. As above, we stop for anyone of 18.
+#[rule(
+    fact = dependent::ReleasedToOtherParent,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Publication 501, Children of divorced or separated parents (or parents who live apart); \
+            Instructions for Form 1040, Who Qualifies as Your Dependent, Children of divorced or separated parents",
+)]
+#[expect(clippy::too_many_arguments, reason = "one for each condition")]
+fn released_to_other_parent(
+    under_18: Param<FirstBirthYearUnder18>,
+    relationship: In<Relationship>,
+    all_year: In<LivedWithYouAllYear>,
+    most: In<LivedWithYouMostOfYear>,
+    status: In<FilingStatus>,
+    born: In<BirthDate>,
+    special: In<Special>,
+    signed: In<OnlySignedRelease>,
+) -> Eval<bool> {
+    let under_18 = under_18.get()?;
+    let young = u32::from(born.get()?.year()) >= under_18;
+    Ok(young
+        && is_parent(relationship, status)?
+        && lived_there(all_year, most)?
+        && special.get()?
+        && signed.get()?)
+}
+
+// Only the first one goes on the form, and only if no dependent makes them a head of household.
+#[rule(
+    fact = dependent::NamedForStatus,
+    scope = Dependent,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Head of Household, Test 2",
+)]
+fn named_for_status(
+    status: In<FilingStatus>,
+    signed: In<dependent::ReleasedToOtherParent>,
+    dependent: In<HeadByDependent>,
+) -> Eval<bool> {
+    Ok(status.get()? == FilingStatus::HeadOfHousehold && signed.get()? && !dependent.get()?)
+}
+
+#[rule(
+    fact = HeadByDependent,
+    scope = Return,
+    years = 2023..,
+    cite = "Instructions for Form 1040, Head of Household, Tests 1 and 2",
+)]
+fn head_by_dependent(
+    listed: In<ListedDependents>,
+    all: List<Dependent, (dependent::ReleasedToOtherParent, dependent::AtHome)>,
+    parents: List<Dependent, dependent::ParentWithOwnHome>,
+) -> Eval<bool> {
+    if !listed.get()? {
+        return Ok(false);
+    }
+    any_known([
+        all.only(dependent::ReleasedToOtherParent, |signed| !signed)
+            .any(dependent::AtHome, |yes| yes),
+        parents.any(dependent::ParentWithOwnHome, |yes| yes),
+    ])
 }
 
 // Anyone in the family who is young, a student or disabled is a child instead.
@@ -257,11 +329,15 @@ fn counts(
     relative: In<dependent::IsRelative>,
     child: In<dependent::Supported>,
     released: In<dependent::ClaimedByRelease>,
+    signed: In<dependent::ReleasedToOtherParent>,
     supported_relative: In<dependent::SupportedRelative>,
 ) -> Eval<bool> {
     match relative.get() {
         Ok(true) => supported_relative.get(),
-        Ok(false) => any_known([child.get(), released.get()]),
+        Ok(false) => any_known([
+            all_known([child.get(), signed.get().map(|signed| !signed)]),
+            released.get(),
+        ]),
         // Until that is known, ask what a child needs, so that a parent sees the questions together.
         Err(unknown) => child.get().and(Err(unknown)),
     }
@@ -352,7 +428,7 @@ fn unusual_dependent(
     limit: Param<EarnedIncomeCreditLimit>,
     joint_limit: Param<EarnedIncomeCreditLimitJoint>,
     any: In<HasDependents>,
-    all: List<Dependent, dependent::Counts>,
+    all: List<Dependent, (dependent::ReleasedToOtherParent, dependent::Counts)>,
     listed: In<ListedDependents>,
     children: In<ListedChildren>,
     status: In<FilingStatus>,
@@ -374,7 +450,10 @@ fn unusual_dependent(
     let low = join(agi.get(), status)
         .map(|(agi, status)| agi < highest_limit(limit, joint_limit, status));
     let left_out = all_known([any_known([low, only_relatives]), unlisted.get()]);
-    any_known([all.any(dependent::Counts, |counts| !counts), left_out])
+    let unusual = all
+        .only(dependent::ReleasedToOtherParent, |signed| !signed)
+        .any(dependent::Counts, |counts| !counts);
+    any_known([unusual, left_out])
 }
 
 #[rule(
@@ -383,10 +462,14 @@ fn unusual_dependent(
     years = 2023..,
     cite = "Instructions for Form 1040, Dependents, more than four dependents",
 )]
-fn over_four_dependents(any: In<HasDependents>, all: List<Dependent, BirthDate>) -> Eval<bool> {
+fn over_four_dependents(
+    any: In<HasDependents>,
+    all: List<Dependent, dependent::ReleasedToOtherParent>,
+) -> Eval<bool> {
     if !any.get()? {
         return Ok(false);
     }
+    let all = all.only(dependent::ReleasedToOtherParent, |signed| !signed);
     Ok(all.count()? > 4)
 }
 
@@ -476,15 +559,12 @@ fn misses_number(numbers: List<Person, person::SsnValidForWork>) -> Eval<bool> {
 )]
 fn counts_before_2025(
     under_17: Param<FirstBirthYearUnder17>,
-    supported: In<dependent::Supported>,
-    released: In<dependent::ClaimedByRelease>,
+    counts: In<dependent::Counts>,
     born: In<BirthDate>,
     number: In<SsnValidForWork>,
 ) -> Eval<bool> {
     let under_17 = under_17.get()?;
-    Ok(any_known([supported.get(), released.get()])?
-        && u32::from(born.get()?.year()) >= under_17
-        && number.get()?)
+    Ok(u32::from(born.get()?.year()) >= under_17 && counts.get()? && number.get()?)
 }
 
 // From 2025 a parent needs such a number too.
@@ -496,14 +576,13 @@ fn counts_before_2025(
 )]
 fn counts_for_child_tax_credit(
     under_17: Param<FirstBirthYearUnder17>,
-    supported: In<dependent::Supported>,
-    released: In<dependent::ClaimedByRelease>,
+    counts: In<dependent::Counts>,
     born: In<BirthDate>,
     number: In<SsnValidForWork>,
     parents: In<MissesNumberForChildTaxCredit>,
 ) -> Eval<bool> {
     let under_17 = under_17.get()?;
-    if !any_known([supported.get(), released.get()])? || u32::from(born.get()?.year()) < under_17 {
+    if u32::from(born.get()?.year()) < under_17 || !counts.get()? {
         return Ok(false);
     }
     all_known([number.get(), parents.get().map(|missing| !missing)])
@@ -541,12 +620,19 @@ fn other_dependents(
     any: In<HasDependents>,
     unusual: In<unhandled::Dependents>,
     late: In<unhandled::LateNumber>,
-    all: List<Dependent, dependent::CountsForChildTaxCredit>,
+    all: List<
+        Dependent,
+        (
+            dependent::ReleasedToOtherParent,
+            dependent::CountsForChildTaxCredit,
+        ),
+    >,
 ) -> Eval<u32> {
     if !any.get()? {
         return Ok(0);
     }
     let count = all
+        .only(dependent::ReleasedToOtherParent, |signed| !signed)
         .only(dependent::CountsForChildTaxCredit, |yes| !yes)
         .count();
     let (_, count) = join(join(unusual.get(), late.get()), count)?;
@@ -947,6 +1033,9 @@ pub const RULES: &[Rule] = &[
     RIGHT_AGE,
     SUPPORTED,
     CLAIMED_BY_RELEASE,
+    RELEASED_TO_OTHER_PARENT,
+    NAMED_FOR_STATUS,
+    HEAD_BY_DEPENDENT,
     IS_RELATIVE,
     SUPPORTED_RELATIVE,
     COUNTS,

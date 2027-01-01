@@ -124,6 +124,8 @@ facts! {
         extension_payment: Money,
         /// The earned income credit.
         earned_income_credit: Money,
+        /// Whether a head of household let the other parent claim one of their children.
+        released_a_child: bool,
         /// How many dependents are under 13, or can't care for themselves.
         family_credit_people: u32,
         /// The child and family tax credit.
@@ -151,6 +153,8 @@ facts! {
         counts_as_disabled: bool,
         /// Whether they count for the earned income credit on this return.
         counts_for_earned_income_credit: bool,
+        /// Whether Schedule DI lists them.
+        on_schedule_di: bool,
     }
 }
 

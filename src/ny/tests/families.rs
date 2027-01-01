@@ -393,7 +393,9 @@ fn federal_stops_for_families_stop_this_return_too() {
             .set::<facts::MarriedOrRecentlyWidowed>(false);
         for (scenario, name) in [
             (
-                home().set_on::<child::Special>("dependent/d0", true),
+                home()
+                    .set_on::<child::Special>("dependent/d0", true)
+                    .set_on::<child::OnlySignedRelease>("dependent/d0", false),
                 "dependents",
             ),
             (home().set::<facts::HadLateNumber>(true), "late_number"),
@@ -429,5 +431,23 @@ fn a_child_who_lives_with_the_other_parent_is_unclear_until_2024() {
             // Too old for the credit, so nothing is unclear.
             assert_eq!(dollars::<ChildCredit>(&claimed(17)), Money::ZERO);
         }
+    }
+}
+
+#[test]
+fn a_parent_who_signed_form_8332_gets_the_child_credit_from_2025() {
+    let on = "dependent/d1";
+    for year in 2023..=2025 {
+        let family = with_child(
+            parent(year, FilingStatus::Single, 60_000),
+            "d1",
+            born(year - 5, 1, 1),
+        )
+        .set::<facts::HasUnlistedChild>(false)
+        .set_on::<child::Special>(on, true)
+        .set_on::<child::OnlySignedRelease>(on, true);
+        let credit = if year == 2025 { 330 } else { 0 };
+        assert_eq!(dollars::<ChildCredit>(&family), Money::dollars(credit));
+        assert_eq!(family.eval::<Dependents>(), Ok(0));
     }
 }
