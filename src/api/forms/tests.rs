@@ -2631,3 +2631,39 @@ fn a_business_in_massachusetts_fills_in_schedule_c() {
         assert_eq!(texts(&saved, path, &[profit, cash.0]), [amount, cash.1]);
     }
 }
+
+/// The fields were seen beside these lines when the page was drawn. The invented office and home are
+/// 250 and 1,100 square feet.
+#[test]
+fn a_home_office_goes_on_both_schedules() {
+    let mut saved = with_business_details(include_str!(
+        "../../../cases/us-ma-2024-couple-one-self-employed.json"
+    ));
+    let business = &mut saved["household"]["businesses"]["items"][0];
+    business["uses_home_office"] = true.into();
+    business["has_unusual_home_office"] = false.into();
+    business["office_square_feet"] = 250.into();
+    business["home_square_feet"] = 1_100.into();
+    let federal = [
+        "f1_42[0]",
+        "Line30_ReadOrder[0].f1_43[0]",
+        "Line30_ReadOrder[0].f1_44[0]",
+        "f1_45[0]",
+        "f1_46[0]",
+    ]
+    .map(|name| format!("topmostSubform[0].Page1[0].{name}"));
+    let federal: Vec<_> = federal.iter().map(String::as_str).collect();
+    assert_eq!(
+        texts(&saved, "us/2024/f1040sc", &federal),
+        ["10778", "1100", "250", "1250", "9528"]
+    );
+    let state = [
+        "Line 28 Tentative profit or loss. Subtract line 27 from line 5",
+        "Line 29. Expenses for business use of your home",
+        "Line 31. Profit or loss. Subtract total of line 29 and 30 from line 28. If a profit enter here and on line 34",
+    ];
+    assert_eq!(
+        texts(&saved, "ma/2024/schc", &state),
+        ["10778", "1250", "9528"]
+    );
+}

@@ -797,7 +797,11 @@ facts! {
         other_costs: Money,
         /// Every cost.
         total_costs: Money,
-        /// What is left after costs. A loss is below zero.
+        /// What is left after those costs, before a home office. A loss is below zero.
+        tentative_profit: Money,
+        /// What part of the home counts for.
+        home_office: Money,
+        /// What is left after all of it. A loss is below zero.
         profit: Money,
     }
 }

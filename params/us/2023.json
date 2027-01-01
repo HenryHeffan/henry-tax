@@ -7,6 +7,14 @@
     "source": "Instructions for Schedule C (Form 1040) (2023), line 24b",
     "value": "0.50"
   },
+  "home_office_rate": {
+    "source": "Instructions for Schedule C (Form 1040) (2023), line 30, Simplified Method Worksheet, line 3a",
+    "value": "5"
+  },
+  "home_office_most_area": {
+    "source": "Instructions for Schedule C (Form 1040) (2023), line 30, Simplified Method Worksheet, line 2",
+    "value": 300
+  },
   "self_employment_income_rate": {
     "source": "Schedule SE (Form 1040) (2023), line 4a",
     "value": "0.9235"

@@ -28,6 +28,7 @@ fn without_answer(scenario: Scenario, receipts: i64) -> Scenario {
         .set_on::<businesses::Receipts>(about, whole(receipts))
         .set_on::<businesses::IsUnusual>(about, false)
         .set_on::<businesses::HasCarCosts>(about, false)
+        .set_on::<businesses::UsesHomeOffice>(about, false)
         .set_on::<costs::Complete>(about, true)
 }
 
@@ -146,5 +147,40 @@ fn profit_counts_for_no_tax_status_and_the_limited_income_credit() {
         assert!(dollars::<LimitedIncomeCredit>(&profit(8_001)) > Money::ZERO);
         assert!(dollars::<IncomeTax>(&profit(14_000)) < whole(600));
         assert_eq!(dollars::<LimitedIncomeCredit>(&profit(14_000)), Money::ZERO);
+    }
+}
+
+#[test]
+fn a_home_office_only_matters_for_rent_that_is_near_the_limit() {
+    for year in YEARS {
+        // A tenth of the home is an office. Half of the rest of the rent can be $4,000.
+        let renter = |rent| {
+            let about = "businesses/b1";
+            with_business(resident(filer(year)), 60_000)
+                .set::<massachusetts::Rent>(whole(rent))
+                .set::<massachusetts::SharedRent>(false)
+                .set_on::<businesses::UsesHomeOffice>(about, true)
+                .set_on::<businesses::HasUnusualHomeOffice>(about, false)
+                .set_on::<businesses::OfficeSquareFeet>(about, 100)
+                .set_on::<businesses::HomeSquareFeet>(about, 1_000)
+        };
+        stops(&renter(8_886), "unclear_rent");
+        assert!(renter(8_886).eval::<us::Agi>().is_ok());
+        for rent in [8_889, 8_890, 20_000] {
+            assert_eq!(renter(rent).eval::<RentDeduction>(), Ok(whole(4_000)));
+        }
+        // With a roommate, the office can be more of what they paid.
+        stops(
+            &renter(20_000).set::<massachusetts::SharedRent>(true),
+            "unclear_rent",
+        );
+        // Without rent it can't matter.
+        assert_eq!(renter(0).eval::<RentDeduction>(), Ok(Money::ZERO));
+        let (home, about) = (renter(0), "businesses/b1");
+        let count = home.eval_on::<own_business::OfficeRent>(about);
+        assert_eq!(count, Ok(Money::ZERO));
+        // And without an office, all of a small rent counts.
+        let none = renter(1_000).set_on::<businesses::UsesHomeOffice>(about, false);
+        assert_eq!(none.eval::<RentDeduction>(), Ok(whole(500)));
     }
 }

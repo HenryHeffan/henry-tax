@@ -30,6 +30,7 @@ fn with_business(scenario: Scenario, name: &str, receipts: i64) -> Scenario {
         .set_on::<businesses::Receipts>(about, Money::dollars(receipts))
         .set_on::<businesses::IsUnusual>(about, false)
         .set_on::<businesses::HasCarCosts>(about, false)
+        .set_on::<businesses::UsesHomeOffice>(about, false)
         .set_on::<costs::Complete>(about, true)
 }
 
@@ -220,5 +221,74 @@ fn a_missing_answer_is_asked_for() {
     for name in ["receipts", "is_unusual", "has_car_costs"] {
         let wanted = format!("facts.businesses.{name} of {ONE}");
         assert!(asked.contains(&wanted), "{wanted}: {asked:?}");
+    }
+}
+
+/// A business that was paid this much, with an ordinary office of this size at home.
+fn with_office(year: u16, receipts: i64, area: u32) -> Scenario {
+    with_business(filer(year), "b1", receipts)
+        .set_on::<businesses::UsesHomeOffice>(ONE, true)
+        .set_on::<businesses::HasUnusualHomeOffice>(ONE, false)
+        .set_on::<businesses::OfficeSquareFeet>(ONE, area)
+}
+
+#[test]
+fn a_home_office_counts_by_the_square_foot_up_to_300() {
+    for year in YEARS {
+        for (area, counts) in [(0, 0), (1, 5), (299, 1_495), (300, 1_500), (301, 1_500)] {
+            let office = with_office(year, 20_000, area);
+            let counted = office.eval_on::<business::HomeOffice>(ONE);
+            assert_eq!(counted, Ok(Money::dollars(counts)));
+            let profit = office.eval_on::<business::Profit>(ONE);
+            assert_eq!(profit, Ok(Money::dollars(20_000 - counts)));
+            let line_29 = office.eval_on::<business::TentativeProfit>(ONE);
+            assert_eq!(line_29, Ok(Money::dollars(20_000)));
+        }
+    }
+}
+
+#[test]
+fn a_home_office_cannot_make_a_loss() {
+    for year in YEARS {
+        for (profit, counts) in [(1_001, 1_000), (1_000, 1_000), (999, 999), (0, 0)] {
+            let office = with_office(year, profit, 200);
+            let counted = office.eval_on::<business::HomeOffice>(ONE);
+            assert_eq!(counted, Ok(Money::dollars(counts)), "{year}: {profit}");
+        }
+        // With a loss already, the office adds nothing to it.
+        let loss = with_cost(
+            with_office(year, 100, 200),
+            BusinessCostKind::Supplies,
+            15_000,
+        );
+        let counted = loss.eval_on::<business::HomeOffice>(ONE);
+        assert_eq!(counted, Ok(Money::ZERO));
+        let profit = loss.eval_on::<business::Profit>(ONE);
+        assert_eq!(profit, Ok(Money::dollars(-50)));
+        assert_eq!(loss.blocked::<Refund>(), stop("business_loss"));
+    }
+}
+
+#[test]
+fn only_someone_with_a_home_office_is_asked_about_it() {
+    // This is too much for the earned income credit, which has questions of its own.
+    for year in YEARS {
+        let none = with_business(filer(year), "b1", 60_000)
+            .set_on::<businesses::HasUnusualHomeOffice>(ONE, true);
+        assert_eq!(none.blocked::<Refund>(), Vec::<String>::new());
+
+        let unusual =
+            with_office(year, 60_000, 200).set_on::<businesses::HasUnusualHomeOffice>(ONE, true);
+        assert_eq!(unusual.blocked::<Refund>(), stop("unusual_business"));
+
+        let silent = with_business(filer(year), "b1", 60_000)
+            .set_on::<businesses::UsesHomeOffice>(ONE, true)
+            .blocked::<Refund>();
+        for question in ["has_unusual_home_office", "office_square_feet"] {
+            let asked = format!("facts.businesses.{question} of {ONE}");
+            assert!(silent.contains(&asked), "{silent:?}");
+        }
+        // Only the form asks for the size of the home.
+        assert!(!silent.iter().any(|fact| fact.contains("home_square_feet")));
     }
 }

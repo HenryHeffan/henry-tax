@@ -152,6 +152,7 @@
           "receipts": "3925.60",
           "is_unusual": false,
           "has_car_costs": false,
+          "uses_home_office": false,
           "costs": {
             "complete": true,
             "items": [

@@ -30,7 +30,7 @@ unsupported! {
     years = 2023..,
     applies_if = found::ReleasedChild,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "Massachusetts isn't clear about which parent gets its family credit for a child whom one parent lets the other claim with Form 8332, so we can't work it out.",
 }
 
@@ -105,6 +105,15 @@ unsupported! {
     otherwise = false,
     effect = MayUnderpay,
     reason = "You said that more of your dividends come from bonds than box 1a of your 1099-DIVs shows in all. Check the amount.",
+}
+
+unsupported! {
+    fact = unhandled::UnclearRent,
+    years = 2023..,
+    applies_if = found::UnclearRent,
+    otherwise = false,
+    effect = Unclear,
+    reason = "Massachusetts isn't clear about whether rent for a home counts in full when part of the home is an office that you deduct. We stop when that could change your deduction for rent.",
 }
 
 unsupported! {
@@ -186,7 +195,7 @@ unsupported! {
     years = 2023..,
     applies_if = facts::massachusetts::DependentDied,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "Massachusetts isn't clear about whether its family credit covers someone who died during the year, so we can't work it out. Your federal return isn't affected.",
 }
 
@@ -230,6 +239,7 @@ pub const RULES: &[Rule] = &[
     UNCLEAR_RETIREMENT,
     TAX_EXEMPT_INTEREST,
     BOND_FUND_DIVIDENDS,
+    UNCLEAR_RENT,
     UNCLEAR_AGE,
     YOUNG_FILER,
     NOT_INSURED_ALL_YEAR,
