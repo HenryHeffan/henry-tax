@@ -7,8 +7,8 @@ use super::unhandled::{
 };
 use super::{
     AllInterestAndDividends, BankInterest, BankInterestExemption, BondFundDividends,
-    ExemptBondIncome, ExemptPensions, Income, InterestAndDividends, IraDistributions, Pensions,
-    TaxedBankInterest, UsBondInterest, Wages, found, unhandled,
+    BusinessIncome, ExemptBondIncome, ExemptPensions, Income, InterestAndDividends,
+    IraDistributions, Pensions, TaxedBankInterest, UsBondInterest, Wages, found, unhandled,
 };
 use crate::engine::{
     Eval, In, List, Money, Param, Return, RoundTo, Rounding, Rule, join, outcomes, read_all, rule,
@@ -188,13 +188,13 @@ fn income(
     resident: In<NotResidentAllYear>,
     other_state: In<OtherState>,
     sales: In<Sales>,
-    business: In<unhandled::Business>,
+    business: In<BusinessIncome>,
     nonresident: In<Nonresident>,
 ) -> Eval<Money> {
-    read_all!(federal, resident, other_state, sales, business, nonresident)?;
-    let (wages, pensions, interest, unemployment, iras) =
-        read_all!(wages, pensions, interest, unemployment, iras)?;
-    Ok(wages + pensions + interest + unemployment + iras)
+    read_all!(federal, resident, other_state, sales, nonresident)?;
+    let (wages, pensions, interest) = read_all!(wages, pensions, interest)?;
+    let (business, unemployment, iras) = read_all!(business, unemployment, iras)?;
+    Ok(wages + pensions + interest + business + unemployment + iras)
 }
 
 #[rule(

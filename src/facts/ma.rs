@@ -42,6 +42,13 @@ facts! {
         // mass.gov, Massachusetts Child and Family Tax Credit, Qualifying Individuals.
         #[ask("Did anyone you list as a dependent die this year?", "We’re sorry to ask. Massachusetts isn’t clear about its family credit when that happened.")]
         dependent_died: bool,
+        /// Whether Massachusetts counts a business differently from the federal return, in a way that we
+        /// can’t handle. Only matters for someone who works for themselves.
+        // Form 1 Instructions, line 49 and Schedule C: Small Business Energy Exemption, Interest and
+        // Dividend Income, and lines 26 and 30. IRS Rev. Proc. 2025-28, for software, costs left from
+        // earlier years, and small businesses that use the rule of 2025 from 2022 on.
+        #[ask("Does any of these apply to your own business?", "Say yes if you or your spouse: paid into Massachusetts Paid Family and Medical Leave for it, or had that taken out by a client; counted interest or dividends in what it was paid; claimed the small business exemption from sales tax on energy or heating fuel; renovated an abandoned building; grow or sell marijuana; or deducted costs of research, or of developing a product or software, even from an earlier year. Paying for software that someone else makes isn’t developing it.")]
+        has_unusual_business: bool,
         /// Last year’s refund that was applied to this year. Only matters if anything was paid directly.
         #[ask("How much of last year’s Massachusetts refund did you apply to this year’s tax, instead of getting it?", "Enter 0 if none.")]
         refund_applied: Money,

@@ -315,6 +315,11 @@
     "sha256": "c77acaa96c54dd961dc259629813102130f190e3ad27bb16f08de7397a29f404"
   },
   {
+    "path": "ma/2023/schc",
+    "source": "https://www.mass.gov/doc/2023-schedule-c-massachusetts-profit-or-loss-from-business/download",
+    "sha256": "1571426b3b716681f4e77e2455440bdf95dc6bc3f53d4e63ba72f790568d1ff7"
+  },
+  {
     "path": "ma/2023/schd",
     "source": "https://www.mass.gov/doc/2023-schedule-d-long-term-capital-gains-and-losses-excluding-collectibles-and-pre-1996-installment-sales/download",
     "sha256": "9d069e5b36d3758159ad4825bc79c327c5bbe0d01c33ce828f8a8233068eee28"
@@ -350,6 +355,11 @@
     "sha256": "c4836670c22563783bc7bb6d659d27bd15f6e269d57b9dbcce174730bd194e79"
   },
   {
+    "path": "ma/2024/schc",
+    "source": "https://www.mass.gov/doc/2024-schedule-c-massachusetts-profit-or-loss-from-business/download",
+    "sha256": "6078e3e68877bd37cd041ef5ff9d319a58b544e87d7d8a08845f7b913ffec4b0"
+  },
+  {
     "path": "ma/2024/schd",
     "source": "https://www.mass.gov/doc/2024-schedule-d-long-term-capital-gains-and-losses-excluding-collectibles-and-pre-1996-installment-sales/download",
     "sha256": "6a3615aad6b30397dd1e6c455d50abccc91639435bed49732fd93a48e2fb4e8c"
@@ -383,6 +393,11 @@
     "path": "ma/2025/schb",
     "source": "https://www.mass.gov/doc/2025-schedule-b-interest-dividends-and-certain-capital-gains-and-losses/download",
     "sha256": "4b3d348c69ddb4372042a44835642560250098d1a19021a2a45105fbd9971c05"
+  },
+  {
+    "path": "ma/2025/schc",
+    "source": "https://www.mass.gov/doc/2025-schedule-c-massachusetts-profit-or-loss-from-business/download",
+    "sha256": "eacdb83743ac243157256f9307fe588aa84b53169dc5a006855f2ea624ad908a"
   },
   {
     "path": "ma/2025/schd",

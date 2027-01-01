@@ -7,6 +7,7 @@
 //! dividends are another, and long-term gains a third. All are taxed at the same rate, but
 //! deductions only lower the first, and only exemptions that it doesn't use up lower the others.
 
+mod business;
 mod deductions;
 mod dependents;
 mod detect;
@@ -20,7 +21,9 @@ mod residency;
 mod tax;
 
 use crate::engine::{Dependent, Module, Money, Person, Return, facts};
-use crate::facts::{DividendForms, InterestForms, UnemploymentForms, W2s, retirement_forms};
+use crate::facts::{
+    Businesses, DividendForms, InterestForms, UnemploymentForms, W2s, retirement_forms,
+};
 
 facts! {
     ma, scope = Return {
@@ -38,6 +41,8 @@ facts! {
         ira_distributions: Money,
         /// Wages, pensions, unemployment and interest from Massachusetts banks.
         income: Money,
+        /// Profit from businesses.
+        business_income: Money,
         /// All interest and dividends, from every payer.
         all_interest_and_dividends: Money,
         /// Interest on US government bonds, which Massachusetts doesn't tax.
@@ -188,6 +193,15 @@ facts! {
 }
 
 facts! {
+    ma.own_business, scope = Businesses {
+        /// Commissions, fees and contract labor.
+        commissions_and_labor: Money,
+        /// Rent for equipment and everything else.
+        all_rent: Money,
+    }
+}
+
+facts! {
     ma.w2, scope = W2s {
         /// Whether its Massachusetts wages are something other than its federal wages and what was
         /// paid into a public pension.
@@ -300,8 +314,8 @@ facts! {
 facts! {
     // Each is always false. When it can't be, the return stops.
     ma.unhandled, scope = Return {
-        /// A business.
-        business: bool,
+        /// A business that Massachusetts counts differently.
+        unusual_business: bool,
         /// Sales of investments, or losses from earlier years.
         sales: bool,
         /// More dependents than the form has room for.
@@ -354,6 +368,7 @@ pub const MODULE: Module = Module {
         FACTS,
         person::FACTS,
         dependent::FACTS,
+        own_business::FACTS,
         w2::FACTS,
         retirement_form_state::FACTS,
         unemployment_form::FACTS,
@@ -366,6 +381,7 @@ pub const MODULE: Module = Module {
     rules: &[
         residency::RULES,
         income::RULES,
+        business::RULES,
         deductions::RULES,
         dependents::RULES,
         tax::RULES,
