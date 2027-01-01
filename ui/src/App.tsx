@@ -138,12 +138,13 @@ export function App() {
   });
   const agencies = ["us", ...STATES.filter(residentOf).map((state) => AGENCIES[state])];
   const isJoint = (saved.household.returns as Item[] | undefined)?.[0]?.filing_status === "married_joint";
+  const wasAway = ((saved.household.dependents as Items | undefined)?.items ?? []).some((item) => item.lived_with_you_all_year === false);
   // Someone isn't asked for what only another state's return shows.
   const described = {
     ...description,
     facts: description.facts.filter(({ fact }) => {
-      // Before 2025, a couple's federal return doesn't show where a relative lived, but Massachusetts asks.
-      if (fact === "facts.dependent.lived_with_you_most_of_year" && saved.year < 2025 && isJoint) return residentOf("MA");
+      // Before 2025, a couple's federal return doesn't show where a relative lived, but Massachusetts asks. A child who wasn't there all year needs it too.
+      if (fact === "facts.dependent.lived_with_you_most_of_year" && saved.year < 2025 && isJoint && !wasAway) return residentOf("MA");
       const states = STATE_FACTS[fact];
       return states === undefined || states.some(residentOf);
     }),

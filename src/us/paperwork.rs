@@ -391,16 +391,22 @@ fn birth_year(born: In<child::BirthDate>) -> Eval<u32> {
     Ok(u32::from(born.get()?.year()))
 }
 
-// Nobody else gets this far. A child who was born during the year, and lived there from then on,
-// also has 12.
+// A child who was born during the year, and lived there from then on, has 12. More than half of the year but
+// less than 7 months is 7.
 #[rule(
     fact = dependent::MonthsAtHome,
     scope = Dependent,
     years = 2023..,
     cite = "Schedule EIC (Form 1040), line 6",
 )]
-fn months_at_home(all_year: In<child::LivedWithYouAllYear>) -> Eval<u32> {
-    Ok(if all_year.get()? { 12 } else { 0 })
+fn months_at_home(
+    all_year: In<child::LivedWithYouAllYear>,
+    months: In<child::MonthsLivedWithYou>,
+) -> Eval<u32> {
+    if all_year.get()? {
+        return Ok(12);
+    }
+    months.get().map(|months| months.clamp(7, 12))
 }
 
 pub const RULES: &[Rule] = &[

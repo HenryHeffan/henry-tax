@@ -40,6 +40,13 @@ fn family(year: u16, wages: i64, children: u16) -> Scenario {
     })
 }
 
+/// The child wasn't there all year.
+fn part_of_year(scenario: Scenario, on: &str, most: bool) -> Scenario {
+    scenario
+        .set_on::<child::LivedWithYouAllYear>(on, false)
+        .set_on::<child::LivedWithYouMostOfYear>(on, most)
+}
+
 fn stops(scenario: &Scenario, name: &str) {
     let gap = format!("unsupported us.unhandled.{name} of return/r1");
     assert_eq!(scenario.blocked::<Refund>(), [gap]);
@@ -142,7 +149,7 @@ fn young_relatives_count_like_children() {
             assert_eq!(answered(false).eval::<ChildrenForTaxCredit>(), Ok(1));
             stops(&answered(true), "dependents");
             for change in [
-                answered(false).set_on::<child::LivedWithYouAllYear>(on, false),
+                part_of_year(answered(false), on, false),
                 answered(false).set_on::<child::Special>(on, true),
             ] {
                 stops(&change, "dependents");
@@ -229,13 +236,37 @@ fn a_child_who_is_not_their_own_makes_a_head_of_household() {
 }
 
 #[test]
+fn a_child_has_to_be_there_for_more_than_half_of_the_year() {
+    let on = "dependent/d1";
+    for year in YEARS {
+        let head = || {
+            single_parent(year, FilingStatus::HeadOfHousehold)
+                .set::<facts::PaidOverHalfOfHome>(true)
+                .set::<facts::MarriedOrRecentlyWidowed>(false)
+        };
+        let away = head().set_on::<child::LivedWithYouAllYear>(on, false);
+        assert_eq!(
+            away.blocked::<Refund>(),
+            ["facts.dependent.lived_with_you_most_of_year of dependent/d1"]
+        );
+        let most = part_of_year(head(), on, true);
+        assert_eq!(most.blocked::<Refund>(), Vec::<String>::new());
+        assert_eq!(most.eval::<Refund>(), head().eval::<Refund>());
+        assert_eq!(most.eval::<KeptUpAHome>(), Ok(true));
+        let less = part_of_year(head(), on, false);
+        assert_eq!(less.eval::<UnusualDependent>(), Ok(true));
+        assert_eq!(less.eval::<KeptUpAHome>(), Ok(false));
+    }
+}
+
+#[test]
 fn what_stops_a_family() {
     for year in YEARS {
         let usual = || family(year, 150_000, 1);
         let on = "dependent/d0";
         for change in [
             usual().set_on::<Relationship>(on, Relationship::Other),
-            usual().set_on::<child::LivedWithYouAllYear>(on, false),
+            part_of_year(usual(), on, false),
             usual().set_on::<child::Special>(on, true),
         ] {
             stops(&change, "dependents");

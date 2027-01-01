@@ -1,8 +1,8 @@
 //! The children on a return.
 //!
 //! These come from Steps 1 to 4 of "Who Qualifies as Your Dependent" in the instructions for Form
-//! 1040. A child, grandchild, niece, nephew, brother or sister who lived with them all year is supported,
-//! and so are some relatives (Step 4). One question for each kind finds everything else that could change the answer.
+//! 1040. A child, grandchild, niece, nephew, brother or sister who lived with them for more than half of the
+//! year is supported, and so are some relatives (Step 4). One question for each kind finds everything else that could change the answer.
 
 use crate::engine::{Date, Dependent, Fact, Household, ListInfo, Money, Scope, choice, facts};
 
@@ -77,9 +77,15 @@ facts! {
         /// Whether anything unusual could change who may claim a relative.
         #[ask("Does any of these apply to this person?", "They were married at the end of the year, died during the year, don’t have a Social Security number or ITIN that was issued before this return is due (including any extension), or weren’t a US citizen, US national or US resident. Or they lived with you outside the US. Or someone else could claim them, such as a parent they lived with while under 19, a student under 24, or disabled. Or you and others share their support and agreed who claims them.")]
         special_relative: bool,
-        /// Whether a relative lived with the filer for more than half of the year.
-        #[ask("Did this person live with you for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home.")]
+        /// Whether they lived with the filer for more than half of the year. For a child, it only matters
+        /// if they weren't there all year.
+        #[ask("Did this person live with you in the US for more than half of the year?", "Count time away at school, on vacation, in the hospital, in a nursing home for medical care or in military service as time at home. For a child who also lived with their other parent, count the nights with each of you.")]
         lived_with_you_most_of_year: bool,
+        /// How many months a child lived with the filer. Only the forms for the earned income credit
+        /// show it, when it wasn't the whole year.
+        // Schedule EIC (Form 1040), line 6.
+        #[ask("How many months did this child live with you in the US?", "If it was more than half of the year but less than 7 months, enter 7.")]
+        months_lived_with_you: u32,
         /// Whether the filer kept up the home of a parent who lived somewhere else.
         // Instructions for Form 1040, Head of Household, Test 1; Publication 501, Special rule for parent.
         #[ask("Did you pay more than half of what it cost to keep up this parent’s home for the whole year?", "It must have been their main home all year. Paying more than half of the cost of a rest home or a home for the elderly counts too. Money in their own name, such as their Social Security, counts as paid by them.")]

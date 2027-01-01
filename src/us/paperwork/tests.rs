@@ -197,3 +197,21 @@ fn a_roth_ira_is_an_ira_whatever_its_box_says() {
         assert_eq!(dollars_of::<PensionPaymentsShown>(&roth), Money::ZERO);
     }
 }
+
+#[test]
+fn schedule_eic_shows_how_long_a_child_was_there() {
+    let on = "dependent/d1";
+    for year in 2023..=2025 {
+        let child = worker(year)
+            .add(on)
+            .set_on::<child::LivedWithYouAllYear>(on, true);
+        assert_eq!(child.eval_on::<dependent::MonthsAtHome>(on), Ok(12));
+        let away = child.set_on::<child::LivedWithYouAllYear>(on, false);
+        assert!(away.eval_on::<dependent::MonthsAtHome>(on).is_err());
+        // More than half of the year, but less than 7 months, is 7.
+        for (months, shown) in [(6, 7), (7, 7), (8, 8), (11, 11), (13, 12)] {
+            let answered = away.clone().set_on::<child::MonthsLivedWithYou>(on, months);
+            assert_eq!(answered.eval_on::<dependent::MonthsAtHome>(on), Ok(shown));
+        }
+    }
+}

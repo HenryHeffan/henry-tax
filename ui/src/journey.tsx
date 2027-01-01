@@ -91,7 +91,7 @@ async function copyForm(user: UserEvent, description: Description, item: Item, l
       // From 17, their number only matters once the income is known to be low. `goBackToChildren` answers it then.
       // Nobody is asked whether they are a citizen at that age.
       const asked = document.querySelector(`[data-fact="${fact.fact}"][data-of="${to}"]`);
-      if (!asked && ["facts.dependent.ssn_valid_for_work", "facts.dependent.citizen_or_national", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.kept_up_their_home", "facts.dependent.cannot_care_for_self"].includes(fact.fact)) continue;
+      if (!asked && ["facts.dependent.ssn_valid_for_work", "facts.dependent.citizen_or_national", "facts.dependent.lived_with_you_most_of_year", "facts.dependent.months_lived_with_you", "facts.dependent.kept_up_their_home", "facts.dependent.cannot_care_for_self"].includes(fact.fact)) continue;
       await waitFor(() => question(fact.fact, to));
     }
     await put(user, question(fact.fact, to), value);
@@ -160,7 +160,8 @@ async function goBackToChildren(user: UserEvent, description: Description, house
     for (const [kind, of, holder] of holders) {
       for (const fact of description.facts.filter((fact) => fact.of === kind && (kind === "dependent" || facts.some((name) => name === fact.fact)))) {
         const place = document.querySelector(`[data-fact="${fact.fact}"][data-of="${of}"]`);
-        const open = place?.querySelector('input[type="radio"]') && !place.querySelector("input:checked");
+        const typed = place?.querySelector<HTMLInputElement>('input:not([type="radio"])');
+        const open = typed ? typed.value === "" : place?.querySelector('input[type="radio"]') && !place.querySelector("input:checked");
         if (!open || holder[fact.name] === undefined) continue;
         await put(user, question(fact.fact, of), holder[fact.name]);
         await settled();
