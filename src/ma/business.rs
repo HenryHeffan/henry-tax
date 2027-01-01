@@ -11,7 +11,7 @@ use super::{BusinessIncome, Rent, found, own_business};
 use crate::engine::{
     Eval, In, List, Money, Param, Rate, Return, RoundTo, Rounding, Rule, join, read_all, rule,
 };
-use crate::facts::{Businesses, HasSelfEmployment, businesses};
+use crate::facts::{Businesses, HasSelfEmployment, businesses, massachusetts};
 use crate::us;
 use crate::us::business;
 
@@ -68,7 +68,9 @@ fn office_rent(
 }
 
 // Rent is for premises that are "occupied as a principal residence", and nothing says whether a part
-// that is only an office is. It doesn't matter when the rest is enough for the whole deduction.
+// that is only an office is. mass.gov says that the real costs of a home office aren't deductible with
+// the simplified method, but not whether that includes this. It doesn't matter when the rest is enough
+// for the whole deduction. With a roommate we don't know how much of the rent the office is.
 #[rule(
     fact = found::UnclearRent,
     scope = Return,
@@ -80,6 +82,7 @@ fn unclear_rent(
     limit: Param<RentDeductionLimit>,
     any: In<HasSelfEmployment>,
     rent: In<Rent>,
+    shared: In<massachusetts::SharedRent>,
     offices: List<Businesses, own_business::OfficeRent>,
 ) -> Eval<bool> {
     let (any, rent) = read_all!(any, rent)?;
@@ -91,7 +94,10 @@ fn unclear_rent(
         offices.sum(own_business::OfficeRent),
     )?;
     let rest = ((rent - offices) * share).round(RoundTo::Dollar, Rounding::HalfUp);
-    Ok(offices != Money::ZERO && rest < limit)
+    if offices == Money::ZERO {
+        return Ok(false);
+    }
+    Ok(rest < limit || shared.get()?)
 }
 
 // Nobody without a business is asked whether it is unusual. The federal return stops for a loss.

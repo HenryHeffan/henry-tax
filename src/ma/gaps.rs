@@ -30,7 +30,7 @@ unsupported! {
     years = 2023..,
     applies_if = found::ReleasedChild,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "Massachusetts isn't clear about which parent gets its family credit for a child whom one parent lets the other claim with Form 8332, so we can't work it out.",
 }
 
@@ -112,8 +112,8 @@ unsupported! {
     years = 2023..,
     applies_if = found::UnclearRent,
     otherwise = false,
-    effect = MayOverpay,
-    reason = "Massachusetts doesn't say whether rent for a home counts in full when part of the home is an office that you deduct. We stop when that could change your deduction for rent.",
+    effect = Unclear,
+    reason = "Massachusetts isn't clear about whether rent for a home counts in full when part of the home is an office that you deduct. We stop when that could change your deduction for rent.",
 }
 
 unsupported! {
@@ -195,7 +195,7 @@ unsupported! {
     years = 2023..,
     applies_if = facts::massachusetts::DependentDied,
     otherwise = false,
-    effect = MayOverpay,
+    effect = Unclear,
     reason = "Massachusetts isn't clear about whether its family credit covers someone who died during the year, so we can't work it out. Your federal return isn't affected.",
 }
 

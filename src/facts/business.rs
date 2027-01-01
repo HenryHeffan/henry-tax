@@ -56,7 +56,7 @@ list! {
         // before 2025: IRS Rev. Proc. 2025-28, section 3.03, and Notice 2023-63, section 6.04, for contractors.
         is_unusual: bool,
         /// Whether a car was driven for the business.
-        #[ask("Did you drive your own car for this business?", "Say no if you don’t want to deduct it. Driving between home and a regular place of work doesn’t count.")]
+        #[ask("Did you drive your own car for this business?", "Say no if you don’t want to deduct it. Driving between home and a regular place of work doesn’t count, unless your home is your main place of business and you deduct a part of it.")]
         has_car_costs: bool,
         /// Whether the standard rate for each mile may not be all there is to deduct, or not be allowed.
         // Instructions for Schedule C (Form 1040), line 9.
@@ -72,7 +72,7 @@ list! {
         business_miles: u32,
         /// Miles between home and a regular place of work.
         // Schedule C (Form 1040), line 44b.
-        #[ask("How many miles did you drive the same car between home and a regular place of work?", "Enter 0 if you work from home or have no regular place of work.")]
+        #[ask("How many miles did you drive the same car between home and a regular place of work?", "Enter 0 if you have no regular place of work, or if your home is your main place of business and you deduct a part of it. Then those miles are for the business.")]
         commuting_miles: u32,
         /// All other miles.
         // Schedule C (Form 1040), line 44c.
@@ -96,11 +96,11 @@ list! {
         mileage_records_are_written: bool,
         /// Whether to deduct part of the home.
         // Publication 587, Qualifying for a Deduction; Instructions for Schedule C (Form 1040), line 30.
-        #[ask("Do you want to deduct a part of your home that you use for this business?", "You can if you use that part regularly, and for nothing but the business, and it is one of these: your main place of business; the only fixed place where you do most of its paperwork; where you meet clients; or a separate building. We use the simplified method: $5 for each square foot, up to 300. It is instead of the real costs, such as rent or utilities.")]
+        #[ask("Do you want to deduct a part of your home that you use for this business?", "You can if you use that part regularly, and for nothing but the business, and it is one of these: your main place of business; where you do its paperwork, if you don’t do much of that at any other fixed place; where you regularly meet clients in person; or a separate building. We use the simplified method: $5 for each square foot, up to 300. It is instead of the real costs, such as rent or utilities.")]
         uses_home_office: bool,
         /// Whether the simplified method needs a worksheet that we don't have, or isn't wanted.
         // Instructions for Schedule C (Form 1040), line 30, and the Simplified Method Worksheet.
-        #[ask("Does any of these apply to that part of your home?", "Say yes if you: want to deduct its real costs instead (Form 8829); used it for only part of the year, or its size changed; used more than one home for the business; earned some of the business’s money at another place of business; share the space with someone who deducts it for their own business, even your spouse; use it for daycare, or to store what you sell; or are filing this return after it was due, counting any extra time you asked for. The simplified method is only for a return filed on time.")]
+        #[ask("Does any of these apply to your home office?", "Say yes if you: are filing this return after it was due, counting any extra time you asked for, because the simplified method is only for a return filed on time; used it for less than the whole calendar year, such as because the business started or you moved, or its size changed; used more than one home for the business; earned some of its money at another place of business, such as a shop or a rented office; want to deduct its real costs instead (Form 8829); share the space with someone who deducts it for their own business, even your spouse; or use it for daycare, or to store what you sell.")]
         has_unusual_home_office: bool,
         /// The size of that part.
         // Schedule C (Form 1040), line 30(b).
@@ -121,7 +121,7 @@ list! {
             #[ask("What was it?", "A few words, such as “software” or “bank fees”.")]
             what: String,
             /// How much it was.
-            #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. Leave out anything personal, what you spent on a car, and the rent, utilities and other costs of your home.")]
+            #[ask("How much did it cost during the year?", "For meals, enter the whole cost. We take the half that counts. Leave out anything personal, what you spent on a car, and what your home itself costs, such as rent, heat and electricity.")]
             amount: Money,
         },
     }

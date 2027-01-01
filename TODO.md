@@ -32,7 +32,8 @@ Add something when you find it, and remove it in the same change that finishes i
    - Profit of exactly $433. Net earnings are then $399.88, which is under $400 but rounds to it, and the IRS doesn't say which counts.
    - A marijuana business, whose costs federal law doesn't let it deduct. Before 2025, costs of research or of developing software: a small business can only deduct them with a statement (Rev. Proc. 2025-28, section 3.03).
    - In Massachusetts, a business with costs of research or of developing software in any year, contributions to Paid Family and Medical Leave, interest or dividends, or the deduction for an abandoned building. It also stops for the energy exemption, which only needs an oval and the number of employees.
-   - In Massachusetts, a renter with a home office, when leaving out the office's share of the rent would lower the deduction for rent. 830 CMR 62.3.1(3) doesn't say whether that share counts.
+   - In Massachusetts, a renter with a home office, when leaving out the office's share of the rent would lower the deduction for rent. 830 CMR 62.3.1(3) doesn't say whether that share counts, and a new version had a hearing in November 2026. A roommate stops it too.
+   - For someone who works at customers' homes, the IRS doesn't say whether that is "another place of business", which can lower the limit on a home office. The question only names a shop or a rented office. It matters when profit is hardly more than the deduction. Nothing catches an office that is bigger than the home.
    - In New York, the tax for commuter transport (MCTMT) once net earnings are over $50,000.
 
    We don't mention the optional method on Schedule SE, which can raise the earned income credit when profit is low.

@@ -7,6 +7,9 @@ facts! {
         /// Rent paid for a main home in Massachusetts.
         #[ask("How much rent did you pay during the year for your main home in Massachusetts?", "Enter 0 if none. Include what your spouse paid if you file jointly. Leave out a security deposit or last month’s rent paid ahead, fees to a condominium association or a co-op, separate charges such as utilities or parking, what a roommate or anyone else paid, and a place you kept while your main home was elsewhere.")]
         rent: Money,
+        /// Whether someone else paid a part of it. Only matters for someone with a home office.
+        #[ask("Did anyone else, such as a roommate, pay part of the rent for that home?", "Don’t count your spouse if you file jointly.")]
+        shared_rent: bool,
         /// Whether things given to charity count for more than nothing. Massachusetts leaves out
         /// household goods and used clothing. Only matters if things were given.
         #[ask("Were any of the things you gave to charity something other than used clothing and household goods?")]

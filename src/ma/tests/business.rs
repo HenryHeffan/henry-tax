@@ -158,6 +158,7 @@ fn a_home_office_only_matters_for_rent_that_is_near_the_limit() {
             let about = "businesses/b1";
             with_business(resident(filer(year)), 60_000)
                 .set::<massachusetts::Rent>(whole(rent))
+                .set::<massachusetts::SharedRent>(false)
                 .set_on::<businesses::UsesHomeOffice>(about, true)
                 .set_on::<businesses::HasUnusualHomeOffice>(about, false)
                 .set_on::<businesses::OfficeSquareFeet>(about, 100)
@@ -168,6 +169,11 @@ fn a_home_office_only_matters_for_rent_that_is_near_the_limit() {
         for rent in [8_889, 8_890, 20_000] {
             assert_eq!(renter(rent).eval::<RentDeduction>(), Ok(whole(4_000)));
         }
+        // With a roommate, the office can be more of what they paid.
+        stops(
+            &renter(20_000).set::<massachusetts::SharedRent>(true),
+            "unclear_rent",
+        );
         // Without rent it can't matter.
         assert_eq!(renter(0).eval::<RentDeduction>(), Ok(Money::ZERO));
         let (home, about) = (renter(0), "businesses/b1");

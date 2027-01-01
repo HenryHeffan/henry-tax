@@ -6,7 +6,7 @@ import { showAmount } from "./amounts";
 import { card, fillIn, go, open, put, question, read, testReturns } from "./journey";
 
 testReturns(["us-ny-2025-city-self-employed-under-50000"]);
-testReturns(["us-ma-2024-couple-one-self-employed", "us-ma-2023-single-job-and-self-employed"], "MA");
+testReturns(["us-ma-2024-couple-one-self-employed", "us-ma-2023-single-job-and-self-employed", "us-ma-2025-single-self-employed-home-office"], "MA");
 
 for (const id of ["us-2023-single-self-employed-standard-mileage", "us-2025-couple-self-employed-two-businesses"]) {
   test(`${id}, entered on the screens`, { timeout: 60_000 }, async () => {
